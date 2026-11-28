@@ -1,0 +1,57 @@
+# hs build, part 1 (ledger #1615): the misalignment traps must not have changed anything that is ALIGNED.  Everything here is expected to MATCH.
+# Needs hs8s32u32n1i1024 on the card (python3 make_mb_v17.py 8 32 5 1 1024 5; stage_mb_v16.sh; load hs8s32u32n1i1024).  Run it:  batch batches/hs8_test.score
+use hs8s32u32n1i1024
+set linkcheck on
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+set blocks 1
+set lw 0
+clear
+add vbyte seq 1000 16 1
+run
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
+clear
+add vbswap seq 1000 16 1 arg=0
+run
+clear
+add vbswap seq 1000 16 1 arg=1
+run
+set lw 5
+clear
+add vbyte seq 1000 16 1
+run
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
+clear
+add vbswap seq 1000 16 1 arg=0
+run
+clear
+add vbswap seq 1000 16 1 arg=1
+run
+set blocks 8
+set lw 5
+clear
+add vbyte seq 1000 16 1
+add vbyte seq 2000 16 1
+add vbyte seq 3000 16 1
+add vbyte seq 4000 16 1
+add vbyte seq 5000 16 1
+add vbyte seq 6000 16 1
+add vbyte seq 7000 16 1
+add vbyte seq 8000 16 1
+run
+set lw 0
+clear
+add vbswap seq 1000 16 1 arg=0
+add vbswap seq 2000 16 1 arg=1
+add vbswap seq 3000 16 1 arg=0
+add vbswap seq 4000 16 1 arg=1
+add vbswap seq 5000 16 1 arg=0
+add vbswap seq 6000 16 1 arg=1
+add vbswap seq 7000 16 1 arg=0
+add vbswap seq 8000 16 1 arg=1
+run

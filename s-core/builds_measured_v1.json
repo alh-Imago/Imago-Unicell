@@ -83,5 +83,13 @@
   "build_minutes": 83,
   "card": "all correct (#1610): byte/half loads at every fusion width lw 0..5 and on 8 blocks; high multiply and byte stores at lw 5 as on hp8s32",
   "dsp": 40
+ },
+ "hs8s32u32n1i1024": {
+  "luts": 266375,
+  "registers": 185348,
+  "setup_ns": 0.656,
+  "hold_ns": 0.029,
+  "build_minutes": 105,
+  "card": null
  }
 }

@@ -1,0 +1,45 @@
+# hs build, part 2 (ledger #1615): ODD-ADDRESS lh, lhu and sh must now TRAP.  Run with `batch batches/hs8_traps.score continue` (the shell must not stop at a trapped run).
+# EXPECTED for every run except the last: 'status 0 n_out 0' and '0 of N jobs correct' (the job never finishes).  A MATCH is a FAILURE (the odd address was silently aligned down, as on hp / hr).
+# The LAST run is an ordinary aligned job and must MATCH: the card still works after the traps.
+use hs8s32u32n1i1024
+set linkcheck on
+register vmis programs/vmis.s expect=programs.examples_v8:vmis_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+set blocks 1
+set lw 0
+clear
+add vmis seq 2147516416 8 1 arg=0
+run
+clear
+add vmis seq 2147516416 8 1 arg=1
+run
+clear
+add vmis seq 2147516416 8 1 arg=2
+run
+set lw 5
+clear
+add vmis seq 2147516416 8 1 arg=0
+run
+clear
+add vmis seq 2147516416 8 1 arg=1
+run
+clear
+add vmis seq 2147516416 8 1 arg=2
+run
+set blocks 8
+set lw 0
+clear
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+add vmis seq 2147516416 8 1 arg=2
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+add vmis seq 2147516416 8 1 arg=2
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+run
+set blocks 1
+set lw 5
+clear
+add vbyte seq 1000 16 1
+run
