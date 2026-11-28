@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1612, 28 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1613, 28 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -86,3 +86,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - Never write the card's flash; SRAM load only. Never load a bitstream whose timing failed.
 - Ledger is append-only; new versions are new files; no secrets in files.
 - Later, once the design is stable (Alan, #1612): build picker in the shell (choose card, then blocks and slices from its capacity, write build files and manifest, user starts the build); needs at least two cards in targets_v1.json with a measured S-Core build.
+- Alan (#1613): the Tang Nano 20K is the target to test the SMALLER builds with the build picker. Known: fpga/build_tang.sh (open flow: yosys synth_gowin, nextpnr-himbaechel-gowin, gowin_pack) already builds older single-set pools (pool 1 to 9, v5 to v12) for it; the newer dispatchers (sc_sys_v22 to v29), multiply unit and fused units have never been tried for it, and nothing in its fit verdict is measured.
