@@ -146,4 +146,8 @@ for continued work, and add the sealed file's own row to `points/INDEX.md`.
 
 *From Alan's `utilization_routed.txt` of hr8s32u32n1i1024:* DSP48E1 = 40 (8 blocks x 4 for the multiply unit with the high half, plus the one stray per block of #1600: 8 x 5). Same as expected for hp8s32 (that build's count was never read). Closes the 'DSP count not seen' item of #1604 and #1610 for hr.
 
-Next entry: #1612.
+## #1612 (28 Nov 2026) -- DECISIONS OF THE DAY: BUILD hs NEXT; STRAY DSP LEFT ALONE; BUILD PICKER LATER, INSIDE THE SHELL
+
+*Alan's words, logged so they are not lost.* (1) The next build is level 5 (hs8s32u32n1i1024: misalignment traps, causes 6 and 7; #1608); make with `python3 make_mb_v17.py 8 32 5 1 1024 5`, stage with `stage_mb_v16.sh`; Alan runs it. (2) The stray DSP48E1 per block (`40*x` in blk_rd_v2.v, #1600) is NOT to be removed now: 5 DSPs per block of a very large supply is not a problem at this stage. (3) Later, once the design is stable: an automatic build picker: the user chooses a target card (at least two cards), the tool chooses the blocks and slices from the card's capacity (targets_v1.json and the fit prediction of make_manifest already hold the data for the Kintex card; the Tang Nano 20K entry has no S-Core build measured), writes the build files and manifest, and the user starts the build for their own bitstream. It is to go into the existing front end, possibly as part of the shell's own command line (score_shell). Not started; the generators stay in the make_mb / make_manifest style so it can be added without changing them. (4) Archive: 29 old scripts and tests are in archeology/onion (#1608); the old RTL generations (sc_sys_v12 to v27 and their tests) are NOT archived, that needs a decision on which old builds are retired.
+
+Next entry: #1613.
