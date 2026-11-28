@@ -1,0 +1,45 @@
+{
+ "_what": "Area of the S-Core dispatcher sc_sys_v29 (no top, no host bridge, no far RAM) synthesised for the Tang Nano 20K (Gowin GW2AR-18) with yowasp-yosys 0.70: flatten; synth_gowin -nowidelut. Synthesis only, no place and route. Parameters: QD 16, IMEM_WORDS 128, DMW 16, DSH 256, FZ 0 (no fused units), ULW 2. ALU = carry-chain cells, they also use LUT sites. Ledger #1614.",
+ "rows": [
+  {
+   "slices": 2,
+   "mulu": 3,
+   "lut4": 6485,
+   "alu": 1267,
+   "ff": 3052,
+   "mult36x36": 1,
+   "ram16sdp4": 591,
+   "spx9": 7
+  },
+  {
+   "slices": 4,
+   "mulu": 3,
+   "lut4": 8885,
+   "alu": 1642,
+   "ff": 4255,
+   "mult36x36": 1,
+   "ram16sdp4": 592,
+   "spx9": 13
+  },
+  {
+   "slices": 8,
+   "mulu": 3,
+   "lut4": 13375,
+   "alu": 2381,
+   "ff": 6665,
+   "mult36x36": 1,
+   "ram16sdp4": 592,
+   "spx9": 25
+  },
+  {
+   "slices": 4,
+   "mulu": 0,
+   "lut4": 7981,
+   "alu": 1567,
+   "ff": 3537,
+   "mult36x36": 0,
+   "ram16sdp4": 592,
+   "spx9": 13
+  }
+ ]
+}
