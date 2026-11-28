@@ -90,6 +90,6 @@
   "setup_ns": 0.656,
   "hold_ns": 0.029,
   "build_minutes": 105,
-  "card": null
+  "card": "aligned tests all correct (#1616); odd lh, lhu, sh all stop with status 0 n_out 0 at lw 0, lw 5 and on 8 blocks; cause not read; control on hr not run"
  }
 }
