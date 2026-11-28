@@ -142,4 +142,8 @@ for continued work, and add the sealed file's own row to `points/INDEX.md`.
 
 *Alan's run of `batches/hr8_test.score` (63 commands, 11 runs, 0 errors, 'all good').* **vbyte (lb lbu lh lhu), one block, 16 words, every run MATCH:** lw 0: 52,045 clocks; lw 1 (2 lanes): 28,243; lw 2: 15,223; lw 3: 9,457; lw 4: 6,089; lw 5 (32 lanes): 5,381 (9.7 times fewer than lw 0). On hp8s32 the lw 5 run trapped (#1604); lw 0 is the same as before (52,042). Each doubling gives less: 1.84, 1.86, 1.61, 1.55, 1.13 times (not analysed why; a fixed part of each job does not shrink with the lanes). **The earlier programs on 32 fused lanes, as on hp8s32:** vmulhu 3,821 (3,841), vbswap sb 7,502 (7,501), sh 4,964 (4,977), all MATCH. **All 8 blocks at once:** vbyte at lw 5, 8 of 8 correct, 5,360 to 5,385 clocks; at lw 0, 8 of 8 correct, 52,022 to 52,047. So the fused byte/half load (uc_unitx cut-and-extend, sc_sys_v28) is seen working on the card at all six widths and with eight blocks, and the build that carries it passed timing with +0.671 ns (#1609). **Not seen:** the DSP count of hr8s32 (expected 40); misaligned accesses and the cause codes 6 and 7 (level 5, hs, is not built); same-word store race on a card; heavy far-RAM traffic with all 8 blocks; narrow loads in the device window (traps by design, simulated only).
 
-Next entry: #1611.
+## #1611 (28 Nov 2026) -- hr8s32u32n1i1024: DSP48E1 COUNT READ, 40 AS EXPECTED
+
+*From Alan's `utilization_routed.txt` of hr8s32u32n1i1024:* DSP48E1 = 40 (8 blocks x 4 for the multiply unit with the high half, plus the one stray per block of #1600: 8 x 5). Same as expected for hp8s32 (that build's count was never read). Closes the 'DSP count not seen' item of #1604 and #1610 for hr.
+
+Next entry: #1612.
