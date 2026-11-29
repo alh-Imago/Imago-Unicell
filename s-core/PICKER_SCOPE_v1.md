@@ -111,3 +111,11 @@ This is a build project of its own, before any picker code; it can start indepen
 9. Command names as in 3b (`card`, `card ID`, `card scan`, `card add`, `card remove`; `target` stays the card-type catalogue)? [yes]
 10. One OpenOCD open at a time (closed on switch), or one per target kept open? [one at a time; simpler and the cable is never held by two programs.]
 11. Does a user with one card have to register it? [no: with no registry the shell behaves as v14 (one implicit target `default` on `jtag`).]
+
+## 9. Principle added by Alan (29 Nov): the picker is a front door to each maker's own build tool, not a replacement (ledger #1647)
+
+The Kintex `build` targets Vivado; the same idea applies to the Gowin side (the open flow or Gowin's own tool), Quartus and any other maker's builder. Users keep and use their own build engines; the picker is a simpler path to them, and the manual must say so (done: `docs/shared/TOOLCHAIN_SETUP.md`, last section). Consequences for the design, none built yet:
+- A build tool is a small record, like the recipe: how to find it, the commands it runs, the report files it leaves, the rule for "safe to load". Vivado is the first (today inside `score_build_v1.py`); `fpga/build_tang_v2.sh` is the Gowin open-flow one.
+- `pick` always prints the exact commands, so the user can run them by hand with their own tool. `build` only starts what `pick` prints.
+- The tool's own reports are the source of truth; the picker reads them and does not keep a second opinion.
+- A card can have several tools (the Kintex card: Vivado and openXC7); the MAN file names them.

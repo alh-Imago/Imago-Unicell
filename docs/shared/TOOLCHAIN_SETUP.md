@@ -207,3 +207,28 @@ constraints and facts are in `docs/man/tang-nano-20k.man.json` /
 0.33. A different yosys version may give different counts, so re-measure
 before comparing (`#965`).
 
+
+## The build picker is a front door to your own tools, not a replacement (added 29 Nov 2026, ledger #1647)
+
+Every FPGA maker has its own build tool: Vivado for Xilinx and Kintex cards, the Gowin tools (or the open yosys / nextpnr flow) for the Tang Nano, Quartus for Intel and Arria 10, and open flows such as openXC7 for some Xilinx parts. **The S-Core build picker does not replace any of them and does not hide them.** It is a simpler path *to* them for someone who does not want to learn each tool's file lists and options first.
+
+What the picker does, for any maker's tool:
+
+- It works out the design from known parts: the same blocks, slices and fusion units already proven on the cards, chosen by number (`pick`, `build` in the shell).
+- It checks that design against the card's size before anything is started, and says whether the figure is measured, scaled from a measured build, or unknown.
+- It prints the **exact commands** that make the files and run the maker's tool. Nothing is hidden: you can copy those commands and run them yourself in a terminal, with your own tool, version and settings, and get the same result. `build` runs those same commands for you; it adds nothing the commands do not do.
+- The build runs in the maker's own tool, under the user's own installation and licence. The picker never bundles, replaces or reimplements the tool; it only starts it.
+- Afterwards it reads the tool's **own reports** (for Vivado: the timing summary and the utilization report) and says whether the result is safe to load. The reports stay on disk, unchanged, for anyone to read.
+- It never loads a bitstream without being asked, and never writes a card's flash.
+
+What is wired up today (stated plainly):
+
+| Card | Maker's tool | Picker `pick` (what it would take, commands) | Picker `build` (starts the tool) |
+|---|---|---|---|
+| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v18) | written (shell v19), tested only with a stand-in for Vivado; first real run not yet done |
+| Kintex-7 XC7K480T | open openXC7 flow | no (it did not finish bigger designs, `#1473`) | no |
+| Tang Nano 20K | open Gowin flow (yosys, nextpnr, gowin_pack) | not yet; the build is `fpga/build_tang_v2.sh`, run by hand | not yet |
+| Tang Nano 20K | Gowin's own tool | not tried | not tried |
+| Arria 10 | Quartus | not yet | not yet |
+
+Each card's MAN file (`docs/man/`) already names the tool it is built with (its `tool` field); a card can have more than one. The plan is for each tool to be one small, readable record (how it is found, the commands it runs, which report files it leaves, what counts as "safe to load"), so adding a maker's tool means adding a record, and a user with their own preferred engine can point the picker at it. That record format is a plan, not built yet: today the Vivado steps are in `s-core/score_build_v1.py` and the recipe is data in `s-core/pick_recipe_v1.json`.
