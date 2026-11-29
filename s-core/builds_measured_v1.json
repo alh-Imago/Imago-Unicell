@@ -101,5 +101,14 @@
   "dsp": 16,
   "build_minutes": 21,
   "card": "built by `build` (score_build_v1); not yet loaded on a card"
+ },
+ "hs2s16u16n1i1024": {
+  "luts": 38116,
+  "registers": 27718,
+  "setup_ns": 2.319,
+  "hold_ns": 0.03,
+  "dsp": 10,
+  "build_minutes": 15,
+  "card": "built by `build` (score_build_v1); not yet loaded on a card"
  }
 }
