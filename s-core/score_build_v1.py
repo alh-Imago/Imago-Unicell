@@ -16,12 +16,19 @@ def base_dir(store=None): return os.path.abspath(os.path.expanduser(store)) if s
 
 def work_dir(name, store=None): return os.path.join(base_dir(store), '_work_' + name)
 
+def _settings():
+    return os.environ.get('VIVADO_SETTINGS', DEFAULT_SETTINGS)
+
 def vivado_found():
-    """-> (ok, how): vivado on the path, or the settings file named by VIVADO_SETTINGS (or the default path) exists"""
+    """-> (ok, how).  ok only if `vivado` can really be found: on the path, or on the path AFTER sourcing the settings file in bash (Vivado's settings64.sh uses `source` inside, so plain sh cannot read it: #1649)"""
     if shutil.which('vivado'): return True, 'vivado is on the path'
-    s = os.environ.get('VIVADO_SETTINGS', DEFAULT_SETTINGS)
-    if os.path.isfile(s): return True, 'Vivado settings file %s' % s
-    return False, 'Vivado not found: it is not on the path and %s does not exist (set VIVADO_SETTINGS to your settings64.sh)' % s
+    st = _settings()
+    if not os.path.isfile(st): return False, 'Vivado not found: it is not on the path and %s does not exist (set VIVADO_SETTINGS to your settings64.sh)' % st
+    try: r = subprocess.run(['bash', '-c', 'source "$1" >/dev/null 2>&1; command -v vivado', 'x', st], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e: return False, 'could not run bash to read %s: %s' % (st, e)
+    p = r.stdout.strip().split('\n')[-1] if r.stdout.strip() else ''
+    if p: return True, 'Vivado found after sourcing %s (%s)' % (st, p)
+    return False, 'the settings file %s exists but sourcing it in bash did not put vivado on the path' % st
 
 def prepare(level, nb, s, w, nu, imem, store=None, repo=HERE):
     """make the build files and stage the RTL in the work folder; check what the Vivado script will look for.  -> dict(name, work, k7, steps[list of (text, ok)], ok)"""
@@ -64,7 +71,8 @@ def launch(info):
     if not ok: raise RuntimeError(how)
     name = info['name']; k7 = info['k7']
     out = open(os.path.join(k7, 'build_%s.out' % name), 'w')
-    p = subprocess.Popen(['sh', 'run_builds_v1.sh', name], cwd=k7, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+    cmd = ['sh', 'run_builds_v1.sh', name] if shutil.which('vivado') else ['bash', '-c', 'source "$1" && exec sh run_builds_v1.sh "$2"', 'x', _settings(), name]      # settings64.sh needs bash (#1649)
+    p = subprocess.Popen(cmd, cwd=k7, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
     job = dict(name=name, pid=p.pid, started=time.time(), started_text=time.strftime('%Y-%m-%d %H:%M:%S'), k7=k7, vivado=how)
     json.dump(job, open(job_path(info['work']), 'w'), indent=1); return job
 
@@ -91,7 +99,14 @@ def status(name, store=None):
     except OSError: pass
     bit = os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)
     if alive: return dict(state='running', text='%s is running (started %s, %.0f minutes ago, pid %d); last stage in the log: %s' % (name, job['started_text'], mins, job['pid'], phase or 'none yet'), job=job)
-    return dict(state='finished', text='%s: the Vivado run has ended (started %s); bitstream %s; `build collect %s` reads the results' % (name, job['started_text'], 'present' if os.path.isfile(bit) else 'MISSING', name), job=job)
+    have = os.path.isfile(bit); txt = '%s: the Vivado run has ended (started %s); bitstream %s; `build collect %s` reads the results' % (name, job['started_text'], 'present' if have else 'MISSING', name)
+    if not have: txt += '\nnothing was produced. Last lines of what the run printed:\n' + _tail(os.path.join(k7, 'build_%s.out' % name), 6) + '\nand of the Vivado log:\n' + _tail(log, 6)
+    return dict(state='finished', text=txt, job=job)
+
+def _tail(path, n):
+    try: lines = [l.rstrip() for l in open(path, errors='replace') if l.strip()]
+    except OSError: return '  (file not found: %s)' % path
+    return '\n'.join('  | ' + l[:150] for l in lines[-n:]) if lines else '  (empty)'
 
 def parse_utilization(path):
     """Vivado utilization_routed.txt -> dict(luts, registers, dsp) (None where a line is missing)"""
@@ -127,7 +142,7 @@ def parse_results(name, k7):
 def collect(name, store=None, repo=HERE):
     """copy bit + reports into <store>/vivado_out_<name>/ (where `builds` looks) and add the measured figures to builds_measured_v1.json (a NEW key only: an existing record is never overwritten).  -> (result dict, text)"""
     work = work_dir(name, store); job = json.load(open(job_path(work))); k7 = job['k7']; r = parse_results(name, k7)
-    if not r['log_found'] and not r['bit']: return r, 'nothing to collect: no log and no bitstream in %s' % k7
+    if not r['bit']: return r, 'nothing to collect: no bitstream was produced, so there is nothing to load (NOT SAFE TO LOAD).  Last lines of the Vivado log:\n' + _tail(os.path.join(k7, 'vivado_%s_v5.log' % name), 8)
     dst = os.path.join(base_dir(store), 'vivado_out_%s' % name); os.makedirs(dst, exist_ok=True)
     for f in ('%s.bit' % name, 'timing_summary.txt', 'utilization_routed.txt', 'utilization_synth.txt', 'route_status.txt'):
         p = os.path.join(k7, 'vivado_out_%s' % name, f)

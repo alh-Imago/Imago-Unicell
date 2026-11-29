@@ -60,4 +60,28 @@ os.environ['PATH'] = os.pathsep.join(p for p in os.environ['PATH'].split(os.path
 try: B.launch(info); r = 'launched'
 except RuntimeError as e: r = str(e)
 check('with no Vivado, launch refuses and says what to set', 'Vivado not found' in r and 'VIVADO_SETTINGS' in r)
+# ---- #1649: settings64.sh needs bash (it uses `source` inside); the old launch ran it under sh and Vivado never started
+os.environ['PATH'] = os.pathsep.join(p for p in os.environ['PATH'].split(os.pathsep) if p != fb)
+sd = tempfile.mkdtemp(); fb2 = tempfile.mkdtemp(); mk(fb2, '1.250', '0.061', 0, 0)
+sf = os.path.join(sd, 'settings64.sh'); inner = os.path.join(sd, 'inner.sh'); open(inner, 'w').write('export PATH=%s:$PATH\n' % fb2)
+open(sf, 'w').write('source %s\n' % inner)      # like Vivado's own file: the PATH is set inside a script it loads with the bash command `source`; plain sh cannot load it
+_sh_strict = subprocess.run(['sh', '-c', 'source /dev/null'], capture_output=True, text=True).returncode != 0
+if _sh_strict: check('control: this settings file fails under plain sh on this machine (the bug of #1649)', subprocess.run(['sh', '-c', '. %s; command -v vivado' % sf], capture_output=True, text=True).stdout.strip() == '')
+else: print('%-112s %s' % ('control: sh on this machine understands `source`, so the bug of #1649 cannot be reproduced here (the tests below still pass through bash)', 'SKIP'))
+os.environ['VIVADO_SETTINGS'] = sf
+ok, how = B.vivado_found(); check('vivado_found sources the settings file in bash and sees vivado (not just the file)', ok and 'after sourcing' in how)
+open(sf, 'w').write('# does nothing\n'); ok, how = B.vivado_found(); check('a settings file that does not put vivado on the path is NOT called found', (not ok) and 'did not put vivado on the path' in how)
+open(sf, 'w').write('source %s\n' % inner)
+os.environ['FAKE_SLEEP'] = '0'
+info2 = B.prepare(3, 4, 16, 16, 1, 1024, store=tempfile.mkdtemp()); B.launch(info2)
+for _ in range(40):
+    time.sleep(0.5)
+    if B.status(info2['name'], store=os.path.dirname(info2['work']))['state'] == 'finished': break
+check('launch through bash: the fake vivado ran from the settings file and left a bitstream', os.path.isfile(os.path.join(info2['k7'], 'vivado_out_' + info2['name'], info2['name'] + '.bit')))
+# a run that produced nothing says why, and collect does not claim files
+info3 = B.prepare(3, 4, 16, 16, 1, 2048, store=tempfile.mkdtemp()); open(os.path.join(info3['k7'], 'build_%s.out' % info3['name']), 'w').write('line a\nsource: not found\n')
+json.dump(dict(name=info3['name'], pid=999999, started=time.time(), started_text='x', k7=info3['k7'], vivado='x'), open(B.job_path(info3['work']), 'w'))
+st = B.status(info3['name'], store=os.path.dirname(info3['work'])); check('a finished run with no bitstream shows the last lines it printed', st['state'] == 'finished' and 'MISSING' in st['text'] and 'source: not found' in st['text'])
+r, txt = B.collect(info3['name'], store=os.path.dirname(info3['work']), repo=repo2); check('collect with no bitstream says nothing was produced, copies nothing, changes no record', 'no bitstream was produced' in txt and 'NOT SAFE' in txt and not os.path.exists(os.path.join(os.path.dirname(info3['work']), 'vivado_out_' + info3['name'])))
+os.environ.pop('VIVADO_SETTINGS', None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)
