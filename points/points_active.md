@@ -297,4 +297,8 @@ Not done: `build` (Vivado), the Tang side, the MAN database.
 
 Clone of v17 (left as proven). `pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]]` (defaults 1 unit, 1024 code words, level 5) prints the build name, the files it uses, the size with its trust mark, the fit against the 80 % target, and the exact commands (source Vivado settings, git pull, `python3 make_mb_v17.py ...`, `sh stage_mb_v16.sh`, the `run_vivado_v5.tcl` line with the build name, and the three checks to make before loading anything). `pick largest SLICES LANES [...]` gives the most blocks that fit. On a Tang target `pick` says it makes Kintex builds and how to switch. It builds and loads nothing. SHELL_v18.md regenerated. test_score_shell_v18: ALL PASSED (v17's tests plus 16 checks: pick output and commands, the refusals, the recipe against the real generator for 36 combinations, the stage script, the estimate and its leave-one-out error, the 80 % target equal to targets_v1.json, Tang refusal). Not yet run by Alan.
 
-Next entry: #1644.
+## #1644 (29 Nov 2026) -- score_shell_v18 `pick` CONFIRMED ON ALAN'S MACHINE
+
+Alan's run (OptiPlex, target k7): `pick 8 32 32` printed hs8s32u32n1i1024, files, 266375 LUTs = 89.2 % (measured), over the 80 % target (238880), and the six make/stage/Vivado commands plus the three checks; `pick largest 16 32` printed 11 blocks (about 233582 LUTs, 78.2 %). Both match the test output of #1643. Nothing was built; no Vivado run yet.
+
+Next entry: #1645.
