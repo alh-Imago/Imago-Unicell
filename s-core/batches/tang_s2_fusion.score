@@ -1,0 +1,24 @@
+# Tang Nano 20K, sc_top_tang_v2 (2 slices, 256 code words, FZ=1, NU=2 fusion units of 4 lanes), the FUSION side (ledger #1637).  NOT RUN on the card when written.
+# Load the .fs by hand, `card tang`, then:  batch s-core/batches/tang_s2_fusion.score continue
+# lw = log2 of the slices fused into one wider core (2**lw): lw 1 fuses both slices of the card.  Everything here is expected to MATCH.  The shell plans lw 2 on this size without complaint, but the card has only two slices, so lw 2 is left out on purpose: what the card would do with it is unknown and it could wait for the poll timeout.
+set linkcheck on
+set blocks 1
+set slices 2
+set imem 256
+set unit-lw 2
+set narrow-loads on
+set mul-units 0
+set lw 1
+clear
+add vsum seq 1 60 1
+run
+clear
+add vmax seq 5 80 3
+add vxor 1 2 3 arg=255
+run
+set lw auto
+clear
+add vsum seq 1 60 1
+add vmax seq 5 80 3
+add vxor 1 2 3 arg=255
+run
