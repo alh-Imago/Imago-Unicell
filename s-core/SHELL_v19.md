@@ -115,7 +115,7 @@ the Kintex build picker: what a design of that size would take (LUTs, marked mea
 
 ### `build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [go] | build NAME [go] | build status NAME | build collect NAME`
 
-make a Kintex build with Vivado: without `go` it makes the build files in a work folder under the store and checks them (nothing started, nothing in the repo); with `go` it starts Vivado in the background (one to two hours or more; it keeps running if the shell is closed; refused if the design does not fit the 80 % target unless `force`); `status` says how far it is; `collect` copies the bitstream and reports into the store, adds the measured figures to builds_measured_v1.json and says whether it is safe to load.  It never loads a card.  Vivado is found on the path, or by VIVADO_SETTINGS.
+make a Kintex build with Vivado: without `go` it makes the build files in a work folder under the store and checks them (nothing started, nothing in the repo); with `go` it starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed; refused if the design does not fit the 80 % target unless `force`); `status` says how far it is; `collect` copies the bitstream and reports into the store, adds the measured figures to builds_measured_v1.json and says whether it is safe to load.  It never loads a card.  Vivado is found on the path, or by VIVADO_SETTINGS.
 
 ### `use BUILD`
 

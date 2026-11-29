@@ -194,6 +194,17 @@ def checks(level, nb, s, w, nu, imem):
             'grep -E "WNS|WHS" -A2 vivado_out_%s/timing_summary.txt | head -4      # both slacks positive, 0 failing endpoints' % name,
             'ls -l vivado_out_%s/%s.bit' % (name, name)]
 
+def build_time_text(luts):
+    """how long a build of about this size took, from the measured builds (builds_measured_v1.json, field build_minutes); never a promise"""
+    d = json.load(open(os.path.join(HERE, 'builds_measured_v1.json')))
+    rows = [(v['luts'], v['build_minutes'], k) for k, v in d.items() if not k.startswith('_') and v.get('luts') and v.get('build_minutes')]
+    if not rows: return 'no build time has been recorded yet'
+    if luts:
+        near = [m for (l, m, k) in rows if 0.6 * luts <= l <= 1.6 * luts]
+        if near: return ('builds of about this size took %s here (%d measured)' % (('%d to %d minutes' % (min(near), max(near))) if min(near) != max(near) else 'about %d minutes' % near[0], len(near)))
+    small = [m for (l, m, k) in rows if l < 100000]; big = [m for (l, m, k) in rows if l >= 100000]
+    return 'measured so far: %s%s%s' % (('%d to %d minutes for builds under 100,000 LUTs' % (min(small), max(small))) if small else '', '; ' if small and big else '', ('%d to %d minutes for builds over 100,000' % (min(big), max(big))) if big else '')
+
 def pick_report(nb, s, w, nu, imem, level):
     """-> text for the shell: what it is, what it takes, whether it fits, and the commands"""
     why = legal(nb, s, w, nu, imem, level)
@@ -205,7 +216,7 @@ def pick_report(nb, s, w, nu, imem, level):
     else: lines.append('size: %d LUTs = %.1f %% of the card (%s): %s; the 80 %% target is %d' % (f['luts'], 100.0 * f['frac'], f['trust'], f['verdict'], f['limit'])); lines.append('       how: ' + f['how'])
     if f['luts'] is not None and f['trust'] != 'measured':
         lines.append('       the same method, run on the builds already measured, is off by up to %.1f %% on shapes like those (see score_pick_v1.loo_errors; part of that is fitted, not tested); further from the measured shapes the error is not known' % max(abs(e[3]) for e in loo_errors()))
-    lines.append('commands (a plain terminal on the machine with Vivado; a build takes one to two hours or more):')
+    lines.append('commands (a plain terminal on the machine with Vivado; %s):' % build_time_text(f['luts']))
     lines += ['  ' + c for c in commands(nb, s, w, nu, imem, level)]
     lines.append('after it finishes, before loading anything:')
     lines += ['  ' + c for c in checks(level, nb, s, w, nu, imem)]
