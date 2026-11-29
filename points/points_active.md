@@ -485,4 +485,11 @@ Alan's commit of the measured record (0c93489e) is in; 56,927 LUTs confirmed aga
 *Prediction written before the next build:* `pick 3 8 32 1 1024 5` = **36,904 LUTs** (12.4 % of the card, fitted: a new block count with 8 slices at 32 lanes, inside the measured range). Other 32-lane figures on file: 4x16 77,063.
 *Tests:* test_score_shell_v21 ALL PASSED (fitted 32-lane shape, honest bound, 12 blocks); the v18, v19 and v20 test lines now state the hs2s16u32 miss (v18, v19: within 12 %; v20: within 3 % for everything except the 32-lane hs2s16u32); all ALL PASSED.
 
-Next entry: #1674.
+## #1674 (29 Nov 2026) -- OLD SHELL AND WINDOW VERSIONS MOVED TO s-core/archive/
+
+*Alan: retire everything older than v19 to an archive folder, so there is less to sort at the far end.* 68 files moved with `git mv` (history kept, content unchanged): picker shells v2, v3, v5 to v11 and v13 to v18 (`score_shell_vN.py`, `test_score_shell_vN.py`, `SHELL_vN.md`) and the window versions `scwin_v2` to `scwin_v21` with their tests. `s-core/archive/README.md` says what is there and why.
+*Held back, on purpose:* `score_shell_v1.py` (imported by bigrun_v1), `score_shell_v4.py` (imported by test_score_waves_v1) and `score_shell_v12.py` (imported by scwin_v23, the current window), with their tests and help files. Found by searching every file for real imports and file paths, not only for names in text; nothing in shell v19 to v21 imports an older shell.
+*Scope:* only the picker shell and the window lineages. Other families (sc_sys, make_unit, scwin_v23 and so on) have their own version numbers and were not touched.
+*Checked after the move:* test_score_shell_v1, v12, v19, v20, v21, test_score_waves_v1, test_scwin_v23 and test_bigrun_v1 pass. Archived files import their neighbours by plain name, so they do not run from the archive folder; copy one back to run it. *Not rechecked:* test_scwin_sim (slow; it imports nothing that moved).
+
+Next entry: #1675.
