@@ -225,10 +225,36 @@ What is wired up today (stated plainly):
 
 | Card | Maker's tool | Picker `pick` (what it would take, commands) | Picker `build` (starts the tool) |
 |---|---|---|---|
-| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v18) | written (shell v19), tested only with a stand-in for Vivado; first real run not yet done |
+| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v20: `pick`) | yes (shell v20: `build`, `build status`, `build collect`); real Vivado runs done through the picker and loaded on the card for six shapes (below), and one earlier build reproduced exactly |
 | Kintex-7 XC7K480T | open openXC7 flow | no (it did not finish bigger designs, `#1473`) | no |
 | Tang Nano 20K | open Gowin flow (yosys, nextpnr, gowin_pack) | not yet; the build is `fpga/build_tang_v2.sh`, run by hand | not yet |
 | Tang Nano 20K | Gowin's own tool | not tried | not tried |
 | Arria 10 | Quartus | not yet | not yet |
 
 Each card's MAN file (`docs/man/`) already names the tool it is built with (its `tool` field); a card can have more than one. The plan is for each tool to be one small, readable record (how it is found, the commands it runs, which report files it leaves, what counts as "safe to load"), so adding a maker's tool means adding a record, and a user with their own preferred engine can point the picker at it. That record format is a plan, not built yet: today the Vivado steps are in `s-core/score_build_v1.py` and the recipe is data in `s-core/pick_recipe_v1.json`.
+
+### What the picker has actually built (updated 29 Nov 2026, ledger #1671)
+
+The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (`python3 score_shell_v20.py`):
+
+1. `pick BLOCKS SLICES LANES` says whether a design is legal for the recipe, how many LUTs it is expected to take (and whether that number is measured, fitted, scaled or only modelled), whether it fits the card's 80 % working target, and prints the exact commands.
+2. `build BLOCKS SLICES LANES UNITS IMEM LEVEL go` makes the files, checks them, and starts Vivado in the background (it keeps running if the shell is closed). `build status NAME` says how far it is.
+3. `build collect NAME` reads Vivado's own reports, copies the bitstream and reports into the build store (`~/score_builds`), says plainly whether it is safe to load, adds the measured figures to `builds_measured_v1.json`, and **writes the test batches for that build** and prints where they are and the commands to run them.
+4. `load NAME` puts the bitstream on the card (SRAM only, never the flash). Then `batch <the aligned test file>` and `batch <the traps file> continue`. In the traps batch the misaligned accesses are supposed to stop the run, so "NOT ALL GOOD" there is the expected result; the last run in it is aligned and must match.
+
+**Your own name for a build.** The build keeps its shape name (for example `hs4s8u16n1i1024`: level s, 4 blocks, 8 slices, 16 lanes, 1 unit, 1024 code words). Your own name, a date or a note goes in a small table row (`NAME.build.json`) beside the bitstream, never in the file name: `build ... name="my card, Nov 2026" go`, or `build label NAME "your name"` afterwards, `build names` to list them. The row also records the date, the software version, the Vivado version and the card part, so a rebuild for a different card or newer software can be told apart. A rebuild of the same shape moves the old build to `archive/` first; nothing is overwritten or deleted. `load`, `use`, `build status` and `build collect` accept your name as well as the shape name (put a name with spaces in quotes; names with hyphens complete better with Tab).
+
+**Measured so far (Vivado 2026.2, 50 MHz, all with timing met and loaded on the card; figures are from `builds_measured_v1.json`).** All at level s (multiply, byte loads and stores, misalignment traps) with 16-lane fusion units and 1024 code words unless stated:
+
+| Build | Blocks x slices | LUTs | Run time |
+|---|---|---|---|
+| hs2s8u16n1i1024 | 2 x 8 | 24,551 | 10 min |
+| hs2s16u16n1i1024 | 2 x 16 | 38,116 | 15 min |
+| hs4s8u16n1i1024 | 4 x 8 | 48,111 | 21 min |
+| hs3s16u16n1i1024 | 3 x 16 | 56,927 | 28 min |
+| hs2s32u16n1i1024 | 2 x 32 | 67,122 | 36 min |
+| hs8s32u32n1i1024 (32-lane units) | 8 x 32 | 266,375 | 105 min |
+
+**How good the size figure is (stated plainly).** For shapes of 16-lane units the estimate is a straight-line fit through the measured shapes (a constant, a cost per block, a cost per block and slice). Written down before the build, it was within 1.3 % for the last two new shapes (a 2 x 32 and a 3 x 16: predicted 66,279 and 57,457, measured 67,122 and 56,927), and leaving each measured shape out in turn and re-fitting gives an error of at most 2.5 %. That rests on six shapes at one unit width; the 32-lane units have only the one big build, so for them the figure is scaled from it and its error is not yet known. Every figure the picker prints says which kind it is, and `build collect` always reports what Vivado really produced.
+
+**What is not wired yet:** the Tang Nano 20K (Gowin open flow: `fpga/build_tang_v2.sh`, run by hand) and Arria 10 (Quartus) have no `pick` / `build`, and the picker does not yet read why a misaligned access trapped (the cause code). The idea of one small readable record per maker's tool is unchanged.

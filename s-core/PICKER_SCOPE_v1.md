@@ -119,3 +119,12 @@ The Kintex `build` targets Vivado; the same idea applies to the Gowin side (the 
 - `pick` always prints the exact commands, so the user can run them by hand with their own tool. `build` only starts what `pick` prints.
 - The tool's own reports are the source of truth; the picker reads them and does not keep a second opinion.
 - A card can have several tools (the Kintex card: Vivado and openXC7); the MAN file names them.
+
+## 10. Status on 29 Nov 2026 (ledger #1671): stages 1 to 3 done and used on the real card
+
+- Stage 1 (chooser and size logic): `score_pick_v1.py`; since #1665 `score_pick_v2.py` adds a fitted estimate for shapes inside the measured range of one unit width (worst error leaving a shape out: 2.5 % over six 16-lane shapes; the 32-lane units have one measured build, so their figures are scaled and untested).
+- Stage 2 (recipe as data): `pick_recipe_v1.json`, checked against the real generator (`make_mb_v17.py`) in a copy, not against a reading of it.
+- Stage 3 (the `build` runner for Vivado): `score_build_v1.py`; in the shell as `pick`, `build`, `build status`, `build collect`, `build label`, `build names` (shell v20). Real runs: hp4s16 reproduced exactly (#1651); new shapes hs4s8, hs2s16, hs2s8, hs2s32, hs3s16 built, loaded and tested on the card, aligned and traps (#1653 to #1668).
+- Added on the way, not in the first scope: the user's own name for a build as a table row beside the file (`score_names_v1.py`, #1659); test batches made from the build, written by `collect` (`score_testgen_v1.py`, #1654, #1662); archive of a rebuilt shape.
+- Still open: the Tang side (section 4), a v5 of the store file so builds without a manifest get the right features, `build tests NAME` for old builds, the trap cause code, a fit for 32-lane units.
+

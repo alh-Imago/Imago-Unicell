@@ -81,3 +81,8 @@ Size model fitted to the nine builds (Vivado units): LUT = 1,042 + 3,151 x block
 - far RAM 64K words of 32 bits (FAR_AW 16); the host and request port carry 21-bit addresses, so the limit is the build and the block RAM (64 RAMB36 per 64K words; the chip has 955);
 - up to 16 blocks (4-bit block select); the dispatcher tracks at most 64 slices per block;
 - the card also has DDR3 (UberDDR3 far RAM proven in the open flow at 4 slices, ledger #1338); it is not used by the `hh` builds.
+
+## 7. The easier route: `pick` and `build` in the shell (added 29 Nov 2026, ledger #1671)
+
+Sections 2 to 4 above are the hand route (the `hh` line). For the current line (the `hs` builds: multiply, byte loads and stores, misalignment traps) the shell does the same steps for you and shows the same commands: `python3 score_shell_v20.py`, then `pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]]` (what it would take), `build ... go` (starts Vivado in the background), `build status NAME`, `build collect NAME` (reads Vivado's reports, says whether it is safe to load, writes the test files and prints their paths), `load NAME`, then the two `batch` lines `collect` printed. It does not replace Vivado: it runs the same commands you would. See `docs/shared/TOOLCHAIN_SETUP.md` (last sections) for what it has built and how good its size figure is, and `PICKER_SCOPE_v1.md` section 10 for status.
+
