@@ -338,4 +338,11 @@ Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starti
 *One observation, not an explanation:* the build used 20 DSPs; the manifest field `mul_unit_dsp_blocks` says 16 for this shape (4 blocks), and the old record for hp has no DSP figure. The recorded hr and hs builds show 40 against a manifest 32 (8 blocks). In both cases the measured count is the manifest figure plus 1 per block. The cause is not known; the old hp record was not edited (no DSP field added).
 *Not done:* the bitstream was not loaded on the card (not asked); no build larger than 75k LUTs has been made through `build`.
 
-Next entry: #1652.
+## #1652 (29 Nov 2026) -- AN UNKNOWN BUILD: hs4s8u16n1i1024 STARTED THROUGH THE SHELL, WITH THE SIZE PREDICTED FIRST; CARD BATCHES WRITTEN
+
+*Why this shape.* Alan: 'move into an unknown build, does not have to be large, just different, then we can load and test'. hs4s8u16n1i1024 = 4 blocks of 8 slices, 16-lane units, 1 unit per block, 1024 code words, level 5 (misalignment traps). New on three counts: no build with 8 slices per block exists; level 5 has only been built at 8 x 32; and the unit (16 lanes) is WIDER than the slices (8), which no earlier build had (all earlier builds had lanes = slices). The RTL (`sc_sys_v29`, line 866) binds a fused task at `min(lw, ULW)`, so it should simply use 8 of 16 lanes, but that is read from the source, not shown; the card test will show it. A 6-block shape was left out on purpose: no build with 6 blocks exists on this line, and a failure there could be an RTL fault that would confuse a test of the picker.
+*Prediction, written before the result:* `pick` estimated **52,528 LUTs (17.6 % of the card)**, trust 'scaled' (from hj4s16u16n1i128, 67,840 LUTs; nothing measured at 8 slices or at this level and size). Timing slack was not predicted. The estimator's earlier error figure (1.1 %, #1642) is partly fitted and was never tested on a new shape; this build is that test.
+*Started:* Alan, 17:25:39, `build 4 8 16 1 1024 5 go`; all nine checks ok (recipe equal to the Makefile; Vivado found after sourcing); pid 24020.
+*Card batches (not run):* `batches/hs4s8_test.score` (aligned work must MATCH at lw 0 and 3 on 1 block and on 4 blocks; lw 1 and 2 on the wider unit last) and `batches/hs4s8_traps.score` (odd-address lh, lhu, sh must trap; the last aligned run must MATCH; run with `continue`). Adapted from hs8_test / hs8_traps; only the command names were checked against the shell, nothing was run.
+
+Next entry: #1653.

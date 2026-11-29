@@ -1,0 +1,60 @@
+# hs4s8u16n1i1024 (an UNKNOWN build: 4 blocks of 8 slices, 16-lane units, level 5; made by `build 4 8 16 1 1024 5 go`, ledger #1652).  Part 1: everything ALIGNED must MATCH.
+# Slices per block are 8, so the widest fusion is lw 3 (8 slices); the unit has 16 lanes, so 8 stay idle.  That mismatch (unit wider than the slices) was never built before: lw 1 and 2 are LAST.
+# Needs the build on the card:  load hs4s8u16n1i1024     Run it:  batch batches/hs4s8_test.score
+use hs4s8u16n1i1024
+set linkcheck on
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+set blocks 1
+set lw 0
+clear
+add vbyte seq 1000 16 1
+run
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
+clear
+add vbswap seq 1000 16 1 arg=0
+run
+clear
+add vbswap seq 1000 16 1 arg=1
+run
+set lw 3
+clear
+add vbyte seq 1000 16 1
+run
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
+clear
+add vbswap seq 1000 16 1 arg=0
+run
+clear
+add vbswap seq 1000 16 1 arg=1
+run
+set blocks 4
+set lw 3
+clear
+add vbyte seq 1000 16 1
+add vbyte seq 2000 16 1
+add vbyte seq 3000 16 1
+add vbyte seq 4000 16 1
+run
+set lw 0
+clear
+add vbswap seq 1000 16 1 arg=0
+add vbswap seq 2000 16 1 arg=1
+add vbswap seq 3000 16 1 arg=0
+add vbswap seq 4000 16 1 arg=1
+run
+# ---- partial fusion on the 16-lane unit (lw 1, lw 2): last, because the shell stops at a failed run
+set blocks 1
+set lw 1
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
+set lw 2
+clear
+add vmulhu seq 1000 16 1 arg=4294967295
+run
