@@ -1104,6 +1104,12 @@ GROUPS = [('Jobs', ['add', 'many', 'addbig', 'list', 'show', 'remove', 'dup', 'c
           ('Other', ['help', 'quit'])]
 
 # ---------------------------------------------------------------- completion and live colouring
+def build_words(sh):
+    """what Tab offers for a build: the shape names and the user's own names (#1660; a name with spaces is offered in quotes, so hyphens complete more easily)"""
+    try: own = [r.get('user_name') for b, r in NM.rows(sh.cfg.get('store')) if r.get('user_name')]
+    except Exception: own = []
+    return [b['name'] for b in ST.find_builds(sh.cfg.get('store'))] + [shlex.quote(n) for n in own]
+
 def completions(sh, line):
     """the words that could come next after `line` (used by Tab and by the live prompt)"""
     try: parts = shlex.split(line)
@@ -1125,12 +1131,14 @@ def completions(sh, line):
         k = parts[1]
         return {'lw': ['auto', 'none', '0', '1', '2', '3'], 'order': ['auto', 'kind', 'width'], 'estimate': ['on', 'off'], 'profile': ['none'] + profile_names()}.get(k, [])
     if cmd == 'profile' and nparts == 1: return profile_names()
-    if cmd in ('use', 'load') and nparts == 1: return [b['name'] for b in ST.find_builds(sh.cfg.get('store'))]
+    if cmd in ('use', 'load') and nparts == 1: return build_words(sh)
     if cmd == 'load' and nparts == 2: return ['confirm']
     if cmd == 'card' and nparts == 1: return ['stamp', 'scan', 'add', 'remove'] + sorted(sh.cfg.get('targets') or {})
     if cmd == 'card' and nparts == 2 and parts[0] == 'scan': return ['all']
     if cmd == 'card' and nparts == 2 and parts[0] == 'remove': return sorted(sh.cfg.get('targets') or {})
-    if cmd == 'card' and nparts == 2 and parts[0] == 'stamp': return [b['name'] for b in ST.find_builds(sh.cfg.get('store'))]
+    if cmd == 'card' and nparts == 2 and parts[0] == 'stamp': return build_words(sh)
+    if cmd == 'build' and nparts == 2 and parts[1] in ('status', 'collect', 'label'): return [b['name'] for b in ST.find_builds(sh.cfg.get('store'))]
+    if cmd == 'build' and nparts == 1: return ['status', 'collect', 'label', 'names']
     if cmd == 'store' and nparts == 1: return sorted(glob.glob(cur + '*'))
     if cmd == 'help' and nparts == 1: return sorted(sh.cmds)
     if cmd == 'batch' and nparts == 2: return ['continue']

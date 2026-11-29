@@ -554,6 +554,17 @@ o = do(shb, bb, 'build'); check('build with no numbers prints the usage', 'usage
 shb2, bb2 = fresh(); shb2._board = lambda: 'tang_nano_20k'
 o = do(shb2, bb2, 'build 4 16 16'); check('on a Tang target build says it makes Kintex builds', 'makes Kintex builds' in o)
 os.environ['PATH'] = _path0; os.environ.pop('FAKE_SLEEP', None); os.environ.pop('VIVADO_SETTINGS', None)
+# ---- your own names (ledger #1660): load / use / Tab accept them
+import score_names_v1 as _NM, json as _js
+_ns = tempfile.mkdtemp(); _n1 = 'hs2s16u16n1i1024'; os.makedirs(os.path.join(_ns, 'vivado_out_' + _n1))
+open(os.path.join(_ns, 'vivado_out_%s' % _n1, _n1 + '.bit'), 'wb').write(b'x' * 8)
+_js.dump({'build': _n1, 'line': 'hs', 'blocks': 2, 'slices_per_block': 16, 'unit_lanes': 16, 'units_per_block': 1, 'unit_lw': 4, 'imem_words': 1024, 'mul_units': 1, 'narrow_loads': True}, open(os.path.join(_ns, 'sc_k7_%s.manifest.json' % _n1), 'w'))
+_NM.set_label(_n1, user_name='29-11-26 Test 1', store=_ns)
+_shn, _bpn = fresh(); _shn.cfg['store'] = _ns
+_w = S.completions(_shn, 'load ')
+check('Tab after load offers the shape name and your own name (quoted when it has spaces)', _n1 in _w and "'29-11-26 Test 1'" in _w)
+check('use accepts your own name', _n1 in do(_shn, _bpn, 'use "29-11-26 test 1"'))
+check('Tab after build status offers the shape names', _n1 in S.completions(_shn, 'build status '))
 _TG.scan, _TG.scan_usb, _TG.find_adapter = _o_scan, _o_usb, _o_find
 for _k in ('SCORE_OPENOCD_CFG', 'SCORE_OPENOCD_TCL', 'SCORE_SHELL_CONFIG'): os.environ.pop(_k, None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)

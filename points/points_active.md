@@ -401,4 +401,10 @@ Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starti
 *Records:* the measured record's `card` text still says 'built by `build`; not yet loaded on a card' (written by `collect` before the load); it is true history of when it was written and was not edited.
 *Tests:* the leave-one-out line in test_score_shell_v18/v19 now names the two new shapes (the earlier text said only hs4s8 was outside 2 %); both ALL PASSED.
 
-Next entry: #1661.
+## #1661 (29 Nov 2026) -- Tab COMPLETION OFFERS YOUR OWN BUILD NAMES; `load` / `use` / `card stamp` ALREADY TOOK THEM
+
+*Alan's question (18:40):* can `load` use the new name feature, and Tab completion, or is that tied to the directory contents?
+*Answer from the code:* `load`, `use` and `card stamp` have taken your own name since #1659 (they go through `_get_build`, which looks the name up in the rows beside the bitstreams; a name with spaces needs quotes: `load "29-11-26 Test 1"`). Tab did not know them: it listed the shape names found in the store. *Change (score_shell_v19.py, in place; additive):* Tab after `use`, `load` and `card stamp` now offers the shape names and your own names (a name with spaces is offered in quotes); Tab after `build` offers `status`, `collect`, `label`, `names`, and after `build status|collect|label` the shape names. The lists come from the store folder and the rows in it, as before, so they follow what is actually there.
+*Limits found:* a build has ONE user name (`build label` on a named build replaces its name; the old name is not kept as a second name; the row's `note` is separate). A name with spaces completes clumsily, because the terminal splits words at spaces; hyphens complete cleanly. test_score_shell_v19: ALL PASSED (3 new checks).
+
+Next entry: #1662.
