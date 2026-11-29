@@ -512,4 +512,9 @@ Alan's `builds_measured_v1.json` now holds hs3s8u32n1i1024 (37,622 LUTs, registe
 *What it tests:* a fifth block count at 32 lanes (5 blocks of 8 slices, 40 slices in all, between the 24 of 3 x 8 and the 256 of 8 x 32), with the slice count unchanged from 3 x 8: it separates the per-block cost from the per-slice cost at 32 lanes. It is not a test of a new slice count; 2 x 24 (about 53,296, not logged as a prediction yet) is the one for that. The build time is expected to be longer than the 21 minutes of 3 x 8; no figure is predicted.
 Command: `build 5 8 32 1 1024 5 name="..." go` in shell v21.
 
-Next entry: #1678.
+## #1678 (29 Nov 2026) -- TWO IDEAS FROM A TALK ABOUT LANES AND FUSION WRITTEN INTO S_CORE_TODO.md (NO DESIGN DECISION)
+
+*Alan's questions (22:07 to 22:17), answered from the pasted runs and the docs, not from the RTL:* fusion is set per run (`set lw`) and the build fixes only the ceiling, the smaller of the slices per block and the unit's lanes; the host refuses a wider width; the data words stay 32-bit and fusion shows as speed (the same vmulhu job: 41,766, 21,995, 12,191 and 7,286 clocks at lw 0 to 3 on hs3s8u32n1i1024); slices fuse only inside one block, so 4 x 8 is four 8-wide workers, not one 32-wide. *Correction of my own wording:* I first said fused slices act "as a 32-bit processor"; the runs show lw sets how many slices work on a word together, not the word size. A 32-lane unit in an 8-slice block builds, loads and passes every test, but its width past 8 can never be used; its LUTs are the +353 per block of #1675.
+*Written to the TODO as ideas, nothing decided:* (1) fusing blocks together (Alan: a 2 x 24 or 8 x 32 could become one very wide processing system with each part held by a block that can already fuse; it could change many parameters); first step, if taken up, is reading the block and dispatcher code; (2) a picker warning when a unit is wider than a block can use, after the 5 x 8 x 32 result. *Not checked:* whether the dispatcher already allows blocks of one run to use different fusion widths, or several fusion groups inside one block.
+
+Next entry: #1679.
