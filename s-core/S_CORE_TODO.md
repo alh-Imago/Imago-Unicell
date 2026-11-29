@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1618, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1619, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -89,3 +89,5 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - Alan (#1613): the Tang Nano 20K is the target to test the SMALLER builds with the build picker. Known: fpga/build_tang.sh (open flow: yosys synth_gowin, nextpnr-himbaechel-gowin, gowin_pack) already builds older single-set pools (pool 1 to 9, v5 to v12) for it; the newer dispatchers (sc_sys_v22 to v29), multiply unit and fused units have never been tried for it, and nothing in its fit verdict is measured.
 - Tang estimates exist (#1614, tang_synth_estimates_v1.json): synthesis only. Next for the Tang: a top for the current dispatcher (build_tang.sh knows pools up to v12), then place and route and a timing figure.
 - Trap cause on the Kintex card (#1616): no shell command reads it (host_sc.py cmd_E is the UART-board path); needed to SEE causes 6 and 7 on hardware. Control for #1616: run hs8_traps.score on hr8s32 (vmis must finish there).
+- Cause 7 on the card (#1619): `register` refuses a program the interpreter traps on; needs an option to skip the interpreter check, then a program doing lb/lh from the device window (0x20008).
+- host_sc.py CAUSES stops at 5; card_trap_v1.py has 6 and 7 (host_sc.py not changed).

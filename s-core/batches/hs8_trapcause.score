@@ -1,0 +1,46 @@
+# hs build, trap CAUSES on the card (ledger #1619).  Needs score_shell_v13.py (command `trap`) and hs8s32u32n1i1024 LOADED on the card.  Run with `batch batches/hs8_trapcause.score continue`.
+# Same jobs as hs8_traps.score; after every run `trap` asks the card for the cause of each job.  EXPECTED: every vmis run is followed by a line "cause 6, misaligned halfword ..." (one line per trapped job, with the address),
+# and the last run (an ordinary vbyte job) is followed by "no trap recorded" -- OR by an old cause 6 if the card keeps a trap record until the job number is used by a trap-free job and the new run does not clear it: that is also a result worth knowing, not a failure of the batch.
+# Each run itself ends 'status 0 n_out 0' for the trapped jobs (an error line for it is expected).
+use hs8s32u32n1i1024
+set linkcheck on
+register vmis programs/vmis.s expect=programs.examples_v8:vmis_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+set blocks 1
+set lw 0
+clear
+add vmis seq 2147516416 8 1 arg=0
+run
+trap 1
+clear
+add vmis seq 2147516416 8 1 arg=1
+run
+trap 1
+clear
+add vmis seq 2147516416 8 1 arg=2
+run
+trap 1
+set lw 5
+clear
+add vmis seq 2147516416 8 1 arg=0
+run
+trap 1
+set blocks 8
+set lw 0
+clear
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+add vmis seq 2147516416 8 1 arg=2
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+add vmis seq 2147516416 8 1 arg=2
+add vmis seq 2147516416 8 1 arg=0
+add vmis seq 2147516416 8 1 arg=1
+run
+trap 8 8
+set blocks 1
+set lw 5
+clear
+add vbyte seq 1000 16 1
+run
+trap 1
