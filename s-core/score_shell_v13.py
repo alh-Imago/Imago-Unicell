@@ -811,7 +811,7 @@ class Shell:
         self.say(green('now on the card: %s (loaded in this session)' % b['name']))
         self.say('settings now: blocks %d, unit-lw %s, imem %d' % (self.set['blocks'], self.set['unit-lw'], self.set['imem']))
     def do_trap(self, a):
-        if len(a) > 2: raise ShellError('usage: trap [BLOCKS [JOBS]]   (defaults: the blocks of the settings, and at least 16 job numbers)')
+        if len(a) > 2: raise ShellError('usage: trap [BLOCKS [JOBS]]   (defaults: the blocks of the settings, and at least 16 job numbers per block)')
         nb = num(a[0]) if a else self.set['blocks']; nt = num(a[1]) if len(a) > 1 else max(16, len(self.jobs))
         self.link_preflight(ping=False)
         r = self.runner([sys.executable, os.path.join(HERE, 'card_trap_v1.py'), str(nb), str(nt)], capture_output=True, text=True, cwd=HERE)
@@ -863,7 +863,7 @@ COMMANDS = {
     'set':      ('set', 'set NAME VALUE', 'change a setting: blocks, lw (0..4 | auto | none), order, profile, estimate on|off, margin, slices, unit-lw, port, out.\nExample: set lw auto   set profile example_2x8_nu3_v2   set estimate on'),
     'plan':     ('plan', 'plan', 'what the host would do with these jobs and settings: batches, widths, submit order. No card needed.'),
     'run':      ('run', 'run', 'run the jobs on the card; a design too big for one run, or a pipeline (a job with from=J / argfrom=J reads the answers of job J), runs in waves by itself (needs the link; start the shell with `nix shell nixpkgs#openocd --command python3 score_shell_v13.py`), then compare with the right answers.'),
-    'trap':     ('trap', 'trap [BLOCKS [JOBS]]', 'read the trap cause of the jobs from the card (run it right after the run): one line per job that trapped, with the cause number, what it means and the address. Causes: 1 code region, 2 private data limit or bad device access, 3 shared window, 4 shared access with no window, 5 other core trap, 6 misaligned halfword (lh, lhu, sh), 7 byte or halfword load of the device window. The cause is kept until the job number is used again or the block is reset. Needs the link.'),
+    'trap':     ('trap', 'trap [BLOCKS [JOBS]]', 'read the trap cause of the jobs from the card (run it right after the run): one line per job that trapped (jobs are numbered inside each block, from 0), with the cause number, what it means and the address. Causes: 1 code region, 2 private data limit or bad device access, 3 shared window, 4 shared access with no window, 5 other core trap, 6 misaligned halfword (lh, lhu, sh), 7 byte or halfword load of the device window. The cause is kept until the job number is used again or the block is reset. Needs the link.'),
     'check':    ('check', 'check RESULT.json', 'compare a result file from the card with the right answers (run does this by itself).'),
     'profile':  ('profile', 'profile [NAME]', 'list the card profiles, or show one with its length model.'),
     'store':    ('store', 'store [FOLDER]', 'the folder where your generated Verilog, manifests, bitstreams and timing reports live (kept between sessions). Without a folder: show it. The k7 folder of this checkout is always searched too.'),

@@ -136,7 +136,7 @@ run the jobs on the card; a design too big for one run, or a pipeline (a job wit
 
 ### `trap [BLOCKS [JOBS]]`
 
-read the trap cause of the jobs from the card (run it right after the run): one line per job that trapped, with the cause number, what it means and the address. Causes: 1 code region, 2 private data limit or bad device access, 3 shared window, 4 shared access with no window, 5 other core trap, 6 misaligned halfword (lh, lhu, sh), 7 byte or halfword load of the device window. The cause is kept until the job number is used again or the block is reset. Needs the link.
+read the trap cause of the jobs from the card (run it right after the run): one line per job that trapped (jobs are numbered inside each block, from 0), with the cause number, what it means and the address. Causes: 1 code region, 2 private data limit or bad device access, 3 shared window, 4 shared access with no window, 5 other core trap, 6 misaligned halfword (lh, lhu, sh), 7 byte or halfword load of the device window. The cause is kept until the job number is used again or the block is reset. Needs the link.
 
 ### `batch FILE [continue]`
 

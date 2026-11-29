@@ -3,7 +3,7 @@
 
 Why: a job that traps just stops ('status 0 n_out 0'); the card keeps the cause and address of the trap per job (the `E tid` host command, board version 9 and up, reply
 5 bytes: cause, address) but no shell tool asked for it.  This asks for it: for each block 0..BLOCKS-1 it selects the block (`O k`) and asks `E tid` for tid 0..TIDS-1, and
-prints one line for every job whose cause is not 0.  Job numbers (tid) are the job indexes of the run (`run` prints 'block 3: 1 jobs (3)': that block's job is tid 3).
+prints one line for every job whose cause is not 0.  The job number (tid) is NUMBERED WITHIN THE BLOCK, from 0 (measured on the card, ledger #1620: with 8 blocks of one job each, every trap showed up as tid 0 of its block; the `run` plan line 'block 3: 1 jobs (3)' shows the global index, not the tid).
 The cause is kept until the job id is used again or the block is reset, so run it right after the run you want to look at.
 
 Usage (card loaded, openOCD on the path), from s-core:
