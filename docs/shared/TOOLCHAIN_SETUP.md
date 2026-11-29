@@ -225,7 +225,7 @@ What is wired up today (stated plainly):
 
 | Card | Maker's tool | Picker `pick` (what it would take, commands) | Picker `build` (starts the tool) |
 |---|---|---|---|
-| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v20: `pick`) | yes (shell v20: `build`, `build status`, `build collect`); real Vivado runs done through the picker and loaded on the card for six shapes (below), and one earlier build reproduced exactly |
+| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v21: `pick`) | yes (shell v21: `build`, `build status`, `build collect`); real Vivado runs done through the picker and loaded on the card for six shapes (below; the 8 x 32 build in the table was made earlier by hand), and one earlier build reproduced exactly |
 | Kintex-7 XC7K480T | open openXC7 flow | no (it did not finish bigger designs, `#1473`) | no |
 | Tang Nano 20K | open Gowin flow (yosys, nextpnr, gowin_pack) | not yet; the build is `fpga/build_tang_v2.sh`, run by hand | not yet |
 | Tang Nano 20K | Gowin's own tool | not tried | not tried |
@@ -235,7 +235,7 @@ Each card's MAN file (`docs/man/`) already names the tool it is built with (its 
 
 ### What the picker has actually built (updated 29 Nov 2026, ledger #1671)
 
-The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (`python3 score_shell_v20.py`):
+The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (`python3 score_shell_v21.py`):
 
 1. `pick BLOCKS SLICES LANES` says whether a design is legal for the recipe, how many LUTs it is expected to take (and whether that number is measured, fitted, scaled or only modelled), whether it fits the card's 80 % working target, and prints the exact commands.
 2. `build BLOCKS SLICES LANES UNITS IMEM LEVEL go` makes the files, checks them, and starts Vivado in the background (it keeps running if the shell is closed). `build status NAME` says how far it is.
@@ -244,7 +244,7 @@ The Kintex route is no longer only written; it has been used on the real machine
 
 **Your own name for a build.** The build keeps its shape name (for example `hs4s8u16n1i1024`: level s, 4 blocks, 8 slices, 16 lanes, 1 unit, 1024 code words). Your own name, a date or a note goes in a small table row (`NAME.build.json`) beside the bitstream, never in the file name: `build ... name="my card, Nov 2026" go`, or `build label NAME "your name"` afterwards, `build names` to list them. The row also records the date, the software version, the Vivado version and the card part, so a rebuild for a different card or newer software can be told apart. A rebuild of the same shape moves the old build to `archive/` first; nothing is overwritten or deleted. `load`, `use`, `build status` and `build collect` accept your name as well as the shape name (put a name with spaces in quotes; names with hyphens complete better with Tab).
 
-**Measured so far (Vivado 2026.2, 50 MHz, all with timing met and loaded on the card; figures are from `builds_measured_v1.json`).** All at level s (multiply, byte loads and stores, misalignment traps) with 16-lane fusion units and 1024 code words unless stated:
+**Measured so far (Vivado 2026.2, 50 MHz, all with timing met and loaded on the card; figures are from `builds_measured_v1.json`).** All at level s (multiply, byte loads and stores, misalignment traps) with 1024 code words and 16-lane fusion units unless stated:
 
 | Build | Blocks x slices | LUTs | Run time |
 |---|---|---|---|
@@ -253,8 +253,9 @@ The Kintex route is no longer only written; it has been used on the real machine
 | hs4s8u16n1i1024 | 4 x 8 | 48,111 | 21 min |
 | hs3s16u16n1i1024 | 3 x 16 | 56,927 | 28 min |
 | hs2s32u16n1i1024 | 2 x 32 | 67,122 | 36 min |
+| hs2s16u32n1i1024 (32-lane units) | 2 x 16 | 39,181 | 15 min |
 | hs8s32u32n1i1024 (32-lane units) | 8 x 32 | 266,375 | 105 min |
 
-**How good the size figure is (stated plainly).** For shapes of 16-lane units the estimate is a straight-line fit through the measured shapes (a constant, a cost per block, a cost per block and slice). Written down before the build, it was within 1.3 % for the last two new shapes (a 2 x 32 and a 3 x 16: predicted 66,279 and 57,457, measured 67,122 and 56,927), and leaving each measured shape out in turn and re-fitting gives an error of at most 2.5 %. That rests on six shapes at one unit width; the 32-lane units had one big build only, so their figure is scaled from it, and the first small 32-lane build (2 x 16) measured 39,181 LUTs against a predicted 43,673, 11.5 % lower: a wider fusion unit costs much less per block than the old model assumed. Until the estimate is refitted with a term for the unit width, treat any 32-lane figure as an upper guess. Every figure the picker prints says which kind it is, and `build collect` always reports what Vivado really produced.
+**How good the size figure is (stated plainly).** The estimate is a straight-line fit through the measured shapes: a constant, a cost per block, a cost per block and slice, and one extra cost per block for each fusion-unit width other than the smallest (the unit width is a separate dimension; a 32-lane unit costs only about 230 to 530 LUTs more per block than a 16-lane one, far less than the old model assumed). Written down before the build, it was within 1.3 % for two new 16-lane shapes (2 x 32 and 3 x 16: predicted 66,279 and 57,457, measured 67,122 and 56,927). The first small 32-lane build (2 x 16) was predicted at 43,673 by the older method and measured 39,181 (11.5 % lower); that miss is what led to the unit-width term. Leaving each measured shape out in turn and re-fitting gives errors of at most 1.7 % for the shapes the fit covers, but the 32-lane term rests on two builds, so the next 32-lane build is the real test. For a shape outside the measured range, or one the fit does not cover, the picker says the error is not known; `build collect` always reports what Vivado really produced.
 
 **What is not wired yet:** the Tang Nano 20K (Gowin open flow: `fpga/build_tang_v2.sh`, run by hand) and Arria 10 (Quartus) have no `pick` / `build`, and the picker does not yet read why a misaligned access trapped (the cause code). The idea of one small readable record per maker's tool is unchanged.

@@ -122,9 +122,9 @@ The Kintex `build` targets Vivado; the same idea applies to the Gowin side (the 
 
 ## 10. Status on 29 Nov 2026 (ledger #1671): stages 1 to 3 done and used on the real card
 
-- Stage 1 (chooser and size logic): `score_pick_v1.py`; since #1665 `score_pick_v2.py` adds a fitted estimate for shapes inside the measured range of one unit width (worst error leaving a shape out: 2.5 % over six 16-lane shapes; the 32-lane units have one measured build, so their figures are scaled and untested).
+- Stage 1 (chooser and size logic): `score_pick_v1.py`; since #1665 `score_pick_v2.py` adds a fitted estimate for shapes inside the measured range of one unit width, and since #1673 `score_pick_v3.py` a unit-width term (worst error leaving a shape out: 1.7 % over the eight shapes it covers; the 32-lane term rests on two builds).
 - Stage 2 (recipe as data): `pick_recipe_v1.json`, checked against the real generator (`make_mb_v17.py`) in a copy, not against a reading of it.
-- Stage 3 (the `build` runner for Vivado): `score_build_v1.py`; in the shell as `pick`, `build`, `build status`, `build collect`, `build label`, `build names` (shell v20). Real runs: hp4s16 reproduced exactly (#1651); new shapes hs4s8, hs2s16, hs2s8, hs2s32, hs3s16 built, loaded and tested on the card, aligned and traps (#1653 to #1668).
+- Stage 3 (the `build` runner for Vivado): `score_build_v1.py`; in the shell as `pick`, `build`, `build status`, `build collect`, `build label`, `build names` (shell v21). Real runs: hp4s16 reproduced exactly (#1651); new shapes hs4s8, hs2s16, hs2s8, hs2s32, hs3s16, hs2s16u32 (the first 32-lane small build) built, loaded and tested on the card, aligned and traps (#1653 to #1672).
 - Added on the way, not in the first scope: the user's own name for a build as a table row beside the file (`score_names_v1.py`, #1659); test batches made from the build, written by `collect` (`score_testgen_v1.py`, #1654, #1662); archive of a rebuilt shape.
-- Still open: the Tang side (section 4), a v5 of the store file so builds without a manifest get the right features, `build tests NAME` for old builds, the trap cause code, a fit for 32-lane units.
+- Still open: the Tang side (section 4), a v5 of the store file so builds without a manifest get the right features, `build tests NAME` for old builds, the trap cause code, a blind test of the 32-lane term (next 32-lane build).
 
