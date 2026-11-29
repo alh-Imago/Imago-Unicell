@@ -463,6 +463,10 @@ check('card scan recognises the Tang adapter and offers its serial device as the
 _tty0 = os.path.join(_tmp, 'ttyUSB0x'); open(_tty0, 'w').close(); os.symlink(_tty0, os.path.join(_ser, 'usb-SIPEED_USB_Debugger_2025030317-if00-port0'))
 sh2, b2_ = fresh(); o = do(sh2, b2_, 'card scan')
 check('with two interfaces only the UART one (-if01) is offered as the port', 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty) in o and 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty0) not in o)
+# a card with no build record says what it has (ledger #1633)
+sh3, b3_ = fresh(); o = do(sh3, b3_, 'register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same'); check('with no build the card is taken to have no byte loads: vbyte is refused', 'byte and halfword loads' in o and 'error' in o)
+o = do(sh3, b3_, 'set narrow-loads on'); o = do(sh3, b3_, 'register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same'); check('set narrow-loads on lets the same program register', 'registered vbyte' in o and 'error' not in o)
+o = do(sh3, b3_, 'set narrow-loads maybe'); check('narrow-loads takes on or off only', 'error' in o)
 _TG.scan, _TG.scan_usb, _TG.find_adapter = _o_scan, _o_usb, _o_find
 for _k in ('SCORE_OPENOCD_CFG', 'SCORE_OPENOCD_TCL', 'SCORE_SHELL_CONFIG'): os.environ.pop(_k, None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)

@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1632, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1633, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -98,3 +98,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - #1628: which Tang port (if00 / if01) is JTAG and which UART; two adapters at once; `card (id)` switching between two real targets.
 - #1630: Tang card answers V (done); run aligned jobs and traps on it; hold violations (44, -0.12 ns) unresolved; a UART host link for Tang targets in the shell; MULU levels and 3 slices on the Tang; code store back into block RAM if a single-port form is found.
 - #1631: try `card add tang tang_nano_20k port=<by-id if01>`, `card`, `trap`, a first batch on the Tang; `load` of a Tang .fs through the shell (catalogue entry).
+- #1633: run batches/tang_s2_test.score on the Tang; build the Tang at MULU 3 (byte stores, misalignment traps) and see if it fits; one unidentified FAILED 1 in a full test_score_shell_v15 run (not reproduced).

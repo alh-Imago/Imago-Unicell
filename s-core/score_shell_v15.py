@@ -64,6 +64,8 @@ SETTINGS = {  # name: (default, help)
     'loader':   (None,   'path of the openFPGALoader program; none = the nix one proven on this card, else the one on PATH'),
     'imem':     (None,   'code words per block of the build (the build store sets it with `use`; none = the planner assumes 128)'),
     'unit-lw':  (None,   'log2 of the lanes of a fusion unit on the loaded build (3 on the 2x8)'),
+    'narrow-loads': (False, 'on: the card has byte and halfword loads (lb lh lbu lhu); for a card with no build record, e.g. the Tang (ledger #1633). `use` / `load` of a build sets it from the build'),
+    'mul-units': (0,     'multiply units per block of the card (0 = none, jobs use the library); for a card with no build record. `use` / `load` sets it from the build'),
     'linkcheck': (True,  'on: before run (and load, card) check the USB adapter and ping the card, and explain link failures in plain words; off: skip the checks'),
     'openocd':  (None,   'path of the openocd program to use (saved for next time); none = your saved path, SCORE_OPENOCD, the nix build proven on this card, then PATH'),
     'port':     ('jtag', 'the link to the card: jtag, or a serial device'),
@@ -471,10 +473,15 @@ class Shell:
         elif k == 'estimate':
             if v not in ('on', 'off'): raise ShellError('estimate: on or off')
             val = (v == 'on')
+        elif k == 'narrow-loads':
+            if v not in ('on', 'off'): raise ShellError('narrow-loads: on or off')
+            val = (v == 'on')
+        elif k == 'mul-units': val = num(v)
         elif k == 'margin': val = float(v)
         elif k == 'profile': val = None if v == 'none' else v
         else: val = v
         self.set[k] = val; self.say('%s %s = %s' % (green('set'), cyan(k), yellow(str(val))))
+        if k in ('narrow-loads', 'mul-units') and not self.build: JX.install(int(self.set['mul-units'] or 0), narrow=bool(self.set['narrow-loads']))      # no build chosen: the card's abilities are what was set
     def do_settings(self, a):
         for k, (d, h) in SETTINGS.items(): self.say('%-9s %-22s %s' % (cyan(k), yellow(str(self.set[k])), dim(h)))
     def scargs(self, tmp, plan):
@@ -749,7 +756,7 @@ class Shell:
             if st in ('dropped', 'missing'): self.say(yellow(msg))
     # -------- several cards on one machine (ledger #1626, PICKER_SCOPE_v1.md section 3b)
     T_KEYS = ('build', 'card_build', 'card_src', 'card_info', '_learned', 'label_written')
-    S_KEYS = ('blocks', 'slices', 'unit-lw', 'imem')
+    S_KEYS = ('blocks', 'slices', 'unit-lw', 'imem', 'narrow-loads', 'mul-units')
     def _cur_target(self): return (self.cfg.get('targets') or {}).get(self.target) if self.target else None
     def prompt_text(self): return 'score[%s]> ' % self.target if self.target else 'score> '
     def _enter_target(self, tid, first=False):
@@ -779,6 +786,7 @@ class Shell:
             if not first: self.set['port'] = 'jtag'
             self.watch = LC.Watch()
         if self.build: JX.install(int(self.build.get('mul_units') or 0), narrow=bool(self.build.get('narrow_loads')))
+        else: JX.install(int(self.set['mul-units'] or 0), narrow=bool(self.set['narrow-loads']))
     def card_scan(self, a):
         everything = a[:1] == ['all']
         if a and not everything: raise ShellError('usage: card scan [all]')

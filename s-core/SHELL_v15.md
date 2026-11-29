@@ -177,6 +177,8 @@ leave (warns once if the jobs are not saved).
 | `loader` | `none` | path of the openFPGALoader program; none = the nix one proven on this card, else the one on PATH |
 | `imem` | `none` | code words per block of the build (the build store sets it with `use`; none = the planner assumes 128) |
 | `unit-lw` | `none` | log2 of the lanes of a fusion unit on the loaded build (3 on the 2x8) |
+| `narrow-loads` | `False` | on: the card has byte and halfword loads (lb lh lbu lhu); for a card with no build record, e.g. the Tang (ledger #1633). `use` / `load` of a build sets it from the build |
+| `mul-units` | `0` | multiply units per block of the card (0 = none, jobs use the library); for a card with no build record. `use` / `load` sets it from the build |
 | `linkcheck` | `True` | on: before run (and load, card) check the USB adapter and ping the card, and explain link failures in plain words; off: skip the checks |
 | `openocd` | `none` | path of the openocd program to use (saved for next time); none = your saved path, SCORE_OPENOCD, the nix build proven on this card, then PATH |
 | `port` | `jtag` | the link to the card: jtag, or a serial device |
