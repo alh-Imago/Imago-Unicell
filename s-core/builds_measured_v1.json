@@ -92,5 +92,14 @@
   "build_minutes": 105,
   "card": "aligned tests all correct (#1616); odd lh, lhu, sh all stop with status 0 n_out 0 at lw 0, lw 5 and on 8 blocks; cause not read; control on hr not run",
   "dsp": 40
+ },
+ "hs4s8u16n1i1024": {
+  "luts": 48111,
+  "registers": 34319,
+  "setup_ns": 4.662,
+  "hold_ns": 0.03,
+  "dsp": 16,
+  "build_minutes": 21,
+  "card": "built by `build` (score_build_v1); not yet loaded on a card"
  }
 }
