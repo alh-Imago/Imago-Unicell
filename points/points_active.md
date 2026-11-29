@@ -345,4 +345,11 @@ Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starti
 *Started:* Alan, 17:25:39, `build 4 8 16 1 1024 5 go`; all nine checks ok (recipe equal to the Makefile; Vivado found after sourcing); pid 24020.
 *Card batches (not run):* `batches/hs4s8_test.score` (aligned work must MATCH at lw 0 and 3 on 1 block and on 4 blocks; lw 1 and 2 on the wider unit last) and `batches/hs4s8_traps.score` (odd-address lh, lhu, sh must trap; the last aligned run must MATCH; run with `continue`). Adapted from hs8_test / hs8_traps; only the command names were checked against the shell, nothing was run.
 
-Next entry: #1653.
+## #1653 (29 Nov 2026) -- hs4s8u16n1i1024 BUILT AND LOADED: THE SIZE PREDICTION WAS 9.2 % TOO HIGH; TIMING GOOD; DSP COUNT CORRECTS AN OBSERVATION OF #1651
+
+*Alan's run (17:25:39 start; at 21 minutes the log was at `write_bitstream`; ended about 22 minutes in).* `build collect`: **LUTs 48,111, registers 34,319, DSP 16, setup +4.662 ns, hold +0.030 ns, failing endpoints 0; SAFE TO LOAD**; the figures were added to Alan's copy of `builds_measured_v1.json` (not yet committed by him; until it is, `pick` in the repo does not know this build). `load hs4s8u16n1i1024` (loaded in this session): timing check passed; **first-read test healthy, the board reports 8 slices per block and 1024 code words, as the build says**; label written (far RAM 0x0100: 4 blocks); `settings now: blocks 4, unit-lw 4, imem 1024`. Nothing has been run on the card yet.
+*The prediction (#1652): 52,528 LUTs; measured 48,111; the estimate was 4,417 LUTs, 9.2 %, too HIGH.* That is the first test of the picker's estimator on a shape it had not been fitted to, and it is outside the 1.1 % of #1642 (which was partly fitted). The error is in the safe direction (it said bigger than the real build). No recalibration was done: with one new point there is not enough to tell whether the fault is in the 8-slice scaling, the level-5 term at a small size, or the wider unit; `pick` will use this build as a reference once its record is in the repo.
+*Correction of #1651.* #1651 said the DSP count was the manifest figure plus one per block (hp4s16: 20 against 16; hr and hs 8 x 32: 40 against 32). This build has DSP 16 against a manifest 16: **no extra.** So that pattern is not general. What the three shapes show: extra DSPs appear at 16 and 32 slices per block (+4 at 4 blocks, +8 at 8 blocks) and not at 8 slices. The cause is not known and is not claimed.
+*Card batches* hs4s8_test and hs4s8_traps (#1652) are next; not run.
+
+Next entry: #1654.
