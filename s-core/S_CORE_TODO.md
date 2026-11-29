@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1626, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1627, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -95,3 +95,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - Several cards on one machine (#1625): target registry, `card` list, `card ID`; stage 0 of the picker scope.
 - Several cards (#1626): v15 written; to check on Alan's machine: `card scan` with the real cable, OpenOCD `adapter serial`, openFPGALoader `--ftdi-serial`, two adapters at once; the Tang adapter's USB id (`card scan all`).
 - Separate project, not started (Alan, #1626): the MAN FILE DATABASE, all card specs in one file for S-Core, UniCell, Hex-N and later projects (Arria 10 cards owned, no PC yet).
+- #1627: control for the 'wrong marker 0x4' read through target k7: `card remove k7`, plain `card`; which Tang port (if00 / if01) is JTAG and which UART.

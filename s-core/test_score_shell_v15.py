@@ -449,6 +449,11 @@ check('load on a target with a serial number adds the adapter choice to the load
 _ST2.get_build, _ST2.load_bitstream, _ST2.find_loader = _og, _ol, _of
 o = do(sh0, b0_, 'card remove k7a'); check('removing the current target makes another one current', 'removed target k7a' in o and sh0.target in ('k7b', 'tang1') and sh0.prompt_text() != 'score[k7a]> ')
 sh1, b1_ = fresh(); check('a new shell comes back with the registry and the current target from the config file', sh1.target == _js.load(open(_cfgfile))['current_target'] and sh1.target is not None)
+# the Tang's debugger (ledger #1627): recognised by its product text, and its serial devices are offered as the port
+_dev('1-6', '0403', '6010', '2025030317'); open(os.path.join(_sysfs, '1-6', 'product'), 'w').write('SIPEED USB Debugger\n')
+_tty = os.path.join(_tmp, 'ttyUSB1'); open(_tty, 'w').close(); os.symlink(_tty, os.path.join(_ser, 'usb-SIPEED_USB_Debugger_2025030317-if00-port0'))
+sh2, b2_ = fresh(); o = do(sh2, b2_, 'card scan')
+check('card scan recognises the Tang adapter and offers its serial device as the port to register', 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty) in o)
 _TG.scan, _TG.scan_usb, _TG.find_adapter = _o_scan, _o_usb, _o_find
 for _k in ('SCORE_OPENOCD_CFG', 'SCORE_OPENOCD_TCL', 'SCORE_SHELL_CONFIG'): os.environ.pop(_k, None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)

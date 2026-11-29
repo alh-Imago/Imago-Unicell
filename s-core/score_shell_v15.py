@@ -784,6 +784,10 @@ class Shell:
             ty = u['known'].get('card_type') or '(card type)'
             who = ('serial=' + u['serial']) if u['serial'] else ('usb=' + u['path'])
             same = sum(1 for x in sc['usb'] if x['serial'] and x['serial'] == u['serial'])
+            ports = [s for s in sc['serial'] if u['serial'] and u['serial'] in s['name']] if ty != 'kintex_xc7k480t' else []
+            if ports:                                                          # a card with a serial link (the Tang): the adapter's serial devices are its ports
+                for s in ports: self.say(green('new: card add NAME %s port=%s' % (ty, s['device'])) + dim('   (%s)' % s['name']))
+                continue
             self.say(green('new: card add %s %s %s' % ('NAME', ty, who)) + (yellow('   (another device has the same serial number: use usb=%s instead)' % u['path']) if same > 1 and u['serial'] else ''))
         if not tg and sc['usb']: self.say(dim('no targets are registered: the shell uses the one adapter it finds, as before. `card add` registers them by name.'))
     def card_add(self, a):

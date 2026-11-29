@@ -29,6 +29,10 @@ check('a missing /sys or /dev/serial gives an empty scan, not an error', T.scan(
 cfg = {'usb_ids': {'350B:1301': {'kind': 'tang', 'card_type': 'tang_nano_20k', 'what': 'Tang adapter'}}}
 dev(sysfs, '1-5', '350b', '1301', serial='TANG1', product='Debugger')
 check('a usb id added in the config is recognised (case does not matter)', [u['known']['kind'] for u in T.scan(sysfs, sd, cfg)['usb'] if u['path'] == '1-5'] == ['tang'])
+# the generic FTDI id is the Tang only when the product text says Sipeed (ledger #1627)
+dev(sysfs, '1-6', '0403', '6010', serial='2025030317', product='SIPEED USB Debugger', manu='SIPEED'); dev(sysfs, '1-7', '0403', '6010', serial='OTHER', product='Dual RS232-HS', manu='FTDI')
+s6 = T.scan(sysfs, sd); check('0403:6010 with product Sipeed is recognised as the Tang Nano 20K', any(u['path'] == '1-6' and u['known'] and u['known']['card_type'] == 'tang_nano_20k' for u in s6['usb']))
+check('0403:6010 of another product is NOT taken for a Tang', not any(u['path'] == '1-7' for u in s6['usb']))
 # registry
 cfg = {}
 a = T.add(cfg, 'k7a', 'kintex_xc7k480t', T.link_from_usb(sc['usb'][0]))

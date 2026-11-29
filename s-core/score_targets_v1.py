@@ -17,7 +17,8 @@ SERIAL_DIR = '/dev/serial/by-id'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ID_RE = re.compile(r'^[a-z][a-z0-9_-]{0,15}$')
 # (vendor, product) -> what this project knows about it.  Extend it from the config key "usb_ids" (see known_ids).
-KNOWN = {('0403', '6014'): dict(kind='ft232h', card_type='kintex_xc7k480t', what='FT232H JTAG adapter (the Kintex card cable)')}
+KNOWN = {('0403', '6014'): dict(kind='ft232h', card_type='kintex_xc7k480t', what='FT232H JTAG adapter (the Kintex card cable)'),
+         ('0403', '6010'): dict(kind='ft2232h', card_type='tang_nano_20k', product_contains='sipeed', what='Sipeed USB Debugger (the Tang Nano 20K: two serial ports, which one is JTAG and which the UART is not checked)')}      # read off Alan's machine by `card scan all` (ledger #1627); 0403:6010 is a generic FTDI id, so the product text must say Sipeed
 
 RESERVED = ('scan', 'add', 'remove', 'stamp', 'all', 'list')       # `card WORD` is a command, so these cannot be target ids
 class TargetError(Exception): pass
@@ -41,7 +42,8 @@ def scan_usb(sysfs=SYSFS, known=None, all_devices=False):
     for n in names:
         p = os.path.join(sysfs, n); vid, pid = _read(p + '/idVendor').lower(), _read(p + '/idProduct').lower()
         if not vid or not pid or ':' in n: continue                    # entries like 1-2:1.0 are interfaces, not devices
-        k = known.get((vid, pid))
+        k = known.get((vid, pid)); prod = _read(p + '/product')
+        if k and k.get('product_contains') and k['product_contains'].lower() not in prod.lower(): k = None       # a generic id: only when the product text matches
         if not k and not all_devices: continue                          # by default only devices this project knows; `all` shows everything (to read off an unknown id)
         try: bus, dev = int(_read(p + '/busnum') or 0), int(_read(p + '/devnum') or 0)
         except ValueError: bus = dev = 0
