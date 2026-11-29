@@ -724,6 +724,10 @@ class Shell:
     def link_preflight(self, ping=False):
         """ledger #1564: before sending to the card, check the USB adapter (and with ping=True the card's answer).  Stops with a plain sentence when the link is not sound."""
         if not self.set.get('linkcheck'): return
+        tt = self._cur_target()
+        if tt and (tt.get('link') or {}).get('port'):                      # a card on a serial port (the Tang): the check is that the device is there; there is no USB-adapter watch or JTAG ping for it
+            if not os.path.exists(tt['link']['port']): raise ShellError('the serial device %s of this target is not there: plug the card in, and check `card scan` for the device names (they change between boots; the /dev/serial/by-id names do not)' % tt['link']['port'])
+            return
         st, msg = self.watch.check()
         if st == 'missing': raise ShellError(msg)
         if st == 'dropped': self.say(yellow(msg))
@@ -766,9 +770,12 @@ class Shell:
             os.environ['SCORE_OPENOCD_CFG'] = TG.write_openocd_cfg(tid, t, os.path.join(HERE, 'k7', 'openocd_ft232h.cfg'), folder)
             os.environ['SCORE_OPENOCD_TCL'] = str(t['tcl_port'])
             self.set['port'] = link['port'] if link.get('port') else 'jtag'
+            if link.get('port'): os.environ['SCORE_LINK_PORT'] = link['port']        # the card tools (card_label_v1, card_trap_v1) read this: a serial device instead of the JTAG link
+            else: os.environ.pop('SCORE_LINK_PORT', None)
             self.watch = TG.Watch(t)
         else:
             os.environ.pop('SCORE_OPENOCD_CFG', None); os.environ.pop('SCORE_OPENOCD_TCL', None)
+            os.environ.pop('SCORE_LINK_PORT', None)
             if not first: self.set['port'] = 'jtag'
             self.watch = LC.Watch()
         if self.build: JX.install(int(self.build.get('mul_units') or 0), narrow=bool(self.build.get('narrow_loads')))
@@ -785,6 +792,7 @@ class Shell:
             who = ('serial=' + u['serial']) if u['serial'] else ('usb=' + u['path'])
             same = sum(1 for x in sc['usb'] if x['serial'] and x['serial'] == u['serial'])
             ports = [s for s in sc['serial'] if u['serial'] and u['serial'] in s['name']] if ty != 'kintex_xc7k480t' else []
+            if any('-if01' in s['name'] for s in ports): ports = [s for s in ports if '-if01' in s['name']]     # two-interface adapter (the Tang's): interface 1 is the UART, interface 0 its JTAG side (ledger #1630)
             if ports:                                                          # a card with a serial link (the Tang): the adapter's serial devices are its ports
                 for s in ports: self.say(green('new: card add NAME %s port=%s' % (ty, s['device'])) + dim('   (%s)' % s['name']))
                 continue

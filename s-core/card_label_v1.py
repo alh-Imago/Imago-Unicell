@@ -19,7 +19,7 @@ Usage (card loaded, openOCD on the path), from s-core:
   nix shell nixpkgs#openocd --command python3 card_label_v1.py test              step 1 of the reload test: far RAM words 0x0000 to 0x01FF store and return two patterns, then
                                                                                  a label named TEST is written; step 2 is yours: load a build by hand, then run `read`: expect LABEL none (empty)
 Output lines (the shell reads these):  BOARD version=12 S=32 imem=1024 shared=256 | PROBE blocks=8 | LABEL ok name=... blocks=... | LABEL none: reason"""
-import sys, time, struct
+import sys, time, os, struct
 
 MAGIC = 0x53434C42            # 'SCLB'
 FORMAT = 1
@@ -122,7 +122,7 @@ def parse_report(text):
 def main(argv=None, link=None):
     a = list(sys.argv[1:] if argv is None else argv)
     if not a or a[0] not in ('read', 'write', 'probe', 'test'): print(__doc__); return 2
-    link = link or CardLink('jtag')
+    link = link or CardLink(os.environ.get('SCORE_LINK_PORT') or 'jtag')      # ledger #1631: the shell sets SCORE_LINK_PORT for a card on a serial port (the Tang)
     if a[0] == 'read':
         for ln in report(link): print(ln)
     elif a[0] == 'probe': print('PROBE blocks=%d' % probe_blocks(link))

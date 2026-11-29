@@ -10,7 +10,7 @@ Usage (card loaded, openOCD on the path), from s-core:
   nix shell nixpkgs#openocd --command python3 card_trap_v1.py [BLOCKS [TIDS]]        defaults 1 and 16
 Output lines (the shell reads these):  TRAP block=K tid=T cause=C why=... addr=0x....   then   TRAPS found=N scanned=B x T
 Causes 1 to 5 are from host_bridge_v13.v; 6 and 7 are the misalignment traps of sc_sys_v29 (ledger #1608), read from RTL, NOT yet seen on a card."""
-import sys, time
+import sys, time, os
 
 CAUSES = {0: 'none', 1: 'code region (fetch outside the class code window)', 2: 'private data limit or bad device access', 3: 'shared window (access past its end)',
           4: 'shared access with no window', 5: 'other core trap', 6: 'misaligned halfword load or store (sc_sys_v29)', 7: 'byte or halfword load of the device window (sc_sys_v28 and later)'}
@@ -43,7 +43,7 @@ def main(argv=None, link=None):
     if a and a[0] in ('-h', '--help'): print(__doc__); return 2
     try: blocks = int(a[0], 0) if a else 1; tids = int(a[1], 0) if len(a) > 1 else 16
     except ValueError: print(__doc__); return 2
-    link = link or CardLink('jtag')
+    link = link or CardLink(os.environ.get('SCORE_LINK_PORT') or 'jtag')      # ledger #1631: the shell sets SCORE_LINK_PORT for a card on a serial port (the Tang)
     for ln in lines(scan(link, blocks, tids), blocks, tids): print(ln)
     return 0
 

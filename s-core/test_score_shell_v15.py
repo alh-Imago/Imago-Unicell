@@ -438,6 +438,12 @@ o = do(sh0, b0_, 'card nope'); check('card with an unknown id is an error', 'err
 o = do(sh0, b0_, 'card add scan kintex_xc7k480t serial=X'); check('a command word cannot be a target id', 'error' in o and 'card command' in o)
 o = do(sh0, b0_, 'card add tang1 tang_nano_20k port=/dev/ttyUSB1'); check('a serial-port target is accepted', 'tang1' in o and 'error' not in o)
 do(sh0, b0_, 'card tang1'); check('its link is the serial device, not jtag', sh0.set['port'] == '/dev/ttyUSB1')
+check('the card tools are told the serial device (SCORE_LINK_PORT)', os.environ.get('SCORE_LINK_PORT') == '/dev/ttyUSB1')
+sh0.set['linkcheck'] = True
+try: sh0.link_preflight(); _pf = 'no error'
+except S.ShellError as e: _pf = str(e)
+check('a serial target whose device is missing says so plainly (not a USB-adapter message)', 'serial device /dev/ttyUSB1' in _pf and 'not there' in _pf)
+os.environ.pop('SCORE_LINK_PORT', None); sh0.set['linkcheck'] = False
 o = do(sh0, b0_, 'load hs8s32u32n1i1024'); check('load on a Tang target is refused with a plain sentence (no Tang builds are known yet)', 'tang_nano_20k' in o and 'no bitstream builds are known' in o)
 do(sh0, b0_, 'card k7a'); _got = []
 _og = _ST2.get_build; _ol = _ST2.load_bitstream; _of = _ST2.find_loader
@@ -451,9 +457,12 @@ o = do(sh0, b0_, 'card remove k7a'); check('removing the current target makes an
 sh1, b1_ = fresh(); check('a new shell comes back with the registry and the current target from the config file', sh1.target == _js.load(open(_cfgfile))['current_target'] and sh1.target is not None)
 # the Tang's debugger (ledger #1627): recognised by its product text, and its serial devices are offered as the port
 _dev('1-6', '0403', '6010', '2025030317'); open(os.path.join(_sysfs, '1-6', 'product'), 'w').write('SIPEED USB Debugger\n')
-_tty = os.path.join(_tmp, 'ttyUSB1'); open(_tty, 'w').close(); os.symlink(_tty, os.path.join(_ser, 'usb-SIPEED_USB_Debugger_2025030317-if00-port0'))
+_tty = os.path.join(_tmp, 'ttyUSB1'); open(_tty, 'w').close(); os.symlink(_tty, os.path.join(_ser, 'usb-SIPEED_USB_Debugger_2025030317-if01-port0'))
 sh2, b2_ = fresh(); o = do(sh2, b2_, 'card scan')
 check('card scan recognises the Tang adapter and offers its serial device as the port to register', 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty) in o)
+_tty0 = os.path.join(_tmp, 'ttyUSB0x'); open(_tty0, 'w').close(); os.symlink(_tty0, os.path.join(_ser, 'usb-SIPEED_USB_Debugger_2025030317-if00-port0'))
+sh2, b2_ = fresh(); o = do(sh2, b2_, 'card scan')
+check('with two interfaces only the UART one (-if01) is offered as the port', 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty) in o and 'card add NAME tang_nano_20k port=' + os.path.realpath(_tty0) not in o)
 _TG.scan, _TG.scan_usb, _TG.find_adapter = _o_scan, _o_usb, _o_find
 for _k in ('SCORE_OPENOCD_CFG', 'SCORE_OPENOCD_TCL', 'SCORE_SHELL_CONFIG'): os.environ.pop(_k, None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)
