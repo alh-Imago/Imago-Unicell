@@ -1,0 +1,63 @@
+"""test_score_build_v1.py (ledger #1645): the Kintex `build` module with a FAKE vivado (a shell script that writes the files a real run leaves, in the layout parse_timing and run_builds_v1.sh already read).  It tests the plumbing: files made in the work folder, nothing in the repo, detached launch, status, collect, the safe-to-load verdict.  It does NOT test Vivado or its real output."""
+import os, sys, json, time, shutil, tempfile, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import score_build_v1 as B
+bad = 0
+def check(name, cond):
+    global bad
+    print('%-112s %s' % (name, 'ok' if cond else 'FAIL')); bad += (not cond)
+HDR = '    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints\n    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------\n'
+repo_before = subprocess.run(['git', '-C', HERE, 'status', '--porcelain'], capture_output=True, text=True).stdout
+store = tempfile.mkdtemp(); fb = tempfile.mkdtemp()
+# ---- prepare
+info = B.prepare(3, 4, 16, 16, 1, 1024, store=store)
+check('prepare: every step ok (copy, generator, stage, Makefile found by the Vivado script, sources staged, recipe equal, top written)', info['ok'] and len(info['steps']) == 7)
+check('prepare works in <store>/_work_<name>, not in the repo', info['work'] == os.path.join(store, '_work_hp4s16u16n1i1024') and os.path.isfile(os.path.join(info['k7'], 'Makefile.hp4_s16_u16_n1_i1024')))
+check('prepare leaves the repo unchanged (git status the same as before)', subprocess.run(['git', '-C', HERE, 'status', '--porcelain'], capture_output=True, text=True).stdout == repo_before)
+try: B.prepare(3, 4, 16, 2, 1, 1024, store=store); r = 'no error'
+except ValueError as e: r = str(e)
+check('prepare refuses 2 lanes (no unit files in the repo)', 'lanes 2' in r)
+try: B.prepare(3, 4, 16, 16, 1, 1000, store=store); r = 'no error'
+except ValueError as e: r = str(e)
+check('prepare refuses a code store that is not a power of two', 'power of two' in r)
+# ---- launch with a fake vivado
+def mk(d, wns, whs, fail, nine):
+    lines = "printf '%s\\n' 'Starting synth_design' 'Starting Placer' 'Starting Routing' > vivado_$N" + "_v5.log\n"
+    for _ in range(nine): lines += "echo 'Synth 8-9873 something' >> vivado_${N}_v5.log\n"
+    p = os.path.join(d, 'vivado')
+    open(p, 'w').write('#!/bin/sh\nN=$6\nsleep ${FAKE_SLEEP:-0}\nmkdir -p vivado_out_$N\n' + lines +
+        "printf '%s\\n' '" + HDR.split('\n')[0] + "' '" + HDR.split('\n')[1] + "' '      %s        0.000                      %d               95811        %s        0.000                      0               95811' > vivado_out_$N/timing_summary.txt\n" % (wns, fail, whs) +
+        "printf '| Slice LUTs*             |  75307 |     0 |    298600 | 25.22 |\\n| Slice Registers         |  54038 |     0 |    597200 |  9.05 |\\n| DSPs                    |     12 |     0 |      1920 |  0.63 |\\n' > vivado_out_$N/utilization_routed.txt\necho bits > vivado_out_$N/$N.bit\n")
+    os.chmod(p, 0o755)
+mk(fb, '1.250', '0.061', 0, 0)
+os.environ['PATH'] = fb + os.pathsep + os.environ['PATH']; os.environ['FAKE_SLEEP'] = '3'
+ok, how = B.vivado_found(); check('vivado_found sees the fake on the path', ok and 'path' in how)
+job = B.launch(info)
+st = B.status(info['name'], store=store); check('right after launch the build is running (detached, pid recorded)', st['state'] == 'running' and str(job['pid']) in st['text'])
+check('status of a name never started says so', B.status('hp9s9u9n9i9', store=store)['state'] == 'none')
+for _ in range(40):
+    time.sleep(0.5)
+    if B.status(info['name'], store=store)['state'] == 'finished': break
+st = B.status(info['name'], store=store); check('after the fake run ends the state is finished and the bitstream is present', st['state'] == 'finished' and 'present' in st['text'])
+r = B.parse_results(info['name'], info['k7'])
+check('parse_results: LUTs 75307, registers 54038, DSP 12, setup 1.25, hold 0.061, 0 failing, 0 Synth 8-9873', (r['luts'], r['registers'], r['dsp'], r['setup_ns'], r['hold_ns'], r['fail_endpoints'], r['synth_8_9873']) == (75307, 54038, 12, 1.25, 0.061, 0, 0))
+check('a clean result is safe to load', r['safe_to_load'] and not r['why_not'])
+# ---- collect: copies into the store, adds a NEW record only (work on a copy of the repo json)
+repo2 = tempfile.mkdtemp(); shutil.copy(os.path.join(HERE, 'builds_measured_v1.json'), repo2)
+r, txt = B.collect(info['name'], store=store, repo=repo2)
+d = json.load(open(os.path.join(repo2, 'builds_measured_v1.json')))
+check('collect copies bit and reports to <store>/vivado_out_<name>/ (where `builds` looks)', os.path.isfile(os.path.join(store, 'vivado_out_' + info['name'], info['name'] + '.bit')) and os.path.isfile(os.path.join(store, 'vivado_out_' + info['name'], 'timing_summary.txt')))
+check('collect adds the measured figures as a new record in builds_measured_v1.json', d.get('hp4s16u16n1i1024', {}).get('luts') == 75307 and 'SAFE TO LOAD' in txt)
+r, txt = B.collect(info['name'], store=store, repo=repo2)
+check('collect again does not overwrite the record', 'already has a record' in txt)
+# ---- unsafe results are called unsafe
+for label, args, expect in (('negative setup slack', ('-0.300', '0.061', 0, 0), 'setup slack'), ('failing endpoints', ('0.5', '0.061', 7, 0), 'failing endpoints'), ('Synth 8-9873 lines', ('0.5', '0.061', 0, 2), '8-9873'), ('hold slack of zero', ('0.5', '0.000', 0, 0), 'hold slack')):
+    mk(fb, *args); k = tempfile.mkdtemp(); sub = os.path.join(k, 'k7'); os.makedirs(sub)
+    subprocess.run(['sh', '-c', 'cd %s && FAKE_SLEEP=0 vivado -mode batch -source x -tclargs hp4s16u16n1i1024' % sub], check=True)
+    r = B.parse_results('hp4s16u16n1i1024', sub); check('%s: not safe to load, and the reason says so' % label, not r['safe_to_load'] and any(expect in w for w in r['why_not']))
+r = B.parse_results('hp4s16u16n1i1024', tempfile.mkdtemp()); check('no files at all: not safe, no figures, no crash', not r['safe_to_load'] and r['luts'] is None)
+os.environ['PATH'] = os.pathsep.join(p for p in os.environ['PATH'].split(os.pathsep) if p != fb); os.environ['VIVADO_SETTINGS'] = '/nonexistent/settings64.sh'
+try: B.launch(info); r = 'launched'
+except RuntimeError as e: r = str(e)
+check('with no Vivado, launch refuses and says what to set', 'Vivado not found' in r and 'VIVADO_SETTINGS' in r)
+print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)

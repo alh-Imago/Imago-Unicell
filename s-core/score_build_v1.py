@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""score_build_v1.py - the Kintex `build` of the picker (ledger #1645; PICKER_SCOPE_v1.md stage 3).  It makes the build files in a WORK FOLDER (never in the repo's k7/), stages the RTL, checks the Vivado script will find them,
+and only on `go` starts k7/run_builds_v1.sh (Vivado in the background, detached: it keeps running if the shell is closed).  Afterwards `status` says how far it is and `collect` reads the results back into the store.
+It does not load anything onto a card.  The recipe is the real generator (k7/make_mb_v17.py) and the stage script (k7/stage_mb_v16.sh): this module only calls them.
+The results parser is written from the layout run_builds_v1.sh already greps (Vivado 2026.2 `Slice LUTs`, the `WNS(ns)` table); no real Vivado output file was available when it was written, so the first real build is what proves it."""
+import os, re, sys, json, time, shutil, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import score_pick_v1 as PK, score_store_v4 as ST
+
+COPY_FILES = ['k7/make_mb_v17.py', 'k7/Makefile.v2', 'k7/stage.sh', 'k7/run_builds_v1.sh', 'k7/sc_k7_v1.xdc', 'make_manifest_v6.py', 'targets_v1.json', 'builds_measured_v1.json']
+DEFAULT_BASE = os.path.expanduser('~/score_builds')
+DEFAULT_SETTINGS = '/media/alan/InternalHDD/Xilinx/2026.2/Vivado/settings64.sh'
+
+def base_dir(store=None): return os.path.abspath(os.path.expanduser(store)) if store else DEFAULT_BASE
+
+def work_dir(name, store=None): return os.path.join(base_dir(store), '_work_' + name)
+
+def vivado_found():
+    """-> (ok, how): vivado on the path, or the settings file named by VIVADO_SETTINGS (or the default path) exists"""
+    if shutil.which('vivado'): return True, 'vivado is on the path'
+    s = os.environ.get('VIVADO_SETTINGS', DEFAULT_SETTINGS)
+    if os.path.isfile(s): return True, 'Vivado settings file %s' % s
+    return False, 'Vivado not found: it is not on the path and %s does not exist (set VIVADO_SETTINGS to your settings64.sh)' % s
+
+def prepare(level, nb, s, w, nu, imem, store=None, repo=HERE):
+    """make the build files and stage the RTL in the work folder; check what the Vivado script will look for.  -> dict(name, work, k7, steps[list of (text, ok)], ok)"""
+    why = PK.legal(nb, s, w, nu, imem, level)
+    if why: raise ValueError('cannot be built: ' + '; '.join(why))
+    name = PK.short_name(level, nb, s, w, nu, imem); work = work_dir(name, store); k7 = os.path.join(work, 'k7')
+    steps = []
+    def step(text, ok): steps.append((text, bool(ok))); return ok
+    os.makedirs(os.path.join(k7, 'vivado'), exist_ok=True)
+    for f in COPY_FILES: shutil.copy(os.path.join(repo, f), os.path.join(work, f.replace('k7/', 'k7/') if f.startswith('k7/') else f))
+    for f in ('k7/stage_mb_v%d.sh' % n for n in (2, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16)): shutil.copy(os.path.join(repo, f), os.path.join(work, f))
+    shutil.copy(os.path.join(repo, 'k7/vivado/run_vivado_v5.tcl'), os.path.join(k7, 'vivado')); shutil.copy(os.path.join(repo, 'k7/vivado/clock50_v1.xdc'), os.path.join(k7, 'vivado'))
+    step('copied the build chain into %s' % k7, True)
+    ulw = PK._ulw(w)
+    r = subprocess.run([sys.executable, 'make_mb_v17.py', str(nb), str(s), str(ulw), str(nu), str(imem), str(level)], cwd=k7, capture_output=True, text=True)
+    if not step('make_mb_v17.py %d %d %d %d %d %d' % (nb, s, ulw, nu, imem, level), r.returncode == 0): steps.append((r.stderr[-300:], False)); return dict(name=name, work=work, k7=k7, steps=steps, ok=False)
+    r = subprocess.run(['sh', 'stage_mb_v16.sh'], cwd=k7, capture_output=True, text=True, env=dict(os.environ, S_CORE=repo))
+    if not step('stage_mb_v16.sh (RTL copied into rtl/)', r.returncode == 0): steps.append((r.stderr[-300:], False)); return dict(name=name, work=work, k7=k7, steps=steps, ok=False)
+    # what run_vivado_v5.tcl does: find the Makefile whose PROJECT is sc_k7_<name>, take its source list, read each file, read sc_k7_<name>.v
+    found = None
+    for f in sorted(os.listdir(k7)):
+        if f.startswith('Makefile.'):
+            txt = open(os.path.join(k7, f)).read()
+            if re.search(r'PROJECT\s*=\s*sc_k7_%s\s' % re.escape(name), txt):
+                m = re.search(r'ADDITIONAL_SOURCES\s*=\s*([^\n]*)', txt)
+                if m: found = (f, m.group(1).split()); break
+    step('the Vivado script will find a Makefile with PROJECT = sc_k7_%s' % name, found)
+    if found:
+        miss = [x for x in found[1] if not os.path.isfile(os.path.join(k7, x))]
+        step('all %d source files of that Makefile are staged%s' % (len(found[1]), (' (missing: %s)' % ', '.join(miss)) if miss else ''), not miss)
+        step('the recipe list equals the Makefile list', [x[4:-3] for x in found[1]] == PK.recipe_sources(level, w))
+    step('sc_k7_%s.v (the top) was written' % name, os.path.isfile(os.path.join(k7, 'sc_k7_%s.v' % name)))
+    return dict(name=name, work=work, k7=k7, steps=steps, ok=all(ok for _, ok in steps))
+
+def job_path(work): return os.path.join(work, 'build_job.json')
+
+def launch(info):
+    """start run_builds_v1.sh detached; -> the job record"""
+    ok, how = vivado_found()
+    if not ok: raise RuntimeError(how)
+    name = info['name']; k7 = info['k7']
+    out = open(os.path.join(k7, 'build_%s.out' % name), 'w')
+    p = subprocess.Popen(['sh', 'run_builds_v1.sh', name], cwd=k7, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+    job = dict(name=name, pid=p.pid, started=time.time(), started_text=time.strftime('%Y-%m-%d %H:%M:%S'), k7=k7, vivado=how)
+    json.dump(job, open(job_path(info['work']), 'w'), indent=1); return job
+
+def _alive(pid):
+    try: os.kill(pid, 0)
+    except ProcessLookupError: return False
+    except PermissionError: return True
+    try:
+        st = open('/proc/%d/stat' % pid).read().split(')')[-1].split()[0]
+        return st != 'Z'
+    except OSError: return True
+
+def status(name, store=None):
+    """-> dict(state, text): 'none' (no job here), 'running', 'finished' (the process ended)"""
+    work = work_dir(name, store)
+    try: job = json.load(open(job_path(work)))
+    except (OSError, ValueError): return dict(state='none', text='no build of %s has been started from this store folder (%s)' % (name, work))
+    k7 = job['k7']; alive = _alive(job['pid']); mins = (time.time() - job['started']) / 60.0
+    log = os.path.join(k7, 'vivado_%s_v5.log' % name); phase = ''
+    try:
+        for line in open(log, errors='replace'):
+            m = re.match(r'^(Starting|Phase|Command:|\d+\))\s*(.*)', line.strip())
+            if m and ('Starting' in line or 'Command:' in line): phase = line.strip()[:90]
+    except OSError: pass
+    bit = os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)
+    if alive: return dict(state='running', text='%s is running (started %s, %.0f minutes ago, pid %d); last stage in the log: %s' % (name, job['started_text'], mins, job['pid'], phase or 'none yet'), job=job)
+    return dict(state='finished', text='%s: the Vivado run has ended (started %s); bitstream %s; `build collect %s` reads the results' % (name, job['started_text'], 'present' if os.path.isfile(bit) else 'MISSING', name), job=job)
+
+def parse_utilization(path):
+    """Vivado utilization_routed.txt -> dict(luts, registers, dsp) (None where a line is missing)"""
+    out = dict(luts=None, registers=None, dsp=None)
+    try: txt = open(path, errors='replace').read()
+    except OSError: return out
+    for key, pats in (('luts', (r'\|\s*Slice LUTs\*?\s*\|\s*(\d+)', r'\|\s*CLB LUTs\*?\s*\|\s*(\d+)')), ('registers', (r'\|\s*Slice Registers\s*\|\s*(\d+)', r'\|\s*CLB Registers\s*\|\s*(\d+)')), ('dsp', (r'\|\s*DSPs\s*\|\s*(\d+)',))):
+        for p in pats:
+            m = re.search(p, txt)
+            if m: out[key] = int(m.group(1)); break
+    return out
+
+def parse_results(name, k7):
+    """read what a finished build left; -> dict (None where unknown) with the verdict of K7_BUILDS_AND_LOADING_v1.md section 2"""
+    od = os.path.join(k7, 'vivado_out_%s' % name); t = ST.parse_timing(os.path.join(od, 'timing_summary.txt')) or {}
+    u = parse_utilization(os.path.join(od, 'utilization_routed.txt')); log = os.path.join(k7, 'vivado_%s_v5.log' % name)
+    try: ltxt = open(log, errors='replace').read()
+    except OSError: ltxt = ''
+    bit = os.path.join(od, '%s.bit' % name)
+    r = dict(luts=u['luts'], registers=u['registers'], dsp=u['dsp'], setup_ns=t.get('setup'), hold_ns=t.get('hold'), fail_endpoints=t.get('fail'),
+             synth_8_9873=ltxt.count('Synth 8-9873'), error_lines=len([l for l in ltxt.split('\n') if l.startswith('ERROR')]), bit=os.path.isfile(bit), log_found=bool(ltxt))
+    why = []
+    if not r['bit']: why.append('no bitstream')
+    if r['setup_ns'] is None or r['hold_ns'] is None: why.append('timing figures not found')
+    else:
+        if r['setup_ns'] <= 0: why.append('setup slack %.3f is not positive' % r['setup_ns'])
+        if r['hold_ns'] <= 0: why.append('hold slack %.3f is not positive' % r['hold_ns'])
+    if r['fail_endpoints']: why.append('%s failing endpoints' % r['fail_endpoints'])
+    if r['synth_8_9873']: why.append('%d lines of Synth 8-9873 (expect 0)' % r['synth_8_9873'])
+    if r['error_lines']: why.append('%d ERROR lines in the log' % r['error_lines'])
+    r['safe_to_load'] = not why; r['why_not'] = why; return r
+
+def collect(name, store=None, repo=HERE):
+    """copy bit + reports into <store>/vivado_out_<name>/ (where `builds` looks) and add the measured figures to builds_measured_v1.json (a NEW key only: an existing record is never overwritten).  -> (result dict, text)"""
+    work = work_dir(name, store); job = json.load(open(job_path(work))); k7 = job['k7']; r = parse_results(name, k7)
+    if not r['log_found'] and not r['bit']: return r, 'nothing to collect: no log and no bitstream in %s' % k7
+    dst = os.path.join(base_dir(store), 'vivado_out_%s' % name); os.makedirs(dst, exist_ok=True)
+    for f in ('%s.bit' % name, 'timing_summary.txt', 'utilization_routed.txt', 'utilization_synth.txt', 'route_status.txt'):
+        p = os.path.join(k7, 'vivado_out_%s' % name, f)
+        if os.path.isfile(p): shutil.copy(p, dst)
+    shutil.copy(os.path.join(k7, 'vivado_%s_v5.log' % name), dst) if r['log_found'] else None
+    mp = os.path.join(repo, 'builds_measured_v1.json'); d = json.load(open(mp)); added = False
+    if name not in d and r['luts'] and r['setup_ns'] is not None:
+        d[name] = dict(luts=r['luts'], registers=r['registers'], setup_ns=r['setup_ns'], hold_ns=r['hold_ns'], dsp=r['dsp'], build_minutes=int(round(((os.path.getmtime(os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)) if r['bit'] else time.time()) - job['started']) / 60.0)), card='built by `build` (score_build_v1); not yet loaded on a card')
+        json.dump(d, open(mp, 'w'), indent=1); added = True
+    txt = '%s: LUTs %s, registers %s, DSP %s, setup %s ns, hold %s ns, failing endpoints %s; %s' % (name, r['luts'], r['registers'], r['dsp'], r['setup_ns'], r['hold_ns'], r['fail_endpoints'], 'SAFE TO LOAD' if r['safe_to_load'] else 'NOT SAFE TO LOAD: ' + '; '.join(r['why_not']))
+    txt += '\nfiles copied to %s%s' % (dst, ('; the measured figures were added to builds_measured_v1.json (commit it)' if added else '; builds_measured_v1.json not changed (%s)' % ('this build already has a record' if name in d else 'no figures yet')))
+    return r, txt
