@@ -441,4 +441,8 @@ Alan runs: `build 2 8 16 1 1024 5 name=... go`, then `build collect hs2s8u16n1i1
 *Card test (Alan):* load healthy (32 slices, 1024 words; setup +1.754, hold +0.019, the smallest hold margin of the small builds but positive); aligned batch 56 commands, 13 runs, 0 errors, all MATCH (widest fusion lw 4 for 32 slices with 16-lane units); traps batch with `continue`: 7 misaligned runs trapped (status 0, n_out 0), final aligned run MATCH, as on the other three shapes.
 *Fix found by Alan's session (score_shell_v20.py and score_build_v1.py, in place, additive; v20 was new that day):* `build status "19-30 v20 build"` failed with 'not a build name', because status and collect took only the shape name. Now `build status|collect` accept your own name, found in the row beside the bitstream or, while the run is still going and no row exists yet, in the job record (`score_build_v1.job_name`). test_score_build_v1 (2 new checks) and test_score_shell_v20: ALL PASSED; a smoke run with a fake job record showed `build status` resolving the name.
 
-Next entry: #1667.
+## #1667 (29 Nov 2026) -- hs2s32u16n1i1024 MEASURED RECORD IN THE REPO; THE FIT'S FIGURES ON FIVE SHAPES
+
+Alan's commit of the measured record (2b5a7f6c) is in; the figures of #1666 are confirmed against the file (67,122 LUTs). v1's own leave-one-out (kept for the record) now reads: hs2s32 -7.2 %, hs2s16 -9.5 %, hs2s8 +7.6 %, hs4s8 +7.5 %, all others within 1.1 %; the v18 and v19 test lines name the four new shapes as the ones outside 2 % (they are the old method's test and stay as they were). v2 (the fit) leaves each shape out and is within 2.1 % for all 13 (test_score_shell_v20 ALL PASSED). `pick` in shell v20 now says 57,457 (3x16), 76,381 (4x16, the hp4s16 shape at level 5) and 114,230 (6x16) LUTs; none of these is built.
+
+Next entry: #1668.
