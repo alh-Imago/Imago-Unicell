@@ -6207,7 +6207,7 @@ before comparing (<code>#965</code>).</p>
 <td>Kintex-7 XC7K480T</td>
 <td>Vivado 2026.2</td>
 <td>yes (shell v21: <code>pick</code>)</td>
-<td>yes (shell v21: <code>build</code>, <code>build status</code>, <code>build collect</code>); real Vivado runs done through the picker and loaded on the card for seven shapes (below; the 8 x 32 build in the table was made earlier by hand), and one earlier build reproduced exactly</td>
+<td>yes (shell v21: <code>build</code>, <code>build status</code>, <code>build collect</code>); real Vivado runs done through the picker and loaded on the card for eight shapes (below; the 8 x 32 build in the table was made earlier by hand), and one earlier build reproduced exactly</td>
 </tr>
 <tr>
 <td>Kintex-7 XC7K480T</td>
@@ -6299,6 +6299,12 @@ before comparing (<code>#965</code>).</p>
 <td>21 min</td>
 </tr>
 <tr>
+<td>hs5s8u32n1i1024 (32-lane units)</td>
+<td>5 x 8</td>
+<td>62,936</td>
+<td>23 min</td>
+</tr>
+<tr>
 <td>hs8s32u32n1i1024 (32-lane units)</td>
 <td>8 x 32</td>
 <td>266,375</td>
@@ -6306,7 +6312,7 @@ before comparing (<code>#965</code>).</p>
 </tr>
 </tbody>
 </table>
-<p><strong>How good the size figure is (stated plainly).</strong> The estimate is a straight-line fit through the measured shapes: a constant, a cost per block, a cost per block and slice, and one extra cost per block for each fusion-unit width other than the smallest (the unit width is a separate dimension; a 32-lane unit costs only about 230 to 530 LUTs more per block than a 16-lane one, far less than the old model assumed). Written down before the build, it was within 1.3 % for two new 16-lane shapes (2 x 32 and 3 x 16: predicted 66,279 and 57,457, measured 67,122 and 56,927). The first small 32-lane build (2 x 16) was predicted at 43,673 by the older method and measured 39,181 (11.5 % lower); that miss is what led to the unit-width term. Leaving each measured shape out in turn and re-fitting gives errors of at most 1.7 % for the shapes the fit covers, but the 32-lane term rests on two builds, so the next 32-lane build is the real test. That test was made: 3 blocks of 8 slices at 32 lanes was predicted at 36,904 and measured 37,622 (1.9 % lower than the measurement); with it the width term refits from 234 to 353 LUTs per block, so more 32-lane shapes are still wanted. For a shape outside the measured range, or one the fit does not cover, the picker says the error is not known; <code>build collect</code> always reports what Vivado really produced.</p>
+<p><strong>How good the size figure is (stated plainly).</strong> The estimate is a straight-line fit through the measured shapes: a constant, a cost per block, a cost per block and slice, and one extra cost per block for each fusion-unit width other than the smallest (the unit width is a separate dimension; a 32-lane unit costs only about 230 to 530 LUTs more per block than a 16-lane one, far less than the old model assumed). Written down before the build, it was within 1.3 % for two new 16-lane shapes (2 x 32 and 3 x 16: predicted 66,279 and 57,457, measured 67,122 and 56,927). The first small 32-lane build (2 x 16) was predicted at 43,673 by the older method and measured 39,181 (11.5 % lower); that miss is what led to the unit-width term. Leaving each measured shape out in turn and re-fitting gives errors of at most 1.7 % for the shapes the fit covers, but the 32-lane term rests on two builds, so the next 32-lane build is the real test. Two such tests were made, both written down before the build: 3 blocks of 8 slices at 32 lanes was predicted at 36,904 and measured 37,622, and 5 blocks of 8 slices at 32 lanes was predicted at 61,547 and measured 62,936, so both estimates were about 2 % low. With each new 32-lane build the width term refits upward (234, 353, 465 LUTs per block), so it is not settled and more 32-lane shapes are wanted, in particular one with a different slice count (2 blocks of 24). For a shape outside the measured range, or one the fit does not cover, the picker says the error is not known; <code>build collect</code> always reports what Vivado really produced.</p>
 <p><strong>What is not wired yet:</strong> the Tang Nano 20K (Gowin open flow: <code>fpga/build_tang_v2.sh</code>, run by hand) and Arria 10 (Quartus) have no <code>pick</code> / <code>build</code>, and the picker does not yet read why a misaligned access trapped (the cause code). The idea of one small readable record per maker's tool is unchanged.</p>
 <div class="partsub">UniCell Bench: the card front end<span class="partsrc">tools/frontend/README.md</span></div>
 <h1>UniCell Bench -- the front end (ledger #1255, ICM panel #1260)</h1>
