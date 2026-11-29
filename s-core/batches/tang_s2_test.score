@@ -1,6 +1,7 @@
 # Tang Nano 20K, sc_top_tang_v2 with 2 slices and 256 code words (ledger #1633).  Load the .fs by hand first (openFPGALoader -b tangnano20k ...), then in the shell:
 #   card tang            (the target registered with `card add tang tang_nano_20k port=<by-id ...-if01-port0>`)
 #   batch batches/tang_s2_test.score continue
+# (seq START COUNT STEP: the four sum jobs are 60 numbers each, so they fit the card's 256 shared words; the first version of this file asked for 100 to 400 numbers and the planner rightly refused them, ledger #1634.)
 # Part A: ordinary library jobs, one block, 2 slices.  EXPECTED: every job MATCHES.
 # Part B: vbyte (byte and halfword LOADS; this build has no multiply / byte-store unit, MULU 0, so it cannot run programs that use sh / sb: vmis is refused by the shell for that reason).  Expected to MATCH.
 set linkcheck on
@@ -17,10 +18,10 @@ add vmax seq 5 80 3
 add vxor 1 2 3 arg=255
 run
 clear
-add vsum seq 1 100 1
-add vsum seq 101 200 1
-add vsum seq 201 300 1
-add vsum seq 301 400 1
+add vsum seq 1 60 1
+add vsum seq 101 60 1
+add vsum seq 201 60 1
+add vsum seq 301 60 1
 run
 register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
 clear
