@@ -280,4 +280,8 @@ Measured so far on the Tang through the shell: vsum, vmax, vxor, vbyte all MATCH
 
 Clone of v16 (left as proven). `builds` now shows only builds whose board matches the current target (the Kintex card when no target is registered), says which card it is listing for, and the fit / `recommended` column is that card's; `builds all` lists every card's builds, each against its own card; `builds` with any other word is a usage error. Help text updated (SHELL_v17.md). test_score_shell_v17: ALL PASSED (4 checks added: Tang target lists only Tang builds, `builds all` both, Kintex target only Kintex, usage error). `use` and `load` already refused a build for the other card (#1638). Not yet run by Alan.
 
-Next entry: #1641.
+## #1641 (29 Nov 2026) -- score_shell_v17 `builds` CONFIRMED ON ALAN'S MACHINE
+
+Alan's run: on target `tang` `builds` listed only `tang_s2c256` under the line `builds for the Tang Nano 20K (target tang)`; `builds all` listed the 13 Kintex builds and the Tang build; after `card k7`, `builds` listed the 13 Kintex builds only. Alan: 'Perfect'. (A mistyped command `cdard k7` gave `unknown command` as it should.)
+
+Next entry: #1642.
