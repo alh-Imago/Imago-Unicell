@@ -1,0 +1,1 @@
+top=sc_top_tang_v2 slices=2 code_words=256 mulu=3 units=2 shared=256 data=16 seed=1 built=2026-11-29T13:31:38Z
