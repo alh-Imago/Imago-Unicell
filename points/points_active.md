@@ -331,4 +331,11 @@ Alan's run (target k7): `build 4 16 16 1 1024 3` made the files in `/home/alan/s
 
 Alan's run (16:55:40 after `git pull` of 2c9a4a10): the check line read `Vivado found after sourcing .../settings64.sh (.../Vivado/bin/vivado)`; `go` started it (pid 20762); one minute later `build status` said running, last stage in the log `Starting synth_design` (read from the real Vivado log). So the bash launch works on the real machine and Vivado is really running. Result not yet known: whether it finishes, the figures, and whether `collect` reads the real report files are still open, and will be logged when `collect` has been run. Expected for comparison (#1598 line): 75,307 LUTs, 54,038 registers, setup +2.852 ns, about 27 minutes.
 
-Next entry: #1651.
+## #1651 (29 Nov 2026) -- FIRST REAL BUILD THROUGH THE SHELL: hp4s16u16n1i1024 REPRODUCES THE EARLIER MEASURED BUILD EXACTLY; THE RESULTS READER WORKS ON REAL VIVADO FILES
+
+Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starting Routing Task`; a few minutes later it had ended, bitstream present (so about 25 minutes, against 27 minutes recorded in #1598). `build collect hp4s16u16n1i1024` read the real files and printed: **LUTs 75307, registers 54038, DSP 20, setup 2.852 ns, hold 0.016 ns, failing endpoints 0; SAFE TO LOAD.** Files copied to `~/score_builds/vivado_out_hp4s16u16n1i1024`; `builds_measured_v1.json` unchanged (the build has a record).
+*Against the old record* (`builds_measured_v1.json`, #1598/#1602): LUTs 75307 = 75307, registers 54038 = 54038, setup 2.852 = 2.852, hold 0.016 = 0.016. **All four equal.** So the chain (picker recipe -> `make_mb_v17.py` -> `stage_mb_v16.sh` -> `run_builds_v1.sh` -> Vivado) rebuilds the same design with the same result, and `score_build_v1.parse_results` reads real Vivado `timing_summary.txt` and `utilization_routed.txt` correctly (the doubt of #1645 is closed for these four figures and for the DSP count; the 8-9873 and ERROR counts came out 0 and the verdict was SAFE).
+*One observation, not an explanation:* the build used 20 DSPs; the manifest field `mul_unit_dsp_blocks` says 16 for this shape (4 blocks), and the old record for hp has no DSP figure. The recorded hr and hs builds show 40 against a manifest 32 (8 blocks). In both cases the measured count is the manifest figure plus 1 per block. The cause is not known; the old hp record was not edited (no DSP field added).
+*Not done:* the bitstream was not loaded on the card (not asked); no build larger than 75k LUTs has been made through `build`.
+
+Next entry: #1652.
