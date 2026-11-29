@@ -541,4 +541,8 @@ Command: `build 2 24 32 1 1024 5 name="..." go`.
 *What this changes for fusing blocks (a reading, not a result):* the carry never leaves the unit, so a wider fusion does not need slice-to-slice links between blocks. What limits a 32-lane unit in an 8-slice block to 8 wide is, as far as the lines read show, the dispatcher's rule of reserving 2^lw slices, not the lanes; whether that reservation is needed for correctness (RAM, shared store, arbiter) or only for bookkeeping is NOT established. If it were only bookkeeping, a unit could run wider than its block's slice count, and the LUTs of the unwanted width would be used. Open: the same question for the far-RAM arbiter (`far_arb`) and the shared store.
 *Not read:* the unit's own source (`uc_unity32.v`), the host's width check, the block-level scheduler, the arbiter, `fit_search_tree_v2.v`.
 
-Next entry: #1682.
+## #1682 (29 Nov 2026) -- END OF SESSION CHECK: THE PLAN FOR THE MORNING IS WRITTEN IN S_CORE_TODO.md
+
+Alan (22:59): late; pick up in the morning with the first experiment (simulation: let a task ask for a fusion wider than its block's slices and see whether the tests still pass), because if it works the system becomes more capable. No design decision was taken; the experiment, what to read first and the caveat that the earlier 32-lane faults showed only on the card are in the TODO. Also open at the end of the session: the 2 x 24 x 32 build (prediction 53,304, #1680) was still running; its result and the record commit are for Alan to bring. Unlogged decisions checked for: none found. Everything from this session is committed and pushed; untracked test artifacts in s-core/programs/made and shell_results files were left out on purpose.
+
+Next entry: #1683.
