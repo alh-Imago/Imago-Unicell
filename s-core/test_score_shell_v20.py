@@ -517,9 +517,9 @@ refs = PK.measured()
 check('a measured build is returned as measured, exactly', PK.estimate(8, 32, 32, 1, 1024, 5)['luts'] == 266375 and PK.estimate(8, 32, 32, 1, 1024, 5)['trust'] == 'measured')
 errs = PK.loo_errors()
 check('leaving each measured SHAPE out (every build of its blocks x slices x unit) and re-fitting, the estimate is within 3 %% for all %d (v2, #1665); under the same leave-out v1 was off by up to 9.5 %% (hs2s16)' % len(errs),
-      errs and max(abs(e[3]) for e in errs) < 3.0)
+      errs and max(abs(e[3]) for e in errs) < 3.0)  # 2.5 % with six shapes (#1669)
 check('the three small shapes and 4x16 are estimated by the fit, the 8x32 builds by the model / measured figures', {e[0]: e[4] for e in errs}['hs2s8u16n1i1024'] == 'fitted' and {e[0]: e[4] for e in errs}['hp4s16u16n1i1024'] == 'fitted')
-check('a shape inside the measured range is estimated by the fit and says so', PK.estimate(3, 16, 16, 1, 1024, 5)['trust'] == 'fitted' and 'fitted on the' in PK.estimate(3, 16, 16, 1, 1024, 5)['how'])
+check('a shape inside the measured range is estimated by the fit and says so', PK.estimate(6, 16, 16, 1, 1024, 5)['trust'] == 'fitted' and 'fitted on the' in PK.estimate(6, 16, 16, 1, 1024, 5)['how'])
 check('a shape far outside the measured range is not taken from the fit (scaled instead)', PK.estimate(16, 32, 16, 1, 1024, 5)['trust'] != 'fitted')
 
 tg = PK.card_limits(); check('the 80 %% target used by the picker equals targets_v1.json (%d LUTs)' % int(tg['luts'] * tg['target_fraction']), int(PK.KINTEX_LUTS * PK.FIT_FRACTION) == int(tg['luts'] * tg['target_fraction']))

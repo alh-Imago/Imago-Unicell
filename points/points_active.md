@@ -453,4 +453,8 @@ Alan's commit of the measured record (2b5a7f6c) is in; the figures of #1666 are 
 *Fit on six shapes (leave one shape out):* worst error 2.5 % (hs2s8 -2.5, hs2s32 -1.6, hs2s16 +1.4, hs4s8 -1.1, hs3s16 +0.9, hk/hp4x16 -0.6, hj4x16 +0.5). Constants now 685, 3,612 per block, 829 per block-slice (five shapes: 685, 3,623, 830; four: 475, 3,834, 817): the three constants have settled to within 1 % after the 5th and 6th shapes, so the fit is no longer moving with each new build. Updated picks (not built): 4x16 76,252; 6x16 114,035; 4x32 132,921.
 *Note from the session:* `build status "3 block test"` failed because the name was given as `3-block test` with a hyphen at launch; the lookup is exact apart from case (not a bug: the error text says a name given with name= at launch).
 
-Next entry: #1669.
+## #1669 (29 Nov 2026) -- hs3s16u16n1i1024 RECORD IN THE REPO; TEST LINE FOR 'IN-RANGE SHAPE IS FITTED' MOVED TO 6x16
+
+Alan's commit of the measured record (0c93489e) is in; 56,927 LUTs confirmed against the file. The v20 test line that checked 'a shape inside the measured range is estimated by the fit' used 3x16, which is now a measured build (so it says 'measured'); it now uses 6x16, which is still unbuilt and inside the range (114,035 LUTs, fitted). v1's leave-one-out for hs3s16 reads +0.8 %; v2's worst case over all 14 builds is 2.5 % (test_score_shell_v20 ALL PASSED; v18 and v19 ALL PASSED unchanged).
+
+Next entry: #1670.
