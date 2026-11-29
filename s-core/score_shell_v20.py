@@ -695,8 +695,8 @@ class Shell:
             other = NM.resolve(user_name, self.cfg.get('store'))
             if other: raise ShellError('the name %r is already used for %s' % (user_name, other))
         if len(a) == 2 and a[0] in ('status', 'collect'):
-            name = a[1]
-            if not PK.parse_name(name): raise ShellError('%s is not a build name (like hp4s16u16n1i1024)' % name)
+            name = a[1] if PK.parse_name(a[1]) else (NM.resolve(a[1], self.cfg.get('store')) or BD.job_name(a[1], self.cfg.get('store')) or a[1])      # your own name works here too (#1666)
+            if not PK.parse_name(name): raise ShellError('%s is not a build name (like hp4s16u16n1i1024) or a name given with name= at launch' % a[1])
             if a[0] == 'status': return self.say(BD.status(name, self.cfg.get('store'))['text'])
             if BD.status(name, self.cfg.get('store'))['state'] == 'running': raise ShellError('%s is still running; `build status %s` says how far it is' % (name, name))
             try: r, txt = BD.collect(name, self.cfg.get('store'))

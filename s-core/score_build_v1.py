@@ -65,6 +65,16 @@ def prepare(level, nb, s, w, nu, imem, store=None, repo=HERE):
 
 def job_path(work): return os.path.join(work, 'build_job.json')
 
+def job_name(text, store=None):
+    """the build a user's own name was given to at launch (`name=` in `build ... go`), found in the job records of the work folders; works while the build is still running, when no row beside a bitstream exists yet.  None if no job has that name"""
+    import glob
+    t = (text or '').strip().lower()
+    for p in sorted(glob.glob(os.path.join(base_dir(store), '_work_*', 'build_job.json'))):
+        try: j = json.load(open(p))
+        except (OSError, ValueError): continue
+        if t and (j.get('user_name') or '').strip().lower() == t: return j.get('name')
+    return None
+
 def launch(info, user_name=None, note=None):
     """start run_builds_v1.sh detached; -> the job record"""
     ok, how = vivado_found()
