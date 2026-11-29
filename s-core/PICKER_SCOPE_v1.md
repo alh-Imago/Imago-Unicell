@@ -47,6 +47,28 @@ Read from `fpga/build_tang.sh` and the estimate file:
 
 **I. Tests.** Possible here with no card and no Vivado: all logic (catalogue, size search, recipe, names, manifests, shell commands with a fake runner), the generated Makefile and top text, yosys synthesis and nextpnr place and route for the Tang (installed in this workspace: `yowasp-yosys`, `yowasp-nextpnr-himbaechel-gowin`, `apycula`), simulation with iverilog. Needs Alan's machine: Vivado builds, the Kintex card, the Tang board.
 
+## 3b. Several cards on one machine (added at Alan's request, 29 Nov: others, like him, may have several different targets on one PC)
+
+Wish: a way to find which port each card is on, a way to set the targets, `card` returns the targets as a LIST, and `card ID` makes that one the **current target** (switching).
+
+**What the code does today (read from the files; NOT tested with two adapters):**
+- The shell holds exactly ONE card: one `port` setting (`jtag`, `jtag:HOST:PORT`, or a serial device) and one set of card state (`card_build`, `card_info`, `card_src`, `label_written`: 22 references in `score_shell_v14.py`).
+- `jtagport.py` starts one OpenOCD with ONE config, `k7/openocd_ft232h.cfg` (`ftdi vid_pid 0x0403 0x6014`, no adapter serial, so OpenOCD takes the first one it finds) on the fixed TCL port 6666; a second OpenOCD on the same port would clash.
+- `link_check_v2.adapter()` looks for the first USB device 0403:6014 in `/sys`; `score_store.load_bitstream` runs `openFPGALoader -c ft232 FILE` with no device selector. So two identical Kintex cables cannot be told apart anywhere.
+- The label in far RAM names the BUILD, not the board: nothing on the card says which physical card it is.
+- Good news (in the file): `jtagport` already accepts `jtag:HOST:PORT` and then connects to an OpenOCD that is already running; the tools (`scblocks`, `card_label_v1`, `card_trap_v1`, `link_check_v2`) take a port string, though `card_label_v1` and `card_trap_v1` hard-code `'jtag'` today.
+
+**What a multi-target design needs:**
+1. **Target registry**: per target an id the user chooses (for example `k7a`, `tang1`), the card type (links to the catalogue in section 3A), the link (adapter serial number or USB location, or a serial device path), saved in `~/.score_shell.json` like `loader` and `openocd`.
+2. **Discovery** (`card scan`): list USB devices that look like known adapters (FT232H 0403:6014 for the Kintex; the Tang's USB id is not recorded in the files I read) and serial devices (`/dev/serial/by-id`), with serial numbers where the system gives them, and say which are already in the registry. Unknown: whether the user's adapters have unique serial numbers (cheap FT232H boards sometimes share one); the fallback is the USB port position, which changes if the cable moves.
+3. **State per target**: what is loaded, the label, the host settings (blocks, slices, units, imem), the chosen build. Today these are single variables; they become one record per target, and `card ID` swaps which record is current. Touches most of `score_shell` (`use`, `load`, `run`, `check_card`, `learn_card`, `trap`, `batch`).
+4. **Link per target**: an OpenOCD config generated for that adapter (`adapter serial ...` or location), its own TCL port, started on demand and closed on switch (suggested: one open at a time); the loader gets the matching device selector (openFPGALoader has options for this; names and behaviour to be checked against the installed version, not verified here); every tool gets the target's port string.
+5. **Shell commands** (names are a suggestion that follows Alan's wording): `card` lists the targets (id, type, link, what is on it, current marked, found or missing); `card ID` makes it current; `card scan` finds links; `card add ID TYPE [LINK]` and `card remove ID` edit the registry; `card stamp BUILD` and the card read stay as they are, for the current target. `target` stays the catalogue of card TYPES (section 3A). The prompt shows the current target (`score[k7a]>`).
+6. **Safety**: `run` and `load` act on the current target only and say its id in their first line; `use BUILD` checks the build against the current target's type (a Tang build cannot be loaded on a Kintex target); a batch file that does not name a target runs on the current one, so a one-card user sees no change, and batches can start with `card ID` to be explicit.
+7. **Two shells at once** (two windows, two cards) need different TCL ports; the registry would assign a port per target so the two never clash.
+
+**Why this goes in first (my view):** it is useful on its own (it removes the single-card assumption from the shell), it is testable here with a fake runner and fake `/sys`, and the picker's `build` and `load` need to know which target they are for. So it is stage 1 below, ahead of the catalogue work.
+
 ## 4. The Tang work in order (the big unknown)
 
 1. Make a Tang top for the **current** dispatcher: bridge v13 (or a one-block variant), `blk_rd_v2`, the sequencer, UART instead of JTAG, far RAM (SDRAM controller exists, `sdram_ctl.v`; or smaller block-RAM far RAM). Check in simulation with the same testbenches as the Kintex line.
@@ -67,6 +89,7 @@ This is a build project of its own, before any picker code; it can start indepen
 
 ## 6. Suggested stages, each with a check it can pass
 
+0. **Targets** (section 3b): registry, `card` list and `card ID`, per-target state and link, in a new shell version, with fake runner and fake `/sys` tests. Check: a one-target setup behaves exactly as v14 (the v14 tests pass on it); two fake targets switch and keep separate state. Real check on Alan's machine with two adapters, if he has them.
 1. **Catalogue + chooser logic** (no card, no tools): one card record, the inverse size search, fits printed for both cards. Check: tests; Kintex figures equal `fit` for the known builds.
 2. **Recipe table for the Kintex** and `pick` printing the exact commands for a size. Check: output equals what `make_mb_v17` / `stage_mb_v16` produce for hs8s32u32n1i1024 (file by file).
 3. **`build` for the Kintex** (runs on Alan's machine; one small build first). Check: the small build's timing and LUTs come back into the store and `builds` lists it.
@@ -81,3 +104,10 @@ This is a build project of its own, before any picker code; it can start indepen
 - Vivado results are deterministic for one file set, but sizes the model has not seen (other S, other unit widths) have no measured LUT count; the model error outside the measured range is unknown.
 - The version-clone chains mean the picker's recipe must be checked against what really built (stage 2 check), not against my reading.
 - Build time: the Kintex big builds take hours, so a failed build costs a lot; the picker should run the cheap checks (synthesis only, area) first.
+
+## 8. Added decisions (from section 3b)
+
+8. How are cards told apart: by adapter serial number, with the USB port position as a fallback? [yes, and show both in `card scan`.]
+9. Command names as in 3b (`card`, `card ID`, `card scan`, `card add`, `card remove`; `target` stays the card-type catalogue)? [yes]
+10. One OpenOCD open at a time (closed on switch), or one per target kept open? [one at a time; simpler and the cable is never held by two programs.]
+11. Does a user with one card have to register it? [no: with no registry the shell behaves as v14 (one implicit target `default` on `jtag`).]
