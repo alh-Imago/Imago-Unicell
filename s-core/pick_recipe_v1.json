@@ -1,0 +1,17 @@
+{
+ "_about": "Recipe records for the Kintex build picker (ledger #1642). One record per multiply LEVEL; nothing here is computed. Checked against what k7/make_mb_v17.py writes by test_score_pick_v1.py. Each file name is a Verilog file in s-core/ or s-core/fpga/; the generator adds the .sv suffix when it stages them into k7/rtl/.",
+ "_units": "unit_files are the fused-task unit pair for a given lane width; {W} is the number of lanes (2, 4, 8, 16, 32). A level with no fusion unit (unit lanes 1) lists none.",
+ "common": ["jtag_link_v2", "host_bridge_v13", "blk_rd_v2", "blk_cmd_v1", "farram_bram_v2", "far_copy", "batch_seq_v2", "far_arb"],
+ "generator": "k7/make_mb_v17.py",
+ "stage_script": "k7/stage_mb_v16.sh",
+ "run_script": "k7/run_builds_v1.sh",
+ "vivado_script": "k7/vivado/run_vivado_v5.tcl",
+ "levels": {
+  "0": {"letter": "k", "text": "no multiplier", "core": "uc_core_v2v", "dispatcher": "sc_sys_v22", "search": "fit_search_tree", "unit_files": ["uc_unitw{W}", "uc_unith{W}"], "block": "sc_block_v6", "top": "sc_top_k7_v18", "mulu_param": null},
+  "1": {"letter": "m", "text": "multiply unit, low half", "core": "uc_core_v2v", "dispatcher": "sc_sys_v23", "search": "fit_search_tree", "unit_files": ["uc_unitw{W}", "uc_unith{W}"], "block": "sc_block_v7", "top": "sc_top_k7_v19", "mulu_param": 1},
+  "2": {"letter": "q", "text": "multiply unit with the high half", "core": "uc_core_v2w", "dispatcher": "sc_sys_v27", "search": "fit_search_tree_v2", "unit_files": ["uc_unitw{W}", "uc_unith{W}"], "block": "sc_block_v8", "top": "sc_top_k7_v20", "mulu_param": 2},
+  "3": {"letter": "p", "text": "plus byte-store unit and byte/half loads", "core": "uc_core_v2w", "dispatcher": "sc_sys_v27", "search": "fit_search_tree_v2", "unit_files": ["uc_unitw{W}", "uc_unith{W}"], "block": "sc_block_v8", "top": "sc_top_k7_v20", "mulu_param": 3},
+  "4": {"letter": "r", "text": "plus byte/half loads on fused tasks", "core": "uc_core_v2w", "dispatcher": "sc_sys_v28", "search": "fit_search_tree_v2", "unit_files": ["uc_unitx{W}", "uc_unitm{W}"], "block": "sc_block_v9", "top": "sc_top_k7_v21", "mulu_param": 4},
+  "5": {"letter": "s", "text": "plus misalignment traps", "core": "uc_core_v2w", "dispatcher": "sc_sys_v29", "search": "fit_search_tree_v2", "unit_files": ["uc_unity{W}", "uc_unitm{W}"], "block": "sc_block_v10", "top": "sc_top_k7_v22", "mulu_param": 5}
+ }
+}
