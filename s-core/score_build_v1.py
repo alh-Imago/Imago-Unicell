@@ -159,10 +159,19 @@ def collect(name, store=None, repo=HERE):
         json.dump(row, open(os.path.join(dst, '%s.build.json' % name), 'w'), indent=1)
     mf = os.path.join(k7, 'sc_k7_%s.manifest.json' % name)      # #1654: the shell learns what a build can do (byte loads, traps, multiply) from this file; without it it guesses from the name letters
     if os.path.isfile(mf): shutil.copy(mf, base_dir(store))
+    tests = []; tests_note = ''      # #1662: the test batches for this build, generated from its manifest, written into <store>/tests/
+    if r['bit']:
+        try:
+            import score_testgen_v1 as TG
+            tests = TG.write(name, base_dir(store))
+        except Exception as e: tests_note = '\n(the test batches could not be generated: %s; `python3 score_testgen_v1.py %s` tries again)' % (e, name)
     mp = os.path.join(repo, 'builds_measured_v1.json'); d = json.load(open(mp)); added = False
     if name not in d and r['luts'] and r['setup_ns'] is not None:
         d[name] = dict(luts=r['luts'], registers=r['registers'], setup_ns=r['setup_ns'], hold_ns=r['hold_ns'], dsp=r['dsp'], build_minutes=int(round(((os.path.getmtime(os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)) if r['bit'] else time.time()) - job['started']) / 60.0)), card='built by `build` (score_build_v1); not yet loaded on a card')
         json.dump(d, open(mp, 'w'), indent=1); added = True
     txt = '%s: LUTs %s, registers %s, DSP %s, setup %s ns, hold %s ns, failing endpoints %s; %s' % (name, r['luts'], r['registers'], r['dsp'], r['setup_ns'], r['hold_ns'], r['fail_endpoints'], 'SAFE TO LOAD' if r['safe_to_load'] else 'NOT SAFE TO LOAD: ' + '; '.join(r['why_not']))
     txt += ('\nthe earlier build of this name was moved to %s (not overwritten)' % archived if archived else '') + '\nfiles copied to %s (and the manifest to %s)%s' % (dst, base_dir(store), ('; the measured figures were added to builds_measured_v1.json (commit it)' if added else '; builds_measured_v1.json not changed (%s)' % ('this build already has a record' if name in d else 'no figures yet')))
+    if tests:
+        txt += '\ntest batches made from this build (what it can do decides what they test):\n' + '\n'.join('  ' + t for t in tests) + '\nrun them in the shell after `load %s`:\n' % name + '\n'.join('  batch %s%s' % (t, ' continue' if t.endswith('_traps.score') else '') for t in tests)
+    txt += tests_note
     return r, txt

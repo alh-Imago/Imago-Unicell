@@ -407,4 +407,10 @@ Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starti
 *Answer from the code:* `load`, `use` and `card stamp` have taken your own name since #1659 (they go through `_get_build`, which looks the name up in the rows beside the bitstreams; a name with spaces needs quotes: `load "29-11-26 Test 1"`). Tab did not know them: it listed the shape names found in the store. *Change (score_shell_v19.py, in place; additive):* Tab after `use`, `load` and `card stamp` now offers the shape names and your own names (a name with spaces is offered in quotes); Tab after `build` offers `status`, `collect`, `label`, `names`, and after `build status|collect|label` the shape names. The lists come from the store folder and the rows in it, as before, so they follow what is actually there.
 *Limits found:* a build has ONE user name (`build label` on a named build replaces its name; the old name is not kept as a second name; the row's `note` is separate). A name with spaces completes clumsily, because the terminal splits words at spaces; hyphens complete cleanly. test_score_shell_v19: ALL PASSED (3 new checks).
 
-Next entry: #1662.
+## #1662 (29 Nov 2026) -- `build collect` WRITES THE TEST BATCHES FOR THE BUILD AND SHOWS THEIR PATHS
+
+*Alan's request (18:41):* generate the test files automatically in the collect step and show the paths as the result.
+*Change (score_build_v1.py `collect`, in place, additive; help text and SHELL_v19.md):* after the files and manifest are copied into the store, if the build has a bitstream `collect` calls `score_testgen_v1.write(name, store)` and ends its report with the paths (`<store>/tests/<name>_test.score`, and `<name>_traps.score` for level 5 only) and the `batch ...` lines to run after `load` (the traps line with `continue`). A failure of the generator does not stop `collect`: it says so and gives the command to retry. A run with no bitstream still makes none. The batches are text only, written to the store, never the repo; nothing is run on the card.
+Tests: test_score_build_v1 (2 new checks: file present and path shown; no traps batch below level 5) and test_score_shell_v19: ALL PASSED.
+
+Next entry: #1663.

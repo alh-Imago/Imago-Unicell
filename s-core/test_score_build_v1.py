@@ -53,6 +53,8 @@ r, txt = B.collect(info['name'], store=store, repo=repo2)
 check('collect again does not overwrite the record', 'already has a record' in txt)
 _row = json.load(open(os.path.join(store, 'vivado_out_%s' % info['name'], '%s.build.json' % info['name'])))
 check('collect writes the table row beside the bitstream with date, software, tool and part (#1659)', _row['name'] == info['name'] and _row['date'] and _row['board'] == 'kintex_xc7k480t' and 'part' in _row and 'software_commit' in _row)
+check('collect writes the test batch made from the build into <store>/tests and shows its path and the batch line (#1662)', os.path.isfile(os.path.join(B.base_dir(store), 'tests', '%s_test.score' % info['name'])) and ('%s_test.score' % info['name']) in txt and 'batch ' in txt)
+check('a build below level 5 gets no traps batch, so none is listed', not os.path.exists(os.path.join(B.base_dir(store), 'tests', '%s_traps.score' % info['name'])) and '_traps.score' not in txt)
 check('collecting the same run again keeps one row and archives nothing', 'moved to' not in txt and not os.path.isdir(os.path.join(store, 'archive')))
 # ---- unsafe results are called unsafe
 for label, args, expect in (('negative setup slack', ('-0.300', '0.061', 0, 0), 'setup slack'), ('failing endpoints', ('0.5', '0.061', 7, 0), 'failing endpoints'), ('Synth 8-9873 lines', ('0.5', '0.061', 0, 2), '8-9873'), ('hold slack of zero', ('0.5', '0.000', 0, 0), 'hold slack')):
