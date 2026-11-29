@@ -457,4 +457,9 @@ Alan's commit of the measured record (2b5a7f6c) is in; the figures of #1666 are 
 
 Alan's commit of the measured record (0c93489e) is in; 56,927 LUTs confirmed against the file. The v20 test line that checked 'a shape inside the measured range is estimated by the fit' used 3x16, which is now a measured build (so it says 'measured'); it now uses 6x16, which is still unbuilt and inside the range (114,035 LUTs, fitted). v1's leave-one-out for hs3s16 reads +0.8 %; v2's worst case over all 14 builds is 2.5 % (test_score_shell_v20 ALL PASSED; v18 and v19 ALL PASSED unchanged).
 
-Next entry: #1670.
+## #1670 (29 Nov 2026) -- PREDICTION WRITTEN BEFORE THE FIRST SMALL 32-LANE BUILD hs2s16u32n1i1024
+
+`pick 2 16 32 1 1024 5` (shell v20, after #1669) says **43,673 LUTs** (14.6 % of the card), trust 'scaled': there is only one 32-lane shape measured (8 blocks x 32 slices, five levels of it), so the fit has nothing to work from at this unit width and the estimate is v1's method, scaling from hj8s32u32 over a distance of 8x32 = 256 slices down to 2x16 = 32 slices. The same shape with 16-lane units is the measured hs2s16u16 (38,116); the prediction adds 5,557 LUTs (2 blocks x about 2,800 for the wider unit), in line with the model's unit sizes (2,550 for 16 lanes, 5,000 to 5,300 for 32). Other 32-lane predictions on file: 2x8 = 31,985 and 4x16 = 85,875.
+*A wrong reassurance in the picker's report, found while writing this:* it prints 'off by up to 2.5 % on shapes like those' for this shape too, but the 2.5 % is the fit's leave-one-shape-out figure for 16-lane shapes; for a 32-lane shape scaled from one distant build no such test exists (v1's method missed the three small 16-lane shapes by 7 to 9.5 % before the fit). The 2.5 % does not apply here and the true error is unknown until this build is measured. The text is not changed in this entry (it would be a v3 of the picker or an in-place text fix with its own entry once this build shows how large the miss is).
+
+Next entry: #1671.
