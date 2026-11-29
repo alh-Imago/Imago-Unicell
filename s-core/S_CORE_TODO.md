@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1653, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1654, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -103,3 +103,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - #1637: run batches/tang_s2_fusion.score on the Tang (fusion at lw 1).
 - #1642-#1646: Kintex picker stages 1 to 3 written (recipe + size estimate + `pick`, shell v18; `build` runner, shell v19, tested with a FAKE Vivado only): first real run done (#1651: reproduces the earlier build exactly); next a larger build and the Gowin side; Tang multiplier from MULT18X18 (#1636); try `load` of a Kintex build through a registered k7 target in v17.
 - A 2-lane fusion unit cannot be built (no uc_unit*2 files; #1642); the size estimate has no figure for 4 and 8 lanes (never measured).
+- #1654: score_store_v4 fallback letters r and s (builds with no manifest in the store are taken to have no byte loads): needs a score_store_v5 clone; `build tests NAME` in the shell (score_testgen_v1.py is run from a terminal until then); run the hs4s8 batches on the card.

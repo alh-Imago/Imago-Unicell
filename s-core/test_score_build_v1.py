@@ -47,6 +47,7 @@ repo2 = tempfile.mkdtemp(); shutil.copy(os.path.join(HERE, 'builds_measured_v1.j
 r, txt = B.collect(info['name'], store=store, repo=repo2)
 d = json.load(open(os.path.join(repo2, 'builds_measured_v1.json')))
 check('collect copies bit and reports to <store>/vivado_out_<name>/ (where `builds` looks)', os.path.isfile(os.path.join(store, 'vivado_out_' + info['name'], info['name'] + '.bit')) and os.path.isfile(os.path.join(store, 'vivado_out_' + info['name'], 'timing_summary.txt')))
+check('collect copies the build manifest into the store (#1654: without it the shell guesses the features from the name letters)', os.path.isfile(os.path.join(store, 'sc_k7_hp4s16u16n1i1024.manifest.json')))
 check('collect adds the measured figures as a new record in builds_measured_v1.json', d.get('hp4s16u16n1i1024', {}).get('luts') == 75307 and 'SAFE TO LOAD' in txt)
 r, txt = B.collect(info['name'], store=store, repo=repo2)
 check('collect again does not overwrite the record', 'already has a record' in txt)
@@ -84,4 +85,13 @@ json.dump(dict(name=info3['name'], pid=999999, started=time.time(), started_text
 st = B.status(info3['name'], store=os.path.dirname(info3['work'])); check('a finished run with no bitstream shows the last lines it printed', st['state'] == 'finished' and 'MISSING' in st['text'] and 'source: not found' in st['text'])
 r, txt = B.collect(info3['name'], store=os.path.dirname(info3['work']), repo=repo2); check('collect with no bitstream says nothing was produced, copies nothing, changes no record', 'no bitstream was produced' in txt and 'NOT SAFE' in txt and not os.path.exists(os.path.join(os.path.dirname(info3['work']), 'vivado_out_' + info3['name'])))
 os.environ.pop('VIVADO_SETTINGS', None)
+# ---- #1654: the cause of the failed hs4s8 batch, reproduced with a build that IS in builds_measured_v1.json (hs8s32u32n1i1024, level s): with no manifest in the store the shell guesses from the name letter (r and s unknown -> no byte loads)
+import score_store_v4 as _ST, make_manifest_v6 as _MM
+_st2 = tempfile.mkdtemp(); _name = 'hs8s32u32n1i1024'
+def _nl(): return [b for b in _ST.find_builds(_st2) if b['name'] == _name][0]
+_has_repo_manifest = os.path.isfile(os.path.join(HERE, 'k7', 'sc_k7_%s.manifest.json' % _name))
+if _has_repo_manifest: print('%-112s %s' % ('SKIP: the repo has its own manifest for %s, so the no-manifest case cannot be reproduced here' % _name, 'SKIP'))
+else: check('WITHOUT a manifest in the store the shell wrongly takes %s (level 5) to have no narrow loads: the failure seen on Alan\'s machine' % _name, not _nl().get('narrow_loads'))
+_MM.write(8, 32, 5, 1, 1024, 5, outdir=_st2)      # what make_mb_v17.py writes beside the Makefile and collect now copies into the store
+check('WITH the manifest in the store the same build has narrow loads', bool(_nl().get('narrow_loads')))
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)
