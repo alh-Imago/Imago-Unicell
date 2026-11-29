@@ -35,7 +35,8 @@ class OpenOcdScanner:
         else:
             exe = shutil.which('openocd')
             if not exe: raise LinkError("openocd not found: run `nix shell nixpkgs#openocd` first (or start OpenOCD yourself and use 'jtag:127.0.0.1:6666')")
-            cfg = cfg or DEFAULT_CFG
+            cfg = cfg or os.environ.get('SCORE_OPENOCD_CFG') or DEFAULT_CFG      # ledger #1626: the shell sets these for the current TARGET (several cards on one machine); unset = as before
+            tcl = int(os.environ.get('SCORE_OPENOCD_TCL') or tcl)
             self.log = tempfile.NamedTemporaryFile('w+', suffix='.openocd.log', delete=False)
             self.proc = subprocess.Popen([exe, '-f', cfg, '-c', 'tcl_port %d' % tcl, '-c', 'telnet_port disabled', '-c', 'gdb_port disabled', '-c', 'init'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
