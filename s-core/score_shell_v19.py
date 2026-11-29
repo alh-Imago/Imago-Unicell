@@ -28,7 +28,7 @@ import time
 import re, os, sys, io, json, glob, shlex, tempfile, argparse, contextlib, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import score_store_v4 as ST, make_manifest_v2 as M
-import score_pick_v1 as PK, score_build_v1 as BD
+import score_pick_v1 as PK, score_build_v1 as BD, score_names_v1 as NM
 import score_targets_v1 as TG
 
 # ---------------------------------------------------------------- colours
@@ -643,13 +643,14 @@ class Shell:
         if not bl: return self.say(dim('no builds found for the %s%s' % (names.get(here, here), ('' if every else ' (`builds all` lists the other cards\' builds)'))))
         if not every: self.say(dim('builds for the %s%s; the fit column is for that card (`builds all` lists every card\'s)' % (names.get(here, here), (' (target %s)' % self.target) if self.target else '')))
         self.say(bold('%-20s %-9s %-9s %-7s %-5s %-9s %-8s %-9s %-8s %s' % ('build', 'card', 'blocks x S', 'lanes', 'imem', 'LUTs', 'setup ns', 'fit', 'bitfile', 'note')))
+        ulab = {b['name']: (r.get('user_name') or '') for b, r in NM.rows(self.cfg.get('store'))}
         for b in bl:
             bd = b.get('board') or 'kintex_xc7k480t'; f = b['fits'][bd]; ok, _ = ST.timing_verdict(b)
             fit = f['fit']; fc = green if fit == 'recommended' else (yellow if fit in ('tight', 'possible') else red)
             tm = ('%+.3f' % b['timing']['setup']) if b['timing'] else '?'
             self.say('%-20s %-9s %-9s %-7s %-5d %-9s %-8s %s %-8s %s' % (cyan(b['name']), 'Tang' if bd == 'tang_nano_20k' else 'Kintex', '%d x %d' % (b['blocks'], b['slices']), str(b['lanes'] or '-'), b['imem'],
                      ('%d' % b['luts']) if b['luts'] else (('~%d' % b['predicted']) if b['predicted'] else '?'), (red(tm) if ok is False else tm).ljust(8),
-                     fc(fit.ljust(9)), green('yes') if b['bit'] else dim('no'), dim((b['card'] or '')[:46])))
+                     fc(fit.ljust(9)), green('yes') if b['bit'] else dim('no'), (cyan('[%s] ' % ulab[b['name']]) if ulab.get(b['name']) else '') + dim((b['card'] or '')[:46])))
     def do_pick(self, a):
         if self._board() != 'kintex_xc7k480t': raise ShellError('pick makes Kintex builds; the current target is a %s (`card ID` switches to a Kintex card; the Tang build is made by fpga/build_tang_v2.sh)' % self._board())
         usage = 'usage: pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]]   |   pick largest SLICES LANES [UNITS [IMEM [LEVEL]]]   (LANES: 1 = no fusion unit, else 4, 8, 16 or 32; defaults UNITS 1, IMEM 1024, LEVEL 5; example: pick 8 32 32)'
@@ -672,8 +673,26 @@ class Shell:
         self.say(PK.pick_report(nb, s, w, nu, imem, level))
     def do_build(self, a):
         if self._board() != 'kintex_xc7k480t': raise ShellError('build makes Kintex builds; the current target is a %s (`card ID` switches to a Kintex card; the Tang build is made by fpga/build_tang_v2.sh)' % self._board())
-        usage = 'usage: build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [go|force]   |   build NAME [go|force]   |   build status NAME   |   build collect NAME   (without `go` nothing is started; example: build 4 16 16 1 1024 3)'
+        usage = 'usage: build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [name=YOURS] [note=TEXT] [go|force]   |   build NAME [go|force]   |   build status NAME   |   build collect NAME   |   build label BUILD YOURS   |   build names   (without `go` nothing is started; example: build 4 16 16 1 1024 3)'
         a = list(a)
+        if a and a[0] == 'names':
+            if len(a) != 1: raise ShellError('usage: build names')
+            return self.say(NM.table_text(self.cfg.get('store')))
+        if a and a[0] == 'label':
+            if len(a) < 3: raise ShellError('usage: build label BUILD YOUR-NAME   (your own name for a build that exists; it can then be used in `use` and `load`)')
+            try: r = NM.set_label(a[1], user_name=' '.join(a[2:]), store=self.cfg.get('store'))
+            except KeyError as e: raise ShellError(str(e.args[0]))
+            except ValueError as e: raise ShellError(str(e))
+            return self.say('%s is now also called %s (the row is beside its bitstream)' % (cyan(r['name']), bold(r['user_name'])))
+        user_name = note = None
+        for t in list(a):
+            if t.startswith('name='): user_name = t[5:]; a.remove(t)
+            elif t.startswith('note='): note = t[5:]; a.remove(t)
+        if user_name is not None:
+            why = NM.label_problem(user_name)
+            if why: raise ShellError(why)
+            other = NM.resolve(user_name, self.cfg.get('store'))
+            if other: raise ShellError('the name %r is already used for %s' % (user_name, other))
         if len(a) == 2 and a[0] in ('status', 'collect'):
             name = a[1]
             if not PK.parse_name(name): raise ShellError('%s is not a build name (like hp4s16u16n1i1024)' % name)
@@ -697,13 +716,14 @@ class Shell:
         f = PK.fit(nb, s, w, nu, imem, level); vok, how = BD.vivado_found()
         self.say('  %s %s' % (green('ok ') if vok else red('BAD'), how))
         self.say('  size: %s' % (('%d LUTs = %.1f %% of the card (%s), %s' % (f['luts'], 100.0 * f['frac'], f['trust'], f['verdict'])) if f['luts'] else f['how']))
+        if user_name: self.say('  your name for it: %s%s (kept in a row beside the bitstream; the build keeps its shape name)' % (user_name, ('; note: ' + note) if note else ''))
         if flag is None:
             return self.say(dim('nothing started. `build %s go` starts Vivado in the background (%s; the machine stays usable); `build status %s` and `build collect %s` follow it.' % (name, PK.build_time_text(f['luts']), name, name)))
         if not vok: raise ShellError(how)
         if f['verdict'] != 'fits' and flag != 'force': raise ShellError('%s: %s; add `force` to build it anyway' % (name, 'no size estimate' if f['luts'] is None else f['verdict']))
         if BD.status(name, self.cfg.get('store'))['state'] == 'running': raise ShellError('%s is already running (`build status %s`)' % (name, name))
         if not self.cfg.get('store'): self.cfg['store'] = BD.DEFAULT_BASE; os.makedirs(BD.DEFAULT_BASE, exist_ok=True); ST.save_config(self.cfg); self.say(dim('store set to %s (builds and results go there)' % BD.DEFAULT_BASE))
-        job = BD.launch(info)
+        job = BD.launch(info, user_name=user_name, note=note)
         self.say(green('started %s at %s (pid %d).' % (name, job['started_text'], job['pid'])) + ' It is detached: closing the shell does not stop it. `build status %s` shows progress; when it ends, `build collect %s`. Nothing is loaded onto the card.' % (name, name))
     def do_target(self, a):
         tg = json.load(open(os.path.join(HERE, 'targets_v1.json')))
@@ -723,9 +743,13 @@ class Shell:
         for k, r in m['targets'].items():
             fc = green if r['fit'] == 'recommended' else (yellow if r['fit'] in ('tight', 'possible') else red if r['fit'] == 'no' else dim)
             self.say('  %-18s %s  %s%s' % (k, fc(r['fit'].ljust(11)), ('%.0f %%  ' % (100 * r['lut_fraction'][1])) if 'lut_fraction' in r else '', dim(r['why'])))
+    def _get_build(self, text):
+        """a build by its own name, a short form of it, or the user's own name for it (the table row beside the build's file, #1659)"""
+        real = NM.resolve(text, self.cfg.get('store'))
+        return ST.get_build(self.cfg.get('store'), real or text)
     def do_use(self, a):
         if len(a) != 1: raise ShellError('usage: use BUILD   (builds lists them)')
-        try: b = ST.get_build(self.cfg.get('store'), a[0])
+        try: b = self._get_build(a[0])
         except KeyError as e: raise ShellError(str(e.args[0]))
         self._check_board(b)
         for k, v in ST.host_settings(b).items(): self.set[k] = v
@@ -950,7 +974,7 @@ class Shell:
         elif not self.card_build: self.say(yellow('what is on the card is not known to the shell: run does not check the build, only the block count'))
     def card_stamp(self, a):
         if len(a) != 1: raise ShellError('usage: card stamp BUILD   (after loading a build by hand: checks the board against the build, then writes the label)')
-        try: b = ST.get_build(self.cfg.get('store'), a[0])
+        try: b = self._get_build(a[0])
         except KeyError as e: raise ShellError(str(e.args[0]))
         rc, d, text = self._card_run(['read'])
         if rc != 0 or not d.get('board'): self._card_err = text; raise ShellError('could not read the card: %s' % self._unread_reason())
@@ -977,7 +1001,7 @@ class Shell:
         if not a: raise ShellError('usage: load BUILD [confirm]   (loads the bitstream into the card SRAM, then runs the first-read test and checks the board against the build)')
         confirm = 'confirm' in a[1:]
         self.link_preflight(ping=False)
-        try: b = ST.get_build(self.cfg.get('store'), a[0])
+        try: b = self._get_build(a[0])
         except KeyError as e: raise ShellError(str(e.args[0]))
         self._check_board(b)
         loader = ST.find_loader_for(self._board(), {'loader': self.set['loader']} if self.set['loader'] else self.cfg)
@@ -1063,7 +1087,7 @@ COMMANDS = {
     'store':    ('store', 'store [FOLDER]', 'the folder where your generated Verilog, manifests, bitstreams and timing reports live (kept between sessions). Without a folder: show it. The k7 folder of this checkout is always searched too.'),
     'builds':   ('builds', 'builds [all]', 'the builds known for the card of the CURRENT TARGET (the Kintex card when no target is registered): size, lanes, code words, LUTs (measured, or ~predicted), setup slack, whether it fits that card (recommended = within the 80 % working target, tight = over it, no = does not fit), whether the bitstream is in the store, and what the card showed.  `builds all` lists the builds of every kind of card, each against its own card.'),
     'pick':     ('pick', 'pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] | pick largest SLICES LANES [...]', 'the Kintex build picker: what a design of that size would take (LUTs, marked measured / scaled / unknown), whether it fits the 80 % working target, which files it uses, and the exact commands that make and build it (nothing is built or loaded).  `pick largest` gives the most blocks that fit.  LEVEL 0 to 5 is the multiply level (default 5).'),
-    'build':    ('build', 'build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [go] | build NAME [go] | build status NAME | build collect NAME', 'make a Kintex build with Vivado: without `go` it makes the build files in a work folder under the store and checks them (nothing started, nothing in the repo); with `go` it starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed; refused if the design does not fit the 80 % target unless `force`); `status` says how far it is; `collect` copies the bitstream and reports into the store, adds the measured figures to builds_measured_v1.json and says whether it is safe to load.  It never loads a card.  Vivado is found on the path, or by VIVADO_SETTINGS.'),
+    'build':    ('build', 'build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [name=YOURS] [note=TEXT] [go] | build NAME [go] | build status NAME | build collect NAME | build label BUILD YOURS | build names', 'make a Kintex build with Vivado: without `go` it makes the build files in a work folder under the store and checks them (nothing started, nothing in the repo); with `go` it starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed; refused if the design does not fit the 80 % target unless `force`); `name=YOURS` / `note=TEXT` (quote them if they hold spaces) are YOUR words for the build, kept in a row beside its bitstream with the date, the software and Vivado versions and the card part: the build keeps its shape name, and your name works in `use` and `load` too; `build label BUILD YOURS` gives an existing build your name; `build names` lists the rows; a rebuild of the same shape moves the old build to an archive folder, nothing is overwritten.  `status` says how far it is; `collect` copies the bitstream and reports into the store, adds the measured figures to builds_measured_v1.json and says whether it is safe to load.  It never loads a card.  Vivado is found on the path, or by VIVADO_SETTINGS.'),
     'target':   ('target', 'target', 'the boards known (Kintex card, Tang Nano 20K) with their size and working target; says which have S-Core builds measured.'),
     'fit':      ('fit', 'fit BLOCKS SLICES ULW UNITS [IMEM]', 'what a design size would cost and which boards it fits (no build needed). ULW = log2 of the lanes of a fusion unit (0 = none, 4 = 16 lanes, 5 = 32 lanes).\nExample: fit 8 32 5 1 1024'),
     'card':     ('card', 'card [ID | scan [all] | add ID TYPE [serial=S|usb=POS|port=DEV] | remove ID | stamp BUILD]', 'read the card: what it reports (blocks counted, slices, code words) and the label the shell wrote there after a load; says whether it is the chosen build. With several cards on the machine: `card` first lists the registered targets (* = current, found or MISSING on USB), `card scan` shows what is plugged in and prints a ready `card add` line for each new adapter (`card scan all` lists every USB device, to read off an id this project does not know), `card add ID TYPE serial=S` registers a card (kept in ~/.score_shell.json; with no options it takes the one unregistered adapter of that type), `card ID` makes it the current target (its own adapter, OpenOCD port and card state; the prompt shows it), `card remove ID` forgets it. `card stamp BUILD` writes the label for a build loaded by hand, after checking that the board matches it. With no targets registered everything works as before.'),

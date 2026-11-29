@@ -51,6 +51,9 @@ check('collect copies the build manifest into the store (#1654: without it the s
 check('collect adds the measured figures as a new record in builds_measured_v1.json', d.get('hp4s16u16n1i1024', {}).get('luts') == 75307 and 'SAFE TO LOAD' in txt)
 r, txt = B.collect(info['name'], store=store, repo=repo2)
 check('collect again does not overwrite the record', 'already has a record' in txt)
+_row = json.load(open(os.path.join(store, 'vivado_out_%s' % info['name'], '%s.build.json' % info['name'])))
+check('collect writes the table row beside the bitstream with date, software, tool and part (#1659)', _row['name'] == info['name'] and _row['date'] and _row['board'] == 'kintex_xc7k480t' and 'part' in _row and 'software_commit' in _row)
+check('collecting the same run again keeps one row and archives nothing', 'moved to' not in txt and not os.path.isdir(os.path.join(store, 'archive')))
 # ---- unsafe results are called unsafe
 for label, args, expect in (('negative setup slack', ('-0.300', '0.061', 0, 0), 'setup slack'), ('failing endpoints', ('0.5', '0.061', 7, 0), 'failing endpoints'), ('Synth 8-9873 lines', ('0.5', '0.061', 0, 2), '8-9873'), ('hold slack of zero', ('0.5', '0.000', 0, 0), 'hold slack')):
     mk(fb, *args); k = tempfile.mkdtemp(); sub = os.path.join(k, 'k7'); os.makedirs(sub)

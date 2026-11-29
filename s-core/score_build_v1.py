@@ -6,7 +6,7 @@ The results parser is written from the layout run_builds_v1.sh already greps (Vi
 import os, re, sys, json, time, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import score_pick_v1 as PK, score_store_v4 as ST
+import score_pick_v1 as PK, score_store_v4 as ST, score_names_v1 as NM
 
 COPY_FILES = ['k7/make_mb_v17.py', 'k7/Makefile.v2', 'k7/stage.sh', 'k7/run_builds_v1.sh', 'k7/sc_k7_v1.xdc', 'make_manifest_v6.py', 'targets_v1.json', 'builds_measured_v1.json']
 DEFAULT_BASE = os.path.expanduser('~/score_builds')
@@ -65,7 +65,7 @@ def prepare(level, nb, s, w, nu, imem, store=None, repo=HERE):
 
 def job_path(work): return os.path.join(work, 'build_job.json')
 
-def launch(info):
+def launch(info, user_name=None, note=None):
     """start run_builds_v1.sh detached; -> the job record"""
     ok, how = vivado_found()
     if not ok: raise RuntimeError(how)
@@ -73,7 +73,7 @@ def launch(info):
     out = open(os.path.join(k7, 'build_%s.out' % name), 'w')
     cmd = ['sh', 'run_builds_v1.sh', name] if shutil.which('vivado') else ['bash', '-c', 'source "$1" && exec sh run_builds_v1.sh "$2"', 'x', _settings(), name]      # settings64.sh needs bash (#1649)
     p = subprocess.Popen(cmd, cwd=k7, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
-    job = dict(name=name, pid=p.pid, started=time.time(), started_text=time.strftime('%Y-%m-%d %H:%M:%S'), k7=k7, vivado=how)
+    job = dict(name=name, pid=p.pid, started=time.time(), started_text=time.strftime('%Y-%m-%d %H:%M:%S'), k7=k7, vivado=how, user_name=user_name, note=note)
     json.dump(job, open(job_path(info['work']), 'w'), indent=1); return job
 
 def _alive(pid):
@@ -143,11 +143,20 @@ def collect(name, store=None, repo=HERE):
     """copy bit + reports into <store>/vivado_out_<name>/ (where `builds` looks) and add the measured figures to builds_measured_v1.json (a NEW key only: an existing record is never overwritten).  -> (result dict, text)"""
     work = work_dir(name, store); job = json.load(open(job_path(work))); k7 = job['k7']; r = parse_results(name, k7)
     if not r['bit']: return r, 'nothing to collect: no bitstream was produced, so there is nothing to load (NOT SAFE TO LOAD).  Last lines of the Vivado log:\n' + _tail(os.path.join(k7, 'vivado_%s_v5.log' % name), 8)
+    archived = NM.archive_old(base_dir(store), name, job['started'], os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)) if r['bit'] else None      # a different run of the same shape: the old build is moved, never overwritten (#1659)
     dst = os.path.join(base_dir(store), 'vivado_out_%s' % name); os.makedirs(dst, exist_ok=True)
     for f in ('%s.bit' % name, 'timing_summary.txt', 'utilization_routed.txt', 'utilization_synth.txt', 'route_status.txt'):
         p = os.path.join(k7, 'vivado_out_%s' % name, f)
         if os.path.isfile(p): shutil.copy(p, dst)
     shutil.copy(os.path.join(k7, 'vivado_%s_v5.log' % name), dst) if r['log_found'] else None
+    if r['bit']:      # the table row, beside the bitstream: the user's own name and note (from `build ... name=`), the date, the software and Vivado versions, the card part
+        row = {}
+        try: row = json.load(open(os.path.join(dst, '%s.build.json' % name))) if abs(float(json.load(open(os.path.join(dst, '%s.build.json' % name))).get('job_started', -1)) - job['started']) < 1 else {}
+        except (OSError, ValueError, TypeError): row = {}
+        row.update(NM.automatic(name, k7)); row['name'] = name; row['job_started'] = job['started']
+        if job.get('user_name') and not row.get('user_name'): row['user_name'] = job['user_name']
+        if job.get('note') and not row.get('note'): row['note'] = job['note']
+        json.dump(row, open(os.path.join(dst, '%s.build.json' % name), 'w'), indent=1)
     mf = os.path.join(k7, 'sc_k7_%s.manifest.json' % name)      # #1654: the shell learns what a build can do (byte loads, traps, multiply) from this file; without it it guesses from the name letters
     if os.path.isfile(mf): shutil.copy(mf, base_dir(store))
     mp = os.path.join(repo, 'builds_measured_v1.json'); d = json.load(open(mp)); added = False
@@ -155,5 +164,5 @@ def collect(name, store=None, repo=HERE):
         d[name] = dict(luts=r['luts'], registers=r['registers'], setup_ns=r['setup_ns'], hold_ns=r['hold_ns'], dsp=r['dsp'], build_minutes=int(round(((os.path.getmtime(os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)) if r['bit'] else time.time()) - job['started']) / 60.0)), card='built by `build` (score_build_v1); not yet loaded on a card')
         json.dump(d, open(mp, 'w'), indent=1); added = True
     txt = '%s: LUTs %s, registers %s, DSP %s, setup %s ns, hold %s ns, failing endpoints %s; %s' % (name, r['luts'], r['registers'], r['dsp'], r['setup_ns'], r['hold_ns'], r['fail_endpoints'], 'SAFE TO LOAD' if r['safe_to_load'] else 'NOT SAFE TO LOAD: ' + '; '.join(r['why_not']))
-    txt += '\nfiles copied to %s (and the manifest to %s)%s' % (dst, base_dir(store), ('; the measured figures were added to builds_measured_v1.json (commit it)' if added else '; builds_measured_v1.json not changed (%s)' % ('this build already has a record' if name in d else 'no figures yet')))
+    txt += ('\nthe earlier build of this name was moved to %s (not overwritten)' % archived if archived else '') + '\nfiles copied to %s (and the manifest to %s)%s' % (dst, base_dir(store), ('; the measured figures were added to builds_measured_v1.json (commit it)' if added else '; builds_measured_v1.json not changed (%s)' % ('this build already has a record' if name in d else 'no figures yet')))
     return r, txt
