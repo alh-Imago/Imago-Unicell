@@ -506,4 +506,10 @@ Alan's `builds_measured_v1.json` now holds hs3s8u32n1i1024 (37,622 LUTs, registe
 *Test lines:* test_score_shell_v19 (picker v1) "within 14 %" for all builds, the two 32-lane builds named in the text and excluded from its <2 % check; test_score_shell_v20 (picker v2) the same exclusion and 12 blocks; test_score_shell_v21 (picker v3) the "32-lane shape is fitted" check now uses 4 blocks of 8 slices at 32 lanes (49,457 LUTs, fitted), since 3 x 8 is measured. v19, v20, v21, names, build and testgen suites ALL PASSED. v3's own leave-out limits are unchanged (fitted: worst 1.9 %, v21 check < 2 %).
 *Docs:* the run time of the new build (21 min) is in the TOOLCHAIN_SETUP table.
 
-Next entry: #1677.
+## #1677 (29 Nov 2026) -- PREDICTION WRITTEN BEFORE THE NEXT 32-LANE BUILD: hs5s8u32n1i1024 = 61,547 LUTs
+
+*Alan (22:03): start with the 5 x 8 x 32, a larger build that will take longer; there are so many combinations.* Nothing is built yet. Written down first, with the picker as committed in #1676 (score_pick_v3, 9 measured shapes, widths 16 and 32 lanes): `pick 5 8 32 1 1024 5` = **61,547 LUTs** (20.6 % of the card), trust 'fitted' (constant 1,098, per block 3,620, per block-slice 819, +353 per block for 32-lane units); the tested leave-one-shape-out bound for fitted shapes is 1.9 %, so the picker's own limits would put the measured figure between about 60,400 and 62,700. A miss outside that would say the width term, the level, or the structure of the fit is wrong, and would be logged as such.
+*What it tests:* a fifth block count at 32 lanes (5 blocks of 8 slices, 40 slices in all, between the 24 of 3 x 8 and the 256 of 8 x 32), with the slice count unchanged from 3 x 8: it separates the per-block cost from the per-slice cost at 32 lanes. It is not a test of a new slice count; 2 x 24 (about 53,296, not logged as a prediction yet) is the one for that. The build time is expected to be longer than the 21 minutes of 3 x 8; no figure is predicted.
+Command: `build 5 8 32 1 1024 5 name="..." go` in shell v21.
+
+Next entry: #1678.
