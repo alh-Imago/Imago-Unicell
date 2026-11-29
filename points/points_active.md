@@ -413,4 +413,9 @@ Alan's run: started 16:55:40; at 22 minutes `build status` said running, `Starti
 *Change (score_build_v1.py `collect`, in place, additive; help text and SHELL_v19.md):* after the files and manifest are copied into the store, if the build has a bitstream `collect` calls `score_testgen_v1.write(name, store)` and ends its report with the paths (`<store>/tests/<name>_test.score`, and `<name>_traps.score` for level 5 only) and the `batch ...` lines to run after `load` (the traps line with `continue`). A failure of the generator does not stop `collect`: it says so and gives the command to retry. A run with no bitstream still makes none. The batches are text only, written to the store, never the repo; nothing is run on the card.
 Tests: test_score_build_v1 (2 new checks: file present and path shown; no traps batch below level 5) and test_score_shell_v19: ALL PASSED.
 
-Next entry: #1663.
+## #1663 (29 Nov 2026) -- PREDICTION RECORDED BEFORE THE THIRD SMALL SHAPE hs2s8u16n1i1024 IS BUILT
+
+`pick 2 8 16 1 1024 5` (after Alan's hs2s16 record, #1660) says **26,428 LUTs** (8.9 % of the card; trust 'scaled' from the measured hs2s16u16n1i1024, 38,116; the report's own error bound is up to 9.5 %). Written before the build starts so the miss, if any, is measured against it. This shape changes only the slice count against hs2s16 (2 blocks, 16 lanes, 1024 code words, level 5 both), so it separates the slice-count effect from the block-count effect (hs4s8 vs hs2s16 change both). DSP, if the per-block pattern holds (4 per block at 8 slices), would be 8; that is a guess to be checked, not a prediction the estimator makes.
+Alan runs: `build 2 8 16 1 1024 5 name=... go`, then `build collect hs2s8u16n1i1024` (writes the test batches), `load`, the two batches.
+
+Next entry: #1664.
