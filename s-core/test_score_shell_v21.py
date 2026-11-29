@@ -520,7 +520,7 @@ check('leaving each measured SHAPE out (every build of its blocks x slices x uni
       errs and max(abs(e[3]) for e in errs if e[4] == 'fitted') < 2.0 and max(abs(e[3]) for e in errs) < 3.0)
 check('the three small shapes and 4x16 are estimated by the fit, the 8x32 builds by the model / measured figures', {e[0]: e[4] for e in errs}['hs2s8u16n1i1024'] == 'fitted' and {e[0]: e[4] for e in errs}['hp4s16u16n1i1024'] == 'fitted')
 check('a shape inside the measured range is estimated by the fit and says so', PK.estimate(6, 16, 16, 1, 1024, 5)['trust'] == 'fitted' and 'fitted on the' in PK.estimate(6, 16, 16, 1, 1024, 5)['how'])
-check('a 32-lane shape is now fitted too (width term), and says so', PK.estimate(3, 8, 32, 1, 1024, 5)['trust'] == 'fitted' and '32-lane units' in PK.estimate(3, 8, 32, 1, 1024, 5)['how'])
+check('a 32-lane shape is now fitted too (width term), and says so', PK.estimate(4, 8, 32, 1, 1024, 5)['trust'] == 'fitted' and '32-lane units' in PK.estimate(4, 8, 32, 1, 1024, 5)['how'])  # 3x8 at 32 lanes was predicted here until #1675 measured it
 check('the pick report gives the fit\'s own bound for a fitted shape and says the error is unknown for a scaled one', 'is off by up to' in PK.pick_report(6, 16, 16, 1, 1024, 5) and 'error is not known' in PK.pick_report(16, 32, 16, 1, 1024, 5))
 check('a shape far outside the measured range is not taken from the fit (scaled instead)', PK.estimate(16, 32, 16, 1, 1024, 5)['trust'] != 'fitted')
 

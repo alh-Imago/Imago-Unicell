@@ -499,4 +499,11 @@ Alan's commit of the measured record (0c93489e) is in; 56,927 LUTs confirmed aga
 *Card tests (batches made by collect):* aligned `hs3s8u32n1i1024_test.score`: 54 commands, 12 runs, 0 errors, all MATCH (vbyte, vmulhu, vbswap at fusion widths lw 0 to 3 on 1 block, vbyte and vbswap on 3 blocks, vmulhu at lw 1 and 2). Traps `hs3s8u32n1i1024_traps.score continue`: 37 commands, 8 runs, 7 errors, the same pattern as every earlier level-s build (each vmis run returns status 0, no output words; the control vbyte run MATCHes). *Not investigated:* the cause of the trap result; no code that handles the trap has been read.
 *Not changed:* score_pick_v3 and the shell are unchanged; the new figure enters the estimate when Alan commits `builds_measured_v1.json` (collect wrote the record in his checkout; it is not yet in the repo). The v18 to v21 test lines are expected to hold with it (worst fitted 1.91 % against a 2 % check); to be rerun once the record is committed.
 
-Next entry: #1676.
+## #1676 (29 Nov 2026) -- ALAN'S RECORD OF hs3s8u32n1i1024 IS IN THE REPO (commit b1596837); THE v19, v20 AND v21 TEST LINES UPDATED TO MATCH
+
+Alan's `builds_measured_v1.json` now holds hs3s8u32n1i1024 (37,622 LUTs, registers 26,107, DSP 12, setup 2.364, hold 0.052, 21 minutes), as in #1675. With it three test lines failed, each because the measured set changed, none because of a fault; they are updated, and the older tests keep their older code.
+*What changed in the older pickers:* leaving each build out, v1 and v2 (which scale from the nearest measured build) are now off by +13.6 % on hs3s8u32 and -13.1 % on hs2s16u32 (was +11.5 %: its nearest neighbour is now the other 32-lane build, not a 16-lane one). So both small 32-lane builds are missed by about 13 % by the old methods and by 0.4 and 1.9 % by v3. `pick largest 16 32` under v2 now says 12 blocks (231,852; 11 before).
+*Test lines:* test_score_shell_v19 (picker v1) "within 14 %" for all builds, the two 32-lane builds named in the text and excluded from its <2 % check; test_score_shell_v20 (picker v2) the same exclusion and 12 blocks; test_score_shell_v21 (picker v3) the "32-lane shape is fitted" check now uses 4 blocks of 8 slices at 32 lanes (49,457 LUTs, fitted), since 3 x 8 is measured. v19, v20, v21, names, build and testgen suites ALL PASSED. v3's own leave-out limits are unchanged (fitted: worst 1.9 %, v21 check < 2 %).
+*Docs:* the run time of the new build (21 min) is in the TOOLCHAIN_SETUP table.
+
+Next entry: #1677.
