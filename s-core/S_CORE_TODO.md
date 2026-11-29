@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1637, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1638, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -101,3 +101,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - #1633: run batches/tang_s2_test.score on the Tang; build the Tang at MULU 3 (byte stores, misalignment traps) and see if it fits; one unidentified FAILED 1 in a full test_score_shell_v15 run (not reproduced).
 - #1636: Tang multiply from hand-instantiated MULT18X18 (4 x 18x18 + adds), same three register stages as sc_sys_v29; then MULU 3 on the Tang (byte stores, traps).
 - #1637: run batches/tang_s2_fusion.score on the Tang (fusion at lw 1).
+- #1638: try `load tang_s2c256` in score_shell_v16.py on the real Tang card; then the Kintex pick / build stages.

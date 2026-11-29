@@ -1,0 +1,16 @@
+{
+ "_note": "S-Core builds for the Tang Nano 20K (ledger #1638).  One record per build.  Every number here was measured (place and route in the open flow, and the card), nothing is predicted; a field that was not measured is null.  The bitstream path is relative to this folder.  'timing_override' says why a build whose open-flow timing report has hold violations may still be loaded: it ran on the card.",
+ "tang_s2c256": {
+  "board": "tang_nano_20k",
+  "line": "tang",
+  "blocks": 1, "slices": 2, "imem": 256, "shared": 256, "data_words": 16,
+  "fusion_units": 2, "unit_lanes": 4, "unit_lw": 2,
+  "mul_units": 0, "narrow_loads": true,
+  "luts": 15222, "carry_cells": 3448, "bsram": 7, "dsp": 0,
+  "fmax_mhz": 59.1, "clock_mhz": 27, "hold_violations": 44, "worst_hold_ns": -0.12,
+  "timing_override": "ran on the card: ledger #1630, #1633 to #1635 (8 of 8 jobs matched); the 44 hold violations of the open-flow report are unresolved",
+  "bitstream": "fpga/pool_tang_v2_s2c256/sc_top_tang_v2.fs",
+  "source": "fpga/build_tang_v2.sh --slices 2 --code 256 (top sc_top_tang_v2, dispatcher sc_sys_v29 with the code store in LUT-RAM)",
+  "card": "Tang Nano 20K: sc_sys_v29 level 0 (byte and halfword loads, no byte stores), 1 block, UART, SDRAM far RAM"
+ }
+}
