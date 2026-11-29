@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1623, 29 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1624, 29 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -91,3 +91,4 @@ Alan: with new builds coming, look at the maths side, perhaps using the FPGA car
 - Trap cause on the Kintex card (#1616): no shell command reads it (host_sc.py cmd_E is the UART-board path); needed to SEE causes 6 and 7 on hardware. Control for #1616: run hs8_traps.score on hr8s32 (vmis must finish there).
 - Cause 7 on the card (#1621): option and program are written (register ... traps, programs/vdevnar.s); hs8_cause7 and the hr control DONE on the card (#1622, #1623).
 - host_sc.py CAUSES stops at 5; card_trap_v1.py has 6 and 7 (host_sc.py not changed).
+- Build picker: scope written (PICKER_SCOPE_v1.md, #1624); seven decisions for Alan open; Tang top for the current dispatcher is the long pole.
