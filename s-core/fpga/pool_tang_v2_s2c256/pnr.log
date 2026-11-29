@@ -1,0 +1,551 @@
+Info: Using uarch 'gowin' for device 'GW2AR-LV18QN88C8/I7'
+
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:0, MUX2_LU7:0, MUX2_LUT6:0, MUX2_LUT5:0
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 2800 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0xeb9854db
+
+Info: Device utilisation:
+Info: 	                 VCC:       1/      1   100%
+Info: 	                 IOB:      32/    384     8%
+Info: 	                LUT4:   18409/  20736    88%
+Info: 	            IOLOGICI:       0/    384     0%
+Info: 	            IOLOGICO:       0/    384     0%
+Info: 	           MUX2_LUT5:       0/  10368     0%
+Info: 	           MUX2_LUT6:       0/   5184     0%
+Info: 	           MUX2_LUT7:       0/   2592     0%
+Info: 	           MUX2_LUT8:       0/   2592     0%
+Info: 	                 ALU:    3448/  15552    22%
+Info: 	                 GND:       1/      1   100%
+Info: 	                 DFF:    7244/  15552    46%
+Info: 	           RAM16SDP4:     346/    648    53%
+Info: 	               BSRAM:       7/     46    15%
+Info: 	              ALU54D:       0/     24     0%
+Info: 	     MULTADDALU18X18:       0/     24     0%
+Info: 	        MULTALU18X18:       0/     24     0%
+Info: 	        MULTALU36X18:       0/     24     0%
+Info: 	           MULT36X36:       0/     12     0%
+Info: 	           MULT18X18:       0/     48     0%
+Info: 	             MULT9X9:       0/     96     0%
+Info: 	              PADD18:       0/     48     0%
+Info: 	               PADD9:       0/     96     0%
+Info: 	                 GSR:       1/      1   100%
+Info: 	                 OSC:       0/      1     0%
+Info: 	                rPLL:       0/      2     0%
+Info: 	                BUFG:       1/     24     4%
+Info: 	                DQCE:       0/     24     0%
+Info: 	                 DCS:       0/      8     0%
+Info: 	               DHCEN:       0/     24     0%
+Info: 	              CLKDIV:       0/      8     0%
+Info: 	             CLKDIV2:       0/     16     0%
+
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 15141 cells, random placement wirelen = 889410.
+Info:     at initial placer iter 0, wirelen = 10358
+Info:     at initial placer iter 1, wirelen = 8451
+Info:     at initial placer iter 2, wirelen = 8549
+Info:     at initial placer iter 3, wirelen = 8726
+Info: Running main analytical placer, max placement attempts per cell = 108943560.
+Info:     at iteration #1, type ALL: wirelen solved = 9085, spread = 262668, legal = 607149; time = 26.83s
+Info:     at iteration #2, type ALL: wirelen solved = 20395, spread = 206406, legal = 441051; time = 17.60s
+Info:     at iteration #3, type ALL: wirelen solved = 35911, spread = 176545, legal = 380429; time = 16.15s
+Info:     at iteration #4, type ALL: wirelen solved = 43918, spread = 141971, legal = 309125; time = 16.36s
+Info:     at iteration #5, type ALL: wirelen solved = 50179, spread = 122892, legal = 282781; time = 11.98s
+Info:     at iteration #6, type ALL: wirelen solved = 53218, spread = 116005, legal = 292467; time = 14.31s
+Info:     at iteration #7, type ALL: wirelen solved = 56194, spread = 125997, legal = 369699; time = 22.21s
+Info:     at iteration #8, type ALL: wirelen solved = 59441, spread = 119433, legal = 350229; time = 23.26s
+Info:     at iteration #9, type ALL: wirelen solved = 64095, spread = 121770, legal = 336248; time = 19.70s
+Info:     at iteration #10, type ALL: wirelen solved = 68893, spread = 119058, legal = 330510; time = 23.73s
+Info: HeAP Placer Time: 198.82s
+Info:   of which solving equations: 15.74s
+Info:   of which spreading cells: 1.01s
+Info:   of which strict legalisation: 180.20s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 336, wirelen = 282781
+Info:   at iteration #5: temp = 0.000000, timing cost = 170, wirelen = 154145
+Info:   at iteration #10: temp = 0.000000, timing cost = 142, wirelen = 132019
+Info:   at iteration #15: temp = 0.000000, timing cost = 134, wirelen = 124266
+Info:   at iteration #20: temp = 0.000000, timing cost = 175, wirelen = 120338
+Info:   at iteration #25: temp = 0.000000, timing cost = 162, wirelen = 117240
+Info:   at iteration #30: temp = 0.000000, timing cost = 164, wirelen = 115924
+Info:   at iteration #35: temp = 0.000000, timing cost = 163, wirelen = 115420
+Info:   at iteration #40: temp = 0.000000, timing cost = 163, wirelen = 115238
+Info:   at iteration #45: temp = 0.000000, timing cost = 161, wirelen = 115177
+Info:   at iteration #46: temp = 0.000000, timing cost = 160, wirelen = 115177 
+Info: SA placement time 144.07s
+
+Info: Max frequency for clock 'arb.clk': 61.79 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 18 endpoint(s)
+Info:          + represents [1,18) endpoint(s)
+Info: [ 20854,  22402) |*+
+Info: [ 22402,  23950) |*+
+Info: [ 23950,  25498) |***+
+Info: [ 25498,  27046) |*****+
+Info: [ 27046,  28594) |*******+
+Info: [ 28594,  30142) |***********+
+Info: [ 30142,  31690) |************************************+
+Info: [ 31690,  33238) |***************************************************+
+Info: [ 33238,  34786) |*****************************************+
+Info: [ 34786,  36334) |************************************************************ 
+Info: [ 36334,  37882) |*****************************************************+
+Info: [ 37882,  39430) |+
+Info: [ 39430,  40978) |+
+Info: [ 40978,  42526) |+
+Info: [ 42526,  44074) | 
+Info: [ 44074,  45622) | 
+Info: [ 45622,  47170) |+
+Info: [ 47170,  48718) | 
+Info: [ 48718,  50266) | 
+Info: [ 50266,  51814) |+
+Info: Checksum: 0x53fcaa54
+Info: Routing globals...
+Warning: Failed to route net 'arb.clk' from X0Y27/CLK1 to X54Y10/A6 using dedicated routing.
+Info:     'arb.clk' net was routed.
+Info:     'blocks[0].b.h_tid[3]' is routed using segments.
+Info:     'blocks[0].b.fc.req_v_LUT3_I0_1_F_LUT4_I1_F' is routed using segments.
+Info:     'br.c_v_LUT2_I1_F_LUT2_I0_F[2]' is routed using segments.
+Info:     'blocks[0].b.h_tid[0]' is routed using segments.
+Info:     'blocks[0].b.bs.h_push_DFFR_Q_D_LUT2_I1_F[0]' is routed using segments.
+Info:     'blocks[0].b.bs.rs_we_DFFR_Q_RESET_LUT2_I0_F' is routed using segments.
+Info:     'blocks[0].b.fc.d_LUT3_I0_F_LUT2_I0_F[2]' is routed using segments.
+Info:     'blocks[0].b.bs.w0_DFFE_Q_CE_LUT3_F_I2_LUT3_I1_F' is routed using segments.
+Info:     'br.blk_LUT4_I0_F_LUT4_I2_F[0]' is routed using segments.
+Info:     'blocks[0].cm.cD_LUT2_F_I1_LUT3_F_I2_LUT4_I3_F[2]' is routed using segments.
+Info:     'br.blk_LUT4_I0_F_LUT4_I2_F[1]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[1].on.u4.unit.core.cy_DFFRE_Q_CE_LUT3_F_I1_LUT3_I2_F_LUT4_I1_F_LUT2_I0_F[1]' is routed using segments.
+Info:     'blocks[0].b.fc.ie_we_DFFR_Q_RESET_LUT2_I0_F' is routed using segments.
+Info:     'blocks[0].b.sys.fu[1].on.u4.unit.core.fetching_LUT2_I1_F' is routed using segments.
+Info:     'blocks[0].b.sys.bind_any_LUT2_I0_F[1]' is routed using segments.
+Info:     'br.c_v_LUT4_I3_F[2]' is routed using segments.
+Info:     'blocks[0].b.h_tid[2]' is routed using segments.
+Info:     'blocks[0].b.sys.slice_busy_DFFR_Q_17_D_LUT4_F_I0_LUT4_F_1_I2[3]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.core.fetching_LUT2_I1_F' is routed using segments.
+Info:     'blocks[0].l_d_we' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_F[0]' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].pend_LUT4_I2_F[1]' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].rf_ba_n_LUT3_F_3_I0_LUT3_F_1_I2_LUT3_I1_F_LUT4_F_I3[2]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[1].on.u4.unit.core.cy_LUT3_I0_F_LUT4_I2_F_LUT4_F_I2[2]' is routed using segments.
+Info:     'blocks[0].b.sys.req_tab_DFFRE_Q_127_D_LUT4_F_I1_LUT2_F_I1_LUT2_F_I1[1]' is routed using segments.
+Info:     'blocks[0].b.sys.slice_busy_DFFR_Q_25_D_LUT4_F_I0_LUT4_F_1_I2_LUT3_F_I1_LUT3_F_I1_LUT3_F_I1_LUT3_I0_F_LUT4_I2_F_LUT2_I0_F[3]' is routed using segments.
+Info:     'blocks[0].b.sys.slot[1].ld_q_LUT2_I1_F' is routed using segments.
+Info:     'blocks[0].cm.cD_LUT2_F_I1_LUT4_I3_I1_LUT2_I1_F[2]' is routed using segments.
+Info:     'blocks[0].b.bs.lb_we_DFFR_Q_RESET_LUT2_I0_F' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].c_fetching_LUT2_I1_F' is routed using segments.
+Info:     'blocks[0].b.sys.krd[5]_DFFE_Q_CE' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].ld_q_LUT2_I1_F' is routed using segments.
+Info:     'rd_idx[4]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_F[2]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_7_F[0]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_7_F[2]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_6_F[0]' is routed using segments.
+Info:     'blocks[0].b.bs.h_crit_LUT4_I0_1_F_LUT2_I0_F[0]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_4_F[1]' is routed using segments.
+Info:     'blocks[0].b.sys.prof.1.6_DO_1_LUT4_I0_F_LUT4_F_I3_LUT2_I1_F_LUT4_I2_F_LUT3_I0_4_F[2]' is routed using segments.
+Info:     'blocks[0].b.sys.launch_cb_DFFRE_Q_D_LUT4_F_I0[3]' is routed using segments.
+Info:     'blocks[0].b.sys.uv_d_wword_LUT3_F_9_I2_LUT4_F_I1_LUT4_F_I0_LUT3_F_I2[1]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.d_addr[1]' is routed using segments.
+Info:     'blocks[0].b.sys.uv_rw_word_LUT3_F_2_I2_LUT4_I2_F_LUT4_F_I3[0]' is routed using segments.
+Info:     'a_st_sl[0]' is routed using segments.
+Info:     'br.cfg_inv_x_LUT4_I0_F_LUT3_I0_F_LUT4_F_I1_LUT4_F_I0_LUT4_F_I0_LUT3_F_I0[2]' is routed using segments.
+Info:     'blocks[0].b.sys.w_id_q_DFFRE_Q_5_D_LUT4_F_I0_LUT4_F_1_I0[3]' is routed using segments.
+Info:     'blocks[0].b.sys.cur_gm_DFFRE_Q_D[6]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.core.imm_sr_DFFRE_Q_10_D_LUT4_F_I3_LUT4_F_I3[2]' is routed using segments.
+Info:     'blocks[0].b.bs.c_dir_DFFE_Q_D_LUT3_F_I1_LUT4_I3_F' is routed using segments.
+Info:     'blocks[0].b.bs.w0_DFFE_Q_CE_LUT3_F_I2_LUT3_I2_F' is routed using segments.
+Info:     'blocks[0].b.sys.uv_d_wword_LUT3_F_10_I2_LUT4_F_I1_LUT4_F_I1[0]' is routed using segments.
+Info:     'a_st_sl[32]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.core.f3[1]' is routed using segments.
+Info:     'ctl.dq_oe' is routed using segments.
+Info:     'blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT3_I0_F[2]' is routed using segments.
+Info:     'br.c_v_LUT2_I1_F_LUT2_I0_F_LUT3_I2_F[2]' is routed using segments.
+Info:     'blocks[0].b.fc.busy_DFFR_Q_D_LUT4_F_I0_LUT4_F_I2_LUT3_I2_F_LUT4_I0_F[1]' is routed using segments.
+Info:     'ctl.dq_oe_DFFR_Q_RESET_LUT2_F_I0_LUT3_I2_I1_LUT3_I2_1_F_LUT2_I0_F' is routed using segments.
+Info:     'ctl.dq_oe_DFFR_Q_RESET_LUT2_F_I0_LUT3_I2_F[1]' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].core.sgn_DFFRE_Q_CE_LUT3_F_I0_LUT2_I0_F_LUT4_I3_F' is routed using segments.
+Info:     'blocks[0].b.sys.cph' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.core.cy_DFFRE_Q_CE_LUT4_F_I2_LUT3_I2_F' is routed using segments.
+Info:     'blocks[0].b.sys.cur_is_crit_LUT3_I0_1_F_LUT3_I2_F[0]' is routed using segments.
+Info:     'blocks[0].b.sys.cur_is_crit_LUT3_I0_F_LUT3_I2_1_F[0]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[1].on.u4.unit.core.cy_DFFRE_Q_CE_LUT3_F_I1[1]' is routed using segments.
+Info:     'blocks[0].b.sys.fu[0].on.u4.unit.d_addr[4]' is routed using segments.
+Info:     'blocks[0].b.sys.slot[0].rf_ba_n_LUT3_F_3_I0_LUT3_F_1_I2_LUT3_I1_F_LUT4_F_1_I3[2]' is routed using segments.
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 70442 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |       77        922 |   77   922 |     69557|       1.89       1.89|
+Info:       2000 |      131       1868 |   54   946 |     68644|       1.12       3.01|
+Info:       3000 |      249       2750 |  118   882 |     67810|       1.04       4.06|
+Info:       4000 |      350       3649 |  101   899 |     66944|       0.77       4.83|
+Info:       5000 |      407       4592 |   57   943 |     66007|       0.75       5.58|
+Info:       6000 |      438       5510 |   31   918 |     65040|       0.67       6.25|
+Info:       7000 |      446       6419 |    8   909 |     64048|       0.83       7.08|
+Info:       8000 |      451       7206 |    5   787 |     63053|       0.70       7.78|
+Info:       9000 |      452       7967 |    1   761 |     62054|       0.55       8.33|
+Info:      10000 |      455       8751 |    3   784 |     61057|       0.41       8.74|
+Info:      11000 |      457       9571 |    2   820 |     60059|       0.29       9.03|
+Info:      12000 |      460      10356 |    3   785 |     59062|       0.35       9.37|
+Info:      13000 |      464      11255 |    4   899 |     58066|       0.30       9.68|
+Info:      14000 |      470      12242 |    6   987 |     57075|       0.46      10.14|
+Info:      15000 |      470      13213 |    0   971 |     56075|       1.12      11.26|
+Info:      16000 |      472      14177 |    2   964 |     55077|       1.05      12.31|
+Info:      17000 |      475      15146 |    3   969 |     54080|       1.07      13.38|
+Info:      18000 |      477      16102 |    2   956 |     53082|       1.08      14.47|
+Info:      19000 |      479      17068 |    2   966 |     52084|       1.24      15.71|
+Info:      20000 |      482      18042 |    3   974 |     51088|       1.00      16.71|
+Info:      21000 |      484      19005 |    2   963 |     50090|       1.11      17.82|
+Info:      22000 |      491      19977 |    7   972 |     49098|       1.22      19.05|
+Info:      23000 |      498      20934 |    7   957 |     48105|       1.12      20.17|
+Info:      24000 |      503      21882 |    5   948 |     47111|       1.08      21.25|
+Info:      25000 |      506      22850 |    3   968 |     46114|       1.11      22.36|
+Info:      26000 |      516      23809 |   10   959 |     45129|       1.34      23.70|
+Info:      27000 |      526      24767 |   10   958 |     44144|       1.24      24.94|
+Info:      28000 |      535      25728 |    9   961 |     43154|       1.34      26.28|
+Info:      29000 |      549      26687 |   14   959 |     42168|       1.33      27.61|
+Info:      30000 |      557      27649 |    8   962 |     41177|       1.30      28.91|
+Info:      31000 |      572      28601 |   15   952 |     40198|       1.41      30.32|
+Info:      32000 |      585      29549 |   13   948 |     39212|       1.42      31.74|
+Info:      33000 |      602      30503 |   17   954 |     38243|       1.33      33.07|
+Info:      34000 |      617      31456 |   15   953 |     37258|       1.40      34.48|
+Info:      35000 |      626      32418 |    9   962 |     36267|       1.47      35.94|
+Info:      36000 |      650      33365 |   24   947 |     35295|       1.51      37.45|
+Info:      37000 |      684      34299 |   34   934 |     34351|       1.53      38.98|
+Info:      38000 |      711      35240 |   27   941 |     33380|       1.55      40.53|
+Info:      39000 |      740      36190 |   29   950 |     32434|       1.68      42.22|
+Info:      40000 |      781      37113 |   41   923 |     31488|       1.64      43.86|
+Info:      41000 |      821      38038 |   40   925 |     30533|       1.88      45.74|
+Info:      42000 |      854      38976 |   33   938 |     29575|       1.81      47.55|
+Info:      43000 |      893      39900 |   39   924 |     28628|       2.00      49.55|
+Info:      44000 |      935      40832 |   42   932 |     27697|       1.70      51.25|
+Info:      45000 |      976      41764 |   41   932 |     26745|       1.99      53.24|
+Info:      46000 |     1046      42670 |   70   906 |     25827|       2.07      55.31|
+Info:      47000 |     1097      43593 |   51   923 |     24916|       1.90      57.21|
+Info:      48000 |     1151      44507 |   54   914 |     23986|       1.92      59.14|
+Info:      49000 |     1218      45417 |   67   910 |     23083|       2.05      61.19|
+Info:      50000 |     1298      46302 |   80   885 |     22193|       2.11      63.30|
+Info:      51000 |     1404      47165 |  106   863 |     21372|       2.01      65.30|
+Info:      52000 |     1498      48042 |   94   877 |     20509|       2.26      67.56|
+Info:      53000 |     1583      48936 |   85   894 |     19625|       2.34      69.90|
+Info:      54000 |     1678      49811 |   95   875 |     18748|       2.25      72.14|
+Info:      55000 |     1803      50655 |  125   844 |     17938|       2.59      74.73|
+Info:      56000 |     1949      51484 |  146   829 |     17138|       2.50      77.23|
+Info:      57000 |     2074      52327 |  125   843 |     16375|       2.44      79.67|
+Info:      58000 |     2206      53180 |  132   853 |     15606|       2.50      82.17|
+Info:      59000 |     2440      53934 |  234   754 |     15045|       2.85      85.02|
+Info:      60000 |     2594      54752 |  154   818 |     14284|       2.46      87.48|
+Info:      61000 |     2749      55576 |  155   824 |     13479|       2.96      90.44|
+Info:      62000 |     2934      56364 |  185   788 |     12768|       3.27      93.72|
+Info:      63000 |     3083      57179 |  149   815 |     12020|       2.72      96.44|
+Info:      64000 |     3257      57988 |  174   809 |     11255|       3.05      99.49|
+Info:      65000 |     3480      58743 |  223   755 |     10580|       3.22     102.71|
+Info:      66000 |     3650      59553 |  170   810 |      9842|       2.90     105.61|
+Info:      67000 |     3847      60340 |  197   787 |      9173|       2.78     108.39|
+Info:      68000 |     4088      61088 |  241   748 |      8625|       3.63     112.02|
+Info:      69000 |     4332      61813 |  244   725 |      7980|       3.45     115.47|
+Info:      70000 |     4529      62603 |  197   790 |      7266|       2.96     118.43|
+Info:      71000 |     4787      63329 |  258   726 |      6714|       3.55     121.98|
+Info:      72000 |     5070      64017 |  283   688 |      6127|       3.71     125.69|
+Info:      73000 |     5443      64639 |  373   622 |      5923|       3.04     128.73|
+Info:      74000 |     5737      65335 |  294   696 |      5356|       3.65     132.38|
+Info:      75000 |     6038      66021 |  301   686 |      4945|       4.09     136.48|
+Info:      76000 |     6322      66720 |  284   699 |      4396|       4.55     141.03|
+Info:      77000 |     6619      67397 |  297   677 |      3890|       3.87     144.90|
+Info:      78000 |     6884      68114 |  265   717 |      3368|       3.64     148.54|
+Info:      79000 |     7152      68832 |  268   718 |      2845|       3.76     152.30|
+Info:      80000 |     7443      69522 |  291   690 |      2361|       3.63     155.93|
+Info:      81000 |     7772      70181 |  329   659 |      1921|       4.28     160.21|
+Info:      82000 |     8103      70839 |  331   658 |      1433|       4.15     164.36|
+Info:      83000 |     8426      71500 |  323   661 |      1019|       3.57     167.93|
+Info:      84000 |     8769      72151 |  343   651 |       837|       4.27     172.21|
+Info:      85000 |     9092      72823 |  323   672 |       459|       4.69     176.90|
+Info:      86000 |     9452      73456 |  360   633 |        79|       3.97     180.87|
+Info:      86197 |     9518      73587 |   66   131 |         0|       0.82     181.69|
+Info: Routing complete.
+Info: Router1 time 181.69s
+Info: Checksum: 0xca58372c
+
+Info: Critical path report for clock 'arb.clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.23  0.23 Source blocks[0].b.sys.fu[1].on.u4.unit.core.ir_DFFRE_Q_28.Q
+Info:    routing  0.17  0.40 Net blocks[0].b.sys.fu[1].on.u4.unit.core.ir[3] (39,35) -> (40,35)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_F_I0_LUT4_F.I1
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:526.23-529.121
+Info:                               /home/claude/imago-unicell/s-core/fpga/../uc_unitm4.v:100.16-100.19
+Info:                               /home/claude/imago-unicell/s-core/fpga/../uc_unity4.v:97.15-100.76
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:      logic  0.57  0.97 Source blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_F_I0_LUT4_F.F
+Info:    routing  0.94  1.90 Net blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_F_I0[0] (40,35) -> (40,19)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_F.I3
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.37  2.27 Source blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_F.F
+Info:    routing  0.64  2.92 Net blocks[0].b.sys.fu[1].on.u4.unit.core.cy_LUT3_I0_F_LUT4_I2_F_LUT4_F_1_I0[2] (40,19) -> (40,13)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_I0_2.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  3.47 Source blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT4_I0_2.F
+Info:    routing  0.17  3.63 Net blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_LUT4_I3_I0_LUT3_I0_1_F[0] (40,13) -> (40,14)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0_LUT4_F_I0_LUT4_F_1.I1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  4.20 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0_LUT4_F_I0_LUT4_F_1.F
+Info:    routing  0.88  5.08 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0_LUT4_F_I0[2] (40,14) -> (43,17)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0_LUT4_F.I2
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.46  5.54 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0_LUT4_F.F
+Info:    routing  0.38  5.92 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F_I0[1] (43,17) -> (43,19)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F.I1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  6.49 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0_LUT4_F.F
+Info:    routing  0.40  6.89 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1_I0[2] (43,19) -> (44,20)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1.I2
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.46  7.36 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_F_1.F
+Info:    routing  0.14  7.50 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3[0] (44,20) -> (44,20)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_I0.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  8.05 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_F_I0_LUT4_F_1_I3_LUT4_I0.F
+Info:    routing  0.14  8.19 Net blocks[0].b.sys.fu[1].on.u4.unit.core.imm_sr_DFFRE_Q_1_D_LUT4_F_I3_LUT3_F_I0_LUT4_I0_I2[1] (44,20) -> (44,20)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_DFFRE_Q_D_LUT2_F_I1_LUT4_F_I2_LUT4_I1_F_LUT4_F.I1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  8.76 Source blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_DFFRE_Q_D_LUT2_F_I1_LUT4_F_I2_LUT4_I1_F_LUT4_F.F
+Info:    routing  0.47  9.23 Net blocks[0].b.sys.fu[1].on.u4.unit.core.sgn_DFFRE_Q_D_LUT2_F_I1_LUT4_F_I2_LUT4_I1_F[0] (44,20) -> (44,16)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.r_LUT3_I0_F_LUT4_F_1_I0_LUT4_F_1.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  9.78 Source blocks[0].b.sys.fu[1].on.u4.unit.core.r_LUT3_I0_F_LUT4_F_1_I0_LUT4_F_1.F
+Info:    routing  0.50  10.28 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1_I0_LUT4_F_I2[0] (44,16) -> (42,8)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1_I0_LUT4_F.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  10.83 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1_I0_LUT4_F.F
+Info:    routing  0.24  11.07 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1_I0[0] (42,8) -> (42,8)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  11.62 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0_LUT4_F_1.F
+Info:    routing  0.62  12.24 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F_I0[3] (42,8) -> (42,12)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F.I3
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.37  12.61 Source blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F_LUT4_F.F
+Info:    routing  0.17  12.77 Net blocks[0].b.sys.fu[1].on.u4.unit.core.f_lt_LUT3_I1_F_LUT3_I2_F_LUT4_I1_F[0] (42,12) -> (42,12)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.pc_DFFRE_Q_D_LUT4_F_I0_LUT3_F_I2_LUT3_F_I2_LUT4_I1_F_LUT3_F_I0_LUT4_I2_F_LUT4_I0_F_LUT4_F.I0
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.55  13.32 Source blocks[0].b.sys.fu[1].on.u4.unit.core.pc_DFFRE_Q_D_LUT4_F_I0_LUT3_F_I2_LUT3_F_I2_LUT4_I1_F_LUT3_F_I0_LUT4_I2_F_LUT4_I0_F_LUT4_F.F
+Info:    routing  0.47  13.80 Net blocks[0].b.sys.fu[1].on.u4.unit.core.pc_DFFRE_Q_D_LUT4_F_I0_LUT3_F_I2_LUT3_F_I2_LUT4_I1_F_LUT3_F_I0_LUT4_I2_F_LUT4_I0_F[1] (42,12) -> (38,12)
+Info:                          Sink blocks[0].b.sys.fu[1].on.u4.unit.core.pc_DFFRE_Q_D_LUT4_F_I0_LUT3_F_I2_LUT3_F_I2_LUT4_I1_F_LUT3_F_I0_LUT4_I2_F_LUT4_I0_F_LUT4_I0.I1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  14.36 Source blocks[0].b.sys.fu[1].on.u4.unit.core.pc_DFFRE_Q_D_LUT4_F_I0_LUT3_F_I2_LUT3_F_I2_LUT4_I1_F_LUT3_F_I0_LUT4_I2_F_LUT4_I0_F_LUT4_I0.F
+Info:    routing  0.55  14.91 Net blocks[0].b.sys.uv_rw_word_LUT3_F_11_I2[1] (38,12) -> (41,12)
+Info:                          Sink blocks[0].b.sys.uv_rw_word_LUT3_F_24_I2_LUT4_I2.I1
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  15.48 Source blocks[0].b.sys.uv_rw_word_LUT3_F_24_I2_LUT4_I2.F
+Info:    routing  0.38  15.86 Net blocks[0].b.sys.uv_rw_word_LUT3_F_24_I2_LUT4_I2_F[3] (41,12) -> (41,10)
+Info:                          Sink blocks[0].b.sys.slot[0].rnext_n_LUT4_F_24.I3
+Info:                          Defined in:
+Info:                               /usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.37  16.23 Source blocks[0].b.sys.slot[0].rnext_n_LUT4_F_24.F
+Info:    routing  0.64  16.87 Net blocks[0].b.sys.slot[0].rnext_n[7] (41,10) -> (37,9)
+Info:                          Sink blocks[0].b.sys.slot[0].rf_a.0.0.DI7
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:728.25-728.32
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:      setup  0.03  16.91 Source blocks[0].b.sys.slot[0].rf_a.0.0.DI7
+Info: 9.01 ns logic, 7.90 ns routing
+
+Info: 44 Hold/min time violations (showing 10 worst paths):
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_24.Q
+Info:    routing  0.91  1.11 Net blocks[0].b.sys.slot[1].c_da[9] (18,34) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  0.99 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info: 0.08 ns logic, 0.91 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_24.Q
+Info:    routing  0.91  1.11 Net blocks[0].b.sys.slot[1].c_da[9] (18,34) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  0.99 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info: 0.08 ns logic, 0.91 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_24.Q
+Info:    routing  0.91  1.11 Net blocks[0].b.sys.slot[1].c_da[9] (18,34) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  0.99 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info: 0.08 ns logic, 0.91 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_24.Q
+Info:    routing  0.91  1.11 Net blocks[0].b.sys.slot[1].c_da[9] (18,34) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  0.99 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB9
+Info: 0.08 ns logic, 0.91 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_27.Q
+Info:    routing  1.05  1.25 Net blocks[0].b.sys.slot[1].c_da[6] (19,37) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.13 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info: 0.08 ns logic, 1.05 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_27.Q
+Info:    routing  1.05  1.25 Net blocks[0].b.sys.slot[1].c_da[6] (19,37) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.13 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info: 0.08 ns logic, 1.05 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_27.Q
+Info:    routing  1.05  1.25 Net blocks[0].b.sys.slot[1].c_da[6] (19,37) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.13 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info: 0.08 ns logic, 1.05 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_27.Q
+Info:    routing  1.05  1.25 Net blocks[0].b.sys.slot[1].c_da[6] (19,37) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.13 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB6
+Info: 0.08 ns logic, 1.05 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_26.Q
+Info:    routing  1.15  1.35 Net blocks[0].b.sys.slot[1].c_da[7] (19,43) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB7
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.23 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB7
+Info: 0.08 ns logic, 1.15 ns routing
+
+ERROR: Hold/min time violation for clock 'posedge arb.clk':
+Info:       type curr  total name
+Info:   clk-to-q  0.20  0.20 Source blocks[0].b.sys.slot[1].core.addr_DFFRE_Q_26.Q
+Info:    routing  1.15  1.35 Net blocks[0].b.sys.slot[1].c_da[7] (19,43) -> (22,27)
+Info:                          Sink blocks[0].b.sys.slot[1].dmw.0.0.ADB7
+Info:                          Defined in:
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_top_tang_v2.v:148.177-237.77
+Info:                               /tmp/tg/l2c256/sc_sys_v29_lutcode.v:652.24-652.28
+Info:                               /home/claude/imago-unicell/s-core/fpga/sc_block_v10.v:140.101-149.95
+Info:       hold -0.12  1.23 Source blocks[0].b.sys.slot[1].dmw.0.0.ADB7
+Info: 0.08 ns logic, 1.15 ns routing
+
+Info: Max frequency for clock 'arb.clk': 59.14 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 13 endpoint(s)
+Info:          + represents [1,13) endpoint(s)
+Info: [ 20129,  21141) |*+
+Info: [ 21141,  22153) |*+
+Info: [ 22153,  23165) |*+
+Info: [ 23165,  24177) |+
+Info: [ 24177,  25189) |+
+Info: [ 25189,  26201) |******+
+Info: [ 26201,  27213) |+
+Info: [ 27213,  28225) |******+
+Info: [ 28225,  29237) |+
+Info: [ 29237,  30249) |***+
+Info: [ 30249,  31261) |*******+
+Info: [ 31261,  32273) |**************************+
+Info: [ 32273,  33285) |*****************************************+
+Info: [ 33285,  34297) |**********************************************+
+Info: [ 34297,  35309) |***************************************************+
+Info: [ 35309,  36321) |************************************************************ 
+Info: [ 36321,  37333) |******+
+Info: [ 37333,  38345) | 
+Info: [ 38345,  39357) |*+
+Info: [ 39357,  40369) |**+
+
+1 warning, 10 errors
+
+Info: Program finished normally.
