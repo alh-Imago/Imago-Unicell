@@ -35,7 +35,7 @@ SEQ_ERR = {0: 'none', 1: 'a far RAM range outside the copy window', 2: 'a near r
 def load_jobs(path):
     d = json.load(open(path)); base = os.path.dirname(os.path.abspath(path)); tasks = []
     for pr in d.get('programs', []):
-        try: progs.register(pr['name'], pr['source'], expect=pr.get('expect', 'iss'), out=pr.get('out', 1), base_dir=base, replace=True)
+        try: progs.register(pr['name'], pr['source'], expect=pr.get('expect', 'iss'), out=pr.get('out', 1), base_dir=base, replace=True, traps=pr.get('traps', False))
         except (progs.ProgramRegistryError, KeyError) as e: raise C.JobCompError('program %s: %s' % (pr.get('name', '?'), e))
     for n, j in enumerate(d['jobs']):
         ins = j['inputs']

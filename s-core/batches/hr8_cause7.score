@@ -1,0 +1,46 @@
+# hr build (control for hs8_cause7.score), CAUSE 2 on the card (ledger #1620).  Needs score_shell_v14.py and hr8s32u32n1i1024 LOADED on the card.  Run with `batch batches/hr8_cause7.score continue`.
+# programs/vdevnar.s does a byte or halfword load of the device window (0x20008): arg 0 lb, arg 1 lh, arg 2 lbu.  EXPECTED on hs: every run ends 'status 0 n_out 0' and `trap` shows "cause 7, byte or halfword load of the device window".
+# CONTROL on hr8s32u32n1i1024 (sc_sys_v28, no cause 7): the same jobs must also stop ('status 0 n_out 0'), but `trap` should show cause 2 ("private data limit or bad device access"), not 7.  If it shows 7 here, the cause numbering is not what the RTL says.
+# The last run is an ordinary vbyte job: must MATCH, then `trap` says no trap recorded.
+use hr8s32u32n1i1024
+set linkcheck on
+register vdevnar programs/vdevnar.s expect=iss out=same traps
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+set blocks 1
+set lw 0
+clear
+add vdevnar seq 2147516416 8 1 arg=0
+run
+trap 1
+clear
+add vdevnar seq 2147516416 8 1 arg=1
+run
+trap 1
+clear
+add vdevnar seq 2147516416 8 1 arg=2
+run
+trap 1
+set lw 5
+clear
+add vdevnar seq 2147516416 8 1 arg=0
+run
+trap 1
+set blocks 8
+set lw 0
+clear
+add vdevnar seq 2147516416 8 1 arg=0
+add vdevnar seq 2147516416 8 1 arg=1
+add vdevnar seq 2147516416 8 1 arg=2
+add vdevnar seq 2147516416 8 1 arg=0
+add vdevnar seq 2147516416 8 1 arg=1
+add vdevnar seq 2147516416 8 1 arg=2
+add vdevnar seq 2147516416 8 1 arg=0
+add vdevnar seq 2147516416 8 1 arg=1
+run
+trap 8 8
+set blocks 1
+set lw 5
+clear
+add vbyte seq 1000 16 1
+run
+trap 1
