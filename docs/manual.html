@@ -6237,7 +6237,7 @@ before comparing (<code>#965</code>).</p>
 </table>
 <p>Each card's MAN file (<code>docs/man/</code>) already names the tool it is built with (its <code>tool</code> field); a card can have more than one. The plan is for each tool to be one small, readable record (how it is found, the commands it runs, which report files it leaves, what counts as "safe to load"), so adding a maker's tool means adding a record, and a user with their own preferred engine can point the picker at it. That record format is a plan, not built yet: today the Vivado steps are in <code>s-core/score_build_v1.py</code> and the recipe is data in <code>s-core/pick_recipe_v1.json</code>.</p>
 <h3>What the picker has actually built (updated 29 Nov 2026, ledger #1671)</h3>
-<p>The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (<code>python3 score_shell_v24.py</code>):</p>
+<p>The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (<code>python3 score_shell_v25.py</code>):</p>
 <ol>
 <li><code>pick BLOCKS SLICES LANES</code> says whether a design is legal for the recipe, how many LUTs it is expected to take (and whether that number is measured, fitted, scaled or only modelled), whether it fits the card's 80 % working target, and prints the exact commands.</li>
 <li><code>build BLOCKS SLICES LANES UNITS IMEM LEVEL go</code> makes the files, checks them, and starts Vivado in the background (it keeps running if the shell is closed). <code>build status NAME</code> says how far it is.</li>
