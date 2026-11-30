@@ -1,0 +1,49 @@
+# The cut rule of shell v27 for MIXED batches (ledger #1705), one block of ht2s24u32n1i1024.  Needs shell v27.
+# Two fused jobs A and B (lw 3, 16 words) and one unfused job C of 16, 2, 8 and 14 words.  `fused-split on` = the rule (cut when C is smaller than A and B);
+# `off` = one batch, uncut.  Predictions are in #1705.  Run it:  batch batches/ht24_rule.score continue
+use ht2s24u32n1i1024
+set blocks 1
+set lw none
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+# ---- C = 16 words: the rule does not cut (as M1 of #1704)
+set fused-split on
+clear
+add vmulhu seq 5000 16 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+# ---- C = 2 words: the rule cuts (M2 of #1704, was 43,403 uncut)
+clear
+add vmulhu seq 5000 2 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+# ---- C = 8 words: cut on, then uncut (off)
+clear
+add vmulhu seq 5000 8 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+set fused-split off
+run
+usage 1
+# ---- C = 14 words: cut on, then uncut (off)
+set fused-split on
+clear
+add vmulhu seq 5000 14 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+set fused-split off
+run
+usage 1
