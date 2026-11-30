@@ -1,0 +1,22 @@
+# Fused jobs and the one unit per block, with the host split (ledger #1701).  Needs ht2s24u32n1i1024 on the card, and shell v26.
+# Same four jobs as test B of ht24_two_blocks.score.  First run: fused-split ON (default): each block should run its two fused jobs one after the other, each with the unit.
+# Second run: fused-split OFF: the plan of v25 (control, should reproduce 42,969 clocks of #1700).  Predictions are in #1701.
+# Run it:  batch batches/ht24_fused_split.score continue
+use ht2s24u32n1i1024
+set blocks 2
+set lw none
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+add vmulhu seq 3000 16 1 arg=4294967295 lw=3
+add vmulhu seq 4000 16 1 arg=4294967295 lw=3
+set fused-split on
+plan
+run
+usage 2
+set fused-split off
+run
+usage 2
