@@ -710,4 +710,14 @@ The 24-slice block is 1.5 % slower at lw 0 and 1.5 to 4 % at lw 1 to 3, equal at
 - Run 2 (split off, control): the same as #1700: blocks 42,968 to 42,969 clocks (within 1 %), slices 0-7 busy about 41,550, slices 16-23 about 6,750.
 - So the cut should make the four-job set about 2.8 times faster (42,969 -> about 15,200).  I would call it a miss if run 1 is slower than 20,000 clocks, or if any slice of 0-15 is busy, or the control does not reproduce #1700.
 
-Next entry: #1702.
+## #1702 (30 Nov 2026) -- RESULT OF #1701: THE HOST-SIDE FUSED SPLIT TAKES THE FOUR-JOB SET ON TWO BLOCKS FROM 42,974 TO 15,220 CLOCKS (ALL PREDICTIONS MET)
+
+*Alan's run (shell v26, `batch batches/ht24_fused_split.score continue`, 18 commands, 2 runs, 0 errors, build ht2s24u32n1i1024 already on the card; the shell said at `use` that it did not know what was on the card, the run itself checked the board: 24 slices, 1,024 code words, 2 blocks).*
+*`plan` (split on):* both blocks printed "batches cut 1 -> 2" and two batches of one job each; jobs (0 2) in block 0, (1 3) in block 1, as in #1700.
+*Run 1 (split on):* 4 of 4 MATCH; block 0 **15,209** clocks, block 1 **15,220** (predicted about 15,200, range 14,000 to 16,800).  `usage 2`: slices 16-23 busy **13,481** and **13,492** clocks (predicted about 13,500, range 13,000 to 14,500), slices 0-15 never busy.  The busy count adds up across the two batches of a run, so the dispatcher's counters are reset by `run`, not by each batch (this settles the thing I did not know).
+*Run 2 (split off, control):* 4 of 4 MATCH; blocks 42,974 and 42,954 clocks (#1700: 42,968 and 42,969); slices 0-7 busy 41,556 and 41,536, slices 16-23 busy 6,733 and 6,737: the old plan reproduced.
+*Result:* the same four jobs took 42,974 clocks as one batch and 15,220 as two batches per block, **2.82 times faster**, with every job correct.  The cost of the extra batch is small: 15,215 against two single-job runs of 7,601 (#1700 test A) is about 13 clocks.  All the predictions of #1701 were met, none missed.
+*Not covered by this run:* a batch holding an unfused job beside several fused ones (left uncut by the rule; the judgement that the unit-less fused job costs nothing there is still unmeasured); more than two fused jobs per block; short fused jobs, where the per-batch overhead could matter; builds with `n2` (the rule reads the n from the name; the n2 case is only host-tested).
+*Open from #1698, now:* option 2 (reserve 1 slice for a job that gets no unit) and option 4 (`n2` build) are untouched; with the split on, the loss of #1698 no longer occurs for batches of only fused jobs, which is the case that was measured.
+
+Next entry: #1703.
