@@ -176,6 +176,12 @@ for mulu in (3, 2, 1, 0):
     allt = [('hi%d' % i, 0) for i in range(len(HCASES))] + [('hb%d' % i, 0) for i in range(4)] + [('mul%d' % i, 0) for i in range(len(CASES))] + [('lib%d' % i, 0) for i in range(4)] + [(n, 0) for n in ('sum100', 'fib', 'crc32', 'softmul_gcd', 'badload', 'badstore', 'badword3')] * 2
     random.shuffle(allt)
     b, rows = run(wd, allt, 'mixed', mulu); total += b; print('  mixed with ordinary and trapping tasks:', 'ok' if b == 0 else 'FAIL')
+    # v30 (ledger #1690): tasks of every width up to the unit's, wider than the block included, arriving together with ordinary and trapping ones; three shuffles
+    base_t = [('mul%d' % i, lw_) for i in range(4) for lw_ in range(ULW + 1)] + [('hi%d' % i, lw_) for i in range(3) for lw_ in (0, ULW)] + [(n, lw_) for n in ('sum100', 'fib', 'crc32', 'softmul_gcd', 'badload', 'badstore', 'badword3') for lw_ in (0, 1, ULW)]
+    for sh_ in range(3):
+        random.seed(3000 + sh_); wt = list(base_t); random.shuffle(wt)
+        b, rows = run(wd, wt, 'mixed widths %d' % sh_, mulu); total += b
+        print('  mixed widths up to lw %d (shuffle %d, %d tasks, wide and narrow together): %s' % (ULW, sh_, len(wt), 'ok' if b == 0 else 'FAIL'))
     for n in ('badload', 'badstore', 'badword3'):
         b, rows = run(wd, [(n, 0)], n, mulu); total += b
     for lw in range(0, ULW + 1):

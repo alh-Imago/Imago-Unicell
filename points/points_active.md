@@ -603,4 +603,11 @@ Alan (22:59): late; pick up in the morning with the first experiment (simulation
 *Not shown:* only the simulation; the earlier 32-lane faults (#1530, #1531) appeared on the card only. Whether tasks in OTHER slices of the same block running while a wide task is bound (the code store steal, v20) stay correct has only the existing mixed tests behind it, not a dedicated one. No build, no host change (scblocks_v2 still refuses lw 5 in 8 slices), no new level in the manifest yet.
 *Decision recorded:* widths stay powers of two (lw is an exponent; alignment, the thermometer masks and the unit sizes 4/8/16/32 all rest on it); no change to that.
 
-Next entry: #1690.
+## #1690 (30 Nov 2026) -- BUILD LEVEL 6 ("ht") FOR sc_sys_v30: BLOCK, TOP, STAGE, MANIFEST AND GENERATOR CLONES; MIXED-WIDTH TEST PASSES IN SIMULATION; NO BUILD MADE YET
+
+*Files (all clones, the originals untouched):* `fpga/sc_block_v11.v` (dispatcher sc_sys_v30), `fpga/sc_top_k7_v23.v`, `k7/stage_mb_v17.sh` (stage_mb_v16 plus sc_sys_v30, sc_block_v11, sc_top_k7_v23), `make_manifest_v7.py` (level 6 = `ht`, field `fusion_wider_than_block`), `k7/make_mb_v18.py` (level 6 writes Makefile and top for the new files; 0 to 5 as v17).
+*Checked:* `make_mb_v18.py 1 8 5 1 1024 6` writes `Makefile.ht1_s8_u32_n1_i1024` listing sc_sys_v30, sc_block_v11, sc_top_k7_v23 and the top instantiating sc_top_k7_v23 with MULU 6; for level 5 the output equals make_mb_v17's except the generator name in the comment line and the one new manifest field (false). Every MULU test in the RTL is `>= n` or `!= 0`, so MULU 6 acts as 3 there. After the stage script every file of that Makefile exists and yosys reads them and resolves the hierarchy of `top` with no error (a read, not a synthesis).
+*Test added to test_sys30.py:* tasks of every width up to the unit's (lw 0 to 5 in an 8-slice block) mixed with high-half, ordinary and trapping tasks, 51 tasks per run, three shuffles, at each MULU level 3, 2, 1, 0: 12 of 12 ok, whole test RESULT PASS (S 8, ULW 5, NU 2). Earlier first version with about 150 tasks was cut because it exceeded the queue depth (64) of the testbench; it was killed, not run to a result.
+*Not done:* host side (scblocks still refuses lw wider than the block; picker, build module and shell know levels 0 to 5 only: score_pick_v3, score_build_v1, pick_recipe_v1.json, shell v23), no Vivado build of `ht` yet, no size or timing known for it.
+
+Next entry: #1691.
