@@ -7,3 +7,14 @@ Moved: the picker shell versions v2, v3, v5 to v11 and v13 to v18 (`score_shell_
 Held back in `s-core/` because live code still imports them: `score_shell_v1.py` (bigrun_v1), `score_shell_v4.py` (test_score_waves_v1), `score_shell_v12.py` (scwin_v23, the current window), with their tests and help files.
 
 These files import their sibling modules by plain name, so they do not run from here. To run one, copy it back next to the others. Current: `score_shell_v21.py`, `scwin_v23.py`.
+
+## Second retirement (ledger #1714)
+
+The front end and the tests now run on the current shell, so these moved here with `git mv` too (nothing deleted, history kept): `score_shell_v4`, `v12` and `v19` to `v27` with their `SHELL_vN.md` and `test_score_shell_vN.py`; `score_store_v1` to `v3`; `score_pick_v2`, `v3`; `scblocks_v4`; `scwin_v23` and `test_scwin_v23`; and the tests that ran on those shells (`test_score_waves_v1`, `test_jobmaker_v2`, `test_score_testgen_v1`, `test_score_testgen_v2`).
+
+Their replacements, all on `score_shell_v28`: `scwin_v24.py` and `test_scwin_v24.py` (the window; its builds panel now skips Tang Nano builds, and the settings menu lists `fused-split`), `test_score_waves_v2.py`, `test_jobmaker_v3.py`, `test_score_testgen_v1b.py`, `test_score_testgen_v3.py`.
+
+Held back in `s-core/` because live code still uses them: `score_shell_v1.py` (bigrun_v1, jobmaker_v1 and their tests) and `score_build_v1.py` (its test). `bigrun_v1` could not move to v28: its `wb_heavy7` program needs 132 code words and the default code store is 128 (test_bigrun_v2, tried and not kept).
+
+Current: `score_shell_v28.py`, `scwin_v24.py`.
+
