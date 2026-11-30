@@ -225,7 +225,7 @@ What is wired up today (stated plainly):
 
 | Card | Maker's tool | Picker `pick` (what it would take, commands) | Picker `build` (starts the tool) |
 |---|---|---|---|
-| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v22: `pick`) | yes (shell v22: `build`, `build status`, `build collect`); real Vivado runs done through the picker and loaded on the card for nine shapes (below; the 8 x 32 build in the table was made earlier by hand), and one earlier build reproduced exactly |
+| Kintex-7 XC7K480T | Vivado 2026.2 | yes (shell v23: `pick`) | yes (shell v23: `build`, `build status`, `build collect`); real Vivado runs done through the picker and loaded on the card for nine shapes (below; the 8 x 32 build in the table was made earlier by hand), and one earlier build reproduced exactly |
 | Kintex-7 XC7K480T | open openXC7 flow | no (it did not finish bigger designs, `#1473`) | no |
 | Tang Nano 20K | open Gowin flow (yosys, nextpnr, gowin_pack) | not yet; the build is `fpga/build_tang_v2.sh`, run by hand | not yet |
 | Tang Nano 20K | Gowin's own tool | not tried | not tried |
@@ -235,7 +235,7 @@ Each card's MAN file (`docs/man/`) already names the tool it is built with (its 
 
 ### What the picker has actually built (updated 29 Nov 2026, ledger #1671)
 
-The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (`python3 score_shell_v22.py`):
+The Kintex route is no longer only written; it has been used on the real machine and the real card. From the shell (`python3 score_shell_v23.py`):
 
 1. `pick BLOCKS SLICES LANES` says whether a design is legal for the recipe, how many LUTs it is expected to take (and whether that number is measured, fitted, scaled or only modelled), whether it fits the card's 80 % working target, and prints the exact commands.
 2. `build BLOCKS SLICES LANES UNITS IMEM LEVEL go` makes the files, checks them, and starts Vivado in the background (it keeps running if the shell is closed). `build status NAME` says how far it is.
