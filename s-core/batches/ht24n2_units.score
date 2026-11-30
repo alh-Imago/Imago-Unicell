@@ -1,0 +1,44 @@
+# Two fusion units per block, ht2s24u32n2i1024 on the card (ledger #1708).  Needs shell v27 and that build loaded (`load ht2s24u32n2i1024`).
+# T1: 4 fused jobs (lw 3) on 2 blocks = 2 per block, one batch each (two units, nothing to cut).
+# T2: 6 fused jobs (lw 3) on 2 blocks = 3 per block: fused-split on cuts 2 + 1; off starts all 3 together, the third has no unit.
+# T3: 2 jobs at lw 5 in one block: a group of 16 slices each, only one 16-aligned group exists in 24 slices, so they run one after the other whatever the units.
+# Predictions are in #1708.  Run it:  batch batches/ht24n2_units.score continue
+use ht2s24u32n2i1024
+set blocks 2
+set lw none
+set fused-split on
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+# ---- T1
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+add vmulhu seq 3000 16 1 arg=4294967295 lw=3
+add vmulhu seq 4000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 2
+# ---- T2, cut on then off
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+add vmulhu seq 3000 16 1 arg=4294967295 lw=3
+add vmulhu seq 4000 16 1 arg=4294967295 lw=3
+add vmulhu seq 5000 16 1 arg=4294967295 lw=3
+add vmulhu seq 6000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 2
+set fused-split off
+run
+usage 2
+# ---- T3: two lw 5 jobs in ONE block
+set fused-split on
+set blocks 1
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=5
+add vmulhu seq 2000 16 1 arg=4294967295 lw=5
+plan
+run
+usage 1
