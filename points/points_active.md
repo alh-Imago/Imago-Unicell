@@ -823,4 +823,20 @@ Slices 16-23 (the fused job with the unit) busy about 13,490 in every cut run (t
 *What I would call a miss:* LUTs outside 30,300 to 31,700; any failing endpoint; DSP not 8; T1 slower than 15,000; T2 with the cut off slower than 35,000 (that would mean the third job ran without a unit, i.e. started before a group had freed); T3 faster than 5,500.  Not predicted: build time to better than the stated range.
 *Commands for Alan:* `build ht2s8u32n2i1024 force`, then `build status ht2s8u32n2i1024`, `build collect ht2s8u32n2i1024`, commit the record, `load ht2s8u32n2i1024`, `batch batches/ht8n2_units.score continue`.
 
-Next entry: #1712.
+## #1712 (30 Nov 2026) -- RESULT OF #1711: ht2s8u32n2i1024 BUILT AND RUN: THE CARD PREDICTIONS ALL MET; THE SIZE, SETUP-SLACK AND BUILD-TIME PREDICTIONS MISSED (THE SECOND UNIT IS CHEAPER ON 8 SLICES THAN ON 24)
+
+*Alan's run: build, collect, `load ht2s8u32n2i1024`, `batch batches/ht8n2_units.score continue` (36 commands, 4 runs, 0 errors; record committed by Alan, 8326dce0).*
+*Build, against #1711:* **LUTs 28,514** (predicted about 31,100, range 30,300 to 31,700: **MISSED**, 8.3 % below the centre); registers **18,349** (predicted about 18,330, 18,000 to 18,800: met); **DSP 8** (met); setup **+3.049 ns** (predicted about +2.2, 1.5 to 3.0: **MISSED**, just above the range; the second unit cost no slack here, n1 had +3.016); hold +0.056 (met), 0 failing endpoints (met); build time **14 minutes** (predicted about 24, 20 to 29: **MISSED**; n1 took 17, so the second unit made the build faster, not slower).
+*Why the size missed:* I assumed the unit was mostly independent of the slice count.  Measured, a second 32-lane unit costs **3,810 LUTs for the 2 blocks, 1,905 per block, on 8 slices** (28,514 - 24,704) against 3,422 per block on 24 slices (#1709).  A straight line through these two points: about 1,150 + 95 per slice per block (two points, one unit width: a guide, not a model).  So the per-slice connections of a unit are a large part of its cost.  Registers per block: +291 on 8 slices (+280 on 24): unchanged.
+*Card, against #1711 (every job MATCH):*
+| test | clocks | predicted | usage |
+|---|---|---|---|
+| T1: 4 jobs lw 2, 2 blocks, 2 per block | 12,741 and 12,746 | about 12,800 (12,000 to 13,800): met | all 8 slices busy: 0-3 11,328, 4-7 11,323 (predicted about 11,350) |
+| T2 on: 6 jobs, 3 per block, cut 1 -> 2 | 24,937 and 24,938 | about 25,000 (23,500 to 27,000): met | 0-3 22,652, 4-7 11,327 |
+| T2 off: all three together | 24,592 and 24,593 | about 24,500 (23,000 to 26,500): met, and NOT 43,000 | 0-3 22,651 (predicted about 22,700), 4-7 11,321 (about 11,350) |
+| T3: 2 jobs lw 5, one block | 6,806 | about 6,300 (5,900 to 6,900): met, upper end | slices 0-7 all busy 5,402 (predicted about 5,400) |
+*Reading:* (1) On 8 slices two units fill the block with two lw 2 groups; both get a unit (T1 12,741, the one-unit 8-slice block would run the second unit-less at about 42,000 by the lw 0 time of #1693).  (2) With three jobs in a block the slices, not the units, decide: the third waits for a group to free and then gets a unit, so cut on and off are within 350 clocks (24,937 against 24,592); the cut costs 345 clocks (1.4 %), the extra batch, and buys nothing.  The rule of #1705 reads only the unit count; it could also read how many groups of that width the block's slices hold (here 2, equal to the units, so no cut is needed); not changed, the loss is small.  (3) Two lw 5 jobs in an 8-slice block run one after the other (6,806 = about 3,566 + 3,240 + a small start cost), as on the 24-slice build.
+*Dispatcher simulation (#1711):* `test_sys30.py 8 5 1 2`: the MULU=3 section (level 6) passed in full, including the mixed block of 51 tasks in three shuffles; the MULU=2 section had not finished when the background process ended (not needed by the build; the later sections were not run to the end).
+*Both n2 shapes are now measured* (ht2s8u32n2i1024 28,514; ht2s24u32n2i1024 59,678), so the picker reports them as measured; other n2 shapes still have no estimate at level 6.  Not covered: a third unit, other unit widths with n2, more than 2 blocks, other job kinds with two units.
+
+Next entry: #1713.
