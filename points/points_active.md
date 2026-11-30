@@ -553,4 +553,12 @@ Alan (22:59): late; pick up in the morning with the first experiment (simulation
 *What this fits with:* #1681 and the idea of a unit wider than its block: so far both limits found (the dispatcher's reservation of 2^lw slices, and now this host check) are rules of the software around the unit, not shown to be limits of the hardware. Nothing shown yet about whether the hardware is happy at 24; the first run on this build needs the host check relaxed in a clone (`scblocks.py` is not versioned; per the project rules a clone, not an edit).
 *Tests:* test_score_shell_v19 line updated (v1 picker within 25 %, hs2s24u32 -24.2 % and hs5s8u32 +20.6 % named); v20 and v21 ALL PASSED unchanged. Docs: TOOLCHAIN_SETUP table row and a sentence.
 
-Next entry: #1684.
+## #1684 (30 Nov 2026) -- scblocks_v2.py AND score_shell_v22.py: THE HOST NO LONGER REFUSES A SLICE COUNT THAT IS NOT A POWER OF TWO (SO hs2s24u32n1i1024 CAN BE RUN)
+
+*Start of the session (Alan: the PC is on, the card is loaded).* Toolchain checked first (iverilog, yosys, pytest, llvmlite present). The first job from #1683: the host check.
+*What was done:* `scblocks_v2.py` is `scblocks.py` with the one line removed from `resolve_auto` that raised 'slices per block must be a power of two' (header note added; the old file is untouched). `score_shell_v22.py` is `score_shell_v21.py` with `import scblocks_v2 as scblocks` in the two places the shell imports it (lines 508 and 521 of v21); `SHELL_v22.md` generated; `test_score_shell_v22.py` is the v21 test with four new lines.
+*What the new lines show:* the old scblocks still refuses 24 and 12 slices per block; scblocks_v2 accepts them; on 24 slices lw 4 (a group of 16) is accepted and lw 5 is still refused ('needs 32 slices but a block has 24'); 16 and 32 slices behave as in the old file; the shell imports the new module. test_score_shell_v21 and v22 ALL PASSED. `top = slices.bit_length() - 1` elsewhere in scblocks gives 4 for 24 slices (the widest group that fits); the 'auto' width (min of unit lw and top) is then 4 on 24 slices.
+*Not shown:* whether the 24-slice hardware runs a job. Nothing has run on the card yet in this session; the host's other uses of the slice count (the profile check, the fit model, the plan) were not read for a power-of-two assumption beyond the one grep (`bit_length` at lines 57, 80, 97 gives the floor of the log, which is the right number for a group that has to fit). The card may still refuse or fail where the host no longer does; that would be the result.
+*Docs:* the run instruction is now `python3 score_shell_v22.py` in TOOLCHAIN_SETUP, K7_BUILDS_AND_LOADING, PICKER_SCOPE, README.
+
+Next entry: #1685.
