@@ -1,0 +1,47 @@
+# Mixed batches on ONE block of ht2s24u32n1i1024 (ledger #1703): does leaving a batch that holds an unfused job uncut lose or win?  Shell v26.
+# M1: one unfused 16-word job beside two fused (lw 3) ones.  M2: the unfused job is short (2 words).  Each is run as the planner makes it (one batch, not cut)
+# and then cut BY HAND into two runs (unfused + first fused, then second fused) to see what a cut would have cost.  Predictions are in #1703.
+# Run it:  batch batches/ht24_mixed.score continue
+use ht2s24u32n1i1024
+set blocks 1
+set lw none
+set fused-split on
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+# ---- M1, as planned (one batch)
+clear
+add vmulhu seq 5000 16 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+# ---- M1, cut by hand: run 1 = unfused + first fused, run 2 = second fused
+clear
+add vmulhu seq 5000 16 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+run
+usage 1
+clear
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+run
+usage 1
+# ---- M2, as planned (one batch)
+clear
+add vmulhu seq 5000 2 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+plan
+run
+usage 1
+# ---- M2, cut by hand
+clear
+add vmulhu seq 5000 2 1 arg=4294967295 lw=0
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+run
+usage 1
+clear
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+run
+usage 1
