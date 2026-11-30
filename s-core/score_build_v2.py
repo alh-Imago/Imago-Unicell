@@ -172,9 +172,9 @@ def collect(name, store=None, repo=HERE):
     tests = []; tests_note = ''      # #1662: the test batches for this build, generated from its manifest, written into <store>/tests/
     if r['bit']:
         try:
-            import score_testgen_v1 as TG
+            import score_testgen_v2 as TG
             tests = TG.write(name, base_dir(store))
-        except Exception as e: tests_note = '\n(the test batches could not be generated: %s; `python3 score_testgen_v1.py %s` tries again)' % (e, name)
+        except Exception as e: tests_note = '\n(the test batches could not be generated: %s; `python3 score_testgen_v2.py %s` tries again)' % (e, name)
     mp = os.path.join(repo, 'builds_measured_v1.json'); d = json.load(open(mp)); added = False
     if name not in d and r['luts'] and r['setup_ns'] is not None:
         d[name] = dict(luts=r['luts'], registers=r['registers'], setup_ns=r['setup_ns'], hold_ns=r['hold_ns'], dsp=r['dsp'], build_minutes=int(round(((os.path.getmtime(os.path.join(k7, 'vivado_out_%s' % name, '%s.bit' % name)) if r['bit'] else time.time()) - job['started']) / 60.0)), card='built by `build` (score_build_v2); not yet loaded on a card')

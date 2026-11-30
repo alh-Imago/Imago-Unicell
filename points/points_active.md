@@ -617,4 +617,14 @@ Alan (22:59): late; pick up in the morning with the first experiment (simulation
 *Checked:* test_score_shell_v24 ALL PASSED (v23's checks with the new names, plus the new level 6 checks: scblocks_v3 with the flag off equals v2, with it on accepts lw 5 on 8 slices and refuses lw 6 and a job wider than the unit; `_wide_ok` for no build, hs and ht builds; pick report for ht; warning at level 5 and not at 32 slices or level 6; the recipe of picker v4 agrees with the real generator for levels 0 to 6 at every width); test_score_build_v2 ALL PASSED. The docs name shell v24 as the one to run.
 *Not done:* the build `ht1s8u32n1i1024` has not been made; its size and timing are unknown, and the card has never run level 6. A command to retire builds from the store and picker is not written (builds sit in ~/score_builds and builds_measured_v1.json; Alan to say which should be archived first).
 
-Next entry: #1692.
+## #1692 (30 Nov 2026) -- PREDICTION FOR THE FIRST LEVEL 6 BUILD ht2s8u32n1i1024 (WRITTEN BEFORE THE BUILD); score_testgen_v2 FOR LEVEL 6
+
+*Why this shape:* 2 blocks of 8 slices with a 32-lane unit is the smallest build that has a unit wider than its block AND more than one block (the far-RAM arbiter and two blocks both reserving a whole block); about 21 minutes of Vivado like hs3s8u32 and hs2s24u32.
+*Prediction (nothing built yet):*
+- LUTs: **25,600**, stated range 24,960 to 26,240 (+-2.5 %). Basis: the level 5 shape hs2s8u32n1i1024 is estimated at 25,580 by picker v4 (fitted on 11 measured shapes, leave-one-out error up to 2.2 %); the RTL difference of level 6 is a compare-and-select on the reserved width in the dispatcher (a few LUTs per block, 0 to about 100 in all). The fitted shape is slightly OUTSIDE the block counts measured for 8-slice 32-lane builds (3 and 5), so the 2.2 % bound may be a little optimistic.
+- DSP blocks: 8 (4 per block; hs3s8u32 had 12, hs5s8u32 20).
+- Timing: setup slack positive and 0 failing endpoints (the hs line has been 1.6 to 3.2 ns); hold positive. Wall time of the build 19 to 23 minutes.
+- On the card (batch written by score_testgen_v2, `ht2s8u32n1i1024_test.score`): every aligned run MATCHes, including lw 5 in an 8-slice block; `usage 1` after an lw 5 run shows slices 0 to 7 (the whole block) busy and the run clearly faster than lw 3 (simulation: multiply 142 clocks at lw 3, 64 at lw 5). If the card disagrees with the simulation the first suspects are the earlier 32-lane faults (#1530, #1531), which showed on the card only.
+*Also in this entry:* `score_testgen_v2.py` (+ test): the batch generator for level 6: names parse through score_pick_v4, manifest v7, the widest fusion is the unit's width (lw 5 here, not capped at the block's lw 3); score_build_v2 uses it. Without it `collect` of an `ht` build would have said the test batches could not be generated (v1 does not know the letter t).
+
+Next entry: #1693.
