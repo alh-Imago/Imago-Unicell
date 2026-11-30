@@ -1,0 +1,21 @@
+# Two blocks, fused jobs (ledger #1699).  Needs ht2s24u32n1i1024 on the card (`load ht2s24u32n1i1024` first, if it is not already).
+# Test A: two fused jobs (lw 3), one per block expected.  Test B: four fused jobs (lw 3), two per block expected, one unit per block.
+# Predictions are in #1699 (written before the run).  Run it:  batch batches/ht24_two_blocks.score continue
+use ht2s24u32n1i1024
+set blocks 2
+set lw none
+register vmulhu programs/vmulhu.s expect=programs.examples_v7:vmulhu_ref out=same
+register vbyte programs/vbyte.s expect=programs.examples_v7:vbyte_ref out=same
+register vbswap programs/vbswap.s expect=programs.examples_v7:vbswap_ref out=same
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+run
+usage 2
+clear
+add vmulhu seq 1000 16 1 arg=4294967295 lw=3
+add vmulhu seq 2000 16 1 arg=4294967295 lw=3
+add vmulhu seq 3000 16 1 arg=4294967295 lw=3
+add vmulhu seq 4000 16 1 arg=4294967295 lw=3
+run
+usage 2
