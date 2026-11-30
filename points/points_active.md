@@ -583,4 +583,16 @@ Alan (22:59): late; pick up in the morning with the first experiment (simulation
 *What it shows:* `T` and `U` are answered through the multi-block bridge over JTAG (the open question of #1686 is settled for this build); a fused task at lw 4 held an aligned group of 16 slices at the start of the block for about 99 % of the run (93,517 of 94,489 clocks) and the other 8 slices were not touched. *Not shown:* whether the 16 held slices work or only the leader does (busy counts a slice marked busy, #1686); where the group sits for other widths or when other tasks are running; the lw 0 to 3 groups (not read yet).
 *Mistake of mine in the instructions I gave Alan:* I left out `use hs2s24u32n1i1024`, which the batch files run first. Without it the shell planned with 128 code words and no multiply unit (`use` sets imem, unit-lw and the build's features), so vmulhu was built as 90 words (the batch run had 63) and took 94,489 clocks, not the 4,889 of the batch (#1685). So this run's TIMING is not comparable to #1685; the usage reading is. Not looked into: why a fused run in that configuration took longer than the unfused 42,410 clocks of the batch.
 
-Next entry: #1688.
+## #1688 (30 Nov 2026) -- `usage` AT lw 0, 2 AND 4 ON hs2s24u32: GROUPS OF 1, 4 AND 16 SLICES, AS PREDICTED; THE SMALL GROUPS DO NOT START AT SLICE 0
+
+*Prediction written in the session before the run (after #1687):* one slice busy at lw 0, four at lw 2, sixteen at lw 4, lw 4 run about 4,889 clocks.
+*Alan's run (shell v23, `use hs2s24u32n1i1024` first this time, 1 block, one vmulhu job of 63 code words, each run followed by `usage 1`; all three runs 1 of 1 MATCH):*
+- lw 0: run 42,414 clocks; 1 slice busy, **slice 16**, 41,550 clocks; the other 23 never busy.
+- lw 2: run 12,496 clocks; 4 slices busy, **slices 16 to 19**, 11,632 clocks each; the other 20 never busy.
+- lw 4: run 4,896 clocks; 16 slices busy, slices 0 to 15, 4,032 clocks each; the other 8 never busy.
+*Result:* the group sizes match the prediction (1, 4, 16 = 2^lw) and the lw 4 run time matches the batch (4,896 against 4,889 clocks, 7 apart; the 42,414 of lw 0 also matches the batch's unfused figure of about 42,410). The unfused and fused runs of the same job all gave the right answer.
+*Read from the numbers (arithmetic only):* run clocks minus busy clocks is 864 in all three runs (42,414-41,550, 12,496-11,632, 4,896-4,032), so about 864 clocks of each run are outside the busy count, whatever the width. The busy time falls from 41,550 to 11,632 to 4,032, factors of 3.6 and 2.9 for a 4 times step in group size.
+*Something not predicted:* at lw 0 and lw 2 the group is NOT at the start of the block (slice 16, slices 16-19), while at lw 4 it is slices 0-15. One reading that fits all three: the dispatcher puts a small group into the free space that leaves the largest aligned region whole (the 8 slices 16-23 here), which is a guess from three readings; the RTL (fit_search_tree_v2 in sc_sys_v29.v) has not been read for this, so it is NOT established. Only an even slice can lead (#1681) and 16 and 0 are both even.
+*Not shown:* whether the held slices work or only the leader (busy counts a marked slice, #1686); lw 1 and lw 3; placement when several tasks run at once. This settles the first step of the plan from the morning: the dispatcher's group size on the card is 2^lw, so the next question (is the reservation of 2^lw slices needed for correctness, or only bookkeeping) is a simulation experiment, not started.
+
+Next entry: #1689.
