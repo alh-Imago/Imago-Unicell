@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1714, 30 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1715, 30 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -27,7 +27,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [x] Fix 1, unit steals free code-store clocks: sc_sys_v20 (#1517).
 - [x] Code store in block RAM, bigger store possible: sc_sys_v21 (#1518).
 - [ ] Whole-top simulation of the hj top (v17) (unsimulated; builds and card are the test so far).
-- [ ] Check the host and tools at code-store sizes above 128 words (--imem, plan and compile).
+- [ ] Check the host and tools at code-store sizes above 128 words (--imem, plan and compile). (partly, #1715: shell v29 registers and makes programs of more than 128 words when `set imem` is bigger; the card run of such a program is still to do; bigrun_v2 is the first user.)
 - [ ] Explain why the card's fusion speedups (hh4s16u16n1) kept rising to lw 4 while the v19 pool simulation flattened (#1516 note; may be job mix).
 - [ ] Further fetch ideas if needed after the hj results: fetch buffer, second code-store read port (#1516).
 - [ ] Expand the RAM side: data RAM per block, far RAM addressing (64K words now, 16-bit far addresses), possibly 512K or DDR3 (Alan: "may need to expand the addressing").

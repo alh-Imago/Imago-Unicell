@@ -18,3 +18,9 @@ Held back in `s-core/` because live code still uses them: `score_shell_v1.py` (b
 
 Current: `score_shell_v28.py`, `scwin_v24.py`.
 
+## Third retirement (ledger #1715)
+
+Shell v29 (a program is checked against the shell's `imem` setting, not always 128 words) became the current one, so the v28 generation moved here: `score_shell_v28.py`, `SHELL_v28.md`, `test_score_shell_v28.py`, `scwin_v24.py`, `test_scwin_v24.py`, `test_score_waves_v2.py`, `test_score_testgen_v1b.py`, `test_score_testgen_v3.py`, `test_jobmaker_v3.py`, and `bigrun_v1.py` with `test_bigrun_v1.py` and the two `window_run_*_v1.score` files (they did not set the code store, so they fail on the current compiler). Replacements: `score_shell_v29.py`, `scwin_v25.py`, `test_score_waves_v3.py`, `test_score_testgen_v1c.py`, `test_score_testgen_v4.py`, `test_jobmaker_v4.py`, `bigrun_v2.py` and its files.
+
+Current: `score_shell_v29.py`, `scwin_v25.py`.
+
