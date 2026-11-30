@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""score_shell_v25.py (ledger #1696): score_shell_v24.py with scbatch_v2 / jobcomp_v3 / scblocks_v4: `add KIND ... lw=5` on a single job is accepted (v24 refused it: "lw must be 0..4"); whether the build can run it is still decided at plan/run (level 6 only).  v24 is left as it is.
+"""score_shell_v25.py (ledger #1696): score_shell_v24.py with scbatch_v2 / jobcomp_v3 / scblocks_v4 / ladder_show_v2 (the per-job comparison after a run also needed the width 5): `add KIND ... lw=5` on a single job is accepted (v24 refused it: "lw must be 0..4"); whether the build can run it is still decided at plan/run (level 6 only).  v24 is left as it is.
 score_shell_v24.py (ledger #1691): score_shell_v23.py with level 6 (ht, sc_sys_v30): score_pick_v4.py, score_build_v2.py, scblocks_v3.py; `use` of a level 6 build lets a job ask for a width wider than the slices of a block, any other build keeps the old rule.  v23 is left as it is.
 score_shell_v25.py (ledger #1686): score_shell_v22.py plus `usage [BLOCKS]`, which reads from the card which slices the last run held (card_usage_v1.py: the per-slice busy clocks and the status snapshot), so the size of a fused group and the single slices left can be seen.  Nothing else is changed.  Cloned from score_shell_v22.py (left as proven).
 score_shell_v22.py (ledger #1684): score_shell_v21.py using scblocks_v2.py, which no longer refuses a slice count that is not a power of two (so the 24-slice build hs2s24u32n1i1024 can be run).  Nothing else is changed.  Cloned from score_shell_v21.py (left as proven).
@@ -616,7 +616,7 @@ class Shell:
         self.check_big(self.set['out'])
     def do_check(self, a):
         if len(a) != 1: raise ShellError('usage: check RESULT.json   (the file run wrote)')
-        import ladder_show
+        import ladder_show_v2 as ladder_show
         tmp = self.tmpfile()
         try:
             buf = io.StringIO()

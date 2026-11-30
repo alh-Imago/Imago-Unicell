@@ -619,6 +619,12 @@ o = do(shj, bj, 'add vsum 1 2 3 4 lw=4'); check('add ... lw=4 and lw=auto still 
 shj.set['blocks'] = 1; shj.set['slices'] = 8; shj.set['unit-lw'] = 5; shj.set['lw'] = None
 shj.build = {'name': 'hs2s8u32n1i1024'}; o = do(shj, bj, 'plan'); check('plan with a level 5 build in use refuses the lw 5 job on 8 slices', 'needs 32 slices but a block has 8' in o)
 shj.build = {'name': 'ht2s8u32n1i1024'}; o = do(shj, bj, 'plan'); check('plan with a level 6 build in use accepts it', 'needs 32 slices' not in o and 'error' not in o.lower())
+import ladder_show_v2 as _LS, tempfile as _tf2
+_jf = os.path.join(_tf2.mkdtemp(), 'j.json'); json.dump({'jobs': [{'kind': 'vsum', 'inputs': [1, 2, 3], 'lw': 5}, {'kind': 'vsum', 'inputs': [4, 5], 'lw': 0}]}, open(_jf, 'w'))
+_b = io.StringIO()
+with _cx.redirect_stdout(_b): _rc = _LS.main([_jf])
+check('ladder_show_v2 shows a job file that has an lw 5 job (the per-job comparison after a run)', _rc == 0 and 'job 0' in _b.getvalue() and 'job 1' in _b.getvalue())
+check('the shell compares through ladder_show_v2', 'import ladder_show_v2 as ladder_show' in open(os.path.join(HERE, 'score_shell_v25.py')).read())
 _TG.scan, _TG.scan_usb, _TG.find_adapter = _o_scan, _o_usb, _o_find
 for _k in ('SCORE_OPENOCD_CFG', 'SCORE_OPENOCD_TCL', 'SCORE_SHELL_CONFIG'): os.environ.pop(_k, None)
 print('FAILED %d' % bad if bad else 'ALL PASSED'); sys.exit(1 if bad else 0)
