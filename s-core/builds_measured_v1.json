@@ -191,5 +191,14 @@
   "dsp": 10,
   "build_minutes": 26,
   "card": "built by `build` (score_build_v2); not yet loaded on a card"
+ },
+ "ht2s24u32n2i1024": {
+  "luts": 59678,
+  "registers": 38066,
+  "setup_ns": 0.662,
+  "hold_ns": 0.059,
+  "dsp": 10,
+  "build_minutes": 40,
+  "card": "built by `build` (score_build_v2); not yet loaded on a card"
  }
 }
