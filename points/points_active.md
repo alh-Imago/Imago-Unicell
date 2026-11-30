@@ -750,4 +750,21 @@ The 24-slice block is 1.5 % slower at lw 0 and 1.5 to 4 % at lw 1 to 3, equal at
 - Every job MATCHes in all 7 runs.  I would call the rule broken if C = 2 or 8 words is not faster cut than uncut, or C = 16 gets cut.
 *Not covered:* other kinds, different fused widths, more than 2 fused jobs, `n2` builds.
 
-Next entry: #1706.
+## #1706 (30 Nov 2026) -- RESULT OF #1705: THE MIXED-BATCH CUT RULE WORKS ON THE CARD (ALL PREDICTIONS MET, INCLUDING THE LOSS AT 14 WORDS)
+
+*Alan's run (shell v27, `batch batches/ht24_rule.score continue`, 42 commands, 6 runs, 0 errors, one block of ht2s24u32n1i1024, vmulhu, every job MATCH; the `plan` text was as predicted in every case).*
+| unfused C | rule | clocks | predicted | C busy | predicted |
+|---|---|---|---|---|---|
+| 16 words | no cut (one batch) | 43,516 | about 43,500 | 41,544 (slice 8) | (not given) |
+| 2 words | cut (2 + 1 jobs) | 19,221 | about 19,200 | 10,303 (slice 0) | about 10,300 |
+| 8 words | cut | 32,660 | about 32,600 | 23,694 | about 23,700 |
+| 8 words | off (uncut) | 43,434 | about 43,300 | 23,694 | |
+| 14 words | cut | 46,088 | about 46,100 | 37,074 | about 37,100 |
+| 14 words | off (uncut) | 43,491 | about 43,300 | 37,077 | |
+Slices 16-23 (the fused job with the unit) busy about 13,490 in every cut run (two batches add up) and 6,730 to 6,751 in the uncut ones, as predicted.
+*Results (measured):* C = 2 words: cut 19,221 against 43,403 uncut (#1704), 2.26 times faster.  C = 8 words: cut 32,660 against 43,434 uncut, 10,774 clocks faster (predicted about 10,000).  C = 14 words: cut 46,088 against 43,491 uncut, so the cut LOSES by 2,597 clocks (6 %; predicted about 2,800), exactly the weakness stated in #1705.  C = 16 words: not cut, 43,516.
+*The straight line held:* unfused vmulhu busy 10,290 (2 words), 23,694 (8), 37,074 (14), 41,540 (16): per word 2,234 (2 to 8), 2,230 (8 to 14), 2,233 (14 to 16), fixed about 5,820.  So for vmulhu the time is linear in the words over 2 to 16 (four points, one kind, one fused width).
+*What the rule does, in numbers:* break-even is where C takes about T0 - Tf = 41,550 - 6,740 = 34,810 clocks, 13 words.  The rule cuts for any C under 16 words, so it is right for 1 to 12 words (cut wins by up to 24,000, measured at 2 and 8), about level at 13, and loses at 14 (measured 2,597) and, by the line, at 15 (about 4,800, not measured).  The worst loss is about 11 % of the uncut time and only in that narrow band.
+*Open (Alan's choice, nothing started):* (a) leave the rule as it is, with the known narrow band; (b) a time model per kind (fixed part and part per word, measured per kind) so the cut is made where it pays; only vmulhu is measured, other kinds would need their own measurements, and the planner has no time model today (only `cost`).  Options 2 (a unit-less fused job reserves 1 slice) and 4 (`n2` build) of #1698 are still untouched, and no card run has covered other kinds, other fused widths, more than two fused jobs, or `n2`.
+
+Next entry: #1707.
