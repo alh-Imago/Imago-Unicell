@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1725, 30 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1729, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -21,7 +21,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [x] 16 x 16 and 8 x 32 plain builds on the card (#1496 to #1510); fusion build hh4s16u16n1 on the card (#1512).
 
 ## B. Design changes
-- [ ] Cut rule `fused-split` and slice groups (#1723): decide whether a batch should also be cut by how many groups of the job's width the block's slices hold (8-slice block, lw 3 to 5: one group). First read sc_block_v11 / sc_sys_v30 for what a second fused job does while a group holds the block, then time two lw 5 jobs in one batch against two batches on ht2s8u32n2i1024. Nothing changed yet.
+- [x] Cut rule `fused-split` and slice groups (#1723, answered in #1729): read from the RTL and #1698 / #1712; the limit is min(units, groups of that width); the rule reads only units, which is right wherever groups are at least as many as units and costs 1.4 % (#1712 T2) where they are fewer. No code change. Not checked: mixed widths in one batch.
 - [ ] Test the level 6 size estimate: build `ht4s8u32n1i1024` and `ht4s8u32n2i1024` against the predictions in #1723 (Alan builds, `build NAME go`).
 - [x] 32-lane fusion unit, generators make_unit v6 to v9, stand-alone gate passes (#1514).
 - [x] Dispatcher sc_sys_v19 (32-lane branch) passes the pool test (#1515).
