@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-Core job editor v1</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2327;--mute:#5d6770;--line:#d9d6cc;--acc:#0b6e6e;--acc2:#e8f3f2;--warn:#a4400a;--warnbg:#fdf0e6;--bad:#a21b2a;--badbg:#fbe9eb;--ok:#1d6b34;--code:#f0eee6}
+@media(prefers-color-scheme:dark){:root{--bg:#15191b;--card:#1d2326;--ink:#e6e8e8;--mute:#9aa5ab;--line:#344046;--acc:#52c1b8;--acc2:#1b2e2d;--warn:#f0a56b;--warnbg:#33261b;--bad:#ff8c97;--badbg:#38191d;--ok:#7fd59a;--code:#12171a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px 24px 8px;max-width:1180px;margin:0 auto}
+h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:var(--mute);max-width:80ch}
+main{max-width:1180px;margin:0 auto;padding:8px 24px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0}
+h2{margin:0 0 2px;font-size:17px}
+h2 .n{display:inline-block;background:var(--acc);color:var(--bg);width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-size:13px;margin-right:8px}
+.sub{color:var(--mute);margin:0 0 12px;max-width:90ch}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=text],input:not([type]),input[type=number]{min-width:0}
+button{cursor:pointer;background:var(--card)}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button.small{padding:2px 7px;font-size:13px}
+button.x{border:none;background:none;color:var(--mute);padding:2px 6px}
+button.x:hover{color:var(--bad)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;margin:8px 0;max-height:420px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
+.stepline{display:flex;gap:6px;align-items:center;margin:4px 0}
+.stepline .no{width:22px;color:var(--mute);text-align:right;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:var(--bg)}
+.chip.mine{border-color:var(--acc);background:var(--acc2)}
+.chip .t{color:var(--mute);font-size:11px;margin-left:6px}
+.say{padding:8px 10px;border-radius:8px;background:var(--acc2);margin:8px 0}
+.err{padding:8px 10px;border-radius:8px;background:var(--badbg);color:var(--bad);margin:8px 0}
+.warn{padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);margin:6px 0}
+.okmsg{color:var(--ok)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td select,td input{width:100%}
+td.num{width:34px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+td.act{white-space:nowrap;width:1%}
+.blk{display:grid;grid-template-columns:110px 120px 1fr auto;gap:6px;align-items:center;margin:4px 0}
+.blk .seq{display:flex;gap:6px}
+.blk .seq input{width:90px}
+.hint{font-size:12px;color:var(--mute)}
+.tryout td,.tryout th{font-size:13px}
+footer{color:var(--mute);font-size:12px;max-width:1180px;margin:0 auto;padding:0 24px 40px}
+</style>
+</head>
+<body>
+<header>
+<h1>S-Core job editor <span class="hint">v1</span></h1>
+<p>Build a set of <b>differing jobs</b> and get the batch file the shell runs. Step 1 makes new functions out of the basic steps and keeps them in a library. Step 2 lays out the jobs: which function, which block of data, how wide, how urgent, and whether it reads an earlier job's answer. Step 3 is the text you give to the shell.</p>
+</header>
+<main>
+
+<section id="s1">
+<h2><span class="n">1</span>Functions</h2>
+<p class="sub">A function is a recipe: what happens to every word of the data, in order, and optionally one summing-up at the end. The shell turns the recipe into a program and checks it before it is used (<code>make</code>). Nothing here needs assembly.</p>
+<div id="kinds" class="chips"></div>
+<div class="grid2">
+ <div>
+  <div class="row">
+   <div><label>Name (a to z, 0 to 9, _ ; starts with a letter)</label><input id="fname" type="text" placeholder="e.g. bump" size="22" spellcheck="false"></div>
+   <div><label>Starts from</label><select id="fpair"></select></div>
+  </div>
+  <div id="fsteps"></div>
+  <div class="row">
+   <button id="addstep" class="small">+ add a step</button>
+   <div><label>Ending (optional)</label><select id="fred"></select></div>
+  </div>
+  <p class="hint">A step takes a number (hex is fine, negative is fine) or the word <b>arg</b>, which means the extra number the job carries. All arithmetic is 32-bit and wraps. Compares and min/max are unsigned.</p>
+ </div>
+ <div>
+  <div id="fpreview"></div>
+  <div class="row"><div><label>Try it: data</label><input id="tdata" type="text" value="1 2 3 4 5" size="24"></div><div><label>arg</label><input id="targ" type="text" value="0" size="8"></div></div>
+  <div id="ftry"></div>
+  <div class="row"><button id="fsave" class="primary">Save to library</button><span id="fmsg" class="hint"></span></div>
+ </div>
+</div>
+<div class="row" style="margin-top:12px">
+ <button id="libdl" class="small">Download library (JSON)</button>
+ <button id="libul" class="small">Load library (JSON)</button>
+ <input type="file" id="libfile" accept=".json" hidden>
+ <span class="hint">The library is also kept in this browser. A saved function is never changed (the shell refuses a new recipe under an old name): use <b>copy to edit</b> to make a new version.</span>
+</div>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span>Jobs</h2>
+<p class="sub">First name the blocks of data. Then add jobs: pick a function and a block, a width and a priority. A job can instead read <b>the answer of an earlier job</b> as its data or its arg, so one job's result feeds the next.</p>
+<h3 style="font-size:14px;margin:10px 0 4px">Blocks of data</h3>
+<div id="blocks"></div>
+<button id="addblock" class="small">+ add a block</button>
+<h3 style="font-size:14px;margin:18px 0 4px">Job list</h3>
+<table id="jobs"><thead><tr><th>#</th><th>Function</th><th>Data</th><th>arg</th><th>Slices wide</th><th>Priority</th><th></th></tr></thead><tbody></tbody></table>
+<div class="row"><button id="addjob" class="small primary">+ add a job</button><button id="example" class="small">load an example set</button><button id="clearjobs" class="small">clear the jobs</button></div>
+<div id="checks"></div>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span>The batch for the shell</h2>
+<p class="sub">Save it into <code>s-core/batches/</code> and run it in the shell with <code>batch batches/NAME.score</code>. The shell shows the right answer for every job as it is added and compares the card's answers when it runs.</p>
+<div class="row">
+ <div><label>Build to load (optional)</label><input id="obuild" type="text" placeholder="ht4s8u32n2i1024" size="22" spellcheck="false"></div>
+ <div><label>Blocks (optional)</label><input id="oblocks" type="text" size="5"></div>
+ <label style="display:flex;gap:4px;align-items:center;margin:0 0 6px"><input type="checkbox" id="oplan" checked>plan</label>
+ <label style="display:flex;gap:4px;align-items:center;margin:0 0 6px"><input type="checkbox" id="orun" checked>run</label>
+ <div><label>File name</label><input id="ofile" type="text" value="my_jobs" size="16" spellcheck="false"></div>
+</div>
+<pre id="out"></pre>
+<div class="row">
+ <button id="copy" class="primary">Copy</button>
+ <button id="dl">Download .score</button>
+ <button id="prjdl" class="small">Save project (JSON)</button>
+ <button id="prjul" class="small">Open project (JSON)</button>
+ <input type="file" id="prjfile" accept=".json" hidden>
+ <span id="omsg" class="hint"></span>
+</div>
+</section>
+</main>
+<footer>Everything here runs in the page; nothing is sent anywhere. The function check in step 1 is a copy of the shell's own recipe rules (<code>jobmaker_v2.py</code>), so what you see is what the shell will accept; the shell still checks the program itself on its interpreter.</footer>
+
+<script>
+/*CORE-START*/
+const M32 = 0xFFFFFFFFn;
+const STEP1 = ['add','sub','xor','and','or','shl','shr','sra','rol','ror','min','max','gt','lt','eq','ne','mul'];
+const STEP0 = ['not','diff','prefix'];
+const REDUCE = ['sum','xor','or','and','min','max'];
+const PAIROPS = ['add','sub','xor','and','or','min','max','gt','lt','eq','ne','mul'];
+const SHIFTS = ['shl','shr','sra','rol','ror'];
+const NAME_RE = /^[a-z][a-z0-9_]{0,23}$/;
+const MAX_MUL_BITS = 12;
+const pop = x => x.toString(2).split('1').length - 1;
+function parseValue(w){
+  w = String(w).trim().toLowerCase();
+  if (w === 'arg') return 'arg';
+  if (!/^-?(0x[0-9a-f]+|[0-9]+)$/.test(w)) throw new Error('not a number (or arg): ' + JSON.stringify(w));
+  const neg = w[0] === '-'; let v = BigInt(neg ? w.slice(1) : w); if (neg) v = -v;
+  if (v < -(1n << 31n) || v > M32) throw new Error(w + ' does not fit in 32 bits');
+  return BigInt.asUintN(32, v);
+}
+function parseRecipe(words){
+  words = words.map(String);
+  const steps = []; let red = null, pair = null, i = 0;
+  if (words.length && words[0].toLowerCase() === 'pair'){
+    if (words.length < 2 || !PAIROPS.includes(words[1].toLowerCase())) throw new Error('pair needs one of: ' + PAIROPS.join(', '));
+    pair = words[1].toLowerCase(); i = 2;
+  }
+  while (i < words.length){
+    const w = words[i].toLowerCase();
+    if (w === 'then'){
+      if (i + 1 >= words.length) throw new Error('then needs one of: ' + REDUCE.join(', '));
+      red = words[i+1].toLowerCase();
+      if (!REDUCE.includes(red)) throw new Error('cannot end with ' + red + ' (use: ' + REDUCE.join(', ') + ')');
+      if (i + 2 !== words.length) throw new Error('nothing can follow then ' + red);
+      break;
+    }
+    if (STEP0.includes(w)){ steps.push({op:w, v:null}); i += 1; continue; }
+    if (STEP1.includes(w)){
+      if (i + 1 >= words.length) throw new Error(w + ' needs a number or arg');
+      const v = parseValue(words[i+1]);
+      if (SHIFTS.includes(w) && v !== 'arg' && v > 31n) throw new Error(w + ': shift by 0..31, not ' + words[i+1]);
+      if (w === 'mul' && v !== 'arg' && Math.min(pop(v), pop(BigInt.asUintN(32, -v))) > MAX_MUL_BITS)
+        throw new Error('mul ' + words[i+1] + ' needs more than ' + MAX_MUL_BITS + ' shifts and adds: use mul arg or pair mul');
+      steps.push({op:w, v}); i += 2; continue;
+    }
+    throw new Error('unknown step ' + JSON.stringify(words[i]) + ' (steps: ' + STEP1.concat(STEP0).join(', ') + ')');
+  }
+  if (steps.filter(s => s.op === 'diff').length > 1) throw new Error('at most one diff in a recipe');
+  if (steps.filter(s => s.op === 'prefix').length > 1) throw new Error('at most one prefix in a recipe');
+  if (!steps.length && red === null && pair === null) throw new Error('an empty recipe: give at least one step (add 5, xor arg, shl 1, not ...) or an ending');
+  if (!steps.length && red === null && pair !== null) { /* pair alone is allowed: one word out per pair */ }
+  return {pair, steps, red};
+}
+const sgn = x => x >= (1n << 31n) ? x - (1n << 32n) : x;
+function applyOp(op, x, v){
+  switch(op){
+    case 'add': return (x + v) & M32;
+    case 'sub': return (x - v) & M32;
+    case 'xor': return x ^ v;
+    case 'and': return x & v;
+    case 'or': return x | v;
+    case 'shl': return (x << (v & 31n)) & M32;
+    case 'shr': return x >> (v & 31n);
+    case 'sra': return BigInt.asUintN(32, sgn(x) >> (v & 31n));
+    case 'rol': { const n = v & 31n; return ((x << n) | (x >> ((32n - n) & 31n))) & M32; }
+    case 'ror': { const n = v & 31n; return ((x >> n) | (x << ((32n - n) & 31n))) & M32; }
+    case 'min': return x < v ? x : v;
+    case 'max': return x > v ? x : v;
+    case 'gt': return x > v ? 1n : 0n;
+    case 'lt': return x < v ? 1n : 0n;
+    case 'eq': return x === v ? 1n : 0n;
+    case 'ne': return x !== v ? 1n : 0n;
+    case 'mul': return (x * v) & M32;
+  }
+  throw new Error('no such step ' + op);
+}
+function runRecipe(r, inputs, arg){
+  inputs = inputs.map(x => x & M32); arg &= M32;
+  let first = inputs;
+  if (r.pair){ const h = Math.floor(inputs.length / 2); first = []; for (let i = 0; i < h; i++) first.push(applyOp(r.pair, inputs[i], inputs[h+i])); }
+  const out = []; let prev = 0n, acc = 0n;
+  for (let x of first){
+    for (const {op, v} of r.steps){
+      const vv = v === 'arg' ? arg : v;
+      if (op === 'not') x = ~x & M32;
+      else if (op === 'diff'){ const t = x; x = (x - prev) & M32; prev = t; }
+      else if (op === 'prefix'){ acc = (acc + x) & M32; x = acc; }
+      else x = applyOp(op, x, vv);
+    }
+    out.push(x);
+  }
+  if (r.red === null) return out;
+  if (!out.length) return [0n];
+  let a;
+  if (r.red === 'sum') a = out.reduce((s, y) => (s + y) & M32, 0n);
+  else if (r.red === 'xor') a = out.reduce((s, y) => s ^ y, 0n);
+  else if (r.red === 'or') a = out.reduce((s, y) => s | y, 0n);
+  else if (r.red === 'and') a = out.reduce((s, y) => s & y, M32);
+  else if (r.red === 'min') a = out.reduce((s, y) => y < s ? y : s, out[0]);
+  else a = out.reduce((s, y) => y > s ? y : s, out[0]);
+  return [a];
+}
+function describe(r){
+  const names = {add:'add %s',sub:'subtract %s',xor:'xor with %s',and:'and with %s',or:'or with %s',shl:'shift left by %s',shr:'shift right by %s',
+    sra:'shift right keeping the sign by %s',rol:'rotate left by %s',ror:'rotate right by %s',min:'the smaller of it and %s',max:'the larger of it and %s',
+    gt:'1 if it is greater than %s else 0',lt:'1 if it is less than %s else 0',eq:'1 if it equals %s else 0',ne:'1 if it differs from %s else 0',mul:'multiply by %s'};
+  const show = v => v === 'arg' ? 'the job arg' : (v >= 1024n ? '0x' + v.toString(16) : v.toString());
+  const parts = r.steps.map(({op, v}) => op === 'not' ? 'flip every bit' : op === 'diff' ? 'subtract the previous one' : op === 'prefix' ? 'running total' : names[op].replace('%s', show(v)));
+  const head = r.pair ? 'pairs (first half ' + r.pair + ' second half)' : 'each word';
+  let s = head + (parts.length ? ': ' + parts.join(', then ') : (!r.pair ? ' as it is' : ''));
+  if (r.red) s += '; then ' + r.red + ' of all the results (one word out)';
+  else s += ' (one word out per ' + (r.pair ? 'pair' : 'word in') + ')';
+  return s;
+}
+function parseNumbers(text){
+  const t = String(text).replace(/[,;]/g, ' ').split(/\s+/).filter(Boolean);
+  return t.map(w => { const v = parseValue(w); if (v === 'arg') throw new Error('arg is not a data value'); return v; });
+}
+/*CORE-END*/
+
+/* ---------- fixed lists ---------- */
+const BUILTIN = ['vsum','vscale','vstress'];
+const LIBRARYK = ['crc32','vgain','vmax','vprefix','vmin','vxor','vcount'];
+const REPO = [
+ {name:'d3_clamp', words:['max','10','min','100']},
+ {name:'d3_cmp', words:['gt','9']},
+ {name:'d3_cnt', words:['gt','arg','then','sum']},
+ {name:'d3_diff', words:['diff']},
+ {name:'d3_dot', words:['pair','mul','then','sum']},
+ {name:'d3_mul10', words:['mul','10']},
+ {name:'d3_mula', words:['mul','arg']},
+ {name:'d3_pmax', words:['pair','max']},
+ {name:'d3_pre', words:['prefix']},
+ {name:'d3_rot', words:['rol','8','xor','arg','ror','3']},
+ {name:'d3_sra', words:['sra','4']},
+ {name:'wb_heavy7', words:['mul','arg','mul','arg','mul','arg','mul','arg','mul','arg','mul','arg','mul','arg','then','sum']}
+];
+const MAXWORDS = 247;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let uid = 1; const nid = () => uid++;
+
+/* ---------- state ---------- */
+const S = {
+  lib: [],                       // your saved functions {name, words}
+  ed: {name:'', pair:'', steps:[{op:'add', val:'5'}], red:''},
+  blocks: [], jobs: [],
+  out: {build:'', blocks:'', plan:true, run:true, file:'my_jobs'}
+};
+function save(){ try { localStorage.setItem('score_editor_v1', JSON.stringify({lib:S.lib, blocks:S.blocks, jobs:S.jobs, out:S.out, uid})); } catch(e){} }
+function load(){ try { const d = JSON.parse(localStorage.getItem('score_editor_v1') || 'null'); if (d){ S.lib = d.lib || []; S.blocks = d.blocks || []; S.jobs = d.jobs || []; Object.assign(S.out, d.out || {}); uid = Math.max(uid, d.uid || 1); } } catch(e){} }
+
+/* ---------- step 1 ---------- */
+function allKinds(){
+  return [].concat(BUILTIN.map(n => ({name:n, t:'built in'})), LIBRARYK.map(n => ({name:n, t:'library'})), REPO.map(f => ({name:f.name, t:'in the repo', words:f.words})), S.lib.map(f => ({name:f.name, t:'yours', words:f.words, mine:true})));
+}
+function recipeWords(ed){
+  const w = []; if (ed.pair) w.push('pair', ed.pair);
+  for (const s of ed.steps){ w.push(s.op); if (STEP1.includes(s.op)) w.push(String(s.val).trim()); }
+  if (ed.red) w.push('then', ed.red);
+  return w;
+}
+function renderKinds(){
+  $('kinds').innerHTML = allKinds().map(k => {
+    const tip = k.words ? ' title="' + esc(k.words.join(' ')) + '"' : '';
+    const edit = k.mine ? ' <button class="small x" data-copy="' + esc(k.name) + '" title="copy to edit as a new version">copy to edit</button><button class="x" data-del="' + esc(k.name) + '" title="remove from library">✕</button>' : (k.words ? ' <button class="small x" data-copy="' + esc(k.name) + '">copy to edit</button>' : '');
+    return '<span class="chip' + (k.mine ? ' mine' : '') + '"' + tip + '>' + esc(k.name) + '<span class="t">' + k.t + '</span>' + edit + '</span>';
+  }).join('');
+}
+function renderEditor(){
+  const ed = S.ed;
+  $('fname').value = ed.name;
+  $('fpair').innerHTML = '<option value="">each word on its own</option>' + PAIROPS.map(o => '<option value="' + o + '"' + (ed.pair === o ? ' selected' : '') + '>pairs: first half ' + o + ' second half</option>').join('');
+  $('fred').innerHTML = '<option value="">none (one word out per word in)</option>' + REDUCE.map(o => '<option value="' + o + '"' + (ed.red === o ? ' selected' : '') + '>then ' + o + ' of everything (one word out)</option>').join('');
+  $('fsteps').innerHTML = ed.steps.map((s, i) => {
+    const ops = STEP1.concat(STEP0).map(o => '<option' + (s.op === o ? ' selected' : '') + '>' + o + '</option>').join('');
+    const val = STEP1.includes(s.op) ? '<input type="text" data-sv="' + i + '" value="' + esc(s.val) + '" size="10" placeholder="number or arg" spellcheck="false">' : '<span class="hint">no number</span>';
+    return '<div class="stepline"><span class="no">' + (i+1) + '</span><select data-so="' + i + '">' + ops + '</select>' + val +
+      '<button class="x" data-up="' + i + '" title="move up">↑</button><button class="x" data-dn="' + i + '" title="move down">↓</button><button class="x" data-rm="' + i + '" title="remove step">✕</button></div>';
+  }).join('') || '<p class="hint">No steps yet. Add one, or just choose an ending.</p>';
+  renderPreview();
+}
+function currentRecipe(){
+  const name = S.ed.name.trim();
+  if (!NAME_RE.test(name)) throw new Error('name: a to z, 0 to 9 and _ only, starts with a letter, at most 24 characters');
+  if (allKinds().some(k => k.name === name)) throw new Error('"' + name + '" is already a function (built in, library, repo or yours): pick another name');
+  return {name, words: recipeWords(S.ed), r: parseRecipe(recipeWords(S.ed))};
+}
+function renderPreview(){
+  let h = '', tryh = '';
+  let r = null;
+  try { r = parseRecipe(recipeWords(S.ed)); } catch(e){ h = '<div class="err">' + esc(e.message) + '</div>'; }
+  if (r){
+    h = '<div class="say">' + esc(describe(r)) + '</div><div class="hint">shell line</div><pre style="margin:2px 0 8px;padding:8px">make ' + esc((S.ed.name.trim() || 'NAME') + ' ' + recipeWords(S.ed).join(' ')) + '</pre>';
+    try {
+      const data = parseNumbers($('tdata').value); const arg = parseValue($('targ').value || '0');
+      if (arg === 'arg') throw new Error('arg here must be a number');
+      const out = runRecipe(r, data, arg);
+      tryh = '<table class="tryout"><tr><th>in</th><td class="mono">' + esc(data.join(' ')) + '</td></tr><tr><th>out</th><td class="mono"><b>' + esc(out.join(' ')) + '</b></td></tr></table>';
+      if (S.ed.steps.length === 0 && r.red === null && !r.pair) tryh = '';
+    } catch(e){ tryh = '<div class="err">' + esc(e.message) + '</div>'; }
+  }
+  $('fpreview').innerHTML = h; $('ftry').innerHTML = tryh;
+}
+$('fname').addEventListener('input', e => { S.ed.name = e.target.value; renderPreview(); });
+$('fpair').addEventListener('change', e => { S.ed.pair = e.target.value; renderPreview(); });
+$('fred').addEventListener('change', e => { S.ed.red = e.target.value; renderPreview(); });
+$('tdata').addEventListener('input', renderPreview); $('targ').addEventListener('input', renderPreview);
+$('addstep').onclick = () => { S.ed.steps.push({op:'add', val:'1'}); renderEditor(); };
+$('fsteps').addEventListener('input', e => { const i = e.target.dataset.sv; if (i !== undefined){ S.ed.steps[i].val = e.target.value; renderPreview(); } });
+$('fsteps').addEventListener('change', e => { const i = e.target.dataset.so; if (i !== undefined){ S.ed.steps[i].op = e.target.value; if (STEP1.includes(e.target.value) && !S.ed.steps[i].val) S.ed.steps[i].val = '1'; renderEditor(); } });
+$('fsteps').addEventListener('click', e => {
+  const t = e.target, st = S.ed.steps;
+  if (t.dataset.rm !== undefined) st.splice(+t.dataset.rm, 1);
+  else if (t.dataset.up !== undefined && +t.dataset.up > 0){ const i = +t.dataset.up; [st[i-1], st[i]] = [st[i], st[i-1]]; }
+  else if (t.dataset.dn !== undefined && +t.dataset.dn < st.length - 1){ const i = +t.dataset.dn; [st[i+1], st[i]] = [st[i], st[i+1]]; }
+  else return;
+  renderEditor();
+});
+$('fsave').onclick = () => {
+  try {
+    const c = currentRecipe();
+    S.lib.push({name:c.name, words:c.words});
+    S.ed = {name:'', pair:'', steps:[{op:'add', val:'5'}], red:''};
+    $('fmsg').textContent = 'saved: ' + c.name; $('fmsg').className = 'hint okmsg';
+    save(); renderKinds(); renderEditor(); renderJobs(); renderOut();
+  } catch(e){ $('fmsg').textContent = e.message; $('fmsg').className = 'hint'; $('fmsg').style.color = 'var(--bad)'; }
+};
+$('kinds').addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.del){
+    if (S.jobs.some(j => j.kind === t.dataset.del)){ $('fmsg').textContent = t.dataset.del + ' is used by a job; change that job first'; return; }
+    S.lib = S.lib.filter(f => f.name !== t.dataset.del); save(); renderKinds(); renderJobs(); renderOut();
+  } else if (t.dataset.copy){
+    const k = allKinds().find(x => x.name === t.dataset.copy); if (!k || !k.words) return;
+    let n = 2, base = k.name.replace(/\d+$/, ''); while (allKinds().some(x => x.name === base + n)) n++;
+    const w = k.words.slice(); const ed = {name: base + n, pair:'', steps:[], red:''};
+    if (w[0] === 'pair'){ ed.pair = w[1]; w.splice(0, 2); }
+    for (let i = 0; i < w.length;){ if (w[i] === 'then'){ ed.red = w[i+1]; break; } if (STEP0.includes(w[i])){ ed.steps.push({op:w[i], val:''}); i++; } else { ed.steps.push({op:w[i], val:w[i+1]}); i += 2; } }
+    S.ed = ed; renderEditor(); $('fname').focus(); window.scrollTo({top:$('s1').offsetTop - 10, behavior:'smooth'});
+  }
+});
+function dl(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type || 'application/json'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('libdl').onclick = () => dl('score_function_library.json', JSON.stringify({format:'score-editor-library-v1', functions:S.lib.map(f => ({name:f.name, words:f.words}))}, null, 1) + '\n');
+$('libul').onclick = () => $('libfile').click();
+$('libfile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); const list = Array.isArray(d) ? d : (d.functions || (d.name ? [d] : []));
+    let added = 0, skipped = [];
+    for (const x of list){
+      try {
+        if (!NAME_RE.test(x.name || '')) throw new Error('bad name'); parseRecipe(x.words);
+        const ex = allKinds().find(k => k.name === x.name);
+        if (ex){ if (!ex.words || ex.words.join(' ').toLowerCase() !== x.words.join(' ').toLowerCase()) skipped.push(x.name); continue; }
+        S.lib.push({name:x.name, words:x.words.map(String)}); added++;
+      } catch(err){ skipped.push((x && x.name) || '?'); }
+    }
+    $('fmsg').textContent = 'loaded ' + added + (skipped.length ? '; skipped (clash or not valid): ' + skipped.join(', ') : '');
+    save(); renderKinds(); renderJobs(); renderOut();
+  } catch(err){ $('fmsg').textContent = 'could not read that file: ' + err.message; }
+  e.target.value = '';
+};
+
+/* ---------- step 2: blocks ---------- */
+function blockNums(b){
+  if (b.mode === 'seq'){
+    const st = parseValue(b.start), cnt = Number(b.count), step = parseValue(b.step);
+    if (st === 'arg' || step === 'arg') throw new Error('block ' + b.name + ': seq needs numbers');
+    if (!Number.isInteger(cnt) || cnt < 1) throw new Error('block ' + b.name + ': the count must be a whole number of at least 1');
+    return {count: cnt, text: 'seq ' + b.start.trim() + ' ' + cnt + ' ' + b.step.trim()};
+  }
+  const n = parseNumbers(b.nums || '');
+  if (!n.length) throw new Error('block ' + b.name + ' has no numbers');
+  return {count: n.length, text: n.map(x => x.toString()).join(' ')};
+}
+function renderBlocks(){
+  $('blocks').innerHTML = S.blocks.map(b => {
+    const body = b.mode === 'seq'
+      ? '<div class="seq"><input data-bf="start" data-id="' + b.id + '" value="' + esc(b.start) + '" title="start" placeholder="start"><input data-bf="count" data-id="' + b.id + '" value="' + esc(b.count) + '" title="how many" placeholder="how many"><input data-bf="step" data-id="' + b.id + '" value="' + esc(b.step) + '" title="step" placeholder="step"></div>'
+      : '<input data-bf="nums" data-id="' + b.id + '" value="' + esc(b.nums) + '" placeholder="numbers, hex is fine: 17 4 0x63 42">';
+    return '<div class="blk"><input data-bf="name" data-id="' + b.id + '" value="' + esc(b.name) + '" placeholder="name" spellcheck="false"><select data-bm="' + b.id + '"><option value="nums"' + (b.mode === 'nums' ? ' selected' : '') + '>numbers</option><option value="seq"' + (b.mode === 'seq' ? ' selected' : '') + '>a run: start, count, step</option></select>' + body + '<button class="x" data-bdel="' + b.id + '">✕</button></div>';
+  }).join('') || '<p class="hint">No blocks yet.</p>';
+}
+$('addblock').onclick = () => { let n = S.blocks.length + 1; while (S.blocks.some(b => b.name === 'data' + n)) n++; S.blocks.push({id:nid(), name:'data' + n, mode:'seq', nums:'', start:'1', count:'40', step:'1'}); save(); renderBlocks(); renderJobs(); renderOut(); };
+$('blocks').addEventListener('input', e => { const f = e.target.dataset.bf; if (!f) return; const b = S.blocks.find(x => x.id == e.target.dataset.id); b[f] = e.target.value; save(); if (f === 'name') renderJobsKeepFocus(); renderOut(); });
+$('blocks').addEventListener('change', e => { if (e.target.dataset.bm){ S.blocks.find(x => x.id == e.target.dataset.bm).mode = e.target.value; save(); renderBlocks(); renderOut(); } });
+$('blocks').addEventListener('click', e => { const id = e.target.dataset.bdel; if (!id) return; S.blocks = S.blocks.filter(b => b.id != id); S.jobs.forEach(j => { if (j.data.src === 'block' && j.data.id == id) j.data = {src:'block', id:(S.blocks[0] || {}).id}; }); save(); renderBlocks(); renderJobs(); renderOut(); });
+
+/* ---------- step 2: jobs ---------- */
+function jobDefault(){ return {id:nid(), kind:'vsum', data:{src:'block', id:(S.blocks[0] || {}).id}, arg:{mode:'none', num:'', job:null}, lw:'default', crit:false}; }
+const LWS = [['default','build default'],['auto','host chooses'],['0','1 slice'],['1','2 slices'],['2','4 slices'],['3','8 slices'],['4','16 slices'],['5','32 slices']];
+function renderJobs(){
+  const kinds = allKinds();
+  const tb = document.querySelector('#jobs tbody');
+  tb.innerHTML = S.jobs.map((j, i) => {
+    const earlier = S.jobs.slice(0, i);
+    const kopt = kinds.map(k => '<option' + (j.kind === k.name ? ' selected' : '') + '>' + esc(k.name) + '</option>').join('');
+    const dopt = S.blocks.map(b => '<option value="b:' + b.id + '"' + (j.data.src === 'block' && j.data.id == b.id ? ' selected' : '') + '>block ' + esc(b.name) + '</option>').join('') +
+      earlier.map((e, n) => '<option value="j:' + e.id + '"' + (j.data.src === 'job' && j.data.id == e.id ? ' selected' : '') + '>answer of job ' + n + ' (' + esc(e.kind) + ')</option>').join('');
+    const aopt = '<option value="none"' + (j.arg.mode === 'none' ? ' selected' : '') + '>none</option><option value="num"' + (j.arg.mode === 'num' ? ' selected' : '') + '>a number…</option>' +
+      earlier.map((e, n) => '<option value="j:' + e.id + '"' + (j.arg.mode === 'job' && j.arg.job == e.id ? ' selected' : '') + '>answer of job ' + n + '</option>').join('');
+    const lopt = LWS.map(([v, t]) => '<option value="' + v + '"' + (String(j.lw) === v ? ' selected' : '') + '>' + t + '</option>').join('');
+    return '<tr data-jid="' + j.id + '"><td class="num">' + i + '</td><td><select data-jf="kind">' + kopt + '</select></td><td><select data-jf="data">' + dopt + '</select></td>' +
+      '<td><div style="display:flex;gap:4px"><select data-jf="arg">' + aopt + '</select>' + (j.arg.mode === 'num' ? '<input data-jf="argnum" value="' + esc(j.arg.num) + '" size="8" placeholder="number">' : '') + '</div></td>' +
+      '<td><select data-jf="lw">' + lopt + '</select></td><td><select data-jf="crit"><option value="n"' + (!j.crit ? ' selected' : '') + '>normal</option><option value="c"' + (j.crit ? ' selected' : '') + '>critical</option></select></td>' +
+      '<td class="act"><button class="x" data-ja="dup" title="duplicate">⧉</button><button class="x" data-ja="up" title="move up">↑</button><button class="x" data-ja="dn" title="move down">↓</button><button class="x" data-ja="rm" title="remove">✕</button></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="hint">No jobs yet. Add one, or load the example set.</td></tr>';
+}
+function renderJobsKeepFocus(){ const a = document.activeElement, id = a && a.dataset && a.dataset.id, f = a && a.dataset && a.dataset.bf, pos = a && a.selectionStart; renderJobs(); }
+document.querySelector('#jobs').addEventListener('change', e => {
+  const tr = e.target.closest('tr'); if (!tr || !tr.dataset.jid) return;
+  const j = S.jobs.find(x => x.id == tr.dataset.jid), f = e.target.dataset.jf, v = e.target.value;
+  if (f === 'kind') j.kind = v;
+  else if (f === 'data'){ j.data = v[0] === 'b' ? {src:'block', id:+v.slice(2)} : {src:'job', id:+v.slice(2)}; }
+  else if (f === 'arg'){ if (v === 'none') j.arg = {mode:'none', num:'', job:null}; else if (v === 'num') j.arg = {mode:'num', num: j.arg.num || '', job:null}; else j.arg = {mode:'job', num:'', job:+v.slice(2)}; }
+  else if (f === 'lw') j.lw = v;
+  else if (f === 'crit') j.crit = v === 'c';
+  save(); renderJobs(); renderOut();
+});
+document.querySelector('#jobs').addEventListener('input', e => { if (e.target.dataset.jf !== 'argnum') return; const tr = e.target.closest('tr'); S.jobs.find(x => x.id == tr.dataset.jid).arg.num = e.target.value; save(); renderOut(); });
+document.querySelector('#jobs').addEventListener('click', e => {
+  const a = e.target.dataset.ja; if (!a) return; const tr = e.target.closest('tr'); const i = S.jobs.findIndex(x => x.id == tr.dataset.jid), J = S.jobs;
+  if (a === 'rm'){ const gone = J[i].id; J.splice(i, 1); J.forEach(j => { if (j.data.src === 'job' && j.data.id == gone) j.data = {src:'block', id:(S.blocks[0] || {}).id}; if (j.arg.mode === 'job' && j.arg.job == gone) j.arg = {mode:'none', num:'', job:null}; }); }
+  else if (a === 'dup'){ const c = JSON.parse(JSON.stringify(J[i])); c.id = nid(); J.splice(i + 1, 0, c); }
+  else if (a === 'up' && i > 0) [J[i-1], J[i]] = [J[i], J[i-1]];
+  else if (a === 'dn' && i < J.length - 1) [J[i+1], J[i]] = [J[i], J[i+1]];
+  save(); renderJobs(); renderOut();
+});
+$('addjob').onclick = () => { S.jobs.push(jobDefault()); save(); renderJobs(); renderOut(); };
+$('clearjobs').onclick = () => { S.jobs = []; save(); renderJobs(); renderOut(); };
+$('example').onclick = () => {
+  const mk = (name, mode, o) => Object.assign({id:nid(), name, mode, nums:'', start:'1', count:'40', step:'1'}, o);
+  const ramp = mk('ramp', 'seq', {start:'1', count:'40', step:'1'}), small = mk('small', 'nums', {nums:'17 4 99 42 8'}), wave = mk('wave', 'nums', {nums:'1000 77 5 1'});
+  S.blocks = [ramp, small, wave];
+  const job = (kind, data, o) => Object.assign(jobDefault(), {kind, data}, o || {});
+  const j0 = job('vsum', {src:'block', id:ramp.id}, {lw:'0'});
+  const j1 = job('vmax', {src:'block', id:small.id}, {lw:'1'});
+  const j2 = job('vgain', {src:'block', id:wave.id}, {lw:'0', arg:{mode:'num', num:'128', job:null}});
+  const j3 = job('vgain', {src:'job', id:j2.id}, {lw:'0', arg:{mode:'num', num:'128', job:null}});
+  const j4 = job('vcount', {src:'block', id:ramp.id}, {lw:'2', crit:true, arg:{mode:'num', num:'20', job:null}});
+  const j5 = job('vprefix', {src:'block', id:ramp.id}, {lw:'2'});
+  S.jobs = [j0, j1, j2, j3, j4, j5];
+  save(); renderBlocks(); renderJobs(); renderOut();
+};
+
+/* ---------- step 3: output ---------- */
+function build(){
+  const errs = [], warns = [], lines = [];
+  const kinds = allKinds(), byName = Object.fromEntries(kinds.map(k => [k.name, k]));
+  const idx = {}; S.jobs.forEach((j, i) => idx[j.id] = i);
+  const used = new Set();
+  const adds = [];
+  S.jobs.forEach((j, i) => {
+    const k = byName[j.kind]; if (!k){ errs.push('job ' + i + ': the function "' + j.kind + '" does not exist'); return; }
+    used.add(j.kind);
+    let t = 'add ' + j.kind;
+    if (j.data.src === 'block'){
+      const b = S.blocks.find(x => x.id == j.data.id);
+      if (!b){ errs.push('job ' + i + ': no block of data chosen'); return; }
+      try { const n = blockNums(b); t += ' ' + n.text; if (n.count > MAXWORDS) warns.push('job ' + i + ': ' + n.count + ' words is more than one job holds (about ' + MAXWORDS + '); cut the block or use addbig in the shell'); }
+      catch(e){ errs.push('job ' + i + ': ' + e.message); return; }
+    } else {
+      if (!(j.data.id in idx) || idx[j.data.id] >= i){ errs.push('job ' + i + ': reads the answer of a job that is not before it'); return; }
+      t += ' from=' + idx[j.data.id];
+    }
+    if (j.arg.mode === 'num'){
+      try { const v = parseValue(j.arg.num); if (v === 'arg') throw new Error('arg must be a number'); t += ' arg=' + v.toString(); } catch(e){ errs.push('job ' + i + ': arg: ' + e.message); return; }
+    } else if (j.arg.mode === 'job'){
+      if (!(j.arg.job in idx) || idx[j.arg.job] >= i){ errs.push('job ' + i + ': arg reads the answer of a job that is not before it'); return; }
+      t += ' argfrom=' + idx[j.arg.job];
+    }
+    if (j.lw !== 'default') t += ' lw=' + j.lw;
+    if (j.crit) t += ' crit';
+    adds.push(t);
+  });
+  const o = S.out;
+  lines.push('# Made with the S-Core job editor v1.  ' + S.jobs.length + ' jobs, ' + [...new Set(S.jobs.map(j => j.kind))].length + ' different functions.');
+  lines.push('# Run it in the shell:  batch batches/' + (o.file || 'my_jobs') + '.score' + '   (add `continue` to go on after an error)');
+  if (o.build.trim()) lines.push('use ' + o.build.trim());
+  if (o.blocks.trim()) lines.push('set blocks ' + o.blocks.trim());
+  lines.push('set lw none', 'clear');
+  const customs = kinds.filter(k => k.words && used.has(k.name));
+  if (customs.length){ lines.push('# functions made from the basic steps (a made kind that already exists with this recipe is just reused)'); customs.forEach(k => lines.push('make ' + k.name + ' ' + k.words.join(' '))); }
+  if (adds.length){ lines.push('# jobs'); adds.forEach((a, i) => lines.push(a + '    # job ' + i)); }
+  if (o.plan) lines.push('plan');
+  if (o.run) lines.push('run');
+  return {text: lines.join('\n') + '\n', errs, warns, n: adds.length};
+}
+function renderOut(){
+  const r = build();
+  $('out').textContent = r.text;
+  $('checks').innerHTML = r.errs.map(e => '<div class="err">' + esc(e) + '</div>').join('') + r.warns.map(w => '<div class="warn">' + esc(w) + '</div>').join('') + (!r.errs.length && S.jobs.length ? '<div class="hint okmsg">' + r.n + ' jobs ready.</div>' : '');
+  $('copy').disabled = $('dl').disabled = r.errs.length > 0;
+  $('omsg').textContent = r.errs.length ? 'Fix the red items above first.' : '';
+}
+for (const [id, key] of [['obuild','build'],['oblocks','blocks'],['ofile','file']]) $(id).addEventListener('input', e => { S.out[key] = e.target.value; save(); renderOut(); });
+for (const [id, key] of [['oplan','plan'],['orun','run']]) $(id).addEventListener('change', e => { S.out[key] = e.target.checked; save(); renderOut(); });
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').textContent); $('omsg').textContent = 'copied'; } catch(e){ const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('omsg').textContent = 'selected: press copy on your keyboard'; } };
+$('dl').onclick = () => dl(((S.out.file || 'my_jobs').replace(/[^A-Za-z0-9_\-]/g, '_')) + '.score', $('out').textContent, 'text/plain');
+$('prjdl').onclick = () => dl('score_editor_project.json', JSON.stringify({format:'score-editor-project-v1', lib:S.lib, blocks:S.blocks, jobs:S.jobs, out:S.out}, null, 1) + '\n');
+$('prjul').onclick = () => $('prjfile').click();
+$('prjfile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.format !== 'score-editor-project-v1') throw new Error('not a project file from this editor'); S.lib = d.lib || []; S.blocks = d.blocks || []; S.jobs = d.jobs || []; Object.assign(S.out, d.out || {}); uid = Math.max(uid, ...S.blocks.map(b => b.id), ...S.jobs.map(j => j.id), 1) + 1; save(); init(); $('omsg').textContent = 'project opened'; } catch(err){ $('omsg').textContent = 'could not open: ' + err.message; } e.target.value = ''; };
+
+function init(){
+  renderKinds(); renderEditor(); renderBlocks(); renderJobs(); renderOut();
+  $('obuild').value = S.out.build; $('oblocks').value = S.out.blocks; $('ofile').value = S.out.file; $('oplan').checked = S.out.plan; $('orun').checked = S.out.run;
+}
+if (typeof document !== 'undefined' && document.getElementById('s1')){ load(); if (!S.blocks.length && !S.jobs.length){ document.getElementById('example').click(); } init(); }
+</script>
+</body>
+</html>
