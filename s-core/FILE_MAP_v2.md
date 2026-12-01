@@ -12,7 +12,7 @@ For every file family with numbered versions (`name_v<N>.ext`) in `s-core/` (fol
 | . | MUL_UNIT_DESIGN.md | 1,2 | v2 | Memory-mapped multiply unit: design note v2 (ledger #1581, 27 Nov 2026; v1 was ledger #1580 and stays) - a plan for Alan to approve, nothing |
 | . | PICKER_SCOPE.md | 1 | v1 | The build picker: scoping (ledger #1624, 29 Nov 2026) |
 | . | SHELL.md | 30,31 | v31 | The S-Core shell (`score_shell_v31.py`): commands |
-| . | S_CORE_MANUAL.md | 1 | v1 | The S-Core manual (v1, DRAFT, 27 Nov 2026) |
+| . | S_CORE_MANUAL.md | 1,2 | v2 | The S-Core manual (v2, DRAFT, 1 Dec 2026) |
 | . | USAGE_MANUAL_AND_SCALE_TESTS_PLAN.md | 1 | v1 | S-Core: usage manual gap list and scale-test plan (DRAFT v1, 26 Nov 2026) |
 | . | WRITEUP.md | 1 | v1 | S-Core: write-up before the larger build (19 Nov 2026, ledger #1424) |
 | . | asm_ext.py | 1 | v1 | asm_ext_v1.py - the assembler extension for the byte and halfword instructions (ledger #1598), installed by jobio_ext_v2.install WITHOUT edi |
