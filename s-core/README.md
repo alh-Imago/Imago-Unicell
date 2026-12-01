@@ -2,7 +2,7 @@
 
 A prototype of a **modular, interrupt-free RISC core whose datapath width is a dial.** One RV32I program runs unchanged at 1, 2, 4, 8, 16 or 32 bits per cycle: fusing slices changes the speed, never the answer. It is separate from the UniCell cell grid. Branch: `S-Core_go`.
 
-*Last brought up to date: 1 Dec 2026, ledger #1724.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
+*Last brought up to date: 1 Dec 2026, ledger #1725.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
 
 ## The idea
 
@@ -67,6 +67,7 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v31.md`)
 | `SHELL_v31.md` | every shell command, generated from the shell itself | current |
 | `K7_BUILDS_AND_LOADING_v1.md` | building and loading a Kintex build | current |
 | `S_CORE_MANUAL_v2.md` | the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27) | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked); `S_CORE_MANUAL_v1.md` (27 Nov, `hk` line and shell v10) is kept as it was |
+| `INTERPRETER_SCOPE_v1.md` | scope of an interpreter / higher-level language system and what PCIe changes (1 Dec, #1725) | a scope, not a design; six questions waiting for Alan |
 | `PICKER_SCOPE_v1.md`, `FUSION_PLAN.md`, `MUL_UNIT_DESIGN_v2.md`, `DSP_FACTS_v1.md` | picker, fusion plan, multiply unit, DSP facts | design notes |
 | `BATCH_FORMAT.md`, `LADDER.md`, `PROGRAMS.md` | job and batch files; a ladder of commands; writing your own program | guides |
 | `FILE_MAP_v2.md` | every numbered family, newest version, in `s-core/` and `s-core/archive/` (made by `make_file_map_v1.py`) | current |
