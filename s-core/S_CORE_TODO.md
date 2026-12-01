@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1746, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1747, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -75,6 +75,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [x] Which RV32I / RV32M / RV32C parts the core runs: the exact list from the RTL, checked by running (#1587, manual 8.5). Still to decide: which parts are WANTED (byte access, divide, high multiply).
 - [ ] **Docs still naming shell v31** (K7_BUILDS_AND_LOADING_v1.md, the manual, START.md): a pass to say v32 / scwin_v28 (#1740)
 - [ ] **USB link drops** (3rd time, #1743: runs of 2 to 4 failed commands then recovery with no action; cause unproven; v33 retries the check and has `pause`; the rerun with `pause 3` had 0 failures in 6 runs, #1745; a fair test is the same batch without the pauses, a few times)
+- [ ] **Compare the CPI of the stored profiles with the 134.5 clocks per step measured (#1743, #1745)**: would give measured support (or not) to lengthest_v1's 'other kinds at the same CPI' assumption (#1747)
 - [ ] **Job editor v2** (Alan's question, #1745: several runs in one batch, a pause-between-runs box, a warning when the jobs will not fit one batch)
 - [ ] **Job editor page** (Alan's idea, #1739: `editor/job_editor_v1.html`, v1 written and checked against the shell; Alan to open it and say what is wrong; its example set ran on the card 6 of 6 (#1741); the unlike-jobs-together demonstration (done: #1743 and #1745, 12 of 12 runs; eight unlike jobs on one block 1.013 x the longest alone, one after another 7.44 x); add the loop; a manual chapter)
 - [ ] **Interpreter / higher-level language** (Alan, later; scoped in `INTERPRETER_SCOPE_v1.md` #1725 and `INTERPRETER_SCOPE_v2.md` #1736 (Alan: start on kind (i), the loop; one pass is a loop of one; fits the JTAG limits, about 0.6 s a round; #1737: loop questions answered yes, host does the main part and the card the heavy work): three tiers, requirements A to F, six questions for Alan; nothing designed; Alan to answer the questions, then the IR on paper with five worked examples): grow the `make` recipe language (more steps, conditions, loops over a window), let it write `from=` pipelines; or a small compiler to the job programs. Decide the scope first; check the Onion archive for prior art.
