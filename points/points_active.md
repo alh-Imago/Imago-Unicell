@@ -949,5 +949,12 @@ Alan (10:56, 11:00): the system has been built round the maths jobs; over JTAG t
 *Not done:* nothing built, no code, no ledger-side change to any file; the note has not been read by Alan.
 *Also today, outside this entry:* Alan loaded `ht4s8u32n1i1024` (built overnight in the queue; setup +3.204 ns, hold +0.015 ns, 0 failing endpoints, 4 blocks, first-read healthy, label written) at about 11:01 and is committing its record; the size result against the #1723 prediction (48,948 LUTs) is logged when the `build collect` output arrives. The changed-files test check, restarted detached at 10:41, was still running at 11:03.
 
-Next entry: #1726.
+## #1726 (1 Dec 2026) -- RESULT OF THE #1723 PREDICTION FOR ht4s8u32n1i1024: 48,409 LUTS AGAINST 48,948 PREDICTED (-1.1 %): THE FIRST INDEPENDENT TEST OF THE LEVEL 6 ESTIMATE, PASSED
+
+*Build (Alan's queue, record committed by him as 38852798, read from `builds_measured_v1.json`):* `ht4s8u32n1i1024` (4 blocks x 8 slices, one 32-lane unit per block, 1024 code words): **48,409 LUTs** (16.2 % of the card), 34,103 registers, 16 DSP blocks, setup +3.204 ns, hold +0.015 ns, 0 failing endpoints, 18 build minutes. Loaded on the card at about 11:01: first-read healthy, 8 slices per block, 1024 code words, label written "the card has 4 blocks".
+*Against the written prediction (#1723):* size **48,948 LUTs, expected inside about 4 % (a reading)**: the build came out 539 LUTs lower, so the prediction was 1.1 % high: HIT, and inside the fit's own leave-one-out bound of 2.2 to 2.3 %. This is a build the fit had not seen: the level 6 term (set from the two 2-block one-unit builds) and the shape fit now agree with a 4-block shape. It is one point; it says nothing yet about the second-unit term (that is the n2 build, predicted 56,568, still to come) or about shapes further from the measured ones. Setup slack and build time were not predicted.
+*Record note (stale again):* the `card` field in the record says "not yet loaded on a card" although the build is loaded on the card; not edited (see the to-do item on stale records, #1724).
+*Not done:* no jobs have been run on this build; the n2 build, the shell text fixes, the cut-rule check and T3 / T4 wait on the build queue as Alan said. The changed-files test check (restarted 10:41, detached) was still running at 11:10.
+
+Next entry: #1727.
 
