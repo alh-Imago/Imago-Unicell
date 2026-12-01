@@ -1065,4 +1065,15 @@ Alan (21:43 to 21:45), after asking whether the system could do floating point a
 2. Design rule: "keep the main part on the host side, and pass the actual heavy work to the card, that's what it's supposed to be for." So: the interpreter, the loop control, stop tests, joins of small data and other text handling stay on the host (Python); the card gets the heavy scans and arithmetic (jobs). Floating point and text types stay open (A6 / data types); under this rule they are host-side by default and a card program is written only when the data is large enough to need it.
 *Not done:* no code; the round runner, the loop syntax and the Python references are still to be written (next step, with the Onion prior-art check first). INTERPRETER_SCOPE_v2.md is not edited (its 8.5 questions stay as written; this entry holds the answers).
 
-Next entry: #1738.
+## #1738 (1 Dec 2026) -- ONION PRIOR-ART CHECK BEFORE THE INTERPRETER: NOTHING TO REUSE; ONE OLD IDEA MATCHES THE JOB-GRAPH PLAN (A CHECK, NO CODE)
+
+Alan (21:47): "you can check, but not sure if any of the onion files would have anything relevant". Checked under the project rule (check the archive before building).
+*What was read:* the Onion tool was built (tools/onion, as START.md describes) and nine of the 27 archives were extracted to /tmp (not into the repo; the tracked `.onion` files are unchanged, git status shows no modified tracked file): `old_llvm_frontend`, `old_composer_tool`, `old_frontend`, `old_imago_cli_package`, `old_demo_algorithms`, `old_examples`, `old_misc_utilities`, `old_sketches`, `old_papers_drafts`. A keyword search (interpret, iterate, until, converge, feedback, loop, depend, pipeline, dag) and a read of the heads of the likeliest files. The other 18 archives were not opened (by name they are cell, bridge, bootloader and PCIe material).
+*Found:*
+1. `old_misc_utilities/pipeline_queue.py` (full-cell VM era, 495 lines): a host-side queue that feeds a compute pipeline; each step has a reference number and a `ready_tick`; a step that names `@foo` waits until foo's result is in the output table; results are indexed by reference, not position, so they can come back out of order. This is the same idea as the job graph with dependencies of INTERPRETER_SCOPE_v2 (one IR of jobs and dependencies, results looked up by name). It is for the old cell fabric (ticks, shift registers), so it is an idea to reuse, not code to reuse.
+2. `old_papers_drafts/paper_bridges/notes.md`: the same split Alan stated today: rows stream from the database through a fabric pipeline and results go back to the database; the host holds the data and the fabric does the reduce. A note, no code.
+3. `old_imago_cli_package/cli.py`: the old command line (`run`, `compile`, `examples`, `library`, `info`): a shape for a host-side front end; nothing about loops.
+*Not found:* any loop, "repeat until it settles", stop rule, fixed-round or feedback runner; any float or text handling relevant here. So the loop runner is new.
+*Consequence:* nothing to unarchive. When the IR is written, name results (the `@name` idea) rather than numbering them, and index answers by name. Not decided yet; a candidate for the IR design step.
+
+Next entry: #1739.
