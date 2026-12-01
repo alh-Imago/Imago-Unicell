@@ -1104,4 +1104,20 @@ Alan (22:06) ran the batch the editor wrote for its example set (#1739), pasted 
 *Seen:* `version` printed "S-Core shell v32  (score_shell_v32.py)"; `help` now lines short commands up at one column and puts a long usage on its own line (his paste shows it). The long paragraphs of `build`, `pick`, `card`, `trap` and `usage` still print whole on one line: left as it was; he did not ask for a cut.
 *Not claimed:* this is one run of six small jobs on one block; it shows the editor's output works on the card, it is not the unlike-jobs-against-one-after-another demonstration (open item (c) of #1739); the editor page itself (layout) has not been commented on beyond "great".
 
-Next entry: #1742.
+## #1742 (1 Dec 2026) -- THE UNLIKE-JOBS DEMONSTRATION BATCH AND ITS PREDICTION (BEFORE THE RUN)
+
+Alan (22:07): yes, write the demonstration: unlike jobs together against the same jobs one after another. `s-core/batches/ht4_unlike_jobs.score` (new), for `ht4s8u32n2i1024` (4 blocks, 8 slices, 1,024 code words), shell v32. Plan-checked with the real shell (no card): 71 commands, 0 errors; the plans below are the shell's own.
+*The design, and one thing it taught:* a block holds 256 shared words and every job's window (8 header + inputs + outputs) must fit in it, or the planner runs the jobs in separate batches ONE AFTER ANOTHER. My first version (200-word jobs) would have run in 8 batches on one block, so nothing would have been "together"; found by planning it, not by running it. So the data is small on purpose and the jobs are made long by heavy work per word instead: crc32 (14 words) and seven jobs made from the basic steps with `make` (`mix_a` to `mix_g`, 24 words, `arg=3`: six or eight multiplies by arg, different endings and steps between, one a `pair mul`), all lw 0. Eight different programs, simulator steps 2,776 / 2,800 / 2,920 / 2,777 / 2,920 / 2,920 / 2,289 / 2,606, sum 22,008, longest 2,920 (jobiss run per job; the card's clocks per step are not known for these programs).
+*Runs in the file:* U4 = the eight together on 4 blocks (plan: 1, 3, 2, 2 jobs per block, one batch each; block 1 holds mix_a, mix_d, mix_g); U1 = the eight together on 1 block (plan: ONE batch of 8 jobs, code 766/1024, shared 254/256) and `usage 1`; A1 / A4 = eight copies of one program (mix_a, 22 words of different data each, shared 248/256) on 1 and 4 blocks, the "same calculation over many data" case; S1 to S8 = each of the eight alone on 1 block. Compare slowest-block clocks from the list at the end: sum of S1 to S8 against U1 and U4, and U1 against A1.
+*Prediction (made now, before any run; the one assumption is that clocks go with simulator steps for these programs, not checked):*
+1. All runs: every job correct (the answers come from Python and the interpreter; confidence high).
+2. U1 slowest block is within 1.0 to 1.4 x the clocks of the longest single job alone (the S run of mix_c, mix_e or mix_f, 2,920 steps): eight slices run side by side. The main risk is the eight cores sharing one block's memory; if they do contend, U1 will be above 1.4.
+3. Sum of S1 to S8 clocks over U1 clocks is between 4 and 8 (ideal 22,008 / 2,920 = 7.5; a fixed start-up cost per job lowers it).
+4. A1 (eight alike) is within 0.75 to 1.05 x U1: unlike jobs cost the same as like jobs on the same slices; A1's jobs are a little shorter (22 words), so slightly under U1 is expected.
+5. U4 slowest block is within 1.0 to 1.3 x the S run of mix_a (the longest job in the busiest block, 3 jobs), and at or below U1.
+6. `usage 1` after U1 shows 8 slices busy and the same count of busy clocks on slices running comparable jobs.
+7. Wall time: the eight S runs take far longer than U1 because each run loads far RAM and starts the card again (about 0.5 s load and 0.08 s run for a small job each, from #1731 and #1733), so about 5 s for the eight against about 1 s for U1 (low confidence on the exact figures).
+*Not claimed:* none of this has run. The result is for these eight jobs on this build only; it is a comparison of times, not a GPU measurement (no GPU was run, and I give no figure for one).
+Run it: `load ht4s8u32n2i1024` (if it is not on the card), then `batch batches/ht4_unlike_jobs.score continue`.
+
+Next entry: #1743.

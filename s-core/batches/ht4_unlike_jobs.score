@@ -1,0 +1,105 @@
+# Eight UNLIKE jobs together, against the same jobs one after another, and against eight LIKE jobs (ledger #1742).  Needs shell v32 and the build `ht4s8u32n2i1024` loaded (4 blocks of 8 slices, 1,024 code words): `load ht4s8u32n2i1024`.
+# The eight jobs are eight different programs: crc32 and seven made from the basic steps (mix_a to mix_g: six or eight multiplies by arg, different endings and steps between), each on ONE slice (lw 0).
+# The data is small on purpose: all eight windows must fit one block's 256 shared words (254 used), or the planner runs them in separate batches one after another and nothing is "together".  Simulator steps: 2,289 to 2,920 each, 22,008 in all.
+# U4 = the eight together on 4 blocks.  U1 = the eight together on 1 block, one slice each (and `usage` shows which slices were busy).  A1 / A4 = eight copies of ONE program (mix_a, 22 words of different data each, so eight windows of 31 words fit one batch) on 1 and 4 blocks: the "same calculation over many data" case.
+# S1..S8 = each of the eight alone on 1 block, one run after another.  The list at the end of the batch gives every run's slowest block in clocks; add the eight S runs for the "one after another" figure.  Predictions are in #1742.
+# Run it:  batch batches/ht4_unlike_jobs.score continue
+use ht4s8u32n2i1024
+set lw 0
+set fused-split on
+# the seven made functions (a made kind that already exists with this recipe is reused)
+make mix_a mul arg mul arg mul arg mul arg mul arg mul arg then sum
+make mix_b mul arg mul arg mul arg mul arg mul arg mul arg then max
+make mix_c mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 then xor
+make mix_d mul arg mul arg mul arg mul arg mul arg mul arg then min
+make mix_e mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 then or
+make mix_f mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 then and
+make mix_g pair mul mul arg mul arg mul arg mul arg mul arg mul arg mul arg mul arg then sum
+# ---- U4: eight unlike jobs together on 4 blocks
+set blocks 4
+clear
+add mix_a seq 3 24 1 arg=3
+add mix_b seq 3 24 1 arg=3
+add mix_c seq 3 24 1 arg=3
+add mix_d seq 3 24 1 arg=3
+add mix_e seq 3 24 1 arg=3
+add mix_f seq 3 24 1 arg=3
+add mix_g seq 3 24 1 arg=3
+add crc32 seq 3 14 1
+plan
+run
+usage 4
+# ---- U1: the same eight on 1 block (each on its own slice)
+set blocks 1
+clear
+add mix_a seq 3 24 1 arg=3
+add mix_b seq 3 24 1 arg=3
+add mix_c seq 3 24 1 arg=3
+add mix_d seq 3 24 1 arg=3
+add mix_e seq 3 24 1 arg=3
+add mix_f seq 3 24 1 arg=3
+add mix_g seq 3 24 1 arg=3
+add crc32 seq 3 14 1
+plan
+run
+usage 1
+# ---- A1: eight copies of mix_a (different data) on 1 block
+set blocks 1
+clear
+add mix_a seq 3 22 1 arg=3
+add mix_a seq 25 22 1 arg=3
+add mix_a seq 47 22 1 arg=3
+add mix_a seq 69 22 1 arg=3
+add mix_a seq 91 22 1 arg=3
+add mix_a seq 113 22 1 arg=3
+add mix_a seq 135 22 1 arg=3
+add mix_a seq 157 22 1 arg=3
+plan
+run
+# ---- A4: eight copies of mix_a on 4 blocks
+set blocks 4
+clear
+add mix_a seq 3 22 1 arg=3
+add mix_a seq 25 22 1 arg=3
+add mix_a seq 47 22 1 arg=3
+add mix_a seq 69 22 1 arg=3
+add mix_a seq 91 22 1 arg=3
+add mix_a seq 113 22 1 arg=3
+add mix_a seq 135 22 1 arg=3
+add mix_a seq 157 22 1 arg=3
+plan
+run
+# ---- S1 to S8: each job alone on 1 block
+set blocks 1
+# S1: mix_a
+clear
+add mix_a seq 3 24 1 arg=3
+run
+# S2: mix_b
+clear
+add mix_b seq 3 24 1 arg=3
+run
+# S3: mix_c
+clear
+add mix_c seq 3 24 1 arg=3
+run
+# S4: mix_d
+clear
+add mix_d seq 3 24 1 arg=3
+run
+# S5: mix_e
+clear
+add mix_e seq 3 24 1 arg=3
+run
+# S6: mix_f
+clear
+add mix_f seq 3 24 1 arg=3
+run
+# S7: mix_g
+clear
+add mix_g seq 3 24 1 arg=3
+run
+# S8: crc32
+clear
+add crc32 seq 3 14 1
+run
