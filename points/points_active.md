@@ -1182,4 +1182,8 @@ The item: does the CPI stored in the card profiles (`profiles/example_2x8_nu3_v2
 *Shell text fixes (no behaviour change except the picker):* `set` help said lw 0..4 (5 has worked since #1696; the completion list now offers 4 and 5); `pick` said LEVEL 0 to 5 (levels go 0 to 6; 6 = ht); `make` help left out sra rol ror min max gt lt eq ne mul diff prefix and the `pair OP` start. The stale v31 check that the shell imports picker v6 now expects v7 / build v5.
 *Not done:* the 15 records in `builds_measured_v1.json` that say "not yet loaded on a card" were not changed; which of them have since run on a card is not stated in one place and was not checked build by build (only ht4s8u32n2i1024 is known to be the card in use). Needs a check against the ledger, then its own entry.
 
-Next entry: #1750.
+## #1750 (1 Dec 2026) -- DOCS NAMING PASS: SHELL v34 AND scwin_v30 IN THE THREE DOCS THAT STILL NAMED v31 / v27
+
+Text only. In `s-core/S_CORE_MANUAL_v2.md`, `s-core/K7_BUILDS_AND_LOADING_v1.md` and `docs/shared/TOOLCHAIN_SETUP.md`: `score_shell_v31` / `SHELL_v31` / `test_score_shell_v31` became v34, `scwin_v27` / `test_scwin_v27` became `scwin_v30` / `test_scwin_v30`. `docs/manual.html` regenerated (TOOLCHAIN_SETUP is the only one of the three listed in `docs/build_manual.py`). Not checked: whether any other sentence in these docs describes behaviour that changed between v31 and v34 (the manual's commands table is said to be generated from the shell's help and was not regenerated here); the manual still says it covers the shell as of v31 in its content, only the file names moved. Entry corrects the open TODO item of #1740.
+
+Next entry: #1751.

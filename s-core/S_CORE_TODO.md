@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1749, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1750, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -73,7 +73,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [ ] **Multiply and divide**: the core has none (programs shift and add, as `vgain.s` does; `jobiss.py` refuses them). Decide how to add: a software multiply/divide routine in the code library (host side only, no new build), or hardware in the fusion unit (new build). Measure what a shift-add multiply costs per call first.
 - [ ] **Byte and halfword loads and stores** (`lb lh sb sh`): not available, the shared RAM is word-wide; programs for text or packed data must do the shifting themselves. Decide: library helpers, or hardware byte lanes.
 - [x] Which RV32I / RV32M / RV32C parts the core runs: the exact list from the RTL, checked by running (#1587, manual 8.5). Still to decide: which parts are WANTED (byte access, divide, high multiply).
-- [ ] **Docs still naming shell v31** (K7_BUILDS_AND_LOADING_v1.md, the manual, START.md): a pass to say v32 / scwin_v28 (#1740)
+- [x] **Docs still naming shell v31** (#1750: names moved to v34 / scwin_v30; content not re-checked) (K7_BUILDS_AND_LOADING_v1.md, the manual, START.md): a pass to say v32 / scwin_v28 (#1740)
 - [ ] **USB link drops** (3rd time, #1743: runs of 2 to 4 failed commands then recovery with no action; cause unproven; v33 retries the check and has `pause`; the rerun with `pause 3` had 0 failures in 6 runs, #1745; a fair test is the same batch without the pauses, a few times)
 - [x] **Compare the CPI of the stored profiles with the 134.5 clocks per step measured (#1743, #1745)** (#1748: agree, crc32 134.4 vs 134.5, plus a per-job fixed cost of 5,000 to 10,000 clocks; next, if wanted: run `estimate on` against the batches of #1743 and #1745)
 - [ ] **Job editor v2** (Alan's question, #1745: several runs in one batch, a pause-between-runs box, a warning when the jobs will not fit one batch)
