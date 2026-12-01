@@ -967,5 +967,21 @@ Alan (11:03): the build is done and loaded; asked what test to run on it before 
 - **The one thing that would change my reading:** if the lw 2 and lw 1 jobs, with only one unit, make some batches wait longer than the unfused jobs do. Then the per-block clocks would be above 11.5 M.
 Result to be logged as the next entry with the pasted output.
 
-Next entry: #1728.
+## #1728 (1 Dec 2026) -- RESULT: window_run_medium_v3.score ON ht4s8u32n1i1024 (4 BLOCKS x 8 SLICES, ONE 32-LANE UNIT PER BLOCK), AGAINST THE #1727 PREDICTION
 
+Alan (11:06) pasted the shell output (attachment 47c747ef). Build loaded, label written (far RAM 0x0100), then `use`, `batch window_run_medium_v3.score`, `plan`, `run`.
+*Measured, plan:* 4 blocks of 25 jobs, 5 batches of 5 `wb_heavy7` jobs per block, far RAM 0x2000 to 0x48f7, in the order of the host plan of #1727. No cut happened with the fused split on (1 unit per block).
+*Measured, run (card, shell v31):* **100 of 100 jobs correct, no trap.** Far RAM load 10,160 words in 2.4 s; all 4 blocks finished in 0.34 s. Clocks (170 steps each): block 0 11,124,961 (222.50 ms), block 1 10,849,199 (216.98 ms), block 2 11,069,584 (221.39 ms), block 3 10,849,169 (216.98 ms). Mean 10,973,228; about 438,900 clocks per job per block (ht2s8u32n2i1024 gave 434,000 to 438,000 per job, #1722).
+*Against the prediction (#1727):*
+- 100 of 100 correct: HIT.
+- 5 batches per block, no cut: HIT.
+- About 10.9 M clocks per block: HIT on the size (mean +0.7 %; every block below the 11.5 M line that would have meant the unit-less fused jobs slow a batch).
+- Blocks within about 1 % of each other: **MISS.** The spread is 2.5 % (11,124,961 against 10,849,169). Blocks 0 and 2 are 1.4 % and 0.9 % above the mean; blocks 1 and 3 are 1.1 % below it and agree to 30 clocks. The jobs differ by block (blocks take every 4th job, so different args), but the same pattern (blocks 0 and 2 slower) was already seen as block 0 about 0.8 % slower on ht2s8u32n2i1024 (#1722). Cause not known; I have not looked at which jobs sit in which block.
+- Run about 0.3 s: measured 0.34 s (slightly over, counted as a near miss).
+- Load about 2 s: **MISS**, 2.4 s for the same 10,160 words (load time is not proportional to words, #1722; it was 2.1 s on the 2-block build).
+*Link trouble (measured, cause not proven):* straight after the load, the first `run` failed its link check (JTAG marker 0xf), `card` failed twice (0xf, then 0 of 8 bytes), `run` failed (PING FAILED), then the third `card` read the board (version 12, 4 blocks, 8 slices, label ht4s8u32n1i1024 written 10:58:38) and `run` worked. **Alan did not move the lead this time**; it came back by itself after a few commands. Alan's reading: "it seems to drop the usb connection, may need a pause between the commands". That is a candidate, not a finding. What is known: this is the second time (after #1722, ht2s8u32n2i1024) that the first `run` after a `load` in the same session failed the link check, and the card kept its design both times. Not known: whether the adapter re-enumerates after programming, or whether the commands were typed too fast; the shell text did not say "dropped off USB" this time. Possible shell change (not made): after a failed link check, wait a few seconds and retry the check up to a few times before giving up, and say so. To be decided and written as a new shell version.
+*Host test check:* the first detached `quick_check_v2.py --changed` (log /tmp/qc_changed2.log) was found NOT running at 11:07, last written 10:44, with no SKIP or FAIL in it and no end line: it was killed or lost, so it is not a pass and its result is unknown. Restarted detached at 11:07 (log /tmp/qc_changed3.log); result not yet known.
+*What this shows:* the 4-block build with one unit per block runs the 100-job file correctly, with the same time per job per block as the 2-block build, so four blocks give about twice the work per second of two (the 100 jobs took 0.34 s against 0.55 s). It does not test the cut rule (no cut happened), a second unit, or mixed lw 5 jobs.
+*Not done:* `builds_measured_v1.json` card note for this build (Alan commits it after `build collect`; it still says "not yet loaded").
+
+Next entry: #1729.
