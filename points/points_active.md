@@ -882,5 +882,13 @@ Alan: "get those ready to run".
 *Check line for the 100-job file (`window_run_medium_v3.score`), same build:* 100 jobs, 50 per block, about **22 M clocks per block (about 440 ms)**, whole run about 0.5 s, load about 10,200 words = about 1.8 s.
 *Not done:* nothing run on the card; the window cores panel with the 500-job file is still unwatched.
 
-Next entry: #1718.
+## #1718 (1 Dec 2026) -- RESULT OF THE PREDICTION IN #1717: window_run_big_v3.score ON ht2s8u32n2i1024, 500 OF 500 CORRECT; TIME HIT, LOAD TIME MISSED
+
+Alan ran `python3 score_shell_v30.py`, `use ht2s8u32n2i1024` (blocks 2, slices 8, unit-lw 5, imem 1024; timing setup +3.049 ns, hold +0.056 ns), `batch window_run_big_v3.score` (504 commands, started with `set imem 256`, `clear`) and the run (the three commands were pasted on the command line before the shell started and the shell took them as input; harmless).
+*Measured:* **500 of 500 jobs correct** (500 MATCH lines, none else). 250 jobs per block (even jobs block 0, odd block 1), 50 batches of five per block, **code 127/256 words**, shared 245/256 words (as predicted from #1716). `loaded 50800 words into far RAM in 5.2 s`; `all 2 blocks finished in 2.27 s`; block 0: 1,700 steps, **109,396,886 clocks = 2,187.94 ms**; block 1: 1,700 steps, **108,491,449 clocks = 2,169.83 ms**.
+*Against the prediction of #1717:* correct 500 of 500: **hit**. Clocks per block about 109 M (2.2 s): **hit** (109.40 M and 108.49 M, within 0.4%); whole run about 2.3 s: **hit** (2.27 s). Words loaded about 50,800: **hit** (exactly 50,800). **Load time about 9 s: MISSED, 5.2 s** (I used the rate of the 200-job run, 5,640 words/s, as if the load time grew in step with the words; it did not: 20,320 words took 3.6 s and 50,800 took 5.2 s). A line through those two points only (not a law, two points) gives about 2.5 s fixed plus 0.05 ms per word (about 19,000 words/s for the rest). Far RAM per block (about 26,400 words predicted) was not read from this output.
+*Linear in jobs:* from 100 jobs per block (43.76 M / 43.40 M, #1716) to 250 per block (109.40 M / 108.49 M) the clocks grew 2.50 times for 2.5 times the jobs, so time per job per block stays about 437,600 to 434,000 clocks over the range tried (100 and 250 per block); the unequal blocks differ by 0.8% (500 jobs) and 0.8% (200 jobs), block 0 the slower in both runs.
+*Not run:* `window_run_medium_v3.score` (predicted in #1717: about 22 M clocks per block, 0.5 s whole run, 1.8 s load; the load estimate is now known to be too high: by the two-point line about 3.1 s for 10,200 words is also off, so treat both as unreliable); the window cores panel with this run (Alan has not reported it).
+
+Next entry: #1719.
 
