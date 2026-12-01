@@ -30,3 +30,7 @@ Shell v30 (picker level 6 note corrected; the 500-job run of #1718 was made on i
 
 Current: `score_shell_v30.py`, `scwin_v26.py`. The map of all numbered files, in both folders: `s-core/FILE_MAP_v2.md`.
 
+## The old README (ledger #1720)
+
+`README_s-core_2026-11-16.md` is the `s-core/README.md` of 16 Nov 2026, kept whole: the Tang Nano 20K line (v5 to v17 designs), the original single-core and array experiments, and how to run those simulations. The new `s-core/README.md` describes the current Kintex `ht` line and points here for the older material.
+

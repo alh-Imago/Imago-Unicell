@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1719, 30 Nov 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1720, 30 Nov 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -60,6 +60,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 ## D. Scale tests and manual (S-Core only)
 - [ ] Scale tests T1 to T10, start with T4 and T3 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md).
 - [ ] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524).
+- [ ] Bring `S_CORE_MANUAL_v1.md` up to the current line: it covers the `hk` line and shell v10 and is behind (chapters 4 builds, 5 loading, 9 window, 10 settings, 14 file map; levels hm to ht, shell v30, the `imem` check, fused-split). (Alan, 1 Dec #1720)
 - [ ] Manual chapters: programming (job format, limits per build, fusion widths, running examples), setup for a user's own build, front end use. Tables generated from manifests and build reports.
 - [ ] Short lineage note: which ideas came from UniCell and Hex-N and which are new (offered, not yet asked for).
 - [ ] Keep the S-Core package self-contained (works without the UniCell or Hex-N files).

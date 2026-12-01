@@ -5,7 +5,7 @@ For every file family with numbered versions (`name_v<N>.ext`) in `s-core/` (fol
 | folder | family | versions | newest | what the newest says it is |
 |---|---|---|---|---|
 | . | DSP_FACTS.md | 1 | v1 | DSP blocks and the cost of multiply: facts so far (ledger #1573, 27 Nov 2026) |
-| . | FILE_MAP.md | 1 | v1 | S-Core file map (ledger #1608, 28 Nov 2026) |
+| . | FILE_MAP.md | 1,2 | v2 | S-Core file map (ledger #1719, made by make_file_map_v1.py) |
 | . | HP_BUILD.md | 1 | v1 | The hp / hq builds: high half, byte and halfword loads, byte stores, timing fix (ledger #1598) |
 | . | K7_BUILDS_AND_LOADING.md | 1 | v1 | S-Core on the Kintex-7 card: which build to load, how to build it, how to check it (DRAFT v1, 26 Nov 2026) |
 | . | MUL_UNIT_BUILD.md | 1 | v1 | The multiply unit: what was built, and how to build and test it (ledger #1584) |
