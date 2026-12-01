@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1729, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1731, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -22,7 +22,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 
 ## B. Design changes
 - [x] Cut rule `fused-split` and slice groups (#1723, answered in #1729): read from the RTL and #1698 / #1712; the limit is min(units, groups of that width); the rule reads only units, which is right wherever groups are at least as many as units and costs 1.4 % (#1712 T2) where they are fewer. No code change. Not checked: mixed widths in one batch.
-- [ ] Test the level 6 size estimate: build `ht4s8u32n1i1024` and `ht4s8u32n2i1024` against the predictions in #1723 (Alan builds, `build NAME go`).
+- [x] Test the level 6 size estimate: ht4s8u32n1i1024 48,409 against 48,948 (-1.1 %, #1726); ht4s8u32n2i1024 57,113 against 56,568 (+1.0 %, #1731). New point: the second unit cost 2,176 LUTs per block at 4 x 8 against 1,905 at 2 x 8, so the line in picker v6 is low there; next picker clone to include it.
 - [x] 32-lane fusion unit, generators make_unit v6 to v9, stand-alone gate passes (#1514).
 - [x] Dispatcher sc_sys_v19 (32-lane branch) passes the pool test (#1515).
 - [x] Bottleneck found: a unit got one instruction per S clocks (#1516).
