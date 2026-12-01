@@ -1044,4 +1044,10 @@ Alan (21:34): pasted the output of `batch /home/alan/score_builds/tests/ht4s8u32
 *Not read:* the cause number each trap gives (this batch only shows status 0 and no outputs; `hs8_trapcause.score` is the batch that reads it, not run on this build); and whether the build with two units differs from the n1 builds in any trap (no difference seen).
 *So for ht4s8u32n2i1024 the card now has:* the 100-job-style unit batch (#1731), the aligned batch (#1733) and the traps batch (this entry), all as predicted or expected. Not yet answered by Alan: the two checks of #1733 for the "no estimate" line (`grep -n "^LEVEL_FACTOR" s-core/score_pick_v6.py`, `git status --short s-core | head`).
 
-Next entry: #1735.
+## #1735 (1 Dec 2026) -- THE "no estimate" LINE OF THE n2 BUILD: ALAN'S FILES ARE RIGHT; MOST LIKELY CAUSE A SHELL SESSION STARTED BEFORE THE PULL (NOT PROVEN)
+
+Alan (21:35) ran the two checks of #1733 in ~/Imago-Unicell-score. *Measured:* `s-core/score_pick_v6.py` there has `LEVEL_FACTOR[6] = 0.945` (line 32); `git status --short s-core` shows only untracked old result files (cold_test, compare_*, ddr3test*, curve_run*, cpi_run), no modified tracked file. So his picker v6 is the one with the level 6 factor, and `score_shell_v31` uses it (read from the imports, #1733). Here, `PK.fit(4, 8, 32, 2, 1024, 6)` is the call the shell's `build` makes, and it returns an estimate.
+*Reading (not proven):* the build's line at 11:42 can only come from a picker without that factor, so the Python process that printed it had imported an older picker. The likeliest reason is a shell session that was already open before the pull: Python keeps the modules it loaded at start and does not re-read them when git changes the files (the same thing happened with the old v13 shell in #1619, "Alan's shell still open"). That fits his "I am on v31" (the files on disk are v31) and the older text. To test: the next time, `exit` the shell and start it again after each `git pull`; then `build` of a new shape that has no record should print an estimate.
+*Effect:* none on any card result. Not yet done: a note in the manual or the shell help saying to restart the shell after a pull (to be written with the next shell version).
+
+Next entry: #1736.
