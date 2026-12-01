@@ -1,0 +1,63 @@
+# The six runs of batches/ht4_unlike_jobs.score that failed on the USB link on 1 Dec (ledger #1743): A1, A4 and S2 to S5.  Needs shell v33 (it waits and tries again when the link check fails, and has `pause`) and `load ht4s8u32n2i1024` if it is not on the card.
+# The eight jobs and the meaning of A1, A4 and S1..S8 are described at the top of ht4_unlike_jobs.score; the other runs (U4, U1, S1, S6, S7, S8) already have their results in #1743.
+# Run it:  batch batches/ht4_unlike_jobs_rerun.score continue
+use ht4s8u32n2i1024
+set lw 0
+set fused-split on
+make mix_a mul arg mul arg mul arg mul arg mul arg mul arg then sum
+make mix_b mul arg mul arg mul arg mul arg mul arg mul arg then max
+make mix_c mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 mul arg xor 85 then xor
+make mix_d mul arg mul arg mul arg mul arg mul arg mul arg then min
+make mix_e mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 mul arg add 3 then or
+make mix_f mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 mul arg shl 1 then and
+make mix_g pair mul mul arg mul arg mul arg mul arg mul arg mul arg mul arg mul arg then sum
+pause 3
+# ---- A1: eight copies of mix_a (different data) on 1 block
+set blocks 1
+clear
+add mix_a seq 3 22 1 arg=3
+add mix_a seq 25 22 1 arg=3
+add mix_a seq 47 22 1 arg=3
+add mix_a seq 69 22 1 arg=3
+add mix_a seq 91 22 1 arg=3
+add mix_a seq 113 22 1 arg=3
+add mix_a seq 135 22 1 arg=3
+add mix_a seq 157 22 1 arg=3
+plan
+run
+pause 3
+# ---- A4: eight copies of mix_a on 4 blocks
+set blocks 4
+clear
+add mix_a seq 3 22 1 arg=3
+add mix_a seq 25 22 1 arg=3
+add mix_a seq 47 22 1 arg=3
+add mix_a seq 69 22 1 arg=3
+add mix_a seq 91 22 1 arg=3
+add mix_a seq 113 22 1 arg=3
+add mix_a seq 135 22 1 arg=3
+add mix_a seq 157 22 1 arg=3
+plan
+run
+pause 3
+set blocks 1
+# S2: mix_b
+clear
+add mix_b seq 3 24 1 arg=3
+run
+pause 3
+# S3: mix_c
+clear
+add mix_c seq 3 24 1 arg=3
+run
+pause 3
+# S4: mix_d
+clear
+add mix_d seq 3 24 1 arg=3
+run
+pause 3
+# S5: mix_e
+clear
+add mix_e seq 3 24 1 arg=3
+run
+pause 3

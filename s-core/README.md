@@ -41,9 +41,9 @@ Sizes, slack and what is on the card for every build: `builds_measured_v1.json`,
 
 ```
 git pull
-nix shell nixpkgs#openocd --command python3 score_shell_v32.py      # the shell (no card needed to plan)
+nix shell nixpkgs#openocd --command python3 score_shell_v33.py      # the shell (no card needed to plan)
 ```
-Inside the shell (`help` lists everything; the generated list is `SHELL_v32.md`):
+Inside the shell (`help` lists everything; the generated list is `SHELL_v33.md`):
 
 | you want | type |
 |---|---|
@@ -56,7 +56,7 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v32.md`)
 | run a file of commands | `batch batches/ht24n2_units.score` |
 | a long test run | `batch window_run_medium_v3.score` (100 jobs) or `window_run_big_v3.score` (500 jobs) |
 | your own program | `register NAME FILE.s expect=... out=...`, or `make NAME STEP... then sum` (see `PROGRAMS.md`) |
-| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v28.py` and it opens http://localhost:8766 |
+| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v29.py` and it opens http://localhost:8766 |
 
 ## What to read
 
@@ -64,7 +64,7 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v32.md`)
 |---|---|---|
 | `../current/latest.md` | live state, newest first | current |
 | `S_CORE_TODO.md` | what is done and what is open, by section A to H | current (ledger #1719) |
-| `SHELL_v32.md` | every shell command, generated from the shell itself | current |
+| `SHELL_v33.md` | every shell command, generated from the shell itself | current |
 | `K7_BUILDS_AND_LOADING_v1.md` | building and loading a Kintex build | current |
 | `S_CORE_MANUAL_v2.md` | the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27) | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked); `S_CORE_MANUAL_v1.md` (27 Nov, `hk` line and shell v10) is kept as it was |
 | `INTERPRETER_SCOPE_v1.md` | scope of an interpreter / higher-level language system and what PCIe changes (1 Dec, #1725) | kept; replaced by v2 |
@@ -81,8 +81,8 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 | files | what |
 |---|---|
-| `score_shell_v32.py`, `SHELL_v32.md`, `test_score_shell_v32.py` | the shell: build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
-| `scwin_v28.py`, `test_scwin_v28.py` | the browser window on the shell: builds panel, live cores, jobs with MATCH, batch plan, settings menu |
+| `score_shell_v33.py`, `SHELL_v33.md`, `test_score_shell_v33.py` | the shell: build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
+| `scwin_v29.py`, `test_scwin_v29.py` | the browser window on the shell: builds panel, live cores, jobs with MATCH, batch plan, settings menu |
 | `score_pick_v6.py`, `score_build_v4.py`, `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py`, `score_testgen_v2.py` (tested by `test_score_testgen_v5.py`) | picker (legal sizes, LUT estimate with trust labels), `build` / `build collect`, the build store, names, board limits, test batches written from a build |
 | `scblocks_v7.py`, `jobcomp_v5.py`, `scbatch_v3.py`, `scwaves_v1.py` | the host planner: jobs to blocks by cost, batches, the cut rule (`fused-split`), code store size from `imem`, waves for designs larger than the card |
 | `jobmaker_v3.py`, `jobio.py`, `jobiss.py`, `progs.py`, `programs/` | made kinds, the job convention, the reference interpreter (traps like the board), the program registry |
@@ -92,7 +92,7 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 ## Tests
 
-From `s-core/`: `python3 test_score_shell_v32.py`, `test_scwin_v28.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
+From `s-core/`: `python3 test_score_shell_v33.py`, `test_scwin_v29.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
 
 ## Limits (read from the RTL, checked by running; see manual 8.5 and ledger #1587)
 

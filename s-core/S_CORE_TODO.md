@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1742, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1744, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -74,7 +74,8 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [ ] **Byte and halfword loads and stores** (`lb lh sb sh`): not available, the shared RAM is word-wide; programs for text or packed data must do the shifting themselves. Decide: library helpers, or hardware byte lanes.
 - [x] Which RV32I / RV32M / RV32C parts the core runs: the exact list from the RTL, checked by running (#1587, manual 8.5). Still to decide: which parts are WANTED (byte access, divide, high multiply).
 - [ ] **Docs still naming shell v31** (K7_BUILDS_AND_LOADING_v1.md, the manual, START.md): a pass to say v32 / scwin_v28 (#1740)
-- [ ] **Job editor page** (Alan's idea, #1739: `editor/job_editor_v1.html`, v1 written and checked against the shell; Alan to open it and say what is wrong; its example set ran on the card 6 of 6 (#1741); the unlike-jobs-together demonstration (batch written and predicted, #1742; to run); add the loop; a manual chapter)
+- [ ] **USB link drops** (3rd time, #1743: runs of 2 to 4 failed commands then recovery with no action; cause unproven; v33 retries the check and has `pause`; if the rerun still fails, a measured test with and without pauses)
+- [ ] **Job editor page** (Alan's idea, #1739: `editor/job_editor_v1.html`, v1 written and checked against the shell; Alan to open it and say what is wrong; its example set ran on the card 6 of 6 (#1741); the unlike-jobs-together demonstration (ran #1743: 6 of 12 runs; rerun batch batches/ht4_unlike_jobs_rerun.score for A1, A4, S2 to S5, shell v33); add the loop; a manual chapter)
 - [ ] **Interpreter / higher-level language** (Alan, later; scoped in `INTERPRETER_SCOPE_v1.md` #1725 and `INTERPRETER_SCOPE_v2.md` #1736 (Alan: start on kind (i), the loop; one pass is a loop of one; fits the JTAG limits, about 0.6 s a round; #1737: loop questions answered yes, host does the main part and the card the heavy work): three tiers, requirements A to F, six questions for Alan; nothing designed; Alan to answer the questions, then the IR on paper with five worked examples): grow the `make` recipe language (more steps, conditions, loops over a window), let it write `from=` pipelines; or a small compiler to the job programs. Decide the scope first; check the Onion archive for prior art.
 - [ ] Keep the manual (`S_CORE_MANUAL_v1.md`) in step: when any item here is done, change chapter 8 (rules) and chapter 11 and log it.
 
