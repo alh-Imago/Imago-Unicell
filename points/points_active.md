@@ -1194,4 +1194,8 @@ New files (v1 and scwin_v30 untouched): `s-core/editor/job_editor_v2.html`, `tes
 *Tested:* `node test_job_editor_v2.js` 11 checks (runs, pause, restart of job numbers, cross-run reference, pipeline, fit warning on 1 and 4 blocks) ALL PASSED; a generated two-run file ran through `score_shell_v34.py -f` (plan, pause, plan: 11 commands, 0 errors; no card, so `run` was not exercised); `test_scwin_v31.py` ALL PASSED (button present, /editor served, foreign Host refused, no path escape, the element ids the Send button fills exist).
 *Not tested:* a real browser. The pop-up link (`window.open` then `window.opener`) and the Send button have not been seen working; browsers can block a pop-up or drop the opener link (for example if the editor is opened by a middle click rather than the button). A page opened on its own still works, with Copy and Download.
 
-Next entry: #1752.
+## #1752 (1 Dec 2026) -- MEASURED: THE EDITOR'S "Send to the shell window" WORKS IN A REAL BROWSER; SIX JOBS RUN ON THE CARD (closes the "not seen in a browser" point of #1751)
+
+Alan opened the editor from the window's "Job editor" button, pressed Send, then "run batch" in the shell window (output pasted, 1 Dec 23:25): the batch box filled (10 lines), the six example jobs were added, `plan` made 2 batches (code 117/128 and 100/128 words, shared 186/256 and 46/256), `run` took 2 waves (job 3 reads job 2), **6 of 6 jobs correct**, slowest block 133,272 clocks in total. So the second-window link, the Send button and a one-run batch are confirmed in a real browser on the card. Not shown by this run: a batch with two runs and a `pause` between them (the example set has only run 1). Note for the record: this batch named no build, so the plan used the shell's default code store of 128 words (the window had no `use` line); with the build box filled in (ht4s8u32n2i1024) the store is 1,024 words.
+
+Next entry: #1753.
