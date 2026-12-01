@@ -956,5 +956,16 @@ Alan (10:56, 11:00): the system has been built round the maths jobs; over JTAG t
 *Record note (stale again):* the `card` field in the record says "not yet loaded on a card" although the build is loaded on the card; not edited (see the to-do item on stale records, #1724).
 *Not done:* no jobs have been run on this build; the n2 build, the shell text fixes, the cut-rule check and T3 / T4 wait on the build queue as Alan said. The changed-files test check (restarted 10:41, detached) was still running at 11:10.
 
-Next entry: #1727.
+## #1727 (1 Dec 2026) -- PREDICTION, WRITTEN BEFORE THE RUN: window_run_medium_v3.score ON ht4s8u32n1i1024 (4 BLOCKS x 8 SLICES, ONE 32-LANE UNIT PER BLOCK)
+
+Alan (11:03): the build is done and loaded; asked what test to run on it before he goes on to the next build. This is the card test: the same 100-job file that passed on ht2s8u32n2i1024 (#1722), now on 4 blocks and one unit per block. Nothing is run yet.
+*Host plan (measured on the host, shell v31, offline with blocks 4, slices 8, unit-lw 5, mul-units 1):* 4 blocks of 25 jobs each, 5 batches of 5 `wb_heavy7` jobs per block (code 127/256 words, shared 245/256 words), far RAM 0x2000 to 0x48f7. Without `use` the shell does not know the unit count, so the fused split was not in that plan; with `use ht4s8u32n1i1024` it is on (1 fused job per batch) but the rule does not cut a batch whose unfused jobs cost as much as the extra fused job (jobs here are all the same size, #1705), so I expect the same 5 batches per block. **If `plan` after `use` shows more than 5 batches per block, the cut happened and the clock prediction below does not hold.**
+*PREDICTION, `use ht4s8u32n1i1024`, `batch window_run_medium_v3.score`, `run` (shell v31 or v30):*
+- **100 of 100 jobs correct**, no trap (the same kind and sizes as the 100, 200 and 500 jobs of #1716 to #1722).
+- **Clocks per block about 10.9 M (about 218 ms), the four blocks within about 1 % of each other**: in #1722 each 5-job batch took about 2.19 M clocks (21.88 M for 10 batches) and the batch time follows the unfused jobs; a job that asks for a width and gets no unit (the second fused job in a batch, #1698) runs at the unfused speed, which is no slower than the unfused jobs already in that batch. 5 batches per block gives about 10.9 M. A reading rather than a measurement: I did not time the jobs one at a time on this build.
+- **Whole run about 0.3 s** (the blocks run in parallel); far-RAM load about 10,160 words (the same 100 jobs), about 2 s (load time is not proportional to the words, #1722, so this is the figure I trust least).
+- **The one thing that would change my reading:** if the lw 2 and lw 1 jobs, with only one unit, make some batches wait longer than the unfused jobs do. Then the per-block clocks would be above 11.5 M.
+Result to be logged as the next entry with the pasted output.
+
+Next entry: #1728.
 
