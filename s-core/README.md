@@ -2,7 +2,7 @@
 
 A prototype of a **modular, interrupt-free RISC core whose datapath width is a dial.** One RV32I program runs unchanged at 1, 2, 4, 8, 16 or 32 bits per cycle: fusing slices changes the speed, never the answer. It is separate from the UniCell cell grid. Branch: `S-Core_go`.
 
-*Last brought up to date: 1 Dec 2026, ledger #1721.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
+*Last brought up to date: 1 Dec 2026, ledger #1723.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
 
 ## The idea
 
@@ -35,15 +35,15 @@ Target: a Kintex-7 XC7K480T card (YPCB-00338-1P1), open openXC7 / Vivado flows, 
 - The host cuts a batch so it never holds more fused jobs than the build has units per block (`set fused-split`, on by default, #1701 to #1706); measured to pay for fused-only batches (2.82x) and, with a rule, for mixed ones.
 - Programs of more than 128 code words work when `imem` says so (shell v29, #1715): `wb_heavy7` ran 500 of 500 correct on `ht2s8u32n2i1024`, two blocks in parallel, 109 M clocks (2.19 s) per block and 2.27 s for the run (#1716, #1718).
 
-Sizes, slack and what is on the card for every build: `builds_measured_v1.json`, `K7_BUILDS_AND_LOADING_v1.md`, and the `builds` / `pick` commands of the shell. LUT estimates exist for levels 0, 3, 4 and 5 (fitted on measured builds); levels 1, 2 and 6 have no fitted estimate yet (level 6 now has four measured builds, so one can be fitted).
+Sizes, slack and what is on the card for every build: `builds_measured_v1.json`, `K7_BUILDS_AND_LOADING_v1.md`, and the `builds` / `pick` commands of the shell. LUT estimates exist for levels 0, 3, 4, 5 and 6 (fitted on measured builds; the picker `score_pick_v6.py` added level 6 in #1723: its level term rests on two builds, its second-unit term is an exact line through two pairs and nothing tests it yet, so the first new `ht` builds are the test; see #1723 for the written predictions); levels 1 and 2 have no estimate.
 
 ## Quick start (from `s-core/`)
 
 ```
 git pull
-nix shell nixpkgs#openocd --command python3 score_shell_v30.py      # the shell (no card needed to plan)
+nix shell nixpkgs#openocd --command python3 score_shell_v31.py      # the shell (no card needed to plan)
 ```
-Inside the shell (`help` lists everything; the generated list is `SHELL_v30.md`):
+Inside the shell (`help` lists everything; the generated list is `SHELL_v31.md`):
 
 | you want | type |
 |---|---|
@@ -56,7 +56,7 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v30.md`)
 | run a file of commands | `batch batches/ht24n2_units.score` |
 | a long test run | `batch window_run_medium_v3.score` (100 jobs) or `window_run_big_v3.score` (500 jobs) |
 | your own program | `register NAME FILE.s expect=... out=...`, or `make NAME STEP... then sum` (see `PROGRAMS.md`) |
-| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v26.py` and it opens http://localhost:8766 |
+| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v27.py` and it opens http://localhost:8766 |
 
 ## What to read
 
@@ -64,9 +64,9 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v30.md`)
 |---|---|---|
 | `../current/latest.md` | live state, newest first | current |
 | `S_CORE_TODO.md` | what is done and what is open, by section A to H | current (ledger #1719) |
-| `SHELL_v30.md` | every shell command, generated from the shell itself | current |
+| `SHELL_v31.md` | every shell command, generated from the shell itself | current |
 | `K7_BUILDS_AND_LOADING_v1.md` | building and loading a Kintex build | current |
-| `S_CORE_MANUAL_v1.md` | the user manual (draft, 27 Nov) | **behind**: it covers the `hk` line and shell v10; chapters 4, 5, 9, 10 need a rewrite for `ht` and shell v30 (to-do D) |
+| `S_CORE_MANUAL_v1.md` | the user manual (draft, 27 Nov) | **behind**: it covers the `hk` line and shell v10; chapters 4, 5, 9, 10 need a rewrite for `ht` and shell v31 (to-do D) |
 | `PICKER_SCOPE_v1.md`, `FUSION_PLAN.md`, `MUL_UNIT_DESIGN_v2.md`, `DSP_FACTS_v1.md` | picker, fusion plan, multiply unit, DSP facts | design notes |
 | `BATCH_FORMAT.md`, `LADDER.md`, `PROGRAMS.md` | job and batch files; a ladder of commands; writing your own program | guides |
 | `FILE_MAP_v2.md` | every numbered family, newest version, in `s-core/` and `s-core/archive/` (made by `make_file_map_v1.py`) | current |
@@ -78,9 +78,9 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 | files | what |
 |---|---|
-| `score_shell_v30.py`, `SHELL_v30.md`, `test_score_shell_v30.py` | the shell: build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
-| `scwin_v26.py`, `test_scwin_v26.py` | the browser window on the shell: builds panel, live cores, jobs with MATCH, batch plan, settings menu |
-| `score_pick_v5.py`, `score_build_v3.py`, `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py`, `score_testgen_v2.py` (tested by `test_score_testgen_v5.py`) | picker (legal sizes, LUT estimate with trust labels), `build` / `build collect`, the build store, names, board limits, test batches written from a build |
+| `score_shell_v31.py`, `SHELL_v31.md`, `test_score_shell_v31.py` | the shell: build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
+| `scwin_v27.py`, `test_scwin_v27.py` | the browser window on the shell: builds panel, live cores, jobs with MATCH, batch plan, settings menu |
+| `score_pick_v6.py`, `score_build_v4.py`, `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py`, `score_testgen_v2.py` (tested by `test_score_testgen_v5.py`) | picker (legal sizes, LUT estimate with trust labels), `build` / `build collect`, the build store, names, board limits, test batches written from a build |
 | `scblocks_v7.py`, `jobcomp_v5.py`, `scbatch_v3.py`, `scwaves_v1.py` | the host planner: jobs to blocks by cost, batches, the cut rule (`fused-split`), code store size from `imem`, waves for designs larger than the card |
 | `jobmaker_v3.py`, `jobio.py`, `jobiss.py`, `progs.py`, `programs/` | made kinds, the job convention, the reference interpreter (traps like the board), the program registry |
 | `bigrun_v3.py`, `window_run_*_v3.score`, `batches/` | long test runs and the experiment batch files |
@@ -89,7 +89,7 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 ## Tests
 
-From `s-core/`: `python3 test_score_shell_v30.py`, `test_scwin_v26.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
+From `s-core/`: `python3 test_score_shell_v31.py`, `test_scwin_v27.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
 
 ## Limits (read from the RTL, checked by running; see manual 8.5 and ledger #1587)
 

@@ -28,7 +28,7 @@ Shell v29 (a program is checked against the shell's `imem` setting, not always 1
 
 Shell v30 (picker level 6 note corrected; the 500-job run of #1718 was made on it) is the current one, so the v29 generation moved here: `score_shell_v29.py`, `SHELL_v29.md`, `test_score_shell_v29.py`, `scwin_v25.py`, `test_scwin_v25.py`, `test_score_waves_v3.py`, `test_score_testgen_v1c.py`, `test_score_testgen_v4.py`, `test_jobmaker_v4.py`, `bigrun_v2.py`, `test_bigrun_v2.py`, `window_run_medium_v2.score`, `window_run_big_v2.score`; and `test_hubnarrow_v1.py` and `test_hubnarrow_v2.py` (the older steps of a test family whose newest version, `test_hubnarrow_v3.py`, is a clone of them with more options; not run again). Replacements, all on `score_shell_v30`: `scwin_v26.py`, `test_score_waves_v4.py`, `test_score_testgen_v1d.py`, `test_score_testgen_v5.py`, `test_jobmaker_v5.py`, `bigrun_v3.py` and its files.
 
-Current: `score_shell_v30.py`, `scwin_v26.py`. The map of all numbered files, in both folders: `s-core/FILE_MAP_v2.md`.
+Current: `score_shell_v31.py`, `scwin_v27.py` (#1723; the v30 generation, `score_shell_v30.py`, `scwin_v26.py`, `bigrun_v3.py` and the tests that import them, stays in `s-core/` until a `bigrun_v4` is made on v31). The map of all numbered files, in both folders: `s-core/FILE_MAP_v2.md`.
 
 ## The old README (ledger #1720)
 
