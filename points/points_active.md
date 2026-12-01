@@ -1097,4 +1097,11 @@ Alan (21:58, "not too important"): add a version command, or show the version wi
 *Not checked:* the window page itself was not opened by eye; the `help` text of long commands (`build`, `pick`) still prints whole paragraphs on one line, as before (a cut to the first sentence is possible if Alan wants it); the docs other than README (K7_BUILDS_AND_LOADING_v1.md, the manual) still say `score_shell_v31.py` and need a pass.
 *What to do:* `git pull`, leave the shell and start `score_shell_v32.py` (a shell started before the pull keeps the old code; this also bears on the "no estimate" line of #1735).
 
-Next entry: #1741.
+## #1741 (1 Dec 2026) -- RESULT ON THE CARD: THE JOB EDITOR'S EXAMPLE BATCH, 6 OF 6 JOBS CORRECT; SHELL v32 HELP AND `version` SEEN WORKING
+
+Alan (22:06) ran the batch the editor wrote for its example set (#1739), pasted into the prompt of shell v32, and the `version` and `help` commands. He said it looks great.
+*Measured (his paste; the build that was loaded is not shown in it, so it is not stated here):* the link check passed; the plan made 2 batches on one block (batch 0: vcount, vprefix, vsum, code 117/128 words, shared 186/256; batch 1: vgain, vmax, code 100/128, shared 46/256) with the critical job submitted in the first batch; the run went in 2 waves because job 3 reads the answer of job 2 (`from=2`): wave 1 (jobs 0 to 2, 4, 5) 5 of 5 correct, slowest block 94,176 clocks; wave 2 (job 3) 1 of 1 correct, 39,090 clocks; **6 of 6 jobs match**, including job 3 fed the card's own answer ([500, 38, 2, 0] gave [250, 19, 1, 0]). Six unlike functions and widths (lw 0, 1, 2), one critical, one pipeline, in one batch from the editor, with no change to the text by hand. The comment lines and the `# job N` tags were accepted at the prompt as well as in a file.
+*Seen:* `version` printed "S-Core shell v32  (score_shell_v32.py)"; `help` now lines short commands up at one column and puts a long usage on its own line (his paste shows it). The long paragraphs of `build`, `pick`, `card`, `trap` and `usage` still print whole on one line: left as it was; he did not ask for a cut.
+*Not claimed:* this is one run of six small jobs on one block; it shows the editor's output works on the card, it is not the unlike-jobs-against-one-after-another demonstration (open item (c) of #1739); the editor page itself (layout) has not been commented on beyond "great".
+
+Next entry: #1742.
