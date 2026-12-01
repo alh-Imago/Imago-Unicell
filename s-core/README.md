@@ -2,7 +2,7 @@
 
 A prototype of a **modular, interrupt-free RISC core whose datapath width is a dial.** One RV32I program runs unchanged at 1, 2, 4, 8, 16 or 32 bits per cycle: fusing slices changes the speed, never the answer. It is separate from the UniCell cell grid. Branch: `S-Core_go`.
 
-*Last brought up to date: 1 Dec 2026, ledger #1719.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
+*Last brought up to date: 1 Dec 2026, ledger #1721.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
 
 ## The idea
 
@@ -14,6 +14,8 @@ A prototype of a **modular, interrupt-free RISC core whose datapath width is a d
 ## The current line (Kintex-7 card over JTAG)
 
 Target: a Kintex-7 XC7K480T card (YPCB-00338-1P1), open openXC7 / Vivado flows, reached over JTAG (no PCIe). Far RAM is block RAM (two banks, 65,536 words). The older Tang Nano 20K line (UART, 8 slices, v5 to v17 designs) still works but is no longer developed: see [`archive/README_s-core_2026-11-16.md`](archive/README_s-core_2026-11-16.md).
+
+**Where this stage stands, and what comes next (Alan, 1 Dec 2026, #1721).** This README describes the line as it is now: the Kintex-7 card over JTAG, with the `ht` builds as the front of the work. That is the stage we are at, not the end. The older models (the Tang Nano line and the earlier builds) and this JTAG line will be revisited when, and if, Alan gets a working full tower PC. With that, all the builds can move to PCIe and be tested properly, not only through the JTAG link. Until then nothing here is planned for PCIe; it is a plan that depends on the hardware, not a measured or designed path.
 
 **Reading a build name:** `ht2s8u32n2i1024` = line **ht**, **2** blocks, **8** slices per block, fusion unit of **32** lanes, **2** units per block, **1024** code words per block.
 

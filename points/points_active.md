@@ -907,5 +907,11 @@ Alan (00:54, 00:57): the main README still lists only v12 and a lot of it is old
 *Still behind, now listed:* `S_CORE_MANUAL_v1.md` (draft of 27 Nov: covers the `hk` line and shell v10; chapters 4, 5, 9, 10 and 14 need a rewrite) is a new item in `S_CORE_TODO.md`; the repository's top `README.md` is the UniCell project's (status 24 Oct), not S-Core's, and was not touched; `s-core/latest.md` is an old log of the Tang line (it opens "as of 2026-11-16") and was not touched (the live state is `current/latest.md`); `FILE_MAP_v2.md` regenerated.
 *Not done:* the README was not read through by Alan yet; the quick-start commands were not typed on a card by me (they are the commands used in #1716 to #1718).
 
-Next entry: #1721.
+## #1721 (1 Dec 2026) -- DIRECTION RECORDED IN s-core/README.md: PCIe AND THE OLDER MODELS COME BACK WITH A WORKING TOWER PC
+
+Alan (01:04): the README under the s-core folder is where we are at this stage; the revisit of this and the older models will happen when, and if, he can get a working full tower PC, and then all the builds can move to PCIe and get a proper testing.
+*Done:* a paragraph added to `s-core/README.md` right after the target description of the current line ("Where this stage stands, and what comes next"), and its "Last brought up to date" line moved to #1721. It says: the README describes the line as it is (Kintex-7 over JTAG, `ht` at the front); the Tang line and earlier builds, and this JTAG line, are revisited if a tower PC is working; all builds then move to PCIe for fuller testing; nothing is planned or designed for PCIe until then.
+*Scope:* a statement of direction and a dependency on hardware Alan does not have yet. No PCIe design, measurement or file exists; none was checked or built.
+
+Next entry: #1722.
 
