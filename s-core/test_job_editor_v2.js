@@ -1,0 +1,43 @@
+// test_job_editor_v2.js: runs the page's script in node with a stub page and checks build() (ledger #1751).  usage: node test_job_editor_v2.js [out.score]
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const html = fs.readFileSync(path.join(__dirname, 'editor', 'job_editor_v2.html'), 'utf8');
+const script = html.split('<script>').pop().split('</script>')[0];
+const stub = () => new Proxy(function(){}, {get: (t, k) => k === 'style' || k === 'dataset' || k === 'classList' ? stub() : k === Symbol.toPrimitive ? () => '' : stub(), set: () => true, apply: () => stub()});
+const store = {};
+const ctx = {document: {getElementById: () => stub(), querySelector: () => stub(), createElement: () => stub()}, window: {}, localStorage: {getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }}, navigator: {}, URL: {createObjectURL: () => ''}, Blob: function(){}, getSelection: () => stub(), console};
+vm.createContext(ctx);
+vm.runInContext(script + '\n;this.S=S;this.build=build;this.jobDefault=jobDefault;', ctx);
+let bad = 0; const check = (n, ok) => { console.log((ok ? 'ok    ' : 'FAIL  ') + n); if (!ok) bad++; };
+const S = ctx.S, mk = (name, nums) => ({id: Math.floor(Math.random() * 1e6), name, mode: 'nums', nums, start: '1', count: '40', step: '1'});
+const a = mk('a', '1 2 3 4 5 6 7 8'), big = mk('big', Array.from({length: 120}, (_, i) => i + 1).join(' '));
+S.blocks = [a, big]; S.out = {build: 'ht4s8u32n2i1024', blocks: '2', plan: true, run: true, file: 'x', pause: '3'};
+const J = (kind, blk, o) => Object.assign(ctx.jobDefault(), {kind, data: {src: 'block', id: blk.id}}, o || {});
+S.jobs = [J('vsum', a, {run: 1}), J('vmax', a, {run: 1, lw: '1'}), J('vsum', a, {run: 2, crit: true})];
+let r = ctx.build();
+check('no errors for two runs', r.errs.length === 0 && r.runs === 2 && r.n === 3);
+const L = r.text.split('\n');
+check('one clear per run and a pause 3 between the runs only', L.filter(x => x === 'clear').length === 2 && L.filter(x => x === 'pause 3').length === 1 && L.indexOf('pause 3') > L.indexOf('run') && L.indexOf('pause 3') < L.lastIndexOf('clear'));
+check('job numbers restart in each run (the run 2 job is job 0)', /add vsum .*# run 2 job 0/.test(r.text));
+check('the header lines come once, before run 1', L.filter(x => x.startsWith('use ')).length === 1 && L.indexOf('use ht4s8u32n2i1024') < L.indexOf('clear'));
+S.out.pause = '0'; r = ctx.build();
+check('pause 0 writes no pause line', !/^pause/m.test(r.text));
+S.out.pause = '99'; r = ctx.build();
+check('pause 99 is an error', r.errs.some(e => /pause/.test(e)));
+S.out.pause = '3';
+S.jobs = [J('vsum', a, {run: 1}), Object.assign(J('vsum', a, {run: 2}), {data: {src: 'job', id: 0}})]; S.jobs[0].id = 0;
+r = ctx.build();
+check('a job that reads a job of another run is an error naming run 1', r.errs.length === 1 && /run 1|another|clean/.test(r.errs[0]) && /it is in run 1/.test(r.errs[0]));
+S.jobs = [J('vsum', a), J('vgain', a, {arg: {mode: 'num', num: '2', job: null}})];
+S.jobs[1].data = {src: 'job', id: S.jobs[0].id};
+r = ctx.build();
+check('a pipeline stage in the same run is accepted (from=0)', r.errs.length === 0 && /from=0/.test(r.text));
+// fit warning: 3 jobs of 120 words (8 + 120 + 120 for vgain = 248) on 1 block
+S.jobs = [1, 2, 3].map(() => J('vgain', big, {arg: {mode: 'num', num: '2', job: null}}));
+S.out.blocks = '1'; r = ctx.build();
+check('three 248-word windows on 1 block: warning says they will not fit one batch (744 words)', r.warns.some(w => /744/.test(w) && /one after another/.test(w)));
+S.out.blocks = '4'; r = ctx.build();
+check('the same on 4 blocks: no fit warning', !r.warns.some(w => /one after another/.test(w)));
+S.jobs = [J('vsum', a), J('vsum', a)]; S.out.blocks = '1'; r = ctx.build();
+check('two small jobs: no fit warning', r.warns.length === 0);
+if (process.argv[2]) { S.jobs = [J('vsum', a, {run: 1}), J('vmax', a, {run: 1}), J('vsum', a, {run: 2})]; S.out.run = false; fs.writeFileSync(process.argv[2], ctx.build().text); }
+console.log(bad ? 'FAILED ' + bad : 'ALL PASSED'); process.exit(bad ? 1 : 0);
