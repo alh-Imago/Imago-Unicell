@@ -12,7 +12,7 @@ For every file family with numbered versions (`name_v<N>.ext`) in `s-core/` (fol
 | . | MUL_UNIT_BUILD.md | 1 | v1 | The multiply unit: what was built, and how to build and test it (ledger #1584) |
 | . | MUL_UNIT_DESIGN.md | 1,2 | v2 | Memory-mapped multiply unit: design note v2 (ledger #1581, 27 Nov 2026; v1 was ledger #1580 and stays) - a plan for Alan to approve, nothing |
 | . | PICKER_SCOPE.md | 1 | v1 | The build picker: scoping (ledger #1624, 29 Nov 2026) |
-| . | SHELL.md | 30,31 | v31 | The S-Core shell (`score_shell_v31.py`): commands |
+| . | SHELL.md | 30,31,32 | v32 | The S-Core shell (`score_shell_v32.py`): commands |
 | . | S_CORE_MANUAL.md | 1,2 | v2 | The S-Core manual (v2, DRAFT, 1 Dec 2026) |
 | . | USAGE_MANUAL_AND_SCALE_TESTS_PLAN.md | 1 | v1 | S-Core: usage manual gap list and scale-test plan (DRAFT v1, 26 Nov 2026) |
 | . | WRITEUP.md | 1 | v1 | S-Core: write-up before the larger build (19 Nov 2026, ledger #1424) |
@@ -66,12 +66,12 @@ For every file family with numbered versions (`name_v<N>.ext`) in `s-core/` (fol
 | . | score_build.py | 1..4 (4 files) | v4 | score_build_v4.py (ledger #1723): score_build_v3.py (left as it is) importing score_pick_v6.  score_build_v3.py (ledger #1717): score_build_ |
 | . | score_names.py | 1 | v1 | score_names_v1.py (ledger #1659): the user's OWN name for a build, and what is known about how it was made, as a table row kept NEXT TO THE  |
 | . | score_pick.py | 1..6 (4 files) | v6 | score_pick_v6.py (ledger #1723): score_pick_v5.py (left as it is) with (a) a LEVEL TERM for level 6 (ht), fitted on the two measured one-uni |
-| . | score_shell.py | 1,30,31 | v31 | score_shell_v31.py (ledger #1723): score_shell_v30.py (left as it is) with score_pick_v6 / score_build_v4: `pick` and `build` now give a fit |
+| . | score_shell.py | 1..32 (4 files) | v32 | score_shell_v32.py (ledger #1740): score_shell_v31.py (left as it is) with a `version` command (and `--version`; the version is also in the  |
 | . | score_store.py | 4 | v4 | score_store_v4.py (ledger #1638, cloned from score_store_v3.py which stays as it is): builds for the Tang Nano 20K (records in tang_builds_v |
 | . | score_targets.py | 1 | v1 | score_targets_v1.py - find the cards on this machine and keep a list of TARGETS (ledger #1626, stage 0 of PICKER_SCOPE_v1.md). |
 | . | score_testgen.py | 1,2 | v2 | score_testgen_v2.py (ledger #1692): score_testgen_v1.py (left as it is) with level 6 (ht): names parse through score_pick_v4, the manifest i |
 | . | scwaves.py | 1 | v1 | scwaves_v1.py - a design too big for one run, split into WAVES (ledger #1547).  Pure host-side functions: no card, no printing. |
-| . | scwin.py | 26,27 | v27 | scwin_v27.py (ledger #1723): scwin_v26.py (left as it is) on the current shell score_shell_v31 (it ran score_shell_v30).  scwin_v26.py (ledg |
+| . | scwin.py | 26,27,28 | v28 | scwin_v28.py (ledger #1740): scwin_v27.py (left as it is) on the current shell score_shell_v32 (it ran score_shell_v31): the window gets the |
 | . | shared_ram_check.py | 1 | v1 | shared_ram_check_v1.py - look at one block's SHARED data RAM through the host commands M (write) and L (read), the same ones scblocks.py use |
 | . | shared_ram_first.py | 1 | v1 | shared_ram_first_v1.py - tells apart "the shared RAM's READ ADDRESS is stuck at word 0" from "the read data only updates ONCE after loading" |
 | . | shared_ram_spaced.py | 1 | v1 | shared_ram_spaced_v1.py - the shared-RAM test with every host request sent ON ITS OWN, with a pause after it (ledger #1477).  Writes ONLY th |
@@ -102,11 +102,11 @@ For every file family with numbered versions (`name_v<N>.ext`) in `s-core/` (fol
 | . | test_profile_plan.py | 1 | v1 | Per-batch automatic width from a card profile (scblocks --lw auto --profile, ledger #1401).  No board.  python3 test_profile_plan_v1.py |
 | . | test_score_build.py | 1,2 | v2 | test_score_build_v2.py (ledger #1645): the Kintex `build` module with a FAKE vivado (a shell script that writes the files a real run leaves, |
 | . | test_score_names.py | 1 | v1 | tests for score_names_v1 (ledger #1659): the user's own name is a table row beside the bitstream; the shape name is never changed |
-| . | test_score_shell.py | 1,30,31 | v31 | test_score_shell_v31.py (ledger #1723; clone of test_score_shell_v30.py, level 6 estimate checks changed and v31 checks added at the end).   |
+| . | test_score_shell.py | 1..32 (4 files) | v32 | test_score_shell_v32.py (ledger #1740; clone of test_score_shell_v31.py with the shell name changed and the v32 checks added at the end).  t |
 | . | test_score_targets.py | 1 | v1 | test_score_targets_v1.py (ledger #1626): the scan on a FAKE /sys and /dev/serial tree, and the target registry.  No card, no USB.  python3 t |
 | . | test_score_testgen.py | 1d,5 | v5 | test_score_testgen_v5.py (ledger #1717): test_score_testgen_v4.py on the current shell score_shell_v30 (it ran score_shell_v29). test_score_ |
 | . | test_score_waves.py | 4 | v4 | test_score_waves_v4.py (ledger #1717): test_score_waves_v3.py on the current shell score_shell_v30 (it ran score_shell_v29). test_score_wave |
-| . | test_scwin.py | 26,27 | v27 | test_scwin_v27.py (ledger #1723; clone of test_scwin_v26.py on scwin_v27 / score_shell_v31).  test_scwin_v26.py (ledger #1717): test_scwin_v |
+| . | test_scwin.py | 26,27,28 | v28 | test_scwin_v28.py (ledger #1740; clone of test_scwin_v27.py for scwin_v28 on score_shell_v32).  test_scwin_v27.py (ledger #1723; clone of te |
 | . | test_sstore_versions.py | 1 | v1 | test_sstore_versions_v1.py - does each dispatcher version lose a shared store when a fused unit stores twice in quick succession?  (ledger # |
 | . | uc_core.v | 2..2 (6 files) | v2w | // uc_core_v2w.v - uc_core_v2v plus byte and halfword LOADS (lb lh lbu lhu; ledger #1595): the decode accepts them and two outputs (ld_nar,  |
 | . | window_run_big.score | 3 | v3 | Long test run for the window (ledger #1439): 500 heavy jobs in 100 batches |
