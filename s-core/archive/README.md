@@ -22,5 +22,11 @@ Current: `score_shell_v28.py`, `scwin_v24.py`.
 
 Shell v29 (a program is checked against the shell's `imem` setting, not always 128 words) became the current one, so the v28 generation moved here: `score_shell_v28.py`, `SHELL_v28.md`, `test_score_shell_v28.py`, `scwin_v24.py`, `test_scwin_v24.py`, `test_score_waves_v2.py`, `test_score_testgen_v1b.py`, `test_score_testgen_v3.py`, `test_jobmaker_v3.py`, and `bigrun_v1.py` with `test_bigrun_v1.py` and the two `window_run_*_v1.score` files (they did not set the code store, so they fail on the current compiler). Replacements: `score_shell_v29.py`, `scwin_v25.py`, `test_score_waves_v3.py`, `test_score_testgen_v1c.py`, `test_score_testgen_v4.py`, `test_jobmaker_v4.py`, `bigrun_v2.py` and its files.
 
-Current: `score_shell_v29.py`, `scwin_v25.py`.
+(Current at that time: `score_shell_v29.py`, `scwin_v25.py`; see the next section.)
+
+## Fourth retirement (ledger #1719)
+
+Shell v30 (picker level 6 note corrected; the 500-job run of #1718 was made on it) is the current one, so the v29 generation moved here: `score_shell_v29.py`, `SHELL_v29.md`, `test_score_shell_v29.py`, `scwin_v25.py`, `test_scwin_v25.py`, `test_score_waves_v3.py`, `test_score_testgen_v1c.py`, `test_score_testgen_v4.py`, `test_jobmaker_v4.py`, `bigrun_v2.py`, `test_bigrun_v2.py`, `window_run_medium_v2.score`, `window_run_big_v2.score`; and `test_hubnarrow_v1.py` and `test_hubnarrow_v2.py` (the older steps of a test family whose newest version, `test_hubnarrow_v3.py`, is a clone of them with more options; not run again). Replacements, all on `score_shell_v30`: `scwin_v26.py`, `test_score_waves_v4.py`, `test_score_testgen_v1d.py`, `test_score_testgen_v5.py`, `test_jobmaker_v5.py`, `bigrun_v3.py` and its files.
+
+Current: `score_shell_v30.py`, `scwin_v26.py`. The map of all numbered files, in both folders: `s-core/FILE_MAP_v2.md`.
 
