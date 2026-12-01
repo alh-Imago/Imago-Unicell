@@ -1057,4 +1057,12 @@ Alan (21:38 to 21:41): asked about the array idea (option O2 of #1725); then cho
 *Not checked:* whether a round can reuse data already in far RAM instead of loading again (would cut the per-round cost a lot); nothing about the array language beyond v1 section 5. README (row for v2, v1 marked kept) and the to-do item (interpreter) updated.
 *Also stated by Alan earlier today and still open:* the other three interaction kinds (stream in, time limit, several host programs), data types, which design gets PCIe first, primer timing.
 
-Next entry: #1737.
+## #1737 (1 Dec 2026) -- ALAN'S ANSWERS TO THE LOOP QUESTIONS AND A DESIGN RULE: THE HOST DOES THE MAIN PART, THE CARD DOES THE HEAVY WORK (DECISIONS, NO CODE)
+
+Alan (21:43 to 21:45), after asking whether the system could do floating point and text work (join, search): I answered from the files only. Floating point: no float hardware or program found; fixed point (vgain, 256 = 1.0) works today; software float possible but slow and unwritten. Text: byte loads and stores exist from level 3 and 4, so level 6 builds can do it; vbyte and vbswap touch bytes; no search or join program exists (a search would be a new small program like vcount; join is a copy). Nothing was run.
+*Decisions (Alan):*
+1. The four loop questions of INTERPRETER_SCOPE_v2.md section 8.5: "in the questions for set up and testing yes would be the answer": read as yes to all four (settle test = answer equals the last round's; the loop may keep every round; feed = all outputs back, same length; first version = the three worked examples). I did not ask again; if he meant something narrower he will say.
+2. Design rule: "keep the main part on the host side, and pass the actual heavy work to the card, that's what it's supposed to be for." So: the interpreter, the loop control, stop tests, joins of small data and other text handling stay on the host (Python); the card gets the heavy scans and arithmetic (jobs). Floating point and text types stay open (A6 / data types); under this rule they are host-side by default and a card program is written only when the data is large enough to need it.
+*Not done:* no code; the round runner, the loop syntax and the Python references are still to be written (next step, with the Onion prior-art check first). INTERPRETER_SCOPE_v2.md is not edited (its 8.5 questions stay as written; this entry holds the answers).
+
+Next entry: #1738.
