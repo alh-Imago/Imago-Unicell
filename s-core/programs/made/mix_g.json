@@ -1,0 +1,26 @@
+{
+ "name": "mix_g",
+ "words": [
+  "pair",
+  "mul",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "then",
+  "sum"
+ ],
+ "out": 1
+}

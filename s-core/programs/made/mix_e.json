@@ -1,0 +1,32 @@
+{
+ "name": "mix_e",
+ "words": [
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "mul",
+  "arg",
+  "add",
+  "3",
+  "then",
+  "or"
+ ],
+ "out": 1
+}

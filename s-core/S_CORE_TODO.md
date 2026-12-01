@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1748, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1749, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -135,3 +135,5 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - #1686: try `usage` on the card after a fused run on hs2s24u32n1i1024 (run at lw 4, then `usage 1`; expect 16 slices with a count and 8 at 0 if the group of 16 is held at the start of the block); if T/U do not answer through the multi-block bridge, that is the finding.
 - #1689 to #1691 (30 Nov): `sc_sys_v30` reserves min(lw, floor(log2 S)) slices, so a 32-lane unit can run in an 8-slice block; build level 6 `ht` has block, top, stage, manifest, generator, picker v4, build v2, scblocks_v3 and shell v24. Next: build `ht1s8u32n1i1024` (small; log a size prediction first: the picker has none for level 6), load it, run lw 4 and 5 on the card, read `usage 1`. Open: the card has never run level 6; earlier 32-lane faults (#1530, #1531) showed only on the card. Still to do: a command to retire builds from the store and picker (move to an archive folder, never delete).
 - #1693: ht2s8u32n1i1024 ran on the card (lw 0 to 5 correct in an 8-slice block). Next: a level 6 build with 16 or 24 slices; several queued jobs at lw 5 and mixed widths on the card; read the trap cause on the fused trap runs; the shell could count the traps batch's expected non-finishing runs as expected, not as errors (its header already says so).
+
+- [ ] Check which of the 15 records in `builds_measured_v1.json` that say 'not yet loaded on a card' have since run on a card (ledger), then correct them in their own entry (#1749)

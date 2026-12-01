@@ -1,0 +1,10 @@
+{
+ "name": "d3_clamp",
+ "words": [
+  "max",
+  "10",
+  "min",
+  "100"
+ ],
+ "out": "same"
+}

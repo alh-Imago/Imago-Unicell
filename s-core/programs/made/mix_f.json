@@ -1,0 +1,32 @@
+{
+ "name": "mix_f",
+ "words": [
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "mul",
+  "arg",
+  "shl",
+  "1",
+  "then",
+  "and"
+ ],
+ "out": 1
+}

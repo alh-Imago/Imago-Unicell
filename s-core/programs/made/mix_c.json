@@ -1,0 +1,32 @@
+{
+ "name": "mix_c",
+ "words": [
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "mul",
+  "arg",
+  "xor",
+  "85",
+  "then",
+  "xor"
+ ],
+ "out": 1
+}

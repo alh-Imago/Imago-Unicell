@@ -1,0 +1,12 @@
+{
+ "name": "d3_rot",
+ "words": [
+  "rol",
+  "8",
+  "xor",
+  "arg",
+  "ror",
+  "3"
+ ],
+ "out": "same"
+}

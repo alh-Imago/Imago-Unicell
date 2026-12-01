@@ -1,0 +1,20 @@
+{
+ "name": "mix_a",
+ "words": [
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "mul",
+  "arg",
+  "then",
+  "sum"
+ ],
+ "out": 1
+}

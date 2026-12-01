@@ -1,0 +1,10 @@
+{
+ "name": "d3_cnt",
+ "words": [
+  "gt",
+  "arg",
+  "then",
+  "sum"
+ ],
+ "out": 1
+}
