@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1759, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1760, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -141,4 +141,5 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - [x] Run `loop` on the real card (#1756: 11 of 11 rounds match; wall-clock time still to measure; start with `loop vgain 1000 77 5 1 arg=128 until=same max=50` on ht4s8u32n2i1024: 11 rounds, about 0.6 s each plus the link checks); measure the time per round and whether the USB link drops (#1755)
 - [ ] Loop: threshold stop, several jobs per round, combining the answer with fixed data, reuse of far RAM between rounds (all unbuilt, #1755)
 - [x] `loop`: (printing and wording done in #1757; measured in #1758: 1.35 s a round) was: measure a loop on the card for the per-round time (#1756)
-- [ ] Find where the 1.35 s of a loop round goes: tool built in #1759 (phase line, `quick`); Alan to run the 11-round loop with and without `quick` and paste both
+- [x] Find where the 1.35 s of a loop round goes (#1760: checks 0.45 s, scblocks 0.9 s)
+- [ ] `loop`: the `time:` line says each round includes the checks even under `quick` (fix wording); split scblocks (build / load / run / read) to see what the 0.9 s is; look at the one-time ~2 s of the first loop in a session (#1760)
