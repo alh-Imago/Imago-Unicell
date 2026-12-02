@@ -4,7 +4,7 @@ For Alan and for anyone who gets an S-Core card from him. It takes you from "I h
 
 **How to read the labels.** *Measured* = seen on the card or in a tool log (the ledger number is given). *Read* = read from the code or a file, not measured. Anything else is stated as a plan. If this manual and the code disagree, the code is right: fix the manual and log it.
 
-**What this version covers:** the Kintex-7 card over JTAG, the build lines `hk` to `ht` (`ht` is the newest and the one in use), the shell (`score_shell_v34.py`) and the browser window (`scwin_v31.py`). It does not cover the Tang Nano 20K line (older commands, see `archive/README_s-core_2026-11-16.md`), PCIe (not built; everything here goes over JTAG, chapter 13), or an interpreter for a higher-level language (chapter 11 says what exists and what does not).
+**What this version covers:** the Kintex-7 card over JTAG, the build lines `hk` to `ht` (`ht` is the newest and the one in use), the shell (`score_shell_v35.py`) and the browser window (`scwin_v32.py`). It does not cover the Tang Nano 20K line (older commands, see `archive/README_s-core_2026-11-16.md`), PCIe (not built; everything here goes over JTAG, chapter 13), or an interpreter for a higher-level language (chapter 11 says what exists and what does not).
 
 **What changed since v1 (27 Nov).** Builds now have a *level* (multiply unit, byte loads and stores, misalignment traps, fusion wider than the block) and several fusion units per block (chapter 4); the shell picks and builds for you (`pick`, `build`); programs of more than 128 code words run (6.4, 12); the shell reads which slices a run held (`usage`) and why a job trapped (`trap`); the link check, the card label and the batch banners have now been seen on the real card (5); the instruction list is per level (8.2, 8.5); chapters 9, 10, 12, 13 and 14 are rewritten. v1 is left as it is.
 
@@ -61,11 +61,11 @@ cd s-core
 
 **The shell** (a command line):
 ```
-nix shell nixpkgs#openocd --command python3 score_shell_v34.py
+nix shell nixpkgs#openocd --command python3 score_shell_v35.py
 ```
 **The window** (the same shell inside a browser page, with panels):
 ```
-nix shell nixpkgs#openocd --command python3 scwin_v31.py
+nix shell nixpkgs#openocd --command python3 scwin_v32.py
 ```
 then open http://localhost:8766 (the program tries to open it for you). The window only talks to your own PC (127.0.0.1); pages from other sites are refused.
 
@@ -338,7 +338,7 @@ Read from the core (`uc_core_v2v.v`) and checked with `test_isa_v1.py` (ledger #
 
 ## 9. The window (browser)
 
-`scwin_v31.py` is the shell with panels (default port 8766, read from the file). The prompt takes the same commands; the line is coloured as you type, **Tab** completes, **Up/Down** is the history. Pasting several commands at once sends them one line at a time. The page has these panels:
+`scwin_v32.py` is the shell with panels (default port 8766, read from the file). The prompt takes the same commands; the line is coloured as you type, **Tab** completes, **Up/Down** is the history. Pasting several commands at once sends them one line at a time. The page has these panels:
 
 | panel | shows |
 |---|---|
@@ -357,7 +357,7 @@ Plus the **Batch box** ("Batch: design and run in one go": a collapsible text ar
 
 ## 10. Settings
 
-`settings` lists them; `set NAME VALUE` changes one. `use BUILD` sets the build's own values (blocks, slices, unit-lw, imem, narrow-loads, mul-units). This table is generated from the shell's own table (`S.SETTINGS` of `score_shell_v34.py`), so the defaults and wording are the shell's; note that the help text of `lw` still says 0..4 although 0..5 is accepted (#1696).
+`settings` lists them; `set NAME VALUE` changes one. `use BUILD` sets the build's own values (blocks, slices, unit-lw, imem, narrow-loads, mul-units). This table is generated from the shell's own table (`S.SETTINGS` of `score_shell_v35.py`), so the defaults and wording are the shell's; note that the help text of `lw` still says 0..4 although 0..5 is accepted (#1696).
 
 | name | default | meaning |
 |---|---|---|
@@ -428,8 +428,8 @@ The full numbered list, both folders, is `FILE_MAP_v2.md`. The files this manual
 
 | file | what |
 |---|---|
-| `score_shell_v34.py`, `SHELL_v34.md`, `test_score_shell_v34.py` | the shell and its generated command list (`--write-help`) |
-| `scwin_v31.py`, `test_scwin_v31.py` | the browser window |
+| `score_shell_v35.py`, `SHELL_v35.md`, `test_score_shell_v35.py` | the shell and its generated command list (`--write-help`) |
+| `scwin_v32.py`, `test_scwin_v32.py` | the browser window |
 | `score_pick_v6.py`, `score_build_v4.py` | the picker (legal sizes, size estimate with trust labels) and the `build` runner |
 | `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py` | the build store, your own names for builds, board limits |
 | `openocd_path_v1.py`, `link_check_v2.py`, `card_label_v1.py` | the openocd choice, the link check, the label in the card's far RAM and the block-count probe |
