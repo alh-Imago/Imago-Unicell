@@ -25,3 +25,5 @@ s-core/pool*_*/
 
 # written by the S-Core shell on every run (its last results); local to each machine
 s-core/shell_results.json
+s-core/t3_whole_state.json
+s-core/t3_whole_originals.bin
