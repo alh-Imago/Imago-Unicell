@@ -1329,4 +1329,12 @@ Alan's check (2 Dec, 11:16): `SCORE_OPENOCD_CFG` is empty in the terminal, and t
 **So:** `scale_t3_v3.py --whole-only` completed (0 wrong, put back, 71.5 s) **at 6,000 kHz**, the speed at which the same pass failed three times earlier that morning (#1766, #1767), and `scale_t3_whole_v1.py --resume` completed at 1,000 kHz after a first run at 6,000 kHz that stopped at block 18 of 64 with 12 failed tries (#1769). Both speeds have passed and failed on this card, adapter and leads within hours. **The earlier reading of #1769/#1770 (the fast clock goes with the failures) is therefore weaker: it stands only as "the failures were all seen at 6,000 kHz and none at 1,000 kHz in one run", which does not separate the clock from time-of-day, warm-up or loose leads.** No cause is shown. What the work does show: T3 (chunk phase, boundary, whole-range pass) and T4 are complete and have passed more than once, and the resumable whole-range script carries a run through a bad spell of the link (12 failed tries in 18 block steps) and finishes it.
 Each OpenOCD run writes its own log in /tmp (`/tmp/tmpXXXX.openocd.log`), whose `clock speed` line tells the speed of that run: a record to check against when a failure is investigated.
 
-Next entry: #1773.
+## #1773 (2 Dec 2026) -- CARD LABEL REWRITTEN BY `load ht4s8u32n2i1024` AFTER THE T3/T4 RUNS
+
+Alan in the shell (v37, target k7, 2 Dec, 11:19 to 11:20).
+**Before the load:** `card` reported version 12, 4 blocks, 8 slices per block, 1,024 code words, shared RAM 256 words, and **"no label on the card (no label marker: the far RAM there holds other data)"**; so the label at far RAM 0x0100 to 0x0112 was gone, which fits the test patterns left by the stopped whole-range runs of #1766 and #1767 (what the words held was not read, so which pattern or which run left them is not shown).
+**`load ht4s8u32n2i1024`:** loaded (timing from `timing_summary.txt`: setup +1.478 ns, hold +0.020 ns, failing endpoints 0); first-read test healthy; the board reports 8 slices per block and 1,024 code words, as the build says; label written (far RAM 0x0100, written 11:19:49) with the build name and 4 blocks.
+**After:** `card` reports the label ht4s8u32n2i1024 (4 blocks, 8 slices, 32 lanes, 1,024 code words), the card is "chosen for the host settings", settings blocks 4, unit-lw 5, imem 1024. No link failure message appeared in this session.
+So the card is back in the state the shell expects, and the scale tests T3 and T4 are finished with the card's label rewritten.
+
+Next entry: #1774.
