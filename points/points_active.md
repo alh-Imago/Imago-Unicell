@@ -1323,4 +1323,10 @@ Alan ran the three commands of #1765 again (2 Dec, about 11:15): `scale_t4_v3.py
 **Time:** the old pass's 71.5 s for the whole 65,536 words (read the originals, write and read back A and C, put back, read again) against about 100 s for the new script's seven phases at 1,000 kHz (#1770: 12.0 + 10.6 + 8.8 + 12.2 + 15.8 + 14.8 + 15.6 s for the resumed part, 47 of 64 save blocks); the new script also writes and reads its originals file and saves its place after every block, so some of the difference is that.
 **T3 and T4 are therefore done and repeated.** The label may still hold test patterns from #1766 and #1767: `load` the build again (this entry does not change that).
 
-Next entry: #1772.
+## #1772 (2 Dec 2026) -- THE CLOCK OF THE #1771 RUNS IS KNOWN: 6,000 kHz; SO THE WHOLE-RANGE PASS PASSED AT BOTH SPEEDS; THE CLOCK IS NOT SHOWN TO BE THE CAUSE (answers the open point of #1771)
+
+Alan's check (2 Dec, 11:16): `SCORE_OPENOCD_CFG` is empty in the terminal, and the four newest OpenOCD logs in /tmp say `Info : clock speed 6000 kHz` (three logs: the three runs of #1771) and `clock speed 1000 kHz` (one log: the resumed run of #1770).
+**So:** `scale_t3_v3.py --whole-only` completed (0 wrong, put back, 71.5 s) **at 6,000 kHz**, the speed at which the same pass failed three times earlier that morning (#1766, #1767), and `scale_t3_whole_v1.py --resume` completed at 1,000 kHz after a first run at 6,000 kHz that stopped at block 18 of 64 with 12 failed tries (#1769). Both speeds have passed and failed on this card, adapter and leads within hours. **The earlier reading of #1769/#1770 (the fast clock goes with the failures) is therefore weaker: it stands only as "the failures were all seen at 6,000 kHz and none at 1,000 kHz in one run", which does not separate the clock from time-of-day, warm-up or loose leads.** No cause is shown. What the work does show: T3 (chunk phase, boundary, whole-range pass) and T4 are complete and have passed more than once, and the resumable whole-range script carries a run through a bad spell of the link (12 failed tries in 18 block steps) and finishes it.
+Each OpenOCD run writes its own log in /tmp (`/tmp/tmpXXXX.openocd.log`), whose `clock speed` line tells the speed of that run: a record to check against when a failure is investigated.
+
+Next entry: #1773.
