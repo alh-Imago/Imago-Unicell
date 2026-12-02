@@ -100,7 +100,7 @@
   "hold_ns": 0.03,
   "dsp": 16,
   "build_minutes": 21,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 12 runs all pass (#1653, #1655), misalignment traps 7 of 7 fire (#1656)"
  },
  "hs2s16u16n1i1024": {
   "luts": 38116,
@@ -109,7 +109,7 @@
   "hold_ns": 0.03,
   "dsp": 10,
   "build_minutes": 15,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 13 runs all MATCH (#1660)"
  },
  "hs2s8u16n1i1024": {
   "luts": 24551,
@@ -118,7 +118,7 @@
   "hold_ns": 0.05,
   "dsp": 8,
   "build_minutes": 10,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 12 runs all MATCH (#1664)"
  },
  "hs2s32u16n1i1024": {
   "luts": 67122,
@@ -127,7 +127,7 @@
   "hold_ns": 0.019,
   "dsp": 10,
   "build_minutes": 36,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 13 runs all MATCH; 7 misaligned runs trapped (#1666)"
  },
  "hs3s16u16n1i1024": {
   "luts": 56927,
@@ -136,7 +136,7 @@
   "hold_ns": 0.052,
   "dsp": 15,
   "build_minutes": 28,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 13 runs all MATCH, 3 blocks; 7 misaligned runs trapped (#1668)"
  },
  "hs2s16u32n1i1024": {
   "luts": 39181,
@@ -145,7 +145,7 @@
   "hold_ns": 0.054,
   "dsp": 10,
   "build_minutes": 15,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch 13 runs all MATCH (#1672)"
  },
  "hs3s8u32n1i1024": {
   "luts": 37622,
@@ -154,7 +154,7 @@
   "hold_ns": 0.052,
   "dsp": 12,
   "build_minutes": 21,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch MATCH (#1675)"
  },
  "hs5s8u32n1i1024": {
   "luts": 62936,
@@ -163,7 +163,7 @@
   "hold_ns": 0.047,
   "dsp": 20,
   "build_minutes": 23,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded and run on the card: aligned batch all MATCH (#1679)"
  },
  "hs2s24u32n1i1024": {
   "luts": 53505,
@@ -172,7 +172,7 @@
   "hold_ns": 0.038,
   "dsp": 10,
   "build_minutes": 21,
-  "card": "built by `build` (score_build_v1); not yet loaded on a card"
+  "card": "built by `build` (score_build_v1); loaded on the card (#1683); run on the card after the host fix (#1685)"
  },
  "ht2s8u32n1i1024": {
   "luts": 24704,
@@ -181,7 +181,7 @@
   "hold_ns": 0.04,
   "dsp": 8,
   "build_minutes": 17,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card (#1693)"
  },
  "ht2s24u32n1i1024": {
   "luts": 52833,
@@ -190,7 +190,7 @@
   "hold_ns": 0.049,
   "dsp": 10,
   "build_minutes": 26,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card: aligned runs match at lw 0 to 5 (#1695), mixed and fused runs (#1697, #1698)"
  },
  "ht2s24u32n2i1024": {
   "luts": 59678,
@@ -199,7 +199,7 @@
   "hold_ns": 0.059,
   "dsp": 10,
   "build_minutes": 40,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card: two units per block with fused jobs (#1709)"
  },
  "ht2s8u32n2i1024": {
   "luts": 28514,
@@ -208,7 +208,7 @@
   "hold_ns": 0.056,
   "dsp": 8,
   "build_minutes": 14,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card: card predictions met (#1712), 200 of 200 (#1716) and 500 of 500 (#1718) jobs correct"
  },
  "ht4s8u32n1i1024": {
   "luts": 48409,
@@ -217,7 +217,7 @@
   "hold_ns": 0.015,
   "dsp": 16,
   "build_minutes": 18,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card (#1728)"
  },
  "ht4s8u32n2i1024": {
   "luts": 57113,
@@ -226,6 +226,6 @@
   "hold_ns": 0.02,
   "dsp": 16,
   "build_minutes": 30,
-  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+  "card": "built by `build` (score_build_v2); loaded and run on the card: aligned batch all correct (#1733), traps 7 of 7 (#1734); the build in use"
  }
 }

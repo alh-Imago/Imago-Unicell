@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1760, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1761, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -136,7 +136,7 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - #1689 to #1691 (30 Nov): `sc_sys_v30` reserves min(lw, floor(log2 S)) slices, so a 32-lane unit can run in an 8-slice block; build level 6 `ht` has block, top, stage, manifest, generator, picker v4, build v2, scblocks_v3 and shell v24. Next: build `ht1s8u32n1i1024` (small; log a size prediction first: the picker has none for level 6), load it, run lw 4 and 5 on the card, read `usage 1`. Open: the card has never run level 6; earlier 32-lane faults (#1530, #1531) showed only on the card. Still to do: a command to retire builds from the store and picker (move to an archive folder, never delete).
 - #1693: ht2s8u32n1i1024 ran on the card (lw 0 to 5 correct in an 8-slice block). Next: a level 6 build with 16 or 24 slices; several queued jobs at lw 5 and mixed widths on the card; read the trap cause on the fused trap runs; the shell could count the traps batch's expected non-finishing runs as expected, not as errors (its header already says so).
 
-- [ ] Check which of the 15 records in `builds_measured_v1.json` that say 'not yet loaded on a card' have since run on a card (ledger), then correct them in their own entry (#1749)
+- [x] Check which of the 15 records in `builds_measured_v1.json` that say 'not yet loaded on a card' have since run on a card (#1761: all 15 had; records corrected)
 
 - [x] Run `loop` on the real card (#1756: 11 of 11 rounds match; wall-clock time still to measure; start with `loop vgain 1000 77 5 1 arg=128 until=same max=50` on ht4s8u32n2i1024: 11 rounds, about 0.6 s each plus the link checks); measure the time per round and whether the USB link drops (#1755)
 - [ ] Loop: threshold stop, several jobs per round, combining the answer with fixed data, reuse of far RAM between rounds (all unbuilt, #1755)

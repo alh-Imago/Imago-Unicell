@@ -1,1 +1,1 @@
-[{"job": 0, "kind": "vsum", "result": [0]}, {"job": 1, "kind": "vmax", "result": [0]}, {"job": 2, "kind": "vsum", "result": [0]}, {"job": 3, "kind": "vsum", "result": [0]}, {"job": 4, "kind": "vsum", "result": [0]}, {"job": 5, "kind": "vsum", "result": [0]}]
+[{"job": 0, "result": [3072, 750, 192]}]
