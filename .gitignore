@@ -22,3 +22,6 @@ s-core/fpga/sdt/
 *.vvp
 s-core/fpga/pool13_*/
 s-core/pool*_*/
+
+# written by the S-Core shell on every run (its last results); local to each machine
+s-core/shell_results.json
