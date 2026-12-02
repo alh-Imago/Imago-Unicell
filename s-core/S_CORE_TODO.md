@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1764, 1 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1765, 1 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -60,7 +60,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [ ] Tang Nano 20K: no S-Core pool built for it, so its fit verdict stays "unknown" until one is.
 
 ## D. Scale tests and manual (S-Core only)
-- [ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v2 scripts (#1764); T3 passed 0x0000-0xE7FF, still to run 0xE800-0xFFFF and the whole-range pass; T4 v1 was invalid, run `scale_t4_v2.py`. T1, T2, T5 to T10 still to write.
+- [ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v3 scripts (#1765); T3 chunk phase passed on all of 0x0000-0xFFFF; still to run on the card: T3 `--whole-only`, T3 `--start 0x7ff0 --end 0x8010 --skip-whole`, and T4 (`scale_t4_v3.py`; v1 and v2 gave no result). T1, T2, T5 to T10 still to write.
 - [ ] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524).
 - [x] (draft written, #1724: `S_CORE_MANUAL_v2.md`) Bring `S_CORE_MANUAL_v1.md` up to the current line: it covers the `hk` line and shell v10 and is behind (chapters 4 builds, 5 loading, 9 window, 10 settings, 14 file map; levels hm to ht, shell v30, the `imem` check, fused-split). (Alan, 1 Dec #1720)
 - [ ] Alan reads `S_CORE_MANUAL_v2.md` through and marks what is wrong or missing; [ ] re-run the 4.4 build commands once; [ ] look at the window (chapter 9) in a browser; [ ] check cause 7 on the card; [ ] re-run the 439-case instruction test on the newer cores (#1724).
