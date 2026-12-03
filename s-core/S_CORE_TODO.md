@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1788, 3 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1789, 3 Dec 2026. Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -60,7 +60,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 - [ ] Tang Nano 20K: no S-Core pool built for it, so its fit verdict stays "unknown" until one is.
 
 ## D. Scale tests and manual (S-Core only)
-- [ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v3 scripts (#1765); T3 chunk phase passed on all of 0x0000-0xFFFF; T3 and T4 done (#1766 to #1772; the whole-range pass has passed at 6,000 and at 1,000 kHz, cause of the earlier link failures not shown); optional: make the JTAG clock a setting; T1 and T2 done (#1775, #1776); the shell left its openocd running after `run` so a later `load` failed: fixed in shell v38 / window v35 (#1785, `load` closes the links first; confirmed on the card for one run then one load, #1786); T5 and T6 pass on the 4- and 8-block builds (#1778, #1782); T7 soak hour passes on both (#1783, #1784; the earlier 12 % link drops did not come back after a reload, cause not shown); T8 written (`scale_t8_v1.py`, #1787, to run on the card); T9, T10 still to write.
+- [ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v3 scripts (#1765); T3 chunk phase passed on all of 0x0000-0xFFFF; T3 and T4 done (#1766 to #1772; the whole-range pass has passed at 6,000 and at 1,000 kHz, cause of the earlier link failures not shown); optional: make the JTAG clock a setting; T1 and T2 done (#1775, #1776); the shell left its openocd running after `run` so a later `load` failed: fixed in shell v38 / window v35 (#1785, `load` closes the links first; confirmed on the card for one run then one load, #1786); T5 and T6 pass on the 4- and 8-block builds (#1778, #1782); T7 soak hour passes on both (#1783, #1784; the earlier 12 % link drops did not come back after a reload, cause not shown); T8 passes on the 8-block build (#1789); T9, T10 still to write.
 - [ ] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524).
 - [x] (draft written, #1724: `S_CORE_MANUAL_v2.md`) Bring `S_CORE_MANUAL_v1.md` up to the current line: it covers the `hk` line and shell v10 and is behind (chapters 4 builds, 5 loading, 9 window, 10 settings, 14 file map; levels hm to ht, shell v30, the `imem` check, fused-split). (Alan, 1 Dec #1720)
 - [ ] Alan reads `S_CORE_MANUAL_v2.md` through and marks what is wrong or missing; [ ] re-run the 4.4 build commands once; [ ] look at the window (chapter 9) in a browser; [ ] check cause 7 on the card; [ ] re-run the 439-case instruction test on the newer cores (#1724).
