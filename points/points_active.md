@@ -1426,4 +1426,7 @@ Written while Alan was away (3 Dec, about 17:00); to be run when he is back. Bui
 **Docs:** names moved to v38/v35 in S_CORE_MANUAL_v2.md (one sentence added about `load` and `release`), K7_BUILDS_AND_LOADING_v1.md, docs/shared/TOOLCHAIN_SETUP.md; README row; TODO updated; docs/manual.html rebuilt.
 **To try (Alan):** `nix shell nixpkgs#openocd --command python3 score_shell_v38.py` (or `scwin_v35.py`), then `load ht8s8u32n2i1024`, `run` (anything), `load ht4s8u32n2i1024` with no `pkill` in between: the second load should say it closed 1 link and finish healthy.
 
-Next entry: #1786.
+### #1786 (3 Dec 2026) -- shell v38 shown on the card: `run` then `load` in one session works with no `pkill openocd`
+**Card result (Alan's paste, 23:09 to 23:10, `score_shell_v38.py`, build ht8s8u32n2i1024 on the card):** `add vsum 1 2 3 4` and `run`: 1 of 1 correct (card [10], 9,153 clocks). Then `load ht4s8u32n2i1024` in the same session, no `pkill`: it printed "closed 1 OpenOCD link(s) left open by earlier runs, so the loader can use the adapter", loaded (setup +1.478 ns, hold +0.020 ns, 0 failing endpoints from timing_summary.txt), first-read test healthy, the board reports 8 slices per block and 1,024 code words, label written at far RAM 0x0100 ("the card has 4 blocks"), settings blocks 4. This is the case that failed before (#1775, #1776, 3 Dec): the fix of #1785 works for one run followed by one load. Not shown: many cycles of run and load in one session (T2 on the 8-block build is still to run), and the window `scwin_v35.py` on the card.
+
+Next entry: #1787.
