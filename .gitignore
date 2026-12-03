@@ -27,3 +27,4 @@ s-core/pool*_*/
 s-core/shell_results.json
 s-core/t3_whole_state.json
 s-core/t3_whole_originals.bin
+s-core/t7_dump_*.txt
