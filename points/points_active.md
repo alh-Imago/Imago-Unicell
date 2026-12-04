@@ -1452,4 +1452,9 @@ Written while Alan was away (3 Dec, about 17:00); to be run when he is back. Bui
 **Not done:** T10 (a) a program longer than the code store, split into stages (needs a way to make such a program; not looked at), and (b) data beyond one run's far RAM in chunks with a merge tree for more than 120 partials (T9b is one level only, 120 partials at most because the merging job's window holds 124 words). The plan's T10 text should be revised the same way.
 **To run (Alan, the 8-block build on the card; `pkill openocd` first):** `nix shell nixpkgs#openocd --command python3 scale_t9_v1.py --log t9.log`.
 
-Next entry: #1791.
+### #1791 (4 Dec 2026) -- T9 (multi-stage) run on the 8-block build: pipelines and merges all correct
+**Card result (Alan's paste, `scale_t9_v1.py`, ht8s8u32n2i1024, 6,000 kHz, 7:27):** PIPELINES: 12 pipelines, 41 jobs in 4 stages (waves), 41 of 41 correct (every job compared with the Python chain; the card's own answers fed each later stage, including the `argfrom=` jobs). MERGES: vsum, vmax, vmin and vcount, each with 16, 64 and 120 chunks of 100 words (1,600, 6,400 and 12,000 words): all 12 merged answers equal the Python answer over all the words (for example vsum 120 chunks 1,479,983,901; vmax 4,294,875,757; vmin 32,711). Total 853 of 853 jobs correct; no wrong, no no-answer. So stage results are retrievable and reusable, and one merged job over up to 120 partial answers works at 12,000 words (far more than one block's 256 shared words or one job's window of 124 words).
+**Weak point of my test (stated plainly):** the vcount merge used the threshold 1000 on random 32-bit words, so almost every word counts (merged answers 1,600, 6,400 and 12,000 = the number of words); that checks the counting path but would not catch a wrong comparison. A stronger vcount test needs a threshold near the middle (for example 2**31); not done. vsum, vmax and vmin are not affected (their answers differ per data set).
+**Next:** T10 ((a) a program longer than the code store, split into stages; (b) a merge tree for more than 120 partials and a total beyond one run's far RAM); the vcount threshold in a new T9 version.
+
+Next entry: #1792.
