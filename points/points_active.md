@@ -210,4 +210,8 @@ The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions
 
 **Next (not started):** score_pick_v10 (suffix j, K in the parsed name, legal rule), score_build_v8 (make_mb_v21, stage_mb_v19), score_shell_v42 (sets SCORE_JTAG_K from the build name), the host_sc line, jtag_rate_v2; then Alan builds `ht4s8u32n2i1024d8192j128`.
 
-Next entry: #1826.
+## #1826 (4 Dec 2026) -- correction to #1825: the test counts
+
+#1825 says `test_make_mb_v21.py` has 28 checks and `test_jtagport_v2.py` 44 checks. Counted from their output after the commit: `test_make_mb_v21.py` prints 26 checks, all ok; `test_jtagport_v2.py` prints 49 lines marked ok (the 11 checks of the old test at each of K = 32, 64, 128 and 255 with one extra echo size, plus the 9 window-setting checks), all ok, ending PASS. The results (all pass) and everything else in #1825 stand; I wrote the numbers before counting them.
+
+Next entry: #1827.
