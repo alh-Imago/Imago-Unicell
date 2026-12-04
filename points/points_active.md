@@ -1463,4 +1463,9 @@ Written while Alan was away (3 Dec, about 17:00); to be run when he is back. Bui
 **Not shown:** anything on the real card (40 waves of 8 jobs, 600-job chunk run in waves, the multi-level merge); the run time (not known; many waves at 5 to 9 s of round trips each, so perhaps 10 to 30 minutes in all is only a guess).
 **To run (Alan, 8-block build on the card; `pkill openocd` first):** `nix shell nixpkgs#openocd --command python3 scale_t10_v1.py --log t10.log` (`--dry` shows the plan only).
 
-Next entry: #1793.
+### #1793 (4 Dec 2026) -- T10 run on the 8-block build: deep chains and 60,000-word merge trees all correct
+**Card result (Alan's paste, `scale_t10_v1.py`, ht8s8u32n2i1024, 6,000 kHz, 440 s in all):** DEEP: 8 chains of 40 stages (320 jobs) in 40 waves, 320 of 320 correct (136 s); one chain's stage programs add up to about 2,333 code words against the 1,024-word code store, so the work was more than twice what one program could hold and was carried by reloading per stage. TREE: vsum, vmax, vmin and vcount each over 600 chunks of 100 words (60,000 words, 3 levels, first level in 2 waves): every merged answer equals the Python answer over all the words (vsum 3,840,807,894; vmax 4,294,903,497; vmin 39,901; vcount above 2**31: 30,036, about half of 60,000, so the comparison is really exercised). Total 2,748 of 2,748 jobs correct; no wrong, no no-answer.
+**What this shows:** work larger than the card (code beyond the code store; data about the size of the whole far RAM and far beyond one job's 124-word window) runs correctly through waves and merge levels. **Not shown:** more than 60,000 words in one go (the far RAM is 65,536 words), and larger single jobs (the 256-word shared window per block is the limit there).
+**Next (Alan's stated aim):** extending the far RAM side so larger data packages can be sent and processed; first decide whether that means more queued jobs (more far RAM) or bigger single jobs (a limit of the shared window, not the far RAM).
+
+Next entry: #1794.
