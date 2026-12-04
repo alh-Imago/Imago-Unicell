@@ -146,4 +146,7 @@ Read from the pasted page only (it saw `sc_block_v11`, `sc_top_k7_v23`, `sc_sys_
 **Not run yet on this build:** the shared RAM check over all 8,192 words of each block (aliasing between words that differ in bit 12, the new top bit), the walk test, the far-RAM test T3, T1, T2, T4 (no cell shared between blocks), T5, T6, and the USB watch. The core-level simulation (#1811) covers the aliasing in the RTL; the card has not been asked yet.
 **Housekeeping:** `builds_measured_v1.json` in Alan's checkout now has this build's record (he is to commit and push it; mine does not have it).
 
-Next entry: #1817.
+## #1817 (4 Dec 2026) -- **Housekeeping: Alan's push of the measured record for `ht4s8u32n2i1024d8192` (5a776a9d) arrived; three records in `builds_measured_v1.json` still said "not yet loaded on a card" (the d8192 build and the two d4096 builds, which were loaded and tested in #1798 to #1808); their `card` fields now say what was measured.**
+The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions, 1 deletion) and its numbers equal the `build collect` output (57,737 LUTs, 35,973 registers, 148.5 tiles, setup 1.227, hold 0.026, 16 DSP). Alan's `git pull --rebase` before it failed ("unstaged changes": `builds_measured_v1.json` and `editor/job_editor_v1.html` modified in his checkout), but his checkout was already at my last commit, so nothing was missed. `editor/job_editor_v1.html` is modified in his checkout and was not committed; I do not know what the change is and did not touch it. Only the `card` text of the three records changed, no number. The walk tests on the d8192 build were still running when this was written.
+
+Next entry: #1818.
