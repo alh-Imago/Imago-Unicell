@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""score_testgen_v3.py (ledger #1795): score_testgen_v2.py (left as it is) importing score_pick_v8, so a build name may end in d<DSH>; for a build with a shared RAM bigger than 256 words the batch also has BIG-WINDOW jobs (a vsum and a vmax of about DSH-24 words on every block, a vscale of about DSH/2-24 words, and a vxor), the thing a bigger shared RAM is for.  Nothing else changed.
+"""score_testgen_v3.py (ledger #1795): score_testgen_v2.py (left as it is) importing score_pick_v8, so a build name may end in d<DSH>; for a build with a shared RAM bigger than 256 words the batch also has BIG-WINDOW jobs (a vsum and a vmax of about DSH-24 words on every block, a vscale of about DSH/2-24 words, and a vxor of DSH/2-24 words: vxor, like vscale, writes as many words as it reads, so its window is input plus output; the first version of this file gave it DSH-24 words and the batch stopped at that line on the card, #1797), the thing a bigger shared RAM is for.  Nothing else changed.
 score_testgen_v2.py (ledger #1692): score_testgen_v1.py (left as it is) with level 6 (ht): names parse through score_pick_v4, the manifest is make_manifest_v7, and the widest fusion is the unit's width, not capped by the block's slices.  Text of v1 follows.
 score_testgen_v1.py (ledger #1654): write the card test batches FROM THE BUILD, not by hand.  Given a build name (hs4s8u16n1i1024) it asks make_manifest_v7 what that build can do (multiply level, byte/half loads,
 byte stores, fused byte loads, misalignment traps) and writes only the tests that apply, sized to the build's own blocks, slices and widest fusion:
@@ -52,7 +52,7 @@ def test_text(name):
     if f['dsh'] > 256:
         big, half = f['dsh'] - 24, f['dsh'] // 2 - 24
         L += ['# ---- big windows: this build has %d shared words per block (a job window of up to about %d words)' % (f['dsh'], f['dsh'] - 9), 'set blocks %d' % nb, 'set lw 0', 'clear',
-              'add vsum seq 1 %d 1' % big, 'add vmax seq 7 %d 3' % big, 'add vscale seq 5 %d 1 arg=3' % half, 'add vxor seq 1 %d 1 arg=255' % big, 'run']
+              'add vsum seq 1 %d 1' % big, 'add vmax seq 7 %d 3' % big, 'add vscale seq 5 %d 1 arg=3' % half, 'add vxor seq 1 %d 1 arg=255' % half, 'run']
     if mx > 1 and f['high_mul']:
         L += ['# ---- partial fusion (last: the shell stops at a failed run)', 'set blocks 1']
         for lw in range(1, mx): L += ['set lw %d' % lw] + _jobs('vmulhu', 1, arg=4294967295)
