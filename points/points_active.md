@@ -170,4 +170,8 @@ The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions
 
 **crc_files_v2.py (clone of v1, v1 left as proven):** new `--round-jobs` (default 50): a file with more jobs runs in several rounds (clear, add, run, read), the chunk CRCs are joined as before; the line shows "(N rounds)" and the card ms is the sum of the rounds; `--plan` shows the first round. `test_crc_files_v2.py` (16 checks, all pass, no card): v1's 13 plus 130 jobs run as rounds of 50, 50, 30 with a MATCH, `--round-jobs 200` is one round, `--round-jobs 0` refused. **NOT tested:** a round count above 1 on the card (the fake card only); clearing between rounds on the real shell is the same `clear` that v1 used before its single run.
 
-Next entry: #1821.
+## #1821 (4 Dec 2026) -- crc_files_v2 on the card: the 650 KB manual in 4 rounds, MATCH
+
+**Measured by Alan (d8192 build, 4 blocks, lw 0):** `docs/manual.html`, 650,206 bytes, 163 jobs in 4 rounds (50, 50, 50, 13): card CRC 925d9a44 = zlib 925d9a44, MATCH; run 42.4 s (about 15 KB/s), card 3,446.4 ms summed over the rounds. **Read from it (not separately measured):** 3,446 ms is about 7 batches of about 490 ms (2 + 2 + 2 + 1 across the rounds), so the card was busy about 8% of the wall time; the rest is JTAG loading and start-up. This is the first card run with more than one round, so the rounds path of #1820 is now tested on the card; it was a CRC of one file only (no other file sizes beyond #1820's 887 to 650,206 bytes). Alan's remark: JTAG is the limit and the PCIe side is the point of contention for most of his builds; nothing in this entry changes that.
+
+Next entry: #1822.
