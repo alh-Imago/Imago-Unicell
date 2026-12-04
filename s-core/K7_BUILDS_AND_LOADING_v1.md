@@ -77,7 +77,7 @@ Size model fitted to the nine builds (Vivado units): LUT = 1,042 + 3,151 x block
 
 ## 6. Limits (read from the RTL and the host code, not all tested)
 
-- shared data RAM 256 words per block (the build's DSH); code store 128 words (IMEM_WORDS); at most 16 jobs per batch (host default);
+- shared data RAM 256 words per block in every build so far (the build's DSH; `k7/make_mb_v19.py` takes a 7th argument, a power of two up to 4096, and names the build with a `d<DSH>` suffix; simulated at 1,024 and 4,096 words in #1794, not yet built or run on the card); code store 128 words (IMEM_WORDS); at most 16 jobs per batch (host default);
 - far RAM 64K words of 32 bits (FAR_AW 16); the host and request port carry 21-bit addresses, so the limit is the build and the block RAM (64 RAMB36 per 64K words; the chip has 955);
 - up to 16 blocks (4-bit block select); the dispatcher tracks at most 64 slices per block;
 - the card also has DDR3 (UberDDR3 far RAM proven in the open flow at 4 slices, ledger #1338); it is not used by the `hh` builds.

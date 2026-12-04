@@ -4,7 +4,7 @@ For Alan and for anyone who gets an S-Core card from him. It takes you from "I h
 
 **How to read the labels.** *Measured* = seen on the card or in a tool log (the ledger number is given). *Read* = read from the code or a file, not measured. Anything else is stated as a plan. If this manual and the code disagree, the code is right: fix the manual and log it.
 
-**What this version covers:** the Kintex-7 card over JTAG, the build lines `hk` to `ht` (`ht` is the newest and the one in use), the shell (`score_shell_v38.py`) and the browser window (`scwin_v35.py`). It does not cover the Tang Nano 20K line (older commands, see `archive/README_s-core_2026-11-16.md`), PCIe (not built; everything here goes over JTAG, chapter 13), or an interpreter for a higher-level language (chapter 11 says what exists and what does not).
+**What this version covers:** the Kintex-7 card over JTAG, the build lines `hk` to `ht` (`ht` is the newest and the one in use), the shell (`score_shell_v39.py`) and the browser window (`scwin_v36.py`). It does not cover the Tang Nano 20K line (older commands, see `archive/README_s-core_2026-11-16.md`), PCIe (not built; everything here goes over JTAG, chapter 13), or an interpreter for a higher-level language (chapter 11 says what exists and what does not).
 
 **What changed since v1 (27 Nov).** Builds now have a *level* (multiply unit, byte loads and stores, misalignment traps, fusion wider than the block) and several fusion units per block (chapter 4); the shell picks and builds for you (`pick`, `build`); programs of more than 128 code words run (6.4, 12); the shell reads which slices a run held (`usage`) and why a job trapped (`trap`); the link check, the card label and the batch banners have now been seen on the real card (5); the instruction list is per level (8.2, 8.5); chapters 9, 10, 12, 13 and 14 are rewritten. v1 is left as it is.
 
@@ -61,11 +61,11 @@ cd s-core
 
 **The shell** (a command line):
 ```
-nix shell nixpkgs#openocd --command python3 score_shell_v38.py
+nix shell nixpkgs#openocd --command python3 score_shell_v39.py
 ```
 **The window** (the same shell inside a browser page, with panels):
 ```
-nix shell nixpkgs#openocd --command python3 scwin_v35.py
+nix shell nixpkgs#openocd --command python3 scwin_v36.py
 ```
 then open http://localhost:8766 (the program tries to open it for you). The window only talks to your own PC (127.0.0.1); pages from other sites are refused.
 
@@ -131,7 +131,7 @@ More rows are in `builds_measured_v1.json` and `K7_BUILDS_AND_LOADING_v1.md`. Th
 
 ### 4.4 Make a new build
 
-The shell can do the work for you. `pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]]` says what a size would take and prints the exact commands; `build ... go` starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed); `build status NAME` and `build collect NAME` follow it and read the result back into the store. It is refused when the design does not fit the 80 % target unless you add `force`. Vivado 2026.2 is needed on that machine.
+The shell can do the work for you. `pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [dsh=WORDS]` says what a size would take and prints the exact commands (`dsh` is the shared RAM per block, a power of two from 32 to 4096, default 256; it sets how big one job's window can be, and the build is then named with a `d<WORDS>` suffix; the block RAM it adds is arithmetic until a build is measured, and `build collect` now records the block RAM tiles); `build ... go` starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed); `build status NAME` and `build collect NAME` follow it and read the result back into the store. It is refused when the design does not fit the 80 % target unless you add `force`. Vivado 2026.2 is needed on that machine.
 
 By hand, in a plain terminal (not the nix shell), once per terminal, for `ht2s8u32n2i1024` (the picker prints these lines for any size):
 
@@ -139,7 +139,7 @@ By hand, in a plain terminal (not the nix shell), once per terminal, for `ht2s8u
 source /media/alan/InternalHDD/Xilinx/2026.2/Vivado/settings64.sh
 cd ~/Imago-Unicell-score && git pull
 cd ~/Imago-Unicell-score/s-core/k7
-python3 make_mb_v18.py 2 8 5 2 1024 6                    # NB S ULW NU IMEM LEVEL -> Makefile, top, manifest
+python3 make_mb_v19.py 2 8 5 2 1024 6                    # NB S ULW NU IMEM LEVEL -> Makefile, top, manifest
 S_CORE=~/Imago-Unicell-score/s-core sh stage_mb_v17.sh   # copies the RTL into rtl/
 vivado -mode batch -source vivado/run_vivado_v5.tcl -tclargs ht2s8u32n2i1024 2>&1 | tee vivado_ht2s8u32n2i1024_v5.log
 ```
@@ -340,7 +340,7 @@ Read from the core (`uc_core_v2v.v`) and checked with `test_isa_v1.py` (ledger #
 
 ## 9. The window (browser)
 
-`scwin_v35.py` is the shell with panels (default port 8766, read from the file). The prompt takes the same commands; the line is coloured as you type, **Tab** completes, **Up/Down** is the history. Pasting several commands at once sends them one line at a time. The page has these panels:
+`scwin_v36.py` is the shell with panels (default port 8766, read from the file). The prompt takes the same commands; the line is coloured as you type, **Tab** completes, **Up/Down** is the history. Pasting several commands at once sends them one line at a time. The page has these panels:
 
 | panel | shows |
 |---|---|
@@ -359,7 +359,7 @@ Plus the **Batch box** ("Batch: design and run in one go": a collapsible text ar
 
 ## 10. Settings
 
-`settings` lists them; `set NAME VALUE` changes one. `use BUILD` sets the build's own values (blocks, slices, unit-lw, imem, narrow-loads, mul-units). This table is generated from the shell's own table (`S.SETTINGS` of `score_shell_v38.py`), so the defaults and wording are the shell's; note that the help text of `lw` still says 0..4 although 0..5 is accepted (#1696).
+`settings` lists them; `set NAME VALUE` changes one. `use BUILD` sets the build's own values (blocks, slices, unit-lw, imem, narrow-loads, mul-units). This table is generated from the shell's own table (`S.SETTINGS` of `score_shell_v39.py`), so the defaults and wording are the shell's; note that the help text of `lw` still says 0..4 although 0..5 is accepted (#1696).
 
 | name | default | meaning |
 |---|---|---|
@@ -430,15 +430,15 @@ The full numbered list, both folders, is `FILE_MAP_v2.md`. The files this manual
 
 | file | what |
 |---|---|
-| `score_shell_v38.py`, `SHELL_v38.md`, `test_score_shell_v38.py` | the shell and its generated command list (`--write-help`) |
-| `scwin_v35.py`, `test_scwin_v35.py` | the browser window |
+| `score_shell_v39.py`, `SHELL_v39.md`, `test_score_shell_v39.py` | the shell and its generated command list (`--write-help`) |
+| `scwin_v36.py`, `test_scwin_v36.py` | the browser window |
 | `score_pick_v6.py`, `score_build_v4.py` | the picker (legal sizes, size estimate with trust labels) and the `build` runner |
 | `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py` | the build store, your own names for builds, board limits |
 | `openocd_path_v1.py`, `link_check_v2.py`, `card_label_v1.py` | the openocd choice, the link check, the label in the card's far RAM and the block-count probe |
 | `scwaves_v1.py` (and later), `scblocks_v7.py`, `scbatch_v3.py`, `jobcomp_v5.py`, `jobmaker_v3.py` | the host chain: waves, jobs, batches, scripts, the cut rule, job lists |
 | `jobiss_v3.py`, `jobio_ext_v2.py` | the instruction-set simulator and its build-dependent extension |
 | `programs/` (`*.s`, `made/`) | job programs: template, library, made kinds |
-| `k7/` | builds: `make_mb_v18.py`, `stage_mb_v17.sh`, `run_builds_v1.sh`, `vivado/run_vivado_v5.tcl`, manifests |
+| `k7/` | builds: `make_mb_v19.py`, `stage_mb_v17.sh`, `run_builds_v1.sh`, `vivado/run_vivado_v5.tcl`, manifests |
 | `make_manifest_v7.py`, `targets_v1.json`, `builds_measured_v1.json` | size model, board profiles, measured numbers |
 | `bigrun_v3.py`, `window_run_medium_v3.score`, `window_run_big_v3.score` | the 100- and 500-job runs |
 | `LADDER.md`, `PROGRAMS.md`, `BATCH_FORMAT.md`, `K7_BUILDS_AND_LOADING_v1.md`, `README.md` | the older guides (read them for detail; `HP_BUILD_v1.md` is out of date, see 8.5) |
