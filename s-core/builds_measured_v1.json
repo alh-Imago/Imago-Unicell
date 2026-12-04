@@ -227,5 +227,35 @@
   "dsp": 16,
   "build_minutes": 30,
   "card": "built by `build` (score_build_v2); loaded and run on the card: aligned batch all correct (#1733), traps 7 of 7 (#1734); the build in use"
+ },
+ "ht4s8u32n2i1024d4096": {
+  "luts": 58092,
+  "registers": 35831,
+  "setup_ns": 2.618,
+  "hold_ns": 0.054,
+  "dsp": 16,
+  "bram_tiles": 132.5,
+  "build_minutes": 28,
+  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+ },
+ "ht8s8u32n2i1024d4096": {
+  "luts": 115028,
+  "registers": 70254,
+  "setup_ns": 1.408,
+  "hold_ns": 0.039,
+  "dsp": 32,
+  "bram_tiles": 200.5,
+  "build_minutes": 44,
+  "card": "built by `build` (score_build_v2); not yet loaded on a card"
+ },
+ "ht4s8u32n2i1024d8192": {
+  "luts": 57737,
+  "registers": 35973,
+  "setup_ns": 1.227,
+  "hold_ns": 0.026,
+  "dsp": 16,
+  "bram_tiles": 148.5,
+  "build_minutes": 20,
+  "card": "built by `build` (score_build_v2); not yet loaded on a card"
  }
 }
