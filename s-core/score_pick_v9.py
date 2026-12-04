@@ -195,6 +195,10 @@ def project_name(level, nb, s, w, nu, imem, dsh=256):
 def short_name(level, nb, s, w, nu, imem, dsh=256):
     return '%s%ds%du%dn%di%d%s' % (LEVELS[level], nb, s, w, nu, imem, _sfx(dsh))
 
+def _chain(f, dsh):
+    """v9: above 4096 shared words the dispatcher, block and top are the v31 / v12 / v24 files (make_mb_v20.py)"""
+    return {'sc_sys_v30': 'sc_sys_v31', 'sc_block_v11': 'sc_block_v12', 'sc_top_k7_v23': 'sc_top_k7_v24'}.get(f, f) if dsh > 4096 else f
+
 def recipe_sources(level, w, dsh=256):
     """the ADDITIONAL_SOURCES list (without rtl/ and .sv) in the order the generator writes it, from the recipe record.  v9: with dsh above 4096 the dispatcher, block and top are the v31 / v12 / v24 files (make_mb_v20.py)"""
     R = recipe(); L = R['levels'][str(level)]
@@ -257,7 +261,7 @@ def commands(nb, s, w, nu, imem, level, dsh=256, repo='~/Imago-Unicell-score', v
             'cd %s && git pull' % repo,
             'cd %s/s-core/k7' % repo,
             'python3 make_mb_v20.py %d %d %d %d %d %d%s' % (nb, s, _ulw(w), nu, imem, level, (' %d' % dsh) if dsh != 256 else ''),
-            'S_CORE=%s/s-core sh %s' % (repo, os.path.basename(R['stage_script'])),
+            'S_CORE=%s/s-core sh %s' % (repo, 'stage_mb_v18.sh' if dsh > 4096 else os.path.basename(R['stage_script'])),
             'vivado -mode batch -source %s -tclargs %s 2>&1 | tee vivado_%s_v5.log' % (R['vivado_script'].split('/', 1)[1], name, name)]
 
 def checks(level, nb, s, w, nu, imem, dsh=256):
@@ -316,7 +320,7 @@ def pick_report(nb, s, w, nu, imem, level, dsh=256):
     if why: return 'cannot be built: ' + '; '.join(why)
     R = recipe(); L = R['levels'][str(level)]; f = fit(nb, s, w, nu, imem, level); name = short_name(level, nb, s, w, nu, imem, dsh)
     lines = ['%s: %d blocks x %d slices = %d slices, %s lanes per unit, %d unit(s) per block, %d code words, level %d (%s)' % (name, nb, s, nb * s, w if w > 1 else 'no', nu if w > 1 else 0, imem, level, L['text']),
-             'files: dispatcher %s, block %s, top %s, core %s%s' % (L['dispatcher'], L['block'], L['top'], L['core'], '' if w == 1 else ', units ' + ' + '.join(u.replace('{W}', str(w)) for u in L['unit_files']))]
+             'files: dispatcher %s, block %s, top %s, core %s%s' % (_chain(L['dispatcher'], dsh), _chain(L['block'], dsh), _chain(L['top'], dsh), L['core'], '' if w == 1 else ', units ' + ' + '.join(u.replace('{W}', str(w)) for u in L['unit_files']))]
     if f['luts'] is None: lines.append('size: %s' % f['how'])
     else: lines.append('size: %d LUTs = %.1f %% of the card (%s): %s; the 80 %% target is %d' % (f['luts'], 100.0 * f['frac'], f['trust'], f['verdict'], f['limit'])); lines.append('       how: ' + f['how'])
     if f['luts'] is not None and f['trust'] == 'fitted':
