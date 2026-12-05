@@ -363,5 +363,25 @@ Run at 14:12 to 14:19 by one pasted block (`load ht4s8u32n2i1024d8192j128` throu
 
 **What else the runs show:** v43's saving is stable (add+checks "other" 5.49 s and 5.34 s against 7.75 s with v42 at window 128, about 2.3 s); round 1 still costs about 2.1 s more than rounds 2 and 3 (3.05 s against 0.92 s, then 3.03 s against 0.91 s); the two runs are 0.03 s apart. `lsusb -t | grep ftdi_sio` printed nothing before and after (OpenOCD holds the adapter; the speed of the adapter was therefore not recorded). The last 10 `dmesg -T` lines about the adapter show only the driver binding and unbinding at 14:04:48 and 14:12:35 (each OpenOCD start); no disconnect and no error -110 among them, and none of the runs of this entry failed.
 
-Next entry: #1838.
+## #1838 (5 Dec 2026) -- cable clock test at window 128: 2 MHz 1,618 us, 6 MHz 1,005 us, 12 MHz fails; about two thirds of a scan is host and OpenOCD work, not the cable (card, Alan)
+
+Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tmp (`SCORE_OPENOCD_CFG`, only `adapter speed` changed; nothing in the repo touched), the 128-byte build (`ht4s8u32n2i1024d8192j128`) on the card, `jtag_rate_v2.py --k 128 --speed <kHz>`, 2,000 empty scans of 1,040 bits each:
+
+| `adapter speed` | time per scan | scans/s | nominal wire time (1,040 bits / clock) |
+|---|---|---|---|
+| 2,000 kHz | 1,618 us | 618 | 520 us |
+| 6,000 kHz (the config) | 1,005 us | 995 | 173 us |
+| 12,000 kHz | **failed**: "wrong marker (0x0)" at the first scan | | 87 us |
+
+(The 6 MHz figure agrees with 983 us at 12:07 and 1,056 us at 14:1x; this evening's run was hours after the last power-off, and there is no slow-down to see at this window.)
+
+**What the two working points give (arithmetic from two points, a straight line in 1/clock; a third point would be needed to check the line):** time per scan = a + b / clock, b = (1,618 - 1,005) us / (1/2,000 - 1/6,000) per kHz = about 1.84 million us x kHz, a = 1,005 - 1.84 million / 6,000 = **about 700 us that does not depend on the clock**, plus about 307 us at 6 MHz that does. The clock-dependent part is 1.77 times the nominal wire time (b against 1.04 million for 1,040 bits): not explained (candidates only: extra TCK for state moves, or the real clock lower than the set one). Per bit at window 128: about 0.67 us independent of the clock, 0.30 us at 6 MHz that depends on it. At window 32 the same split (the 14:08 figure 247 us for 272 bits, with 0.30 us a bit of clock part, 80 us, leaves about 167 us, 0.61 us a bit) is consistent with the same per-bit host cost; that is an extrapolation of the fit, not a measurement.
+
+**What it means:** with this host path the cable clock is **not** the main limit: even an infinitely fast clock would only bring a window-128 scan from 1,005 to about 700 us (1.44 times at the very most), and 12 MHz (which would give about 850 us, 1.18 times) does not work on this cable and header board. About two thirds of a scan is work per bit on the host side (OpenOCD's handling of the 32-bit fields, the USB transfer, the Python building and parsing: 9 fields at window 32, 33 at 128). Nothing here says which of those three dominates: the report of #1833 shows the Python part is about a fifth of the scan seconds in a load (host scan 3.18 s against OpenOCD 9.29 s at window 128). A faster clock between 6 and 12 MHz was not tried and would give at most 10 to 15 % at window 128.
+
+**The 12 MHz failure:** a failed read (marker 0x0), not a crash; the card is not damaged by reads, but whether the design is still on the card after it was **not checked** (`card` or a 6 MHz scan test shows it; a `load` restores it). It tells us 12 MHz is beyond what this cable, header board and card read reliably; nothing between 6 and 12 MHz was tried.
+
+**Open, nothing built:** (1) whether a direct driver for the FT232H (no OpenOCD TCL layer in between) would cut the per-bit cost: it needs a standalone read-only timing script first, and that is a different link layer on the card's JTAG pins, so not started without a decision; (2) whether OpenOCD's per-field handling can be reduced (fewer, larger fields); (3) whether anything bigger than the link is left to gain: in the manual CRC (#1837) the link work of the load is 12.8 of 31.7 s at window 128 and 14.3 of 31.4 s at window 32, so even a link twice as fast would cut about 6 to 7 s; the host and shell cost (add 5.4 s, fixed sleeps 4.4 s, readback 1.2 to 3.4 s, the extra 2 s of round 1) is the larger remaining part.
+
+Next entry: #1839.
 
