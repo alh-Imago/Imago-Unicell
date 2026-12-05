@@ -4,7 +4,7 @@ Library part: encode commands, decode replies.  Two uses:
   * simulation: build a command script (script_*), run the Verilated board, decode the reply stream
   * real board: Board(port) talks to the Tang Nano 20K through pyserial (pip install pyserial)
 """
-import struct, time
+import struct, time, os
 
 LEN = {'V': 8, 'C': 56, 'Q': 22, 'L': 4, 'Z': 4}
 
@@ -107,7 +107,8 @@ class Board:
     """Real board over a serial port.  115200 8N1 by default (must equal BAUD_DIV in the build)."""
     def __init__(self, port, baud=115200):
         if str(port).startswith('jtag'):          # the Kintex card: bytes over the JTAG user register (jtagport.py), no serial port
-            import jtagport_v2 as jtagport
+            if os.environ.get('SCORE_JTAGPORT') == 'v3': import jtagport_v3 as jtagport      # opt-in (#1839): cheaper host work per scan, same wire bytes; unset = v2 as before
+            else: import jtagport_v2 as jtagport
             self.s = jtagport.JtagSerial(port, timeout=2)
         else:
             import serial
