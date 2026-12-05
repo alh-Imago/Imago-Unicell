@@ -214,4 +214,10 @@ The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions
 
 #1825 says `test_make_mb_v21.py` has 28 checks and `test_jtagport_v2.py` 44 checks. Counted from their output after the commit: `test_make_mb_v21.py` prints 26 checks, all ok; `test_jtagport_v2.py` prints 49 lines marked ok (the 11 checks of the old test at each of K = 32, 64, 128 and 255 with one extra echo size, plus the 9 window-setting checks), all ok, ending PASS. The results (all pass) and everything else in #1825 stand; I wrote the numbers before counting them.
 
-Next entry: #1827.
+## #1827 (5 Dec 2026) -- T-test clones so the T1, T2, T5 and T6 scripts can drive the d8192 build
+
+**Why:** Alan asked for the T tests for the loaded d8192 build. Read from the scripts before running anything: `scale_t1_t2_v4.py` starts `score_shell_v37` when given no shell, and that shell cannot read a build name with a `d<DSH>` part (and T2 does `load BUILD`, so a wrong name would load the wrong bitstream); `scale_t5_t6_v6.py` refuses `--dsh` above 4096. `scale_t4_v3.py` needs no change (it takes its sizes from the card).
+
+**Written (clones, v4 and v6 left as they are):** `scale_t1_t2_v5.py` (adds `--shell`, default `score_shell_v41`; imports nothing new). `scale_t5_t6_v7.py` (window limit 4096 raised to 8192, default shell `score_shell_v41`, imports `scale_t1_t2_v5` and `score_pick_v9`). **Checked:** `--dry` of T1, T5 and T6 with `--build ht4s8u32n2i1024d8192` plans as expected (T5 sizes 1, 2, 31, 64, 100, 511, 1023, 2046, 4091, 4092 words, then 4093 which must be refused; largest element-wise job 4092 words). **NOT checked:** any real run (Alan runs them on the card); the old tests of these scripts were not re-run against the clones.
+
+Next entry: #1828.
