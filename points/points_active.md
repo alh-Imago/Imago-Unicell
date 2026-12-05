@@ -319,5 +319,20 @@ Differences: load -8.44 s, readback +1.74 s, add+checks -0.52 s, wait +0.09 s; t
 
 **For Alan:** on the build that is loaded now (window 32, no reload): `nix shell nixpkgs#openocd --command python3 crc_files_v5.py ../docs/manual.html --build ht4s8u32n2i1024d8192`; compare the add+checks "other" column with 8.28 s and the total with 39.9 s of #1833.
 
-Next entry: #1835.
+## #1835 (5 Dec 2026) -- the first v43 runs failed on a dropping link (card/USB, not the code as far as seen); crc_files_v6 shows a failed round honestly (card, Alan)
+
+**What happened (13:55 to 14:06; the numbers are from Alan's pastes).** `crc_files_v5.py ... --build ht4s8u32n2i1024d8192` (the 32-byte build, which had been loaded at 12:35 and had passed `jtag_rate_v2 --k 32`, 557 us) gave:
+1. 13:55: "wrong marker (0x4)" at the link check, before any job (0 scans counted by the probe; the report table was empty apart from a meaningless 7.49 s "readback" row of sleeps). In the shell, `card` said the same, with the new session knowing of no loaded build; the message of the shell lists an empty card (power-cycled, nothing loaded) and a loose header board (all ones, 0xf) as the causes.
+2. About 13:59, after a reload: the checks ran (9 scans), the load started (the four resets, 2,149 scans of 25 bytes, about 54 KB) and then a scan answered with a wrong marker, 1.5 s into the load. The report put that load in the "readback" row (my probe, see below).
+3. 14:00: `load` ended healthy ("first-read test healthy", label written), and `card` straight after it said "board did not answer (0 of 8 bytes)"; a second `card` said "wrong marker (0xf)".
+4. `lsusb` still listed the FT232H (0403:6014, serial 210251A08870, "Digilent USB Device"). `dmesg | tail -20` showed that device attach, then "USB disconnect" 2.7 s later (kernel clock 17090.4), then a new device with "device descriptor read/64, error -110" (a timeout) and a re-attach at 17096. No clock times, because `dmesg` was run without `-T`, so the match to the failed runs is not shown.
+5. Alan powered the card off and on and reloaded `ht4s8u32n2i1024d8192`: `load` healthy, `card` reads it fully: version 12, 4 blocks, 8 slices, 1024 code words, shared RAM 8192, label written 14:04:50.
+
+**What this does and does not show.** The kernel's USB layer saw the card's adapter disconnect and re-enumerate with a timeout: a fault below anything in the repo. Causes of that kind (cable, port, power to the card or to the adapter, a power dip that would also drop the design from the FPGA) fit all five steps, but **the cause was not determined**: no cable or power lead was identified as the fault, and it was not shown that the drops happen while idle or only under load. Nothing in `score_shell_v43` or the probe was implicated, but **v43's effect on the card has not been measured yet** (no run of crc_files_v5 reached the end). The results of #1830 to #1833 are not affected: those runs ended with every answer matching the right answers.
+
+**`crc_files_v6.py`** (v5 left as it is; runs the same, with the report of a failed round fixed): in v4/v5 the phase cut of a round that stops uses the markers that fired and puts the leftover time in the last row ("readback"), which here showed an interrupted LOAD as a readback of 1.50 s and 2,149 scans. `Probe6.phases` gives the time after the last marker that fired to the phase that was running, the later phases are zero, and `TimedRunner6` records each failed round, which `main` prints as `round N FAILED in the <phase> phase after S s and K scans: <full text of the error>` (v3's own NO ANSWER line is still cut to the column width; the new line carries the whole text). `test_crc_files_v6.py`: 13 checks, ALL PASSED, among them a round with all markers cut as in v4, rounds that stop before the load, in the load and in the wait, the failure line, the re-raise, and the v3, v4 and v5 test files still passing.
+
+**Next:** with the card reading properly, `jtag_rate_v2.py --k 32`, then `crc_files_v6.py ../docs/manual.html --build ht4s8u32n2i1024d8192` (v6 runs the v43 shell by default); if it drops again, `dmesg -T | grep -i -E "usb 2-6|ftdi" | tail -40` to see the times.
+
+Next entry: #1836.
 
