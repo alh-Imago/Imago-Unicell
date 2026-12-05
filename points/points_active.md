@@ -277,4 +277,32 @@ Alan asked (12:17) for the CRC test to be made to show where the time goes, and 
 
 **For Alan to run (nothing run yet):** with the j128 build loaded, `nix shell nixpkgs#openocd --command python3 crc_files_v4.py ../docs/manual.html --build ht4s8u32n2i1024d8192j128`; then, for the comparison at window 32, load `ht4s8u32n2i1024d8192` and run the same with `--build ht4s8u32n2i1024d8192`; paste both reports. Also `batch` of the two j128 files once generated into `~/score_builds/tests` (`_test.score` must all MATCH; `_traps.score` with `continue`, the traps must trap).
 
-Next entry: #1833.
+## #1833 (5 Dec 2026) -- the timing report on the card: window 128 vs 32 on the manual CRC; where the 32.7 s go (card, Alan)
+
+`crc_files_v4.py ../docs/manual.html` on the same card, same 163 jobs in 4 rounds, both MATCH 925d9a44, card time 3,446.4 ms in both: **window 128 (`ht4s8u32n2i1024d8192j128`): 32.7 s (report total 32.73); window 32 (`ht4s8u32n2i1024d8192`): 39.9 s (39.87)**; 7.1 s faster, 1.22 times (the 33.7 s of #1831 was the same build on an earlier run).
+
+| phase (all 4 rounds) | seconds, 128 | seconds, 32 | scans 128 / 32 | bytes out per scan 128 / 32 |
+|---|---|---|---|---|
+| add+checks | 9.38 | 9.90 | 36 / 36 | 0.1 / 0.1 |
+| load | 16.21 | 24.65 | 10,700 / 49,617 | 127.6 / 27.5 |
+| wait | 3.90 | 3.81 | 1,104 / 1,264 | 0.7 / 0.6 |
+| readback | 3.24 | 1.50 | 3,260 / 3,260 | 1.2 / 1.2 |
+
+Differences: load -8.44 s, readback +1.74 s, add+checks -0.52 s, wait +0.09 s; they add up to the 7.1 s (arithmetic).
+
+**What the report shows (read from the pasted numbers; ratios and sums are my arithmetic):**
+1. The scans were full: 127.6 of 128 bytes a scan in the load at window 128 (86 % full at window 32: 27.5 of 32). My doubt in #1831 that the host was not filling the window is answered: it was. Total bytes sent in the load are the same in both runs, about 1.36 million (10,700 x 127.6; 49,617 x 27.5).
+2. Seconds inside a scan (OpenOCD plus the host's share) in the load: 1.073 ms at 128, 0.401 ms at 32. That gives 119 KB/s of link bytes at 128 and 69 KB/s at 32 (1.73 times). Without the 4.40 s of fixed sleeps the load phase was 11.81 s and 20.25 s (1.71 times). The card's gain in loading is therefore about 1.7 times, not the 4 to 7 times I estimated in chat or the 2.4 times of the best case in #1831.
+3. The 69 KB/s at window 32 is above the "about 55 KB/s ceiling" of #1823, and the 0.40 ms per scan is below the 580 us of #1822 (empty scans). Not explained: a like-for-like `jtag_rate_v2.py --k 32` on the build now loaded would show whether the empty-scan test and a real run differ. At window 128 the in-run 1.07 ms agrees with the 983 us of #1831.
+4. Where a scan's time goes in the load at 128: OpenOCD 8.61 s (0.805 ms a scan) and host scan 2.87 s (0.268 ms a scan); at 32: OpenOCD 16.88 s (0.340 ms a scan) and host scan 3.00 s (0.060 ms a scan). Both parts grow with the bytes: about 2.1 us a byte for the host part, about 4.6 us a byte for OpenOCD (the cable itself is 1.33 us a byte at 6 MHz, so about a third of the OpenOCD growth). A straight line through the two points (extrapolation from two points, not a measurement) is 0.216 ms + 6.7 us per byte: the cost is mostly proportional to the bytes, so a window of 255 would give about 7.6 us a byte, about 132 KB/s against 119 at 128 (11 % more), and no window can pass about 150 KB/s on this path. A window-255 build is not worth building on this evidence.
+5. A window costs the small transfers: the readback (3,260 scans carrying about one byte each, the results read word by word) went from 1.50 s to 3.24 s, 0.39 ms to 0.91 ms a scan.
+6. The card's own time (3.446 s) is inside the wait phase (3.90 s): the card was busy 10.5 % of this run.
+7. **Window-independent costs, in the 32.7 s:** the fixed sleeps in the load (4.40 s: 4 rounds x (4 resets x 0.2 s + 0.3 s) = 4 x 1.1 s, as read from the code in #1832: confirmed); the add+checks phase (9.38 s, of which 7.75 s host time that is neither scan nor sleep, and 1.60 s sleeps: 0.40 s a round, consistent with two 0.2 s sleeps in `Board` creation (`flush_input`), the count of Boards not checked). Round 1's add+checks is 3.79 s of host time against 1.72 s in rounds 2 and 3: about 2 s once, not explained.
+8. **Found without a card, by timing the shell's `add` here:** every `add` re-validates by writing ALL the jobs added so far to a temporary JSON file (`score_shell_v42` `do_add` -> `validate` -> `tasks` -> `tmpfile` -> `json.dump`, from a profile), so adding n jobs costs about n squared: 13 jobs 0.17 s, 25 jobs 0.39 s, 50 jobs 1.15 s, 100 jobs 4.49 s (this machine, 1,000-word crc32 jobs, no card). That is the likely main part of the 7.75 s of host time (about a quarter of the run); not yet fixed, not yet confirmed on Alan's machine by a profile.
+
+**In short, for the 32.7 s at window 128 (arithmetic from the table):** link work in the load 11.8 s (36 %); the fixed sleeps of the load 4.4 s (13 %); add+checks 9.4 s (29 %); wait, which holds the card's 3.4 s, 3.9 s (12 %); readback 3.2 s (10 %). About 17 s (the add+checks, the load sleeps and part of the wait sleeps) is host and shell cost that no faster link would touch.
+
+**Open, in the order of the size seen (nothing built; each is a clone with its own entry):** (a) the quadratic `add` (shell clone): up to about 7 s here; (b) the readback word by word (a scblocks clone): up to about 3 s here; (c) the fixed sleeps (0.2 s per reset, 0.3 s after setup): up to 4.4 s, but the right values come from how long a reset takes on the card, to be measured, not guessed; (d) the like-for-like scan timing at window 32; (e) the first-round 2 s. Not recommended on this evidence: a window-255 build.
+
+Next entry: #1834.
+
