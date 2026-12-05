@@ -242,4 +242,25 @@ The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions
 
 **Build started:** `build ht4s8u32n2i1024d8192j128 go` in shell v42 at 2026-12-05 11:40:44 (pid 10611), after `pick 4 8 32 2 1024 6 dsh=8192 jk=128`; every `prepare` step ok (make_mb_v21.py, stage_mb_v19.sh, 15 source files staged, recipe list equal to the Makefile list). It is the first run of the j-name path of #1828 outside the tests. Nothing is loaded; `build status` and `build collect` to follow.
 
-Next entry: #1831.
+## #1831 (5 Dec 2026) -- first card run with a scan window other than 32: ht4s8u32n2i1024d8192j128 built, loaded, measured; it works, but the gain is far below my estimates (card, Alan)
+
+**Build** (`build ... go` at 11:40:44, about 20 minutes). `build collect`: LUTs 58,890, registers 39,063, DSP 16, block RAM tiles 148.5, setup +1.441 ns, hold +0.048 ns, failing endpoints 0, "SAFE TO LOAD". Against the base shape `ht4s8u32n2i1024` (57,113 LUTs, #1731) that is +1,777 LUTs (+3.1 %; arithmetic); the bigger RAM and the 128-byte window are mixed in it and not separated. Block RAM: 148.5 tiles = 132.5 (the d4096 build, #1796) + 16.0, which is the arithmetic of the build step (1 RAMB36 = 1,024 words, so 4 more tiles per block x 4 blocks).
+
+**Load**: `load` ended healthy at the 128 window ("first-read test healthy", the board reports 8 slices per block and 1024 code words), label written, settings 4 blocks / unit-lw 5 / imem 1024. Gap found: `build collect` could not generate the test batches ("not a build name": `score_testgen_v3.py` does not know the d/j suffixes); open.
+
+**Link** (`jtag_rate_v2.py --k 128`): 2,000 empty scans of 1,040 bits in 1.97 s = 1,017 scans/s, **983 us per scan**, wire time 173 us (18 % of it); best case 130,237 bytes/s one way if every scan were full. For comparison K=32 (#1822/#1823): 580 us, 1,723 scans/s, wire 45 us (8 %), best case 32 bytes / 580 us = about 55 KB/s. Best case ratio 2.36 (arithmetic).
+
+**CRC of the manual** (`crc_files_v3.py ../docs/manual.html --build ht4s8u32n2i1024d8192j128`): 163 jobs, 4 rounds, card 925d9a44 = zlib 925d9a44, **MATCH**, 33.7 s total (19,288 bytes/s through the card), card time 3,446.4 ms (the same figure as #1821, which took 42.4 s = 15.3 KB/s). That is **1.26 times faster**, not the several times I estimated. That the run used the 128 window is inferred, not read from an output: a 32-byte host on a 128 build would have failed the marker check.
+
+**Against my estimates: missed.** #1824 projected about 710 us per scan at K=128; measured 983 us (+38 %). In chat I said about 880 us for K=128; that was the K=255 figure from #1824 put on the wrong window (a chat error; the ledger figure was 710). In chat I also said the manual load would take 6 to 7 s instead of about 29 s: that is a loading figure, the run as a whole went from 42.4 to 33.7 s, and the load phase alone was not timed.
+
+**What the numbers show, and what they do not.**
+- The cost of a scan beyond its wire time was 580 - 45 = 535 us at K=32 and 983 - 173 = 810 us at K=128: 275 us more for 96 more bytes, about 2.9 us per added byte (two points, assumed to lie on a straight line; arithmetic). The projection in #1824 treated that overhead as fixed. It is not. Where it sits is not measured (candidates only: the host building and splitting the 1,040-bit value, the text sent through OpenOCD, OpenOCD itself).
+- A scan that carries few bytes (polling, waiting, reading results) now costs 983 us instead of 580 us, so those parts of a run get slower with the bigger window, and only the bulk loading gets faster. Not measured separately either.
+- Where the 33.7 s goes (load, wait, read back) is not known: `crc_files_v3` prints only the total. `JtagSerial` already counts scans (`self.scans`, jtagport_v2 line 46) but nothing prints it.
+
+**Done:** the window as a build variable works end to end on a real card at 128 (generator, names, shell, host, link, CRC all correct). **Not done:** any window other than 32 and 128 on a card; K=255 not built; the phase split above.
+
+**Next (proposed, nothing written yet):** a clone of the CRC script that prints time and scan count per phase (load, wait, readback) per round, then a sweep of `jtag_rate_v2` over 32, 64, 128 and 255 to see how the per-scan time grows with the window, before deciding whether a bigger window is worth building.
+
+Next entry: #1832.
