@@ -230,4 +230,8 @@ The push was a clean fast-forward (b7c0067e to 5a776a9d, one file, 31 insertions
 
 **Next:** Alan builds `ht4s8u32n2i1024d8192j128` (commands from `pick 4 8 32 2 1024 6 dsh=8192 jk=128` in shell v42), collects it, loads it, then `jtag_rate_v2.py --k 128` and `crc_files_v3.py` on the manual.
 
-Next entry: #1829.
+## #1829 (5 Dec 2026) -- correction to #1828: one test count
+
+#1828 says `test_score_jk_v1.py` has 22 checks. Counted from its output: 21 checks, all ok. The 379 for `test_score_shell_v42.py` was counted and is right. Everything else in #1828 stands. (Second time the count was written before it was counted; from now on a count goes into an entry only after it has been counted from the output.)
+
+Next entry: #1830.
