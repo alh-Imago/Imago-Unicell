@@ -334,5 +334,20 @@ Differences: load -8.44 s, readback +1.74 s, add+checks -0.52 s, wait +0.09 s; t
 
 **Next:** with the card reading properly, `jtag_rate_v2.py --k 32`, then `crc_files_v6.py ../docs/manual.html --build ht4s8u32n2i1024d8192` (v6 runs the v43 shell by default); if it drops again, `dmesg -T | grep -i -E "usb 2-6|ftdi" | tail -40` to see the times.
 
-Next entry: #1836.
+## #1836 (5 Dec 2026) -- after the power-off: the link is 2.25 times faster at window 32; v43 saves about 2.6 s of host time; correction of the window comparison of #1833 (card, Alan)
+
+Card powered off and on, `ht4s8u32n2i1024d8192` reloaded (14:04:50, #1835), then two runs (pastes at 14:08). Same build, same card, same cable as the 12:35 measurement; what changed is the power-off and the USB re-enumeration seen in the kernel log (#1835).
+
+**Scan timing at window 32 (`jtag_rate_v2.py --k 32`):** 2,000 empty scans of 272 bits in 0.49 s = 4,056 scans/s, **247 us per scan**, wire 45 us (18 %), best case 129,789 bytes/s. At 12:35 the same command gave 557 us (#1834) and #1822 had 580 us: **2.25 times faster now (557 / 247)**. The reason is not known. A change in the USB connection (the kernel log shows the adapter dropping and re-enumerating) is a candidate; the USB speed the adapter ran at before and after was not recorded (`lsusb -t` would show 480M or 12M).
+
+**Manual CRC with `crc_files_v5.py` (shell v43), window 32:** 163 jobs, 4 rounds, MATCH 925d9a44, card 3,446.4 ms, **31.4 s** (report total 31.40), against **39.9 s** (39.87) with v42 in #1833 (+ 8.47 s). The difference by phase, v42 -> v43 run (seconds, arithmetic from the two reports): load 24.65 -> 19.05 (-5.60), add+checks 9.90 -> 7.33 (-2.57), wait 3.81 -> 3.79, readback 1.50 -> 1.23 (-0.27).
+- **Link part (not v43):** in the load, seconds inside a scan per scan 0.401 -> 0.269 ms (0.269 = (12.45 + 1.88) s / 53,206 scans), bytes out per scan 27.5 -> 25.7, so 68.6 -> 95.4 KB/s of link bytes (arithmetic); total bytes sent still about 1.37 million (53,206 x 25.7). In this state the scans inside a run (0.27 ms) and the empty scans (0.247 ms) agree within about 9 %; in #1833 they differed (0.40 ms in the run, 557 us empty).
+- **v43 part:** the "other" (host) time of the add+checks phase, by round, v42 -> v43: round 1 3.73 -> 3.07 s, round 2 2.01 -> 1.07, round 3 2.01 -> 1.05, round 4 (13 jobs) 0.54 -> 0.52; all rounds 8.28 -> 5.72 s, **about 2.6 s saved**. My estimate in #1834 was 3 to 4 s: the saving is smaller. A line through the 50-job and 13-job rounds (two points, rough): about 0.33 s per round plus about 15 ms per job, where v42 grew faster than that. The extra 2 s of round 1 (3.07 against 1.07 s in round 2, OpenOCD time 0.00, 9 scans) is still there and not explained.
+- All 163 answers MATCH zlib; the card's own time is the same 3,446.4 ms as in every run.
+
+**Correction to #1833 (it is not edited).** #1833 compared window 128 (32.7 s, taken first) with window 32 (39.9 s) and concluded about 1.7 times faster loading, 119 against 69 KB/s, a straight-line extrapolation to window 255 (about 11 % more) and "a window-255 build is not worth building". The two runs were taken in a link state that the present figures show can change by more than 2 times (557 -> 247 us at the same window, same build). The comparison is therefore not safe: the K=128 run may have been slower or faster than the K=32 run for reasons unrelated to the window. At window 32 the link now carries 95 KB/s in a load, not far below the 119 KB/s seen at window 128 in the earlier state. **What #1833 says about the window should not be used until window 128 is measured again in the present state.** It is also not known whether the whole day ran with a degraded link; the 580 us of #1822 and the 22 KB/s load rate of #1820 were taken before the power-off.
+
+**Open (nothing run):** (1) a second window-32 run now, for repeatability; (2) load `ht4s8u32n2i1024d8192j128`, `jtag_rate_v2.py --k 128`, then the CRC with `crc_files_v6.py` (v43, shows a failed round honestly) under the same conditions; (3) `lsusb -t` to record the adapter's speed; (4) the round-1 extra 2 s; (5) batched readback and the fixed sleeps (#1833).
+
+Next entry: #1837.
 
