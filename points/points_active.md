@@ -402,4 +402,16 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **What this leaves:** the larger parts of the run are still the shell and fixed costs (add 5.4 s, sleeps 4.4 s in load, readback word by word 1.2 to 3.4 s, round-1 extra 2 s) and OpenOCD's own per-bit cost; the next step on the host side that can move the number is the readback batching and the fixed sleeps, not more Python tuning.
 
-Next entry: #1840.
+## #1840 (5 Dec 2026) -- first card runs of jtagport_v3: a small gain at field 32, field 64 accepted but followed by a link failure (cause not known)
+
+**Source:** Alan's pastes of 5 Dec, ~23:45, window 128 build `ht4s8u32n2i1024d8192j128`, manual CRC (650,206 B, 163 jobs, all MATCH 925d9a44 where it finished). Single runs, no repeats.
+
+**v3 at field 32 against v2, same evening:** total 29.67 s (v3) against 30.51 s (v2 run, link layer v2): 0.84 s (2.8 %) less. Load 15.52 against 16.27 s; load ms per scan 1.009 against 1.081; "host scan" in the load 1.84 against 2.87 s (1.0 s less); OpenOCD part of the load 8.95 against 8.70 s (no gain there). Add+checks, wait and readback about the same. **Correction to my chat reply:** I compared v3 with the earlier v2 runs of #1837 (31.7 s); the v2 run of today is 30.5 s, so the gain from v3 is about 0.8 s, not 2 s. The Python saving on this machine is therefore about 0.1 ms per scan, several times my offline figure (0.015 ms), as expected on a slower CPU, but still only about 3 % of the run. One pair of runs; the spread between rounds of one run is of the same order as a few tenths of a second.
+
+**Field 64 (SCORE_JTAGPORT=v3 SCORE_JTAG_FIELD=64):** OpenOCD **accepted** 64-bit fields and round 1 completed all four phases: load 4.18 s at 0.910 ms per scan, against 4.39 s / 0.973 (v3, field 32) and 4.96 s / 1.146 (v2) in round 1; OpenOCD part of the load 2.60 against 2.65 s, i.e. no visible change, host scan 0.38 against 0.54 s. A 5 % shorter load in one round; the rounds of one run differ by about as much (4.39, 4.53, 4.52), so this is **not** shown to be a gain. **Round 2 then failed in the load after 196 scans with NO ANSWER** (the answer text is cut off at the start in the report: the first part of the error message is missing, only "...d is its scan window 128 bytes?" is left, so the marker value was not seen). The next run (v3, field 32, started straight after) also failed, in the first load after 73 scans and 10.3 s in add+checks (4.4 s of sleeps, twice the usual 0.4 s; the run before it left the link in a bad state). So: the link stopped answering during or after the field-64 run. Whether field 64 caused it, or whether this is the card/USB dropout of #1835 (power-off and reload cleared it then), is **not known**: one occurrence, no repeat, wrong-marker value not seen. Field 64 is not recommended until it is repeated from a fresh load.
+
+**Not changed:** default stays v2 (host_sc.py); v3 stays opt-in. The cut-off error text is a defect of the message the runner builds (the NO ANSWER text, as noted in #1835 for v3 of the script); not yet traced to its line.
+
+**For Alan:** power the card off and on, `load` the build and check with `card`; then (1) v3 field 32 again twice, (2) v2 once, (3) field 64 once, each from the same loaded state, in that order, so a failure points at the step that caused it.
+
+Next entry: #1841.
