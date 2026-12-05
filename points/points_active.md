@@ -304,5 +304,20 @@ Differences: load -8.44 s, readback +1.74 s, add+checks -0.52 s, wait +0.09 s; t
 
 **Open, in the order of the size seen (nothing built; each is a clone with its own entry):** (a) the quadratic `add` (shell clone): up to about 7 s here; (b) the readback word by word (a scblocks clone): up to about 3 s here; (c) the fixed sleeps (0.2 s per reset, 0.3 s after setup): up to 4.4 s, but the right values come from how long a reset takes on the card, to be measured, not guessed; (d) the like-for-like scan timing at window 32; (e) the first-round 2 s. Not recommended on this evidence: a window-255 build.
 
-Next entry: #1834.
+## #1834 (5 Dec 2026) -- scan timing at window 32 (card, Alan); `add` no longer re-checks every job: score_shell_v43, crc_files_v5
+
+**Scan timing at window 32** (`jtag_rate_v2.py --k 32`, the d8192 build loaded): 2,000 empty scans of 272 bits in 1.11 s = 1,795 scans/s, **557 us per scan**, wire 45 us (8 %), best case 57,438 bytes/s. That agrees with the 580 us of #1822 (so the empty-scan figure was right). It does NOT agree with the scans inside a run: in the load of #1833 a scan took 0.401 ms on average at window 32 (below 557 us) and 1.073 ms at window 128 (above the 983 us of #1831), so the empty-scan test and a real run differ in different directions at the two windows. Not explained; I do not guess a cause. What follows is only that the "about 55 KB/s ceiling" of #1823 belongs to the empty-scan test: in a real load 69 KB/s was seen at window 32 (#1833).
+
+**The `add` fix** (the largest window-independent cost found in #1833, the host time in the shell's `add`):
+- `score_shell_v43.py` = score_shell_v42.py (left as proven) with ONE change in `do_add`: a job that does not read another job's answers (no `from=` / `argfrom=`) is checked alone, `self.validate([job], ...)`, not together with every job added so far; a job with `from=` / `argfrom=` is still checked with all the earlier jobs. `SHELL_v43.md` generated (equal to SHELL_v42.md apart from the version, diffed). Everything else, the names and the help are v42's with v43 as the version.
+- `test_score_shell_v43.py` (clone of the v42 test, names changed): 379 checks, ALL PASSED (the same count as v42).
+- `test_score_add_v1.py` (new): 9 checks, ALL PASSED. The same 22 command lines (independent adds, `from=` adds, 6 refusals, a job too big for the shared RAM, `list`, `plan`) in v42 and v43: the printed text, the job lists (12 jobs), the expected answers and the error count (6) are identical; v43 checks exactly one job for each independent add (v42 checks 1, 4, 5 ... all the jobs so far); a `from=` add is still checked with all the earlier jobs (6 and 7 in the test); 200 random jobs give identical text, jobs and expected answers.
+- Time of the adds, no card, this machine, 1,000-word crc32 jobs (printed by the test, not a check; a second run of v42 gave different numbers: 50 adds 1.15 s, 100 adds 4.49 s): 13 adds 0.21 s (v42) and 0.15 s (v43); 50 adds 1.50 s and 0.47 s; 100 adds 3.56 s and 0.83 s. v43 still costs about 8 to 9 ms per add (one small temporary file each) but no longer grows with the number of jobs.
+- `crc_files_v5.py` (v4 with `--shell`, default score_shell_v43; v3's runner names score_shell_v42 in its code, so v5 has its own runner class) and `test_crc_files_v5.py`: 9 checks, ALL PASSED, among them the v4 and v3 test files still passing.
+- **Not measured on the card.** My estimate, not a result: the host time of an `add` round of 50 jobs was about 1.3 to 1.7 s on Alan's machine in #1833 (the "other" column of the add+checks phase, rounds 2 and 3); with the measured ratio on this machine (about 3 times for 50 jobs) a round should take about 0.5 s, so about 3 to 4 s less over the manual's 4 rounds. The extra 2 s in round 1 is a different cost and is not touched. The card run decides.
+- Not changed: `many` and `open` (they check all jobs in one call already), the fixed sleeps, the one-word readback.
+
+**For Alan:** on the build that is loaded now (window 32, no reload): `nix shell nixpkgs#openocd --command python3 crc_files_v5.py ../docs/manual.html --build ht4s8u32n2i1024d8192`; compare the add+checks "other" column with 8.28 s and the total with 39.9 s of #1833.
+
+Next entry: #1835.
 
