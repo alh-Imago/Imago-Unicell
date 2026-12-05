@@ -433,4 +433,14 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Not changed:** default stays v2 in host_sc.py; v3 and SCORE_JTAG_FIELD stay opt-in. Making v3 (and field 64) the default is a decision for Alan.
 
-Next entry: #1842.
+## #1842 (5 Dec 2026) -- jtagport_v3 (field 32) becomes the default link layer in host_sc.py
+
+**Decision (Alan, 5 Dec, 23:53):** use v3 at field 32; it looks stable enough, and the remaining load and save time is the JTAG side itself; larger differences will only come with a new machine and cards. Field 64 is **not** adopted (one clean run and one link failure of unknown cause, #1840 / #1841); `SCORE_JTAG_FIELD` stays an opt-in experiment, default 32.
+
+**Change (third deliberate edit of host_sc.py, after #1825 and #1839):** `Board` now imports jtagport_v3 unless the environment has `SCORE_JTAGPORT=v2` (then the old jtagport_v2). The jtagport_v2 import line stays in the file. `crc_files_v7.link_module` follows the same rule. Evidence: #1840 and #1841 (v3 about 1 s, 4 %, faster than v2 on the 28 to 30 s CRC run, same bytes on the wire, 14 equivalence checks in test_jtagport_v3).
+
+**Consequence to know:** the timing probe of crc_files_v4, v5 and v6 wraps jtagport_v2; with v3 as the default they would count **no scans** (the shell now runs v3). Use **crc_files_v7** for timing runs (it wraps the class in use and prints which link layer). `jtag_rate_v2.py` still uses jtagport_v2 directly and is unchanged. Everything that uses `host_sc.Board` over JTAG (the shell, score_run and so on) now gets v3.
+
+**Tests:** test_crc_files_v7 (8 checks, expectations updated for the new default), test_jtagport_v3 (14), test_score_jk_v1, test_crc_files_v6, all passing after the change. The whole tests/vm suite was not run.
+
+Next entry: #1843.
