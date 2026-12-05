@@ -443,4 +443,10 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Tests:** test_crc_files_v7 (8 checks, expectations updated for the new default), test_jtagport_v3 (14), test_score_jk_v1, test_crc_files_v6, all passing after the change. The whole tests/vm suite was not run.
 
-Next entry: #1843.
+## #1843 (5 Dec 2026) -- housekeeping: latest.md entries #1300 to #1031 moved to latest_history.md
+
+**Why:** `current/latest.md` was 290 KB of its 300 KB limit (checked by tests/test_status_files_v1.py).
+
+**What:** the entries from `**#1300 (19 Oct)` down to `**#1031` (579 lines, the oldest block above "## Older state") were moved unchanged and in the same order into a new section "Entries moved from latest.md on 5 Dec 2026" at the top of `current/latest_history.md`, above the 1 Dec section. Checked by script: every moved line is present in the history file as one block, the kept head of latest.md is byte-identical, nothing was edited. The "Older state" paragraph in latest.md names the new range. Sizes: latest.md 290 KB to 149 KB, latest_history.md 987 KB to 1,129 KB. tests/test_status_files_v1.py passes. CLAUDE.md still says latest.md is "about 170 KB"; it is now about 149 KB (not edited).
+
+Next entry: #1844.
