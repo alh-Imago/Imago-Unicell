@@ -414,4 +414,23 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **For Alan:** power the card off and on, `load` the build and check with `card`; then (1) v3 field 32 again twice, (2) v2 once, (3) field 64 once, each from the same loaded state, in that order, so a failure points at the step that caused it.
 
-Next entry: #1841.
+## #1841 (5 Dec 2026) -- jtagport_v3 repeated from a fresh load: v3 about 1.2 s faster than v2, field 64 about 0.9 s faster again; no failure this time
+
+**Source:** Alan's paste of 5 Dec, ~23:50, after power-off, `load` and `card` (not pasted), window 128 build `ht4s8u32n2i1024d8192j128`, manual CRC, run in the order given in chat; all four runs MATCH 925d9a44, card 3,446.4 ms. One run each (v3/32 twice).
+
+| run | total s | load s | load host scan s | load OpenOCD s | readback s |
+|---|---|---|---|---|---|
+| v3, field 32 (1) | 28.33 | 14.27 | 1.60 | 7.96 | 3.28 |
+| v3, field 32 (2) | 28.75 | 14.32 | 1.58 | 8.03 | 3.15 |
+| v2 | 29.78 | 15.51 | 2.53 | 8.25 | 3.42 |
+| v3, field 64 | 27.68 | 14.02 | 1.25 | 8.04 | 2.85 |
+
+**Reading (measured, small):** v3 at field 32 against v2: 1.0 to 1.5 s less in total (about 4 %), the difference sitting in the load's host-scan column (about 0.9 s). Field 64 against v3 at field 32: about 0.7 to 1.1 s less (about 3 %): host scan in the load 1.25 against 1.6 s, readback 2.85 against 3.2 s, **OpenOCD's own time unchanged** (8.04 against 7.96 / 8.03 s). Field 64 against v2: 2.1 s (7 %). The rounds inside one run differ by up to 0.5 s and each setting was run once or twice, so the ranking v3/64 < v3/32 < v2 is consistent with every round but the size of each step is only known to about plus or minus 0.5 s. Together with #1840 (v3 29.67 against v2 30.51 s) the v3 gain is 0.8 to 1.5 s in three pairs.
+
+**The failure of #1840:** this time field 64 ran four rounds clean, so field 64 did **not** repeat the failure from a fresh load. That points to a USB/link dropout of the #1835 kind rather than to the field size, but one clean run does not prove it; not shown either way.
+
+**Where the time still is (v3/64 run, 27.68 s):** OpenOCD 11.2 s, sleeps 8.75 s, other (shell add, Python in the runner, waiting) 6.0 s, host scan 1.7 s. The link host work is now small; the remaining larger parts are OpenOCD (about 0.7 ms per scan, not touched by the field size), the fixed sleeps and the add/shell work, as listed in #1838.
+
+**Not changed:** default stays v2 in host_sc.py; v3 and SCORE_JTAG_FIELD stay opt-in. Making v3 (and field 64) the default is a decision for Alan.
+
+Next entry: #1842.
