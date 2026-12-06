@@ -464,4 +464,14 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Expected effect, not measured:** the readback phase (about 3.3 s, 3,260 scans per run) should drop to a few tens of scans, so likely 2.5 to 3 s of 28 s (about 10 %). The number has to come from a card run: `nix shell nixpkgs#openocd --command python3 crc_files_v8.py ../docs/manual.html --build ht4s8u32n2i1024d8192j128`, compared with crc_files_v7 (the readback row and the MATCH). Real card behaviour of 200 reads in flight (bridge timing, FIFO size of the j128 build) is untested.
 
-Next entry: #1845.
+## #1845 (6 Dec 2026) -- batched readback on the card: works, MATCH, readback 3.3 s down to about 0.1 s
+
+**Source:** Alan's paste of 6 Dec ~00:11, `crc_files_v8.py` on `ht4s8u32n2i1024d8192j128` (jtagport_v3 field 32, shell v44, scblocks_v8), 650,206 B, 163 jobs, 4 rounds, **MATCH 925d9a44**, card 3,446.4 ms. One run.
+
+**Measured:** total 26.87 s (the two v3 runs of #1841 were 28.33 and 28.75 s; v2 29.78 s). The readback row went from 3.15 to 3.28 s and 3,260 scans (#1841) to **0.36 s and 0 scans** in the row (0.10 s a round; 0.05 s for the 13-job round). The reads did not disappear: the batch is sent when the results are first needed, which is after the marker that closes the wait row, so its scans are counted in **wait** (316 to 329 scans a round, 13 more, wait 4.01 s against 3.79 to 3.88 s: about 0.1 to 0.2 s). Readback and its share of wait together are about 0.5 s against 3.2 s before, so about 2.7 s less for this part. No wrong marker, no lost bytes, all MATCH: 200 reads in flight a chunk worked on the card with the j128 build.
+
+**Why the total is only 1.4 to 1.9 s lower, not 2.7:** the load was slower in this run (15.49 s at 1.005 ms a scan against 14.27 and 14.32 s at 0.89 to 0.90 ms in #1841), the usual run-to-run change of the link. The rest is as before: add+checks 7.0 s, sleeps 8.75 s, OpenOCD 9.97 s.
+
+**Caveats:** one run; the row shows 0 scans for readback because of where the marker sits, so a probe change is needed to show the batch as its own phase (not done). Default stays: shell v44 and scblocks_v8 are used by crc_files_v8; the `score_shell_v43` file is unchanged.
+
+Next entry: #1846.
