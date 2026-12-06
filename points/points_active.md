@@ -690,4 +690,12 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 - **The fixed part of the wall time (wall minus card) was 2.9 to 3.4 s for 98 KB in and 49 KB out, against about 5 s for 108 KB in and 54 KB out in the 15 x 15 single-wave run (#1860).** That does not fit my estimate in #1860 that the fixed part is the JTAG move of the tile data at the CRC run's 24 KB/s (that would be about 6 s for 147 KB, and the measured part is about half of it and not in proportion to the data). **The #1860 reading is therefore weak**; the rate of the link also differs from run to run (a faster link state gave 17 s against 21 s in #1845). What the fixed part is made of has **not been measured**; a run that times load, run and read back separately would settle it.
 - Plain Python does the whole product in 0.028 s; not a comparison Alan wants (his own positioning), listed only for completeness.
 
-Next entry: #1863.
+## #1863 (6 Dec 2026) -- phase timing of the big matrix run: matrix_big_v2
+
+**Why:** in #1862 about 3 s of the wall time (wall minus card time) was neither card time nor in proportion to the data moved (#1860's reading, the JTAG move of the tile data at the CRC run's 24 KB/s, did not fit), and nothing had timed the phases of a matrix run.
+
+**Built (offline-tested; not run on the card):** `matrix_big_v2.py` (+ `test_matrix_big_v2.py`, 20 checks, all ok; v1 left as it was and its 15 checks still pass): matrix_big_v1 with the probe of crc_files_v10 (Probe10: wraps the JTAG scan of jtagport_v3, the OpenOCD call, the sleeps and the load / start / verify steps of scblocks_v9; it installed and uninstalled cleanly on the real modules offline, 6 wraps). For every run it prints a PHASES table: **add+checks** (the shell's own work before the load), **load** (setup, code and data into the card), **wait** (the card runs the jobs), **readback**; for each phase the seconds, scans, bytes out and in a scan, milliseconds a scan, seconds in OpenOCD, in host scan code, in sleeps and the rest, and then the link rate reached in the load and in the readback in KB/s. In a wave run the marks repeat, so the phases are those of the last wave only and the script says so. The default size (14 x 14 tiles, g = 4) is one wave. Without the probe it runs as v1. The offline test uses a stand-in probe with fixed figures, so it tests the printing and the arithmetic (link rate from bytes and seconds), **not** the real timings.
+
+**To run (Alan):** `SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 SCORE_FLUSH_WAIT=0.05 nix shell nixpkgs#openocd --command python3 matrix_big_v2.py --build ht4s8u32n2i1024d8192j128 --text big.txt`
+
+Next entry: #1864.
