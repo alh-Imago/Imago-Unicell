@@ -649,4 +649,19 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 
 **Not tried:** a single-wave 15x15 run (`--tiles 60` fits one wave: 60 jobs, 15 a block on 4 blocks) to take the tail out; 12x12 tiles; `--bits 32`.
 
-Next entry: #1860.
+## #1860 (6 Dec 2026) -- card result: 15x15 matrix test in one wave (60 tiles)
+
+**Card run (Alan, matrix_test_v3, `--n 15 --tiles 60 --rounds 1`, short waits, build ht4s8u32n2i1024d8192j128):** 60 tiles of 15x15 (3,375 multiply-adds each, 202,500 in all) fit **one wave**; all three runs correct (60 of 60).
+
+| blocks | wall s | card time ms (50 MHz assumed, not measured) | spread between blocks | card share of wall | scaling of card time |
+|---|---|---|---|---|---|
+| 1 | 11.91 (includes the one-off card check, about 2 s) | 5,661.57 | 0.0% | 47.6% | 1.00 x |
+| 2 | 7.47 | 2,591.27 | 0.3% | 34.7% | 2.18 x (ideal 2) |
+| 4 | 6.55 | 1,564.55 | 1.6% | 23.9% | 3.62 x (ideal 4) |
+
+- Card throughput: 10.6, 23.2 and 38.3 tiles a second (0.04, 0.08, 0.13 M multiply-adds a second) on card time alone; 5.0, 8.0 and 9.2 tiles a second on wall time.
+- **Scaling is not exact either way (2.18 x is above ideal, 3.62 x below):** with 8 slices a block the 60 jobs do not divide evenly (7.5, 3.75 and 1.9 jobs a slice for 1, 2 and 4 blocks) and a job's time depends on its data (the shift-and-add multiply costs the bit length of B's words), so the slowest slice sets the time. About 5,662 / 8 rounds = 708 ms a job on one block; 4 blocks at 2 rounds would be 1,416 ms against 1,565 measured. These are estimates of the pattern, not measurements of slice times. With the earlier 64-tile two-wave run (#1859, 2.96 x) the single wave is clearly better balanced.
+- **Wall time minus card time is 6.24 s (1 block, includes the 2 s one-off), 4.88 s (2) and 4.99 s (4):** about 5 s that does not depend on the block count, in a run that moves about 108 KB of inputs (60 x 450 words) and 54 KB of results (60 x 225 words) over the JTAG link. At the 24 KB/s the CRC run reached on the same link (650 KB in about 27 s) that is about 6.7 s, so the fixed part looks like the **JTAG transfer of the tile data** (estimate from that rate, not measured in this run); it agrees with Alan's view (#1840) that load and save time is the link. With the 8x8 tiles (about 2 s fixed) the data was about 7 times smaller per tile.
+- Shell text not kept this run (no `--text`).
+
+Next entry: #1861.
