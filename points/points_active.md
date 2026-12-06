@@ -484,4 +484,18 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Use from now:** crc_files_v9 for timing runs, score_shell_v45 for the shell. Older scripts and shells are unchanged.
 
-Next entry: #1847.
+## #1847 (6 Dec 2026) -- the fixed waits of a run made settable, and a sweep script to find how short they can be (offline; the sweep has not been run)
+
+**Why:** after #1845 the largest host-side cost left is the fixed waits, 8.75 s of a 26.9 s manual CRC run: 4.4 s in the load (0.2 s after each of 4 block resets plus 0.3 s after the setup, a round), about 1.6 s opening the board (two Board.flush_input waits of 0.2 s a round, my reading of the 0.40 s a round; not verified line by line), the rest the polling of the wait. **Whether the card needs any of them is not known**: a block reset takes a few clocks at 50 MHz, but the bridge can lose bytes that arrive while it is busy (#1813), and the waits may be what keeps that from happening.
+
+**Built (defaults unchanged, so nothing changes unless a variable is set):**
+- `scblocks_v9.py`: clone of v8; `SCORE_RESET_WAIT` (default 0.2 s, after each block reset) and `SCORE_SETUP_WAIT` (default 0.3 s, after the setup commands), 0 to 5 s, read at each run; anything else of v8 unchanged.
+- `host_sc.py` (fourth deliberate edit, after #1825, #1839, #1842): `Board.flush_input` waits `SCORE_FLUSH_WAIT` seconds (default 0.2 as before). The Tang's power-up text is why the wait exists; the JTAG link may not need it.
+- `score_shell_v46.py` (+ `SHELL_v46.md`, `test_score_shell_v46.py`, 379 checks pass): clone of v45 importing scblocks_v9. `crc_files_v10.py`: clone of v9 whose probe wraps scblocks_v9, default shell v46, prints the waits in use.
+- `sleep_sweep_v1.py` (+ `test_sleep_sweep_v1.py`, 19 checks, all ok; the 19 include the wait settings, the flush wait and the sweep parsing and stop rule): runs crc_files_v10 on the card with 0.2/0.3/0.2 (as now), 0.1/0.15/0.1, 0.05/0.05/0.05, 0.02/0.02/0.02 and 0/0/0 (reset, setup, flush), twice each, one line per run (total, add+checks, load, MATCH or the failure) and **stops at the first run that is not an ALL MATCH**.
+
+**What a pass would mean, and not:** a setting that matches in every run shows the card coped on those runs; it does not prove the setting safe (a lost byte may come one run in a hundred). The plan on a good result is to keep a margin above the smallest matching value and make that the new default as a separate, logged decision.
+
+**Corrections to the ledger text of earlier entries:** #1846 says test_crc_files_v9 has 6 checks; it has 7 (counted from its output). Counts elsewhere in #1846 are as given.
+
+Next entry: #1848.

@@ -148,7 +148,7 @@ class Board:
         return out
     def flush_input(self):
         """throw away anything waiting on the port (the Tang's factory demo prints text at power-up)"""
-        time.sleep(0.2); self.s.reset_input_buffer()
+        time.sleep(float(os.environ.get('SCORE_FLUSH_WAIT') or 0.2)); self.s.reset_input_buffer()      # #1847: the wait can be set (default 0.2 s as before); the Tang's demo text needs it, the JTAG link may not
     def load(self, base, words):
         for i, w in enumerate(words): self.s.write(cmd_W(base + i, w))
         self.s.flush()
