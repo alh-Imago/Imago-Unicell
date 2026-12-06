@@ -545,4 +545,14 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Next:** ram_kept_v2 with a window for each block and a model with one window a block; a faster tokeniser for the `add` line in the shell (the shlex cost above), as shell v47; defaults for the waits when Alan decides.
 
-Next entry: #1851.
+## #1851 (6 Dec 2026) -- ram_kept_v2 (copy window for every block) and shell v47 (fast split of plain command lines); correction of #1849
+
+**Correction of #1849 / ram_kept_v1:** the script set the copy window `D` for block 0 only; the bridge keeps one window per block (host_bridge_v11.v header), so its shared-RAM part stopped on the card with "far -> shared copy for block 1: error 1" (#1850). The stand-in bridge of test_ram_kept_v1 had one window for all blocks and could not show it. ram_kept_v1 and its test are left as they were.
+
+**Built:**
+- `ram_kept_v2.py` (+ `test_ram_kept_v2.py`, 16 checks, all ok): clone of v1 with `D` sent to every block. The test's stand-in bridge now has one window a block (so it reproduces the card's fault), and two added checks: ram_kept_v1 on that bridge is skipped with copy error 1, ram_kept_v2 runs the shared-RAM part for every block. Not yet run on the card.
+- `score_shell_v47.py` (+ `SHELL_v47.md`, `test_score_shell_v47.py`, 379 checks pass as v46, and `test_score_execute_fast_v1.py`, 20 checks all ok): clone of v46 in which `execute` splits a command line with `str.split()` when it holds only letters, digits, space and `_ . , : = + / -`, and with shlex as before for anything else (quotes, backslash, `#`, tab, other characters). Tested: 40,000 random plain lines and 60,000 lines over a wider character set give the same words under both wherever the fast path accepts a line; the lines with a special character are sent to shlex; execute() hands a command the same words. A 1,000-number `add` line costs 2.9 ms under shlex and 0.05 ms under split() here (60 times), so the 50 adds of a round save about 0.14 s a round, **about 0.5 s of a 21 s run, not the 0.5 s a round the profile suggested (cProfile inflates Python-heavy code 2 to 3 times)**. Small; not measured on the card. Use it with `--shell score_shell_v47` on crc_files_v10 / crc_profile_v1 (the default shell of those stays v46).
+
+**To run (Alan):** `nix shell nixpkgs#openocd --command python3 ram_kept_v2.py --build ht4s8u32n2i1024d8192j128` for the shared-RAM answer (the far-RAM part repeats #1850, about 3 minutes).
+
+Next entry: #1852.
