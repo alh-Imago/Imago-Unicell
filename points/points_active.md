@@ -622,4 +622,15 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 
 **To run (Alan):** `SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 SCORE_FLUSH_WAIT=0.05 nix shell nixpkgs#openocd --command python3 matrix_test_v2.py --build ht4s8u32n2i1024d8192j128 --n 15 --tiles 64` (225 multiply-adds per output row set: 3,375 multiply-adds a tile, 6.6 times the 8x8 tile).
 
-Next entry: #1858.
+## #1858 (6 Dec 2026) -- the 15x15 matrix run (waves); matrix_test_v3 reads wave runs; correction of #1857
+
+**Card run (Alan, matrix_test_v2, `--n 15 --tiles 64`, short waits):** the shell reported "60 of 60 jobs correct" in all six runs and the wall time was 14.14 / 12.18 s (1 block, rounds 1 and 2), 9.28 / 9.31 s (2 blocks), 8.58 / 6.84 s (4 blocks). matrix_test_v2 printed "slowest block ? ms" and "NOT ALL CORRECT" for every run, and the run could not be judged from its figures. **Reading of the cause (from score_shell_v47.py, not yet confirmed on the card):** 64 jobs of 15x15 (683 shared words each) no longer fit one run, so `run` went to `run_waves` (the shell's wave path, lines 725-760): each wave prints `wave N: jobs a-b (n): X of X jobs correct, slowest block C clocks`, no per-block lines, and a total line `N of M jobs correct (all waves ...)`. v2 took the FIRST `X of Y jobs correct` of the text, which is the first wave's line: "60 of 60" is probably wave 1 (60 jobs) and the other 4 jobs a second wave. That is a guess until the wave lines are seen; v3 prints them. The shell's own comparison of all results ends the run (MATCH / DIFFERENT lines): not looked at by v2.
+- So the run's correctness is **not established by what v2 printed**; wall time 6.8 to 14.1 s covers two waves each with its own reset, setup, load and read back, so it is not comparable with the one-wave 8x8 runs.
+
+**Built:** `matrix_test_v3.py` (+ `test_matrix_test_v3.py`, 22 checks, all ok; v2 left as it was): parses wave lines (sizes, correct counts, slowest block clocks), takes the card time as the sum over the waves of the slowest block (the waves run one after another), takes the jobs run as the sum of the wave sizes (must equal the tiles added), takes the total line with `(all waves`, counts MATCH and DIFFERENT lines of the shell's final comparison (any DIFFERENT = not correct), prints the wave header and the wave sizes for round 1, and `--text FILE` writes the shell's whole text of every run. Spread between blocks is `n/a` in a wave run (only the slowest block is printed). Not run on the card.
+
+**Correction of #1857:** its "To run" line says "225 multiply-adds per output row set: 3,375 multiply-adds a tile": the words "225 multiply-adds per output row set" are wrong and meaningless; a 15x15 tile has 15 x 15 x 15 = 3,375 multiply-adds (6.6 times the 8x8 tile's 512).
+
+**To run (Alan):** `SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 SCORE_FLUSH_WAIT=0.05 nix shell nixpkgs#openocd --command python3 matrix_test_v3.py --build ht4s8u32n2i1024d8192j128 --n 15 --tiles 64 --rounds 1 --text matrix15.txt`; for a run that fits one wave and shows the block-by-block times, `--n 12 --tiles 48`.
+
+Next entry: #1859.
