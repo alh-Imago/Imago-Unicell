@@ -570,4 +570,20 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Correction of #1851:** it says test_score_execute_fast_v1.py has 20 checks; it has 17 (counted from the file's output).
 
-Next entry: #1853.
+## #1853 (6 Dec 2026) -- card results of #1852 (shared RAM and runs; block-to-block hand-off works); host control side: blockflow_v1
+
+**Card results (Alan's run of ram_kept_v3 and handoff_v1, build ht4s8u32n2i1024d8192j128, board version 12):**
+- ram_kept_v3: events 1 to 4 (read again, 5 s wait, `R` on every block, new link session): far RAM and the shared RAM of all four blocks unchanged, word for word. Event 5 (small run, 4 jobs x 100 words): 860 far words changed in four ranges from 0x2000; **each block's shared RAM changed in 110 words** (ranges 0x0-0x6c and 0xfd, the same in all four blocks). Event 6 (big run, 50 jobs x 1000 words): 52,408 far words changed (all inside 0x2000-0xecdd, whole-test summary), **8,066 of 8,192 shared words changed in each block** (0x1-0x2, 0x8-0x1f87). So: shared RAM is kept between runs and across `R`/new sessions; a run overwrites the part it uses. (Same rule as far RAM.) The fix of #1852 (window per snapshot) worked on the card.
+- handoff_v1 (1,024 words): block 0 SAVE -> far RAM, block 1 LOAD_DATA + SAVE, then the way back to block 0: all three scripts ended error 0 with their tags; far B, C and D equal the pattern; block 1's poison and block 0's poison were replaced. Board time (clock taken as 50 MHz from scbatch, **not measured**): 7,204 clocks for the SAVE (0.144 ms), 15,415 for LOAD + SAVE (0.308 ms), about 7 clocks a word; host time about 30 ms a script, which is the 0.02 s polling. So **a block can hand data to another block through far RAM with the host sending only `J` and `A`** (the RTL has no direct path: each block has its own shared RAM and copy engine; the cores never see far RAM).
+- `J` and `A` followed the `O` selection for blocks 0 and 1 (shown by this run); blocks 2 and 3 not yet shown on the card.
+
+**Built (host control side; all offline-tested, not run on the card):**
+- `blockflow_v1.py`: a FLOW of NODES (one script on one block: loads + your own steps + saves + END with a unique tag). `handoff(src, dst, count, src_near, dst_near)` gives the data a far RAM area (one SAVE serves several consumers), makes the consumer wait for the producer; `after(x, y)` for order only. The runner starts a node when everything it waits for has reported done, error 0 and its own tag, and its block is free; blocks without waits run side by side; an error or the time limit stops the flow and names the node. Result: order, host times, board clocks. Purpose: the software fall-back for block-to-block chaining; if a hardware "start when block X is done" step is added later the same flow description can feed it. Limits: the host's polling (0.02 s) is the cost of a hand-off; a status left from an earlier script on a block is kept apart by the tag and a 0.02 s gap (the card's busy timing after `J` is not measured).
+- `sim_card_v1.py`: stand-in bridge with a sequencer per block (finishes a script only after it was polled a few times; option for a late busy flag, a LOAD that does nothing, one far RAM per block). `test_blockflow_v1.py` 18 checks (diamond fan-out and fan-in, chain 0->1->0, error stops the flow, time limit, circle / duplicate / full far RAM / zero words refused, independent nodes side by side), `flow_card_v1.py` + `test_flow_card_v1.py` 5 checks: a four-block diamond with data only (a(0) -> b(1), c(2) -> d(3)), checks block 3 holds both copies.
+- No jobs run in these flows: they test sequencing and data movement. A node's own steps (`node.steps(lambda s: s.submit(...).wait())`) are where a job would go; not tried.
+
+**Answer given to Alan:** the arbiter only resolves simultaneous far-RAM requests (read from its description in the top file, `far_arb.v` itself not read); order of work comes from done feedback (WAIT inside a block, `A` between blocks), which exists; what is missing is a block-to-block done signal in hardware. A pointer into far RAM would need a new path from the slices through the arbiter (not looked at yet).
+
+**To run (Alan):** `nix shell nixpkgs#openocd --command python3 flow_card_v1.py --build ht4s8u32n2i1024d8192j128`
+
+Next entry: #1854.
