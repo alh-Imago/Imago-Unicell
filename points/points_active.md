@@ -555,4 +555,19 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **To run (Alan):** `nix shell nixpkgs#openocd --command python3 ram_kept_v2.py --build ht4s8u32n2i1024d8192j128` for the shared-RAM answer (the far-RAM part repeats #1850, about 3 minutes).
 
-Next entry: #1852.
+## #1852 (6 Dec 2026) -- card result: shared RAM kept; ram_kept_v3 (window reset per snapshot); handoff_v1 (block to block through far RAM); correction of #1851
+
+**Card result (ram_kept_v2, Alan's run, 4 blocks, 8,192 shared words each):** the pattern reads back exactly over all 65,536 far words; one far RAM for all blocks: YES. Events 1 to 4 (a second read, a 5 s wait, `R` on every block, a new link session): far RAM and the shared RAM of all four blocks are **unchanged, word for word**. So the blocks' shared RAM is kept across `R` and a new session, as far RAM is. Event 5 (small run): 860 far words changed in four ranges from 0x2000 (0x2000-0x20d6 and so on), as the plan-area rule says. The run then stopped the script with "shared -> far copy for block 0: error 1, 0 words moved".
+
+**Cause (reproduced offline):** the shell run leaves each block's copy window set for its own plan area; ram_kept_v2 set the windows once at the start, so its snapshot copy to the scratch area at the top of far RAM was outside the window. Not a card fault. **Not yet known:** whether a run changes the shared RAM (events 5 and 6 never got their shared report), so that part of the question is still open.
+
+**Built:**
+- `ram_kept_v3.py` (+ `test_ram_kept_v3.py`, 16 checks, all ok): clone of v2; the copy window is sent again to every block before each shared-RAM snapshot. The test's run now leaves a narrow window as the card does; ram_kept_v2 against that model stops with the same error 1 (checked by hand). v2 is left as it was.
+- `handoff_v1.py` (+ `test_handoff_v1.py`, 9 checks, all ok): can a block hand data to another block without the host carrying it? The RTL has no direct path (each block has its own shared RAM and copy engine; far RAM is the only common memory; fpga/sc_top_k7_v25.v, make_top_multiblock_v1.py, batch.py), so the test uses far RAM: block 0 shared -> far (SAVE, block 0 sequencer `J`), far -> block 1 shared and on to another far area (LOAD_DATA and SAVE, block 1 sequencer), then the way back to block 0 after block 0 was filled with other data. The host sends `J`, polls `A` and compares far areas to the pattern. The offline stand-in has a sequencer per block; it fails the test when LOAD_DATA does nothing or when each block has its own far RAM. **Not run on the card.** Not checked on the card: that `A` and `J` follow the `O` block selection (assumed from host_bridge_v11's per-block status byte).
+- No job runs in it: it tests the data path, not a computation.
+
+**To run (Alan):** `nix shell nixpkgs#openocd --command python3 ram_kept_v3.py --build ht4s8u32n2i1024d8192j128` (answers whether a run changes shared RAM) and `nix shell nixpkgs#openocd --command python3 handoff_v1.py --build ht4s8u32n2i1024d8192j128` (options `--words N`, `--rounds N` for a timing).
+
+**Correction of #1851:** it says test_score_execute_fast_v1.py has 20 checks; it has 17 (counted from the file's output).
+
+Next entry: #1853.
