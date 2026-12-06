@@ -675,4 +675,19 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 
 **Alan's note (6 Dec):** if needed a larger build with more slices per block or more blocks can be made. Reading of #1859 and #1860 for that decision (estimate): more slices or blocks shrink only the card time (1.56 s of the 6.6 s wall at 4 blocks); the 5 s that does not depend on the blocks looks like the JTAG move of the tile data, so a bigger build alone would save little until less data is sent; not decided, not built.
 
-Next entry: #1862.
+## #1862 (6 Dec 2026) -- card result: 56 x 56 product from 64 tile products (matrix_big_v1)
+
+**Card run (Alan, build ht4s8u32n2i1024d8192j128, short waits, 56 x 56 words below 2^8, 4 x 4 tiles of 14 x 14, 64 jobs, `--text big.txt` kept on Alan's machine, not seen by me):** one wave on 1, 2 and 4 blocks, 64 of 64 jobs run, the shell's own comparison all MATCH, and **the whole C equals the plain Python product on every run (3,136 words)**. So the tiling, the host sum of the four products of each C tile (3 ms on the host) and the tile products are right.
+
+| blocks | wall s | card time ms (50 MHz assumed, not measured) | card share | wall minus card s | scaling of card time |
+|---|---|---|---|---|---|
+| 1 | 9.32 (includes the one-off card check, about 2 s) | 4,196.7 | 45.0% | 5.13 | 1.00 x |
+| 2 | 4.96 | 2,104.5 | 42.4% | 2.86 | 1.99 x (ideal 2) |
+| 4 | 4.62 | 1,269.1 | 27.5% | 3.35 | 3.31 x (ideal 4) |
+
+- Card throughput 0.042 / 0.083 / 0.138 M multiply-adds a second (3,584 multiply-adds a tile x 64 = 229,376 in all (14 x 14 x 14 = 2,744 a tile: 175,616 in all; the table's rates use 2,744)). *Correction inside this entry:* the 14 x 14 tile has 14^3 = **2,744** multiply-adds, 64 tiles = 175,616; the 3,584 figure written first is wrong and is not used anywhere.
+- The 4-block scaling (3.31 x) is below the 8 x 8 run (3.95 x) and above the two-wave 15 x 15 run (2.96 x); 64 jobs on 4 blocks x 8 slices is two jobs a slice, and a job's time depends on its data, so the slowest slice sets the time (estimate of the cause, not measured).
+- **The fixed part of the wall time (wall minus card) was 2.9 to 3.4 s for 98 KB in and 49 KB out, against about 5 s for 108 KB in and 54 KB out in the 15 x 15 single-wave run (#1860).** That does not fit my estimate in #1860 that the fixed part is the JTAG move of the tile data at the CRC run's 24 KB/s (that would be about 6 s for 147 KB, and the measured part is about half of it and not in proportion to the data). **The #1860 reading is therefore weak**; the rate of the link also differs from run to run (a faster link state gave 17 s against 21 s in #1845). What the fixed part is made of has **not been measured**; a run that times load, run and read back separately would settle it.
+- Plain Python does the whole product in 0.028 s; not a comparison Alan wants (his own positioning), listed only for completeness.
+
+Next entry: #1863.
