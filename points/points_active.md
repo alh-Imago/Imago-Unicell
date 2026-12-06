@@ -498,4 +498,26 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Corrections to the ledger text of earlier entries:** #1846 says test_crc_files_v9 has 6 checks; it has 7 (counted from its output). Counts elsewhere in #1846 are as given.
 
-Next entry: #1848.
+## #1848 (6 Dec 2026) -- the wait sweep on the card: every setting matched; 0.02 s everywhere took the run from 27 s to 17 s (partly confounded by link speed); 0 s was slower; crc_profile_v1 added
+
+**Source:** Alan's paste of 6 Dec ~02:40, `sleep_sweep_v1.py` on `ht4s8u32n2i1024d8192j128`, manual CRC, two runs a setting, in the order below, **every run ALL MATCH**.
+
+| reset/setup/flush s | total s (2 runs) | add+checks s | load s |
+|---|---|---|---|
+| 0.2/0.3/0.2 (the old default) | 27.2, 27.4 | 7.09, 7.04 | 15.77, 16.0 |
+| 0.1/0.15/0.1 | 24.3, 23.9 | 6.12, 6.12 | 13.85, 13.42 |
+| 0.05/0.05/0.05 | 21.2, 21.3 | 5.62, 5.74 | 11.22, 11.29 |
+| 0.02/0.02/0.02 | 16.9, 17.0 | 5.82, 5.89 | 6.97, 6.90 |
+| 0/0/0 | 25.6, 25.2 | 14.56, 14.60 | 6.75, 6.30 |
+
+**Reading (measured and inferred, kept apart):**
+- Measured: no wrong result, no lost byte at any setting, including 0. The best total is 0.02 s everywhere, 10.3 s (38 %) below the old default.
+- Measured: at 0 s the add+checks phase takes about 8.8 s more (14.6 against 5.8 s). **Probable cause, not verified:** the shell's link check before a run (`LINK_TRIES` 4, `LINK_WAIT` 2.0 s, shell v46 line 1290) fails once or more with no flush wait and retries 2 s apart, about 2.2 s a round; the retry message and the sleeps column were not in the paste.
+- **Confound:** the load drops from 15.9 to 6.9 s between 0.2 and 0.02 s, which is 9 s although the waits in the load only add up to 4.4 s at the old values. The same 10,700 scans cost about 0.6 ms each at 0.02 and 0 s, against 0.9 to 1.0 ms in all earlier runs of this evening (#1841, #1845). So the link was very probably in its faster state (as K=32 after a power-off, #1836) for the last four runs; the waits and the link speed are mixed up in the table, and the order of the sweep (old to new) cannot separate them. What the waits saved alone is at most the 4.4 s of the load (the 0.2/0.3 reset and setup waits), 0.8 s opening the board and some polling; the rest of the gain may be the link.
+- Not shown: that 0.02 s is safe with margin (two runs each).
+
+**Not changed:** the defaults stay 0.2 / 0.3 / 0.2 (scblocks_v9, host_sc). To separate waits from link state, one run of the sweep with the order mixed: `--steps '0.02,0.02,0.02;0.2,0.3,0.2;0.02,0.02,0.02;0.05,0.05,0.05;0.02,0.02,0.02' --reps 1`. If 0.02 and 0.05 both stay at least 4 s below the old default in the middle of a slow link state, the waits are the cause and a default of 0.05 (a margin of 2.5 over the smallest value tried) is the proposal.
+
+**Also added (offline, 8 checks pass, not run on the card):** `crc_profile_v1.py` (+ test): crc_files_v10 plus cProfile over the add+checks phase of each round; prints the top functions for rounds 1 and 2 and a table "round 1 minus round 2" to show where the extra ~2 s of round 1 (3.4 s against 1.3 s) goes. Run: `nix shell nixpkgs#openocd --command python3 crc_profile_v1.py ../docs/manual.html --build ht4s8u32n2i1024d8192j128`.
+
+Next entry: #1849.
