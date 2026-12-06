@@ -474,4 +474,14 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **Caveats:** one run; the row shows 0 scans for readback because of where the marker sits, so a probe change is needed to show the batch as its own phase (not done). Default stays: shell v44 and scblocks_v8 are used by crc_files_v8; the `score_shell_v43` file is unchanged.
 
-Next entry: #1846.
+## #1846 (6 Dec 2026) -- `build collect` writes its tests with testgen v4; the NO ANSWER error keeps its first words
+
+**Two small fixes, offline, nothing run on the card.**
+
+1. **`build collect` and testgen (open since #1832).** `score_build_v8.collect` still generated the test batches with score_testgen_v3, which cannot name a j<K> build (no scan-window line). New `score_build_v9.py`: clone of v8 with the one import changed (score_testgen_v4, also in the retry hint). New `score_shell_v45.py` (+ `SHELL_v45.md`, `test_score_shell_v45.py`): clone of v44 importing score_build_v9; nothing else changed. `test_score_build_v9.py` is the fake-Vivado collect test of v8 re-pointed at v9, with two added checks: collect imports testgen v4 (no v3 left), and the test file it writes into the store carries the scan-window comment line. test_score_build_v9 passes; test_score_shell_v45 passes with 379 checks, as v44. (The existing fake-vivado test file is named test_score_build_v5.py and imports score_build_v8; left as it is.)
+
+2. **The cut-off NO ANSWER text (#1840).** Cause: `crc_files_v3.CardRunner.run` puts only `text.strip()[-400:]` of the shell's output into the error, so a long link error lost its beginning. New `crc_files_v9.py` (+ `test_crc_files_v9.py`, 6 checks, all ok): clone of crc_files_v8 whose runner remembers the output of the failed `run` and puts the last 1,500 characters into the error and into the failure line of the report (the earlier `add` or `load` messages are not used). A run that works prints what v8 prints. Default shell is score_shell_v45 (an explicit `--shell` is kept). Not checked on a real failure: the wording of the card's own error was never seen whole, so what it says when the link fails is still to be read from the next failure.
+
+**Use from now:** crc_files_v9 for timing runs, score_shell_v45 for the shell. Older scripts and shells are unchanged.
+
+Next entry: #1847.
