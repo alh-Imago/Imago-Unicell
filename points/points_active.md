@@ -840,4 +840,15 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Wall-time estimate (guess from the earlier link rates, 80 to 125 KB/s out, 43 KB/s in, and the 1 to 1.4 s load of 4 blocks):** M 128: about 5 to 6 s; M 256: about 11 to 13 s (image 12,154 words, scripts 16,256 words written again in the second pass although they stay in far RAM, about 1.1 s fixed load a pass, readback about 4,000 words). To be replaced by the run.
 - **Noted, not changed:** `run_pass` rewrites the scripts on every pass although they are still in far RAM; skipping that in a later pass would save about 1 s a pass at M 256 (an idea, not tested).
 
-Next entry: #1876.
+## #1876 (6 Dec 2026) -- CARD RUN of the unmixing flow with 128 and 256 mixtures on 4 blocks: right, one pass each
+
+- **Run (Alan, `unmix_flow_v2.py --M 128 --blocks 4` and `--M 256 --blocks 4`, defaults: medium variation, seed 20261207, units of 24 sweeps, 3 rounds a script; MEASURED, one run each):**
+  - M 128: wall 5.57 s = load 2.00 + run 3.40 (card 3.32 s, 50 MHz assumed) + readback 0.17; 1 pass; link 14,394 words out (112 KB), 2,048 in (8 KB); abundance error 1.87 points.
+  - M 256: wall 9.80 s = load 2.62 + run 6.83 (card 6.65 s) + readback 0.36; 1 pass; link 28,410 words out (222 KB), 4,096 in (16 KB); abundance error 1.90 points.
+  - Every mixture finished and EQUAL to the Python one-go answer in both runs, status 1 with 14 words. PASS.
+- **With the 32-mixture run (#1875, 4 blocks: wall 2.37 s, card 0.92 s, load 1.40 s):** card time 0.92, 3.32, 6.65 s for 32, 128, 256 mixtures (3.6 and 7.2 times for 4 and 8 times the mixtures: close to linear, a little better); wall 2.37, 5.57, 9.80 s, which is 74, 44 and 38 ms a mixture; load 1.40, 2.00, 2.62 s (a fixed part of about 1.2 s plus the link). 256 mixtures in 6.65 s of card time is about 38 mixtures a second on the 32 slices (the estimate was about 40).
+- **Estimates against the runs (#1875, stand-in board and guesses):** M 128 card 3.2 to 3.4 s a block estimated, 3.32 measured; wall 5 to 6 s estimated, 5.57 measured. M 256: the stand-in (seed 5) needed TWO passes and 6.5 to 6.8 s; the card run (a different seed, 20261207) needed ONE pass and 6.65 s, so the pass count depends on the data (a mixture needing more than 72 sweeps decides it) and the second pass of the stand-in cost little card time; wall 11 to 13 s guessed, 9.80 measured (the guess was too high). The continuation pass (more than one) has therefore NOT been exercised on the card by a real run yet, only on the stand-in.
+- **Closed:** the planner's limit of about 300 mixtures on 4 blocks is the script area, M 256 uses 16,000 of its 16,384 words; no WAIT timed out at either size.
+- **Not done:** more than about 300 mixtures (needs a movable data area, `data_base`, not a command-line option yet), a card run of the continuation pass (one way to force it: `--cap 8 --rounds 2`, units of 8 sweeps and 2 rounds, 16 sweeps a pass; untested), longer signatures, blind unmixing.
+
+Next entry: #1877.
