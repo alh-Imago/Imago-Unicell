@@ -600,4 +600,16 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 
 **To run (Alan):** `nix shell nixpkgs#openocd --command python3 matrix_test_v1.py --build ht4s8u32n2i1024d8192j128` (defaults: 8x8 tiles, 64 of them, words below 256, blocks 1,2,4, 2 rounds). Other sizes: `--n 16 --tiles 32`, `--bits 32` for the worst case of the multiply.
 
-Next entry: #1856.
+## #1856 (6 Dec 2026) -- card result of the matrix test (#1855); matrix_test_v2 (last column replaced)
+
+**Card result (Alan's run, build ht4s8u32n2i1024d8192j128, 64 tiles of 8x8, words below 2^8, 512 multiply-adds a tile, 32,768 in all):** all six runs gave 64 of 64 tiles correct (blocks 1, 2, 4; two rounds each).
+- **Card time** (slowest block, clocks taken at 50 MHz, not measured): 646.94 ms with 1 block, 324.77 ms with 2, 163.64 ms with 4, identical in both rounds. Scaling **1.99 x** (ideal 2) and **3.95 x** (ideal 4); spread between blocks 0.0%, 0.5%, 2.7%. That is about 10.1 ms of card time a tile for one block (99 tiles/s, 0.05 M multiply-adds/s a block), 391 tiles/s and 0.20 M multiply-adds/s with four blocks.
+- **Wall time**: 5.48 s (1 block, round 1: includes the one-off card check, about 2 s), then 3.24 s (1 block), 3.31 / 3.34 s (2 blocks), 3.59 / 3.52 s (4 blocks). Wall minus card time: 2.6 s, 3.0 s, 3.4 s. So at 4 blocks the card is about 5% of the wall time, and the wall time barely falls with more blocks: the fixed part (reset, setup, link, read back) is the cost, and it grows a little with each block (about 0.2 to 0.4 s). **Cause not measured here**; the wait defaults (0.2 / 0.3 / 0.2 s, #1847) are the likely part and untouched; whether lowering them (the earlier sweep, 0.05 s) helps this run is not tried.
+- Host: adding 64 jobs 0.20 s; Python does the 64 tiles in 0.006 s (0.1 ms a tile). The card is much slower than plain Python on tiles this size (card 10 ms a tile on one block); the interest is the scaling, the correctness and the hand-over of whole tiles, not speed against a CPU (Alan's own positioning, #1850 memory).
+- The `vs Python` column of matrix_test_v1 printed 0.0 x (card time against Python time): a useless column. Correction below.
+
+**Built:** `matrix_test_v2.py` (+ `test_matrix_test_v2.py`, 16 checks, all ok): clone of v1 (left as it was) whose last column is now the card's share of the wall time and the card's milliseconds a tile for one block; Python's time is still printed once at the top. Not run on the card.
+
+**Not tried yet:** bigger tiles (`--n 16`: 8 times the multiply-adds a tile, so card time about 8 times, the fixed part unchanged), full-width words (`--bits 32`: about 4 times the cost of the multiply per the interpreter step counts, #1855), the same run with shorter waits (`SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 SCORE_FLUSH_WAIT=0.05`).
+
+Next entry: #1857.
