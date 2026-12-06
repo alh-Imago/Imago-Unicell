@@ -586,4 +586,8 @@ Run 20:50 by Alan with temporary copies of `s-core/k7/openocd_ft232h.cfg` in /tm
 
 **To run (Alan):** `nix shell nixpkgs#openocd --command python3 flow_card_v1.py --build ht4s8u32n2i1024d8192j128`
 
-Next entry: #1854.
+## #1854 (6 Dec 2026) -- card result: flow_card_v1 (four-block diamond) passes
+
+Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (block 0) started at 0.002 s, done 0.033 s; b (block 1) and c (block 2) started at 0.045 and 0.050 s, i.e. together, done 0.086 and 0.092 s; d (block 3) started 0.096 s, done 0.120 s. Block 3 held b's copy and c's copy of the pattern (read back from far 0x7000). Board time per node 0.144, 0.308, 0.308 and 0.616 ms (50 MHz assumed, not measured), about 1.4 ms in all against 120 ms of host time, so the time is the host's polling and link, not the copying. `J` and `A` followed the `O` selection for blocks 2 and 3 as well as 0 and 1. The card showed no stale-status problem in this single run (the 0.02 s gap and the tags were in use; a second run on the same session was not tried). No jobs ran: this is sequencing and data movement only.
+
+Next entry: #1855.
