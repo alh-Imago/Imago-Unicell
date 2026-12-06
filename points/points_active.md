@@ -633,4 +633,20 @@ Alan's run, build ht4s8u32n2i1024d8192j128, 1,024 words: all five checks ok. a (
 
 **To run (Alan):** `SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 SCORE_FLUSH_WAIT=0.05 nix shell nixpkgs#openocd --command python3 matrix_test_v3.py --build ht4s8u32n2i1024d8192j128 --n 15 --tiles 64 --rounds 1 --text matrix15.txt`; for a run that fits one wave and shows the block-by-block times, `--n 12 --tiles 48`.
 
-Next entry: #1859.
+## #1859 (6 Dec 2026) -- card result: 15x15 matrix test read correctly (matrix_test_v3)
+
+**Card run (Alan, matrix_test_v3, build ht4s8u32n2i1024d8192j128, 64 tiles of 15x15, words below 2^8, 3,375 multiply-adds a tile, short waits, one round each):** every run correct: the shell's comparison printed 64 MATCH lines and no DIFFERENT, total line "64 of 64 jobs correct". The shell split the 64 jobs into **2 waves of 60 and 4 jobs** ("the design does not fit the far RAM in one run"), which confirms the reading in #1858 (v2 had taken the first wave's line, "60 of 60"). Shell text kept in matrix15.txt on Alan's machine (not seen by me).
+
+| blocks | wall s | card time ms (sum of the slowest block of each wave; 50 MHz assumed, not measured) | card share of wall | scaling of card time |
+|---|---|---|---|---|
+| 1 | 13.84 (includes the one-off card check, about 2 s) | 6,183.03 | 44.7% | 1.00 x |
+| 2 | 9.25 | 3,112.45 | 33.7% | 1.99 x (ideal 2) |
+| 4 | 8.70 | 2,085.59 | 24.0% | 2.96 x (ideal 4) |
+
+- **Why 4 blocks gave 2.96 x and not 3.95 x (my estimate, not measured):** a block has 8 slices that run jobs side by side, so the time is counted in rounds of jobs, not in jobs. Wave 1 (60 jobs): 8 rounds on 1 block, 4 on 2 blocks, 2 on 4 blocks (60 jobs / 32 slices = 1.9). Wave 2 (4 jobs) always takes one job time whatever the block count. So 1 block = 8 + 1 = 9 job times, 4 blocks = 2 + 1 = 3 job times: 9 / 3 = 3.0, close to the measured 2.96; one job time = about 6,183 / 9 = 690 ms, 4 blocks 3 x 690 = 2,060 ms against 2,086 measured. For 2 blocks the same sum gives 5 job times = 3,450 ms against 3,112 measured (the jobs are not all one length, so the rounds are not exact there). The 8x8 run (64 jobs, one wave) had no short wave and scaled 3.95 x. The "ms a tile (card, 1 block)" column (96.6, 97.3, 130.4) is card time x blocks / tiles and is **not** a per-tile time on this build, because the slices overlap; it is only the block-serial figure.
+- **Wall time:** wall minus card time is 7.65, 6.14 and 6.61 s for the two waves, about 3 to 3.8 s a wave against about 2 s for one 8x8 wave: each wave resets, loads (about 40,000 far words in wave 1) and reads back over JTAG, so bigger tiles put more data on the link. The share of the wall time that is the card rose from 7% (8x8) to 24 to 45% (15x15).
+- Multiply-adds a second on the card time alone: 0.03 M (1 block), 0.07 M (2), 0.10 M (4), against 0.05 / 0.10 / 0.20 M for 8x8 with one wave; the 15x15 figures are lower because of the short second wave.
+
+**Not tried:** a single-wave 15x15 run (`--tiles 60` fits one wave: 60 jobs, 15 a block on 4 blocks) to take the tail out; 12x12 tiles; `--bits 32`.
+
+Next entry: #1860.
