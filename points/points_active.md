@@ -745,4 +745,23 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **NOT checked on the card:** that a block runs a second script after the first (blockflow's diamond used a different block for each node); 9 windows of 841 words side by side in one block (#1865 ran one job a block with an 8,177-word window); the hardware copy count of 392 words in one LOAD_DATA; `reset` then `G` before the flow (copied from the shell's setup); the time figures above.
 - **For Alan to run (nothing run yet; `git pull` first):** a small first run, `nix shell nixpkgs#openocd --command python3 panel_matrix_v1.py --build ht4s8u32n2i1024d8192j128 --N 14 --n 7 --blocks 1,4`, then the big one, `SCORE_RESET_WAIT=0.05 SCORE_SETUP_WAIT=0.05 nix shell nixpkgs#openocd --command python3 panel_matrix_v1.py --build ht4s8u32n2i1024d8192j128 --text panel.txt` (56 x 56, tiles 7, 1, 2 and 4 blocks, assemble on the card); `--assemble tile` for the other way, `--n 14` for 16 bigger jobs (4 a block, windows of 1,772 words: expect a longer card time, only 4 of 8 slices busy).
 
-Next entry: #1868.
+## #1868 (6 Dec 2026) -- card result: the 56 x 56 product with the adding and the assembly on the card (panel_matrix_v1): right, 2.59 s at 4 blocks against 5.47 s
+
+**What was run (Alan, shell-free, OptiPlex, build ht4s8u32n2i1024d8192j128, board version 12; waits 0.05 s on the big run):** `panel_matrix_v1.py`, first `--N 14 --n 7 --blocks 1,4`, then the default 56 x 56, tiles 7 x 7, words below 2^8, assemble on the card, blocks 1, 2 and 4.
+
+- **Small run (14 x 14, 4 jobs, window 253 words, default waits 0.2 / 0.3 s):** right on 1 and on 4 blocks; wall 0.71 s and 1.37 s (load 0.57 and 1.21: the fixed resets and waits; run 0.12 and 0.14; card 0.11 s); link 744 / 792 words out, 204 in.
+- **56 x 56, 64 jobs, window 841 words: C is right on 1, 2 and 4 blocks** (every status 1 with 49 words, C equal to the Python product). Link 10,216 words out (80 KB) and 3,264 in (13 KB) every time, exactly the offline plan of #1867.
+
+| blocks | wall | load | run | of it, card (50 MHz assumed) | readback |
+|---|---|---|---|---|---|
+| 1 | 7.40 s | 0.82 | 6.31 | 6.20 | 0.26 |
+| 2 | 4.21 s | 0.92 | 3.03 | 2.91 | 0.27 |
+| 4 | 2.59 s | 0.96 | 1.34 | 1.27 | 0.28 |
+
+- **Against #1862 to #1864 (4 blocks, 14 x 14 tiles, host adds):** wall 2.59 s against 5.47 s (**2.1 times faster**); load 0.96 s against 2.63; the card 1.27 s is the same as before (as planned: same multiply-adds); readback 0.28 s against about 1.2 s; the 0.55 s of the shell's add and checks is gone (the host's own Python product for the check, 0.07 s, is outside every run). My #1867 estimate was about 2.5 s: 2.59 s measured. Scaling 1 to 2 to 4 blocks: wall 1.76 times then 1.63 times (4.21 to 2.59); card time 2.13 times then 2.29 times (6.20, 2.91, 1.27: more than the block count, not understood; the batches are 9 + 7 jobs at 4 blocks and 9 x 7 + 1 at 1 block; not looked into).
+- **Now at 4 blocks the wall 2.59 s is:** card 1.27 s (49%), load 0.96 s (37%), readback 0.28 s (11%), the rest about 0.08 s (host polling and node starts). The load is the 80 KB over the link plus the fixed waits and resets.
+- **What the card has now shown (the open items of #1867):** a block runs a second script after its first (2 nodes a block at 4 blocks, 8 nodes at 1 block); 9 jobs with windows of 841 words side by side in one block; one copy of 392 words (the A and B panels); `reset` then `G` before the flow; the card does the adding and writes the finished C into far RAM (the host did no adding and no assembly in `assemble card`).
+- **Not checked and a caution:** the card time depends on the DATA: the multiply is shift and add over the bit length of B's words, so with words below 2^8 it is cheap; with 32-bit words the multiply loop is about 4 times longer (a first-order reading of the code, not measured); the run with `--bits 32` has not been done. `assemble tile` not run on the card. 3 and 6 blocks are not in the build.
+- **Possible next steps (estimates only):** (a) cap a batch at the 8 slices of a block (jobcomp's `max_jobs`, now 16): 16 jobs a block would run as 8 + 8, two rounds, instead of 9 + 7, three rounds: the card time might fall from 1.27 s towards 0.85 s (unmeasured; I have not looked at how the dispatcher orders the ninth job); (b) the load: skip nothing is left to skip, only a block-write command (8 to 4 bytes a word) would help, and that needs a bridge change; (c) a bigger N (the link cost grows with N^2, the card time with N^3, so the card share grows).
+
+Next entry: #1869.
