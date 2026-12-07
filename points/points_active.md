@@ -1044,4 +1044,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Correction to #1896:** the number of scans covering 4.00-35.00 is 4 (AT027-3, -11, -14, -23), not 6 as written there; 27 scans cover 4.00-21.52 (not 25), and AT027-36 only reaches 10.83. The 31 scans used are unchanged.
 - **Next (suggested):** more starts on the card (10 starts, about 1 minute each); a `--labels` check in the flow that prints, per run, how the families spread over the patterns; try the other ways to use the labels (a known pattern from the pure new-phase scans 11, 20, 23, the thesis's known-basis mode, which the card already does).
 
-Next entry: #1899.
+## #1899 (7 Dec 2026) -- blind flow v4: family check from the file names
+
+- **Added:** `s-core/unmix_blind_flow_v4.py` + `test_unmix_blind_flow_v4.py` (clones of v3, which stays). With `--xy`, the fumaric fraction in each scan's file name (`Fum0375`, `Fum05`, `Fum0625`) gives its family as named in the group's list (#1898): 0.625 MOF-801-like, 0.5 new phase, 0.375 UiO-66-like. After every start the run prints, per family, the number of scans, the mean abundance on each of the three patterns and the pattern each scan mostly uses, and repeats it for the best start; `--no-families` turns it off. A name without `Fum` has no family and is not counted. MEASURED: on the 31 real names the rule gives 0.625 (5), 0.5 (11) and 0.375 (15) scans, none without a family (the same counts as the list); stand-in tests ALL PASSED.
+- **Use:** the family lines show how well a start agrees with the expert families next to its cost; they do not enter the method (no labels are used in the loop). Ordering of the patterns is arbitrary from start to start.
+- **To run on the card (10 starts, about a minute each, so about 10 minutes):** `nix shell nixpkgs#openocd --command python3 unmix_blind_flow_v4.py --build ht4s8u32n2i1024d8192j128 --xy pxrd --iters 40 --starts 10 --save pxrd_result10.npz`
+
+Next entry: #1900.
