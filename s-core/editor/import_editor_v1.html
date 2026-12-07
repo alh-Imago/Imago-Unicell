@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-Core import editor v1</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2327;--mute:#5d6770;--line:#d9d6cc;--acc:#0b6e6e;--acc2:#e8f3f2;--warn:#a4400a;--bad:#a21b2a;--badbg:#fbe9eb;--ok:#1d6b34;--code:#f0eee6}
+@media(prefers-color-scheme:dark){:root{--bg:#15191b;--card:#1d2326;--ink:#e6e8e8;--mute:#9aa5ab;--line:#344046;--acc:#52c1b8;--acc2:#1b2e2d;--warn:#f0a56b;--bad:#ff8c97;--badbg:#38191d;--ok:#7fd59a;--code:#12171a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:16px 24px 0}
+h1{margin:0;font-size:22px} header p{margin:4px 0 0;color:var(--mute);max-width:90ch}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0}
+h2{margin:0 0 2px;font-size:17px} .sub{color:var(--mute);margin:0 0 10px;max-width:95ch}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer;background:var(--card)} button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top;font-size:13px}
+th{background:var(--acc2);font-weight:600} td.n{color:var(--mute);text-align:right}
+.prev td{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.lab{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--bg)}
+.item{display:flex;gap:6px;margin:3px 0;align-items:center}
+.item input[type=text]{width:260px}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;max-height:340px;font-size:12.5px}
+.err{background:var(--badbg);color:var(--bad);padding:4px 8px;border-radius:6px;margin:3px 0}
+.hint{color:var(--mute);font-size:13px} .okmsg{color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+<h1>S-Core import editor</h1>
+<p>Choose a data file, say how to read it, build the actions (a library of named chains), say which action runs on which columns (the data entry), and get an import RECIPE file. Run it in the shell with <code>import RECIPE.json FOLDER</code>. This page only builds the recipe; the numbers are made by the shell (the same engine the tests check).</p>
+</header>
+<main>
+
+<section id="s1">
+<h2>1. Input: the data file</h2>
+<p class="sub">Choose a file: the first rows are shown below (only on this page, nothing is uploaded). Say where the headings are. With no headings, give the names the columns will have.</p>
+<div class="row">
+ <div><label>Data file (a sample of the kind to import)</label><input type="file" id="datafile"></div>
+ <div><label>Layout</label><select id="layout"><option value="columns">columns: each column is a variable, headings in row 1</option><option value="rows">rows: each row is a variable, headings in column 1</option><option value="bytes">bytes: the file's bytes as 32-bit words</option></select></div>
+ <div><label>Headings</label><select id="headings"><option value="yes">yes, there are headings</option><option value="no">no headings</option></select></div>
+ <div><label>Names when there are none (separated by spaces)</label><input type="text" id="names" size="22" value="C1 C2" spellcheck="false"></div>
+ <div><label>File endings read from a folder (optional, e.g. .xy .csv)</label><input type="text" id="exts" size="18" placeholder=".xy .csv" spellcheck="false"></div>
+</div>
+<div id="preview"></div>
+</section>
+
+<section id="s2">
+<h2>2. Actions: the library</h2>
+<p class="sub">An action is a NAME and a chain of items run in order. An item is an action word and its values: an import action on real numbers (<b>cover resample baseline normalise scale01 signature quantise fadd fsub fmul fdiv to_words to_float</b>), a byte action (<b>byte unpack4 pack4 bswap hswap crc32</b>), a job-designer word step (<b>add sub xor ... diff prefix pair, then sum</b>; 32-bit, as the card does it), <b>@NAME</b> (another action of this library) or <b>func:NAME</b> (a function of the job designer's library). A name that has been saved is never changed: save a changed one under a new name (e.g. Clean2).</p>
+<div id="labs"></div>
+<div class="row"><button id="addlab" class="primary">+ new action</button><button id="example">load the PXRD example</button><button id="clearall">clear all</button></div>
+</section>
+
+<section id="s3">
+<h2>3. Data entry: which action on which columns</h2>
+<p class="sub">Each step reads columns (the input's, or ones an earlier step made), runs one action, and names the columns it makes. Two columns together are written <code>x1 y1</code>.</p>
+<table id="steps"><thead><tr><th>#</th><th>From (columns)</th><th>Action</th><th>Result (names)</th><th></th></tr></thead><tbody></tbody></table>
+<div class="row"><button id="addstep" class="primary">+ add a step</button></div>
+</section>
+
+<section id="s4">
+<h2>4. Output and the recipe file</h2>
+<div class="row">
+ <div><label>Recipe name (a to z, 0 to 9, _)</label><input type="text" id="rname" size="22" value="my_import_v1" spellcheck="false"></div>
+ <div><label>Output</label><select id="okind"><option value="mixture">mixture (positions and weights, for the unmixing flows)</option><option value="table">table (named columns)</option><option value="commands">commands (a text line per row: a listing)</option></select></div>
+ <div id="ofields"></div>
+</div>
+<div class="row"><div style="flex:1"><label>About (one line, kept in the file)</label><input type="text" id="about" style="width:100%" spellcheck="false"></div></div>
+<div id="checks"></div>
+<pre id="out"></pre>
+<div class="row">
+ <button id="copycmd" class="primary">Copy the shell command</button>
+ <button id="dl" class="primary">Download recipe (JSON)</button>
+ <button id="prjdl">Save project</button><button id="prjul">Open project</button><input type="file" id="prjfile" accept=".json" hidden>
+ <button id="keep">Keep in this browser under its name</button>
+ <span id="omsg" class="hint"></span>
+</div>
+<div class="row"><div><label>Folder or file to import (for the shell command)</label><input type="text" id="folder" size="30" value="pxrd" spellcheck="false"></div></div>
+<p class="hint">Put the downloaded file in <code>s-core/recipes/</code>; then in the shell: <code>import NAME FOLDER preview</code>.</p>
+</section>
+</main>
+
+<script>
+/*CORE-START*/
+const NAME_RE = /^[a-z][a-z0-9_]{0,23}$/;
+const IMPORT_WORDS = ['cover','resample','baseline','normalise','scale01','signature','quantise','fadd','fsub','fmul','fdiv','to_words','to_float'];
+const BYTE_WORDS = ['byte','unpack4','pack4','bswap','hswap','crc32'];
+const WORD_STEPS = ['add','sub','xor','and','or','shl','shr','sra','rol','ror','min','max','gt','lt','eq','ne','mul','not','diff','prefix','pair','then'];
+const HELP = {cover:'lo hi: leave the scan out unless it reaches lo..hi', resample:'n lo hi', baseline:'window', normalise:'', scale01:'', signature:'nd (equal-mass points)', quantise:'posmax wtot', fadd:'number or column', fsub:'number or column', fmul:'number or column', fdiv:'number or column', to_words:'scale', to_float:'', byte:'N (0 = least significant)', unpack4:'', pack4:'', bswap:'', hswap:'', crc32:'', add:'N or arg', pair:'OP (add sub xor ...)', then:'sum xor or and min max'};
+function num(t){ return /^-?(0x[0-9a-f]+|[0-9]*\.?[0-9]+(e-?[0-9]+)?)$/i.test(t) ? Number(t) : t; }
+function splitWords(s){ return String(s || '').trim().split(/[\s,]+/).filter(Boolean); }
+function itemOf(it){ const v = splitWords(it.values).map(num); return [it.word].concat(v); }
+function buildRecipe(S){
+  const actions = {};
+  for (const l of S.labs) actions[l.name] = {do: l.items.map(itemOf)};
+  const input = {layout: S.input.layout};
+  if (S.input.layout !== 'bytes'){
+    input.headings = S.input.headings === 'yes';
+    if (!input.headings) input.names = splitWords(S.input.names);
+  }
+  const ex = splitWords(S.input.exts); if (ex.length) input.extensions = ex;
+  const out = {kind: S.out.kind};
+  if (S.out.kind === 'mixture'){ out.position = S.out.position; out.weight = S.out.weight; }
+  else if (S.out.kind === 'table'){ const c = splitWords(S.out.columns); if (c.length) out.columns = c; }
+  else { out.columns = splitWords(S.out.columns); out.template = S.out.template; }
+  const r = {format: 'import_recipe_v1', name: S.name};
+  if (S.about) r.about = S.about;
+  r.input = input; r.actions = actions;
+  r.steps = S.steps.map(s => ({from: splitWords(s.from), action: s.action, result: splitWords(s.result)}));
+  r.output = out;
+  return r;
+}
+function checkRecipe(S){
+  const errs = [];
+  if (!NAME_RE.test(S.name || '')) errs.push('recipe name: a to z, 0 to 9 and _ only, starts with a letter, at most 24 characters');
+  const names = new Set();
+  for (const l of S.labs){
+    if (!NAME_RE.test(l.name.toLowerCase()) && !/^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(l.name)) errs.push('action name ' + JSON.stringify(l.name) + ': letters, digits and _, starts with a letter');
+    if (names.has(l.name)) errs.push('two actions are called ' + l.name); names.add(l.name);
+    if (!l.items.length) errs.push('action ' + l.name + ' has no items');
+    for (const it of l.items){
+      const w = it.word;
+      if (!w) { errs.push('action ' + l.name + ': an item has no word'); continue; }
+      if (w[0] === '@'){ if (!S.labs.some(x => x.name === w.slice(1))) errs.push('action ' + l.name + ' uses ' + w + ' which is not in the library'); }
+      else if (w.startsWith('func:')){ if (w.length < 6) errs.push('action ' + l.name + ': func: needs a name'); }
+      else if (![].concat(IMPORT_WORDS, BYTE_WORDS, WORD_STEPS).includes(w)) errs.push('action ' + l.name + ': unknown word ' + JSON.stringify(w));
+    }
+  }
+  const uses = n => { const l = S.labs.find(x => x.name === n); return l ? l.items.filter(i => i.word && i.word[0] === '@').map(i => i.word.slice(1)) : []; };
+  const cyc = (n, seen) => { if (seen.includes(n)) return seen.concat(n); for (const m of uses(n)){ const c = cyc(m, seen.concat(n)); if (c) return c; } return null; };
+  for (const l of S.labs){ const c = cyc(l.name, []); if (c){ errs.push('action ' + l.name + ' uses itself (' + c.join(' -> ') + ')'); break; } }
+  if (!S.steps.length) errs.push('no steps: add one in section 3');
+  const known = new Set(S.input.layout === 'bytes' ? ['words'] : (S.columns || []));
+  if (S.input.layout !== 'bytes' && S.input.headings === 'no') splitWords(S.input.names).forEach(n => known.add(n));
+  S.steps.forEach((s, i) => {
+    const k = i + 1, from = splitWords(s.from), res = splitWords(s.result);
+    if (!S.labs.some(l => l.name === s.action)) errs.push('step ' + k + ': action ' + JSON.stringify(s.action) + ' is not in the library');
+    if (!from.length) errs.push('step ' + k + ': no columns to read');
+    if (!res.length) errs.push('step ' + k + ': no names for the result');
+    for (const c of from) if (!known.has(c) && (S.columns || S.input.headings === 'no' || S.input.layout === 'bytes')) errs.push('step ' + k + ' reads ' + c + ' which no earlier step or the input makes (known: ' + [...known].join(', ') + ')');
+    res.forEach(c => known.add(c));
+  });
+  const o = S.out;
+  if (o.kind === 'mixture'){ for (const f of ['position','weight']) if (!o[f] || !known.has(o[f])) errs.push('output ' + f + ' column ' + JSON.stringify(o[f] || '') + ' is not made by a step'); }
+  if (o.kind === 'commands'){ const c = splitWords(o.columns); if (!c.length) errs.push('output commands: name the columns the template uses'); if (!o.template) errs.push('output commands: write the template, e.g. add vsum {x:.0f} {y:.0f}'); for (const x of c) if (!known.has(x)) errs.push('output column ' + x + ' is not made by a step'); }
+  return errs;
+}
+function exampleState(){
+  return {labs: [
+    {name: 'Range', items: [{word: 'cover', values: '4.0 21.5'}]}, {name: 'Grid', items: [{word: 'resample', values: '2048 4.0 21.5'}]},
+    {name: 'Clean', items: [{word: 'baseline', values: '1.5'}]}, {name: 'Unit', items: [{word: 'normalise', values: ''}]},
+    {name: 'Unit01', items: [{word: 'scale01', values: ''}]}, {name: 'Sig64', items: [{word: 'signature', values: '64'}]}],
+   steps: [{from: 'C1 C2', action: 'Range', result: 'x0 y0'}, {from: 'x0 y0', action: 'Grid', result: 'x1 y1'}, {from: 'x1 y1', action: 'Clean', result: 'x2 y2'},
+           {from: 'y2', action: 'Unit', result: 'd'}, {from: 'x1', action: 'Unit01', result: 'g'}, {from: 'g d', action: 'Sig64', result: 'pos w'}],
+   input: {layout: 'columns', headings: 'no', names: 'C1 C2', exts: ''}, out: {kind: 'mixture', position: 'pos', weight: 'w', columns: '', template: ''},
+   name: 'pxrd_4_21_v1', about: 'powder X-ray diffraction scans (.xy: position, counts) -> 64 equal-mass points per scan: cover 4.0..21.5, resample to 2048 points, remove the baseline (rolling minimum over 1.5 units), unit mass, 64 equal-mass slices'};
+}
+function emptyState(){ return {labs: [], steps: [], input: {layout: 'columns', headings: 'yes', names: 'C1 C2', exts: ''}, out: {kind: 'table', position: '', weight: '', columns: '', template: ''}, name: 'my_import_v1', about: '', columns: null}; }
+/*CORE-END*/
+
+let S = emptyState();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){ try { localStorage.setItem('score_import_editor_v1', JSON.stringify(S)); } catch(e){} }
+function load(){ try { const d = JSON.parse(localStorage.getItem('score_import_editor_v1') || 'null'); if (d && d.labs) S = d; } catch(e){} }
+
+// ---- section 1: preview of the file
+let sample = '';
+function parseSample(){
+  const lines = sample.split(/\r?\n/).map(l => l.split('#')[0].trim()).filter(Boolean).slice(0, 200).map(l => l.replace(/[,;\t]/g, ' ').split(/\s+/));
+  return lines;
+}
+function renderPreview(){
+  const el = $('preview');
+  if (!sample){ el.innerHTML = '<p class="hint">No file chosen yet. (The columns you name in the steps must be the headings, or the names you give.)</p>'; S.columns = null; return; }
+  if (S.input.layout === 'bytes'){ el.innerHTML = '<p class="hint">bytes layout: the file becomes one column named <b>words</b> (4 bytes per number, least significant byte first).</p>'; S.columns = ['words']; return; }
+  const rows = parseSample(); if (!rows.length){ el.innerHTML = '<p class="hint">The file has no rows.</p>'; return; }
+  const num = t => !isNaN(Number(t));
+  if ($('headings').dataset.auto !== '1'){ const guess = !num(rows[0][0]); S.input.headings = guess ? 'yes' : 'no'; $('headings').value = S.input.headings; $('headings').dataset.auto = '1'; }
+  const show = rows.slice(0, 8);
+  if (S.input.layout === 'columns'){
+    const heads = S.input.headings === 'yes' ? rows[0] : splitWords(S.input.names).concat(rows[0].map((_, i) => 'C' + (i + 1))).slice(0, rows[0].length);
+    S.columns = S.input.headings === 'yes' ? rows[0] : heads;
+    const body = S.input.headings === 'yes' ? show.slice(1) : show;
+    el.innerHTML = '<table class="prev"><thead><tr>' + heads.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p class="hint">' + rows.length + (rows.length === 200 ? '+' : '') + ' rows seen; the first ' + body.length + ' are shown.</p>';
+  } else {
+    S.columns = S.input.headings === 'yes' ? rows.map(r => r[0]) : rows.map((_, i) => 'R' + (i + 1));
+    el.innerHTML = '<table class="prev"><tbody>' + show.map((r, i) => '<tr><th>' + esc(S.columns[i]) + '</th>' + (S.input.headings === 'yes' ? r.slice(1) : r).slice(0, 12).map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  }
+}
+$('datafile').onchange = async e => { const f = e.target.files[0]; if (!f) return; sample = S.input.layout === 'bytes' ? 'bytes' : (await f.slice(0, 60000).text()); $('headings').dataset.auto = ''; renderPreview(); renderAll(); };
+for (const [id, k] of [['layout','layout'],['headings','headings'],['names','names'],['exts','exts']]) $(id).addEventListener('input', e => { S.input[k] = e.target.value; if (id === 'headings') $('headings').dataset.auto = '1'; save(); renderPreview(); renderOut(); });
+
+// ---- section 2: library
+const ALLWORDS = () => [].concat(IMPORT_WORDS, BYTE_WORDS, WORD_STEPS);
+function renderLabs(){
+  $('labs').innerHTML = S.labs.map((l, li) => '<div class="lab"><div class="row" style="margin:0"><div><label>Action name</label><input type="text" data-l="' + li + '" data-f="name" value="' + esc(l.name) + '" size="14" spellcheck="false"></div><button data-delab="' + li + '">delete action</button></div>' +
+    l.items.map((it, ii) => '<div class="item"><select data-l="' + li + '" data-i="' + ii + '" data-f="word"><option value="">(word)</option>' + ALLWORDS().map(w => '<option' + (w === it.word ? ' selected' : '') + '>' + w + '</option>').join('') +
+      S.labs.filter(x => x.name !== l.name).map(x => '<option value="@' + esc(x.name) + '"' + ('@' + x.name === it.word ? ' selected' : '') + '>@' + esc(x.name) + '</option>').join('') +
+      (it.word && it.word.startsWith('func:') ? '<option selected>' + esc(it.word) + '</option>' : '') + '<option value="func:">func:NAME ...</option></select>' +
+      '<input type="text" data-l="' + li + '" data-i="' + ii + '" data-f="values" value="' + esc(it.values) + '" placeholder="' + esc(HELP[it.word] || 'values') + '" spellcheck="false"><button data-delit="' + li + ',' + ii + '">x</button></div>').join('') +
+    '<button data-additem="' + li + '" class="small">+ item</button></div>').join('') || '<p class="hint">No actions yet: add one, or load the PXRD example.</p>';
+}
+$('labs').addEventListener('input', e => { const d = e.target.dataset; if (d.f === undefined) return; const l = S.labs[+d.l]; if (d.f === 'name'){ const old = l.name; l.name = e.target.value; S.steps.forEach(s => { if (s.action === old) s.action = l.name; }); S.labs.forEach(x => x.items.forEach(i => { if (i.word === '@' + old) i.word = '@' + l.name; })); renderSteps(); } else { l.items[+d.i][d.f] = e.target.value; } save(); renderOut(); });
+$('labs').addEventListener('change', e => { const d = e.target.dataset; if (d.f !== 'word') return; let v = e.target.value; if (v === 'func:'){ v = 'func:' + (prompt('Name of the function in the job designer library:') || ''); } S.labs[+d.l].items[+d.i].word = v; save(); renderLabs(); renderOut(); });
+$('labs').addEventListener('click', e => { const t = e.target;
+  if (t.dataset.additem !== undefined){ S.labs[+t.dataset.additem].items.push({word: '', values: ''}); }
+  else if (t.dataset.delit){ const [a, b] = t.dataset.delit.split(',').map(Number); S.labs[a].items.splice(b, 1); }
+  else if (t.dataset.delab){ S.labs.splice(+t.dataset.delab, 1); }
+  else return; save(); renderLabs(); renderSteps(); renderOut(); });
+$('addlab').onclick = () => { let n = 1; while (S.labs.some(l => l.name === 'Action' + n)) n++; S.labs.push({name: 'Action' + n, items: [{word: '', values: ''}]}); save(); renderLabs(); renderOut(); };
+$('example').onclick = () => { const cols = S.columns, smp = sample; S = exampleState(); S.columns = cols; save(); renderAll(); };
+$('clearall').onclick = () => { if (!confirm('Clear the library, the steps and the output?')) return; const cols = S.columns; S = emptyState(); S.columns = cols; save(); renderAll(); };
+
+// ---- section 3: steps
+function renderSteps(){
+  $('steps').querySelector('tbody').innerHTML = S.steps.map((s, i) => '<tr><td class="n">' + (i + 1) + '</td><td><input type="text" data-s="' + i + '" data-f="from" value="' + esc(s.from) + '" size="16" spellcheck="false"></td><td><select data-s="' + i + '" data-f="action"><option value="">(action)</option>' + S.labs.map(l => '<option' + (l.name === s.action ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select></td><td><input type="text" data-s="' + i + '" data-f="result" value="' + esc(s.result) + '" size="16" spellcheck="false"></td><td><button data-delst="' + i + '">x</button></td></tr>').join('') || '<tr><td colspan="5" class="hint">No steps yet.</td></tr>';
+}
+$('steps').addEventListener('input', e => { const d = e.target.dataset; if (d.s === undefined) return; S.steps[+d.s][d.f] = e.target.value; save(); renderOut(); });
+$('steps').addEventListener('click', e => { if (e.target.dataset.delst === undefined) return; S.steps.splice(+e.target.dataset.delst, 1); save(); renderSteps(); renderOut(); });
+$('addstep').onclick = () => { const last = S.steps[S.steps.length - 1]; S.steps.push({from: last ? last.result : (S.columns ? S.columns.slice(0, 2).join(' ') : ''), action: S.labs[0] ? S.labs[0].name : '', result: ''}); save(); renderSteps(); renderOut(); };
+
+// ---- section 4: output
+function renderOutFields(){
+  const o = S.out;
+  $('okind').value = o.kind;
+  $('ofields').innerHTML = o.kind === 'mixture' ? '<div class="row" style="margin:0"><div><label>Position column</label><input type="text" id="opos" value="' + esc(o.position) + '" size="8"></div><div><label>Weight column</label><input type="text" id="ow" value="' + esc(o.weight) + '" size="8"></div></div>'
+    : o.kind === 'table' ? '<div><label>Columns (all if empty)</label><input type="text" id="ocols" value="' + esc(o.columns) + '" size="20"></div>'
+    : '<div class="row" style="margin:0"><div><label>Columns the template uses</label><input type="text" id="ocols" value="' + esc(o.columns) + '" size="10"></div><div><label>Template (a line per row; {x:.0f} for whole numbers)</label><input type="text" id="otpl" value="' + esc(o.template) + '" size="34"></div></div>';
+  for (const [id, k] of [['opos','position'],['ow','weight'],['ocols','columns'],['otpl','template']]) if ($(id)) $(id).oninput = e => { S.out[k] = e.target.value; save(); renderOut(); };
+}
+$('okind').onchange = e => { S.out.kind = e.target.value; save(); renderOutFields(); renderOut(); };
+$('rname').oninput = e => { S.name = e.target.value; save(); renderOut(); };
+$('about').oninput = e => { S.about = e.target.value; save(); renderOut(); };
+function renderOut(){
+  const errs = checkRecipe(S);
+  $('checks').innerHTML = errs.map(e => '<div class="err">' + esc(e) + '</div>').join('') + (errs.length ? '' : '<div class="hint okmsg">the recipe is consistent (names, actions, steps, output)</div>');
+  $('out').textContent = JSON.stringify(buildRecipe(S), null, 1);
+  $('dl').disabled = $('copycmd').disabled = errs.length > 0;
+}
+const cmdText = () => 'import ' + S.name + ' ' + ($('folder').value || 'FOLDER');
+$('copycmd').onclick = async () => { try { await navigator.clipboard.writeText(cmdText()); $('omsg').textContent = 'copied: ' + cmdText(); } catch(e){ $('omsg').textContent = cmdText(); } };
+function dl(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'})); a.download = name; a.click(); }
+$('dl').onclick = () => dl(S.name + '.json', JSON.stringify(buildRecipe(S), null, 1) + '\n');
+$('prjdl').onclick = () => dl('import_editor_project.json', JSON.stringify({format: 'score-import-editor-project-v1', state: S}, null, 1) + '\n');
+$('prjul').onclick = () => $('prjfile').click();
+$('prjfile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.format !== 'score-import-editor-project-v1') throw new Error('not a project file from this editor'); S = d.state; save(); renderAll(); $('omsg').textContent = 'project opened'; } catch(err){ $('omsg').textContent = 'cannot open: ' + err.message; } e.target.value = ''; };
+$('keep').onclick = () => {   // a name that has been kept is never changed: a different recipe needs a new name
+  const key = 'score_import_recipe_' + S.name, text = JSON.stringify(buildRecipe(S)), old = localStorage.getItem(key);
+  if (checkRecipe(S).length){ $('omsg').textContent = 'fix the red items first'; return; }
+  if (old && old !== text){ $('omsg').textContent = S.name + ' was kept earlier with a different recipe: use a new name (e.g. ' + S.name + '2)'; return; }
+  try { localStorage.setItem(key, text); $('omsg').textContent = 'kept as ' + S.name; } catch(e){ $('omsg').textContent = 'cannot keep here'; }
+};
+
+function renderAll(){
+  $('layout').value = S.input.layout; $('headings').value = S.input.headings; $('names').value = S.input.names; $('exts').value = S.input.exts; $('rname').value = S.name; $('about').value = S.about || '';
+  renderPreview(); renderLabs(); renderSteps(); renderOutFields(); renderOut();
+}
+if (typeof document !== 'undefined' && document.getElementById('s1')){ load(); renderAll(); }
+</script>
+</body>
+</html>
