@@ -447,7 +447,7 @@ The full numbered list, both folders, is `FILE_MAP_v2.md` (regenerated 7 Dec by 
 | file | what |
 |---|---|
 | `score_shell_v39.py`, `SHELL_v39.md`, `test_score_shell_v39.py` | the shell and its generated command list (`--write-help`) |
-| `scwin_v36.py`, `test_scwin_v36.py` | the browser window |
+| `scwin_v37.py`, `test_scwin_v37.py` | the browser window (v37 runs shell v47) |
 | `score_pick_v6.py`, `score_build_v4.py` | the picker (legal sizes, size estimate with trust labels) and the `build` runner |
 | `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py` | the build store, your own names for builds, board limits |
 | `openocd_path_v1.py`, `link_check_v2.py`, `card_label_v1.py` | the openocd choice, the link check, the label in the card's far RAM and the block-count probe |
