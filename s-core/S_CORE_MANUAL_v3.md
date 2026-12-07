@@ -63,11 +63,11 @@ cd s-core
 
 **The shell** (a command line):
 ```
-nix shell nixpkgs#openocd --command python3 score_shell_v39.py
+nix shell nixpkgs#openocd --command python3 score_shell_v47.py
 ```
 **The window** (the same shell inside a browser page, with panels):
 ```
-nix shell nixpkgs#openocd --command python3 scwin_v36.py
+nix shell nixpkgs#openocd --command python3 scwin_v37.py
 ```
 then open http://localhost:8766 (the program tries to open it for you). The window only talks to your own PC (127.0.0.1); pages from other sites are refused.
 

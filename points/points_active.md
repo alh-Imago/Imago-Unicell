@@ -968,4 +968,8 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Importing outside data, checked (not built):** the shell's job data is typed numbers (hex allowed) or `seq START COUNT STEP`, plus `open FILE.json` for a saved job list; the job editor (`editor/job_editor_v2.html`) works on job lists. No command or page reads a data file (csv, `.xy` position and weight pairs, as the thesis's interface uses) and turns it into job data or into the unmixing flow's pattern image and mixtures. So external data sets are NOT integrated yet; the unmixing flow generates its own (`make_problem`).
 - **Plan for the next session (Alan's order):** extend the unmixing parts and test them; then an importer: read `.xy`/csv files (one pair a line, a folder of mixtures, a folder or file of known bases), quantise to the integers the flow uses (positions 0..127, weights summing to 2,048 a pattern, points a signature), write the same images `make_problem` returns, and for plain jobs a data-file form of `add`/`addbig`.
 
-Next entry: #1888.
+## #1888 (7 Dec 2026) -- correction: the start commands in `S_CORE_MANUAL_v3.md` named the old shell and window
+
+- Alan asked for the start-of-day shell and load commands; looking them up showed that 4.3 of the manual v3 (written in #1886 from v2) still said `score_shell_v39.py` and `scwin_v36.py`, which are the shell and window before #1887. Corrected in place in the draft v3 to `score_shell_v47.py` and `scwin_v37.py` (the two lines under "The shell" and "The window"). Chapter 4.3's other text is unchanged. The manual v2 is left as it is. (#1886 said the manual was updated; it was not checked for these two lines.)
+
+Next entry: #1889.
