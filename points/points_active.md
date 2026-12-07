@@ -1050,4 +1050,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Use:** the family lines show how well a start agrees with the expert families next to its cost; they do not enter the method (no labels are used in the loop). Ordering of the patterns is arbitrary from start to start.
 - **To run on the card (10 starts, about a minute each, so about 10 minutes):** `nix shell nixpkgs#openocd --command python3 unmix_blind_flow_v4.py --build ht4s8u32n2i1024d8192j128 --xy pxrd --iters 40 --starts 10 --save pxrd_result10.npz`
 
-Next entry: #1900.
+## #1900 (7 Dec 2026) -- correction to #1898 and #1899: family counts and scan AT027-48
+
+- **Error in #1899:** it says the file-name rule gives 0.625 (5), 0.5 (11) and 0.375 (15) scans "the same counts as the list". The measured counts from the file names are 0.625 (5), 0.5 (12) and 0.375 (14) (31 scans); the 5/11/15 split is what my #1898 comparison used, from the list's pattern (ID 3k+1 fumaric 0.625, 3k+2 0.5, 3k 0.375).
+- **Cause (checked against the list, every scan):** one scan differs. `AT027-48_2_ML033_Fum05_BDC05_FA_2250_4-20_15min_28102019.xy` is named fumaric 0.5 / BDC 0.5, but the list's row 48 is fumaric 0.375 / BDC 0.625 (metal:linker 0.33, formic acid 2250, comment "Broad peak ... UiO-66 approx 7.4 deg"). The file name (with `_2` and a date `28102019`) matches list row 47 (0.33, 0.5, 0.5, "New Phase - With impurity") in its recipe. Which of the two it is, a repeat of 47 or the sample 48, is not known to me; it needs Alan's son. The flow v4 family check uses the file name (new phase); the #1898 tables used the list (UiO-66-like). Scan AT027-48 had abundances 0.80 / 0.07 / 0.13 in the card run (#1897), so it is not what moves the family means by much, but the numbers in #1898 (UiO-66-like n=15) and those v4 prints (n=14) differ by this one scan.
+- **No other mismatch** between file name and list (checked for all 31 scans).
+
+Next entry: #1901.
