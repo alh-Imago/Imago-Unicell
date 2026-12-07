@@ -1,0 +1,7 @@
+# import_sum_v1.score: three totals of ONE series of numbers taken from a data file.
+# Use:  import batches/import_sum_v1.score FILE.csv column NAME [dry]
+# {data} is replaced by the numbers of the column, {n} by how many, {name} by its heading.
+add vsum {data}
+add vmax {data}
+add vxor {data}
+show
