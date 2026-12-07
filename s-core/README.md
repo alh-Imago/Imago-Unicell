@@ -75,7 +75,9 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v33.md`)
 | `S_CORE_TODO.md` | what is done and what is open, by section A to H | current (ledger #1719) |
 | `SHELL_v33.md` | every shell command, generated from the shell itself | current |
 | `K7_BUILDS_AND_LOADING_v1.md` | building and loading a Kintex build | current |
-| `S_CORE_MANUAL_v2.md` | the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27) | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked); `S_CORE_MANUAL_v1.md` (27 Nov, `hk` line and shell v10) is kept as it was |
+| `S_CORE_MANUAL_v3.md` | the user manual (draft v3, 7 Dec): v2 plus 6.6 (the unmixing flow), the `d` and `j` build suffixes and two new limits | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked) |
+| `UNMIX_FLOW_GUIDE_v1.md` | the unmixing flow: what it shows, every command and flag of `unmix_flow_v1.py` to `v7.py` and `unmix_ref_v1.py`, how it works, what was measured, the tests, failure messages, and how to reuse it for another big job (7 Dec, #1886) | current |
+| `S_CORE_MANUAL_v2.md` | the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27) | kept; replaced by v3; `S_CORE_MANUAL_v1.md` (27 Nov, `hk` line and shell v10) is kept as it was |
 | `INTERPRETER_SCOPE_v1.md` | scope of an interpreter / higher-level language system and what PCIe changes (1 Dec, #1725) | kept; replaced by v2 |
 | `INTERPRETER_SCOPE_v2.md` | v1 plus section 8, the loop ("the next job depends on the last answer"), three worked examples (1 Dec, #1736) | a scope, not a design; four loop questions waiting for Alan |
 | `editor/job_editor_v1.html` | the job editor page: make functions from the basic steps, lay out differing jobs, get the batch for the shell (1 Dec, #1739) | one self-contained page; checked against the shell's code, not run on the card |
