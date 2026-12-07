@@ -1128,4 +1128,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **MEASURED (no card):** `test_score_shell_v49.py` ALL PASSED (v48's tests plus 10 new: the hints, the environment rule in four cases, the card-read reason, the waves text, the missing data file; the 3-line check of auto with waves reproduces the message with `addbig vsum seq 1 900 1 lw=auto; waves`), `test_scwin_v38.py` ALL PASSED (with 3 new checks for the route, the foreign host and the button), `python3 test_import_editor_v1.py` unchanged.
 - **Not done / not claimed:** the window v38 and shell v49 have not been run by Alan or on the card; the standalone `scblocks_v9.py` imem default (Mistral item 4) is NOT changed; `lw=auto` with waves still refuses (no resolver); the scale-test scripts T3 and the old v1 T8/T9/T10 are not changed (T3 has no build option: give it `SCORE_JTAG_K=128`); full-hour T7 not run; the import editor is not yet able to send a recipe to the window.
 
-Next entry: #1909.
+## #1909 (7 Dec 2026) -- correction to #1908: one test depended on /dev/ttyUSB1 not existing
+
+- **Found on Alan's machine:** `test_score_shell_v49.py` (and `test_score_shell_v48.py`, same check) gives `FAILED 1` there: "a serial target whose device is missing says so plainly". The test uses the made-up port `/dev/ttyUSB1` and expects it to be absent; on Alan's OptiPlex the Tang board is plugged in and `/dev/ttyUSB1` exists (`ls -l` shows it). It passed in my workspace only because that port is not there. The shell is not at fault.
+- **Fix:** `test_score_shell_v49_2.py` = v49 test with the port replaced by `/dev/ttyUSB_no_such_9` (cannot exist). ALL PASSED here. The original v49 and v48 tests are left as they are (their failure on a machine with a real `/dev/ttyUSB1` is this known fault).
+- **MEASURED on the card by Alan:** shell v49 with `SCORE_JTAG_K=128` and no `use`: `card` reads the label `ht4s8u32n2i1024d8192j128` correctly (v48 could not). The no-variable case, `use` then `card`, and the window v38 are not yet reported.
+
+Next entry: #1910.
