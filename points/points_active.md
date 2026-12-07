@@ -1134,4 +1134,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Fix:** `test_score_shell_v49_2.py` = v49 test with the port replaced by `/dev/ttyUSB_no_such_9` (cannot exist). ALL PASSED here. The original v49 and v48 tests are left as they are (their failure on a machine with a real `/dev/ttyUSB1` is this known fault).
 - **MEASURED on the card by Alan:** shell v49 with `SCORE_JTAG_K=128` and no `use`: `card` reads the label `ht4s8u32n2i1024d8192j128` correctly (v48 could not). The no-variable case, `use` then `card`, and the window v38 are not yet reported.
 
-Next entry: #1910.
+## #1910 (7 Dec 2026) -- shell v49 and window v38 tried on the card by Alan
+
+- **MEASURED by Alan (Kintex card, build `ht4s8u32n2i1024d8192j128`, pasted):** shell v49 with `SCORE_JTAG_K=128` and no `use`: `card` reads the label (#1909). Shell v49 with no variable: `card` fails ("not an S-Core build") and the message now ends with the j<N> hint; after `use ht4s8u32n2i1024d8192j128`, `card` reads the label and shows the build as chosen. `test_score_shell_v49_2.py` ALL PASSED on his machine.
+- **Window v38:** Alan opened it and the Import editor and said it is "perfect, much better than the random mock up i made" (his own mock-up of the page). He did not paste anything from it, so the details (button opens the editor in a second window, `help` lists `import`) are reported by him in general words only, not checked line by line.
+- **Still not done:** see #1908 (scblocks_v9 standalone imem, auto width before waves, full-hour T7, sending a recipe from the editor to the window, docs for `import`).
+
+Next entry: #1911.
