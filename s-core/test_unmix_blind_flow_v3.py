@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as td:
     check('--xy on the stand-in card: runs, every iteration equal to Python, ends at the offline loop\'s cost, table of abundances printed', rc == 0 and 'RESULT: PASS' in t and ('final cost %d' % ref[2]) in t and t.count('m6.xy') == 1 and 'error vs truth' not in t, [l for l in t.splitlines() if 'final cost' in l][:1])
     z = np.load(sv); check('--save writes the abundances (7 x 3, rows add to 1) and the three patterns', z['abundances'].shape == (7, 3) and np.allclose(z['abundances'].sum(axis=1), 1) and z['positions'].shape == (3, 64))
     rc, t = fake_main(['--build', BUILD, '--xy', td + '/nothing'])
-    check('a folder with no usable files is refused (exit 2)', rc == 2, t.splitlines()[-1][:70])
+    check('a folder that does not exist or has no .xy is refused (exit 2) with a message that says so', rc == 2 and 'no .xy files found' in t, t.splitlines()[-1][:70])
 # 3 several starts: the lowest cost is reported
 rc, t = fake_main(['--build', BUILD, '--M', str(M), '--iters', '2', '--starts', '2', '--seed', str(SEED), '--blocks', '1'])
 check('two starts: both run and the best by cost is named', rc == 0 and t.count('start 1 of 2') == 1 and 'best start by cost' in t)

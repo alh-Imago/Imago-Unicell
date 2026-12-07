@@ -111,9 +111,11 @@ def main(argv=None, open_board=None, out=print, sleep=time.sleep, clock=time.tim
     if v['version'] < 11: out('not the batch-sequencer design (board version %d)' % v['version']); return 2
     imem = v.get('imem_words', 1024)
     if a.xy:
+        found = IM.find_xy(a.xy)
+        if not found: out('no .xy files found under: %s (a folder that does not exist, or one with no .xy files in it or below it; check the path)' % ' '.join(a.xy)); return 2
         d = IM.load(a.xy, a.lo, a.hi)
         for nm, why in d['skipped']: out('left out: %s (%s)' % (nm, why))
-        if len(d['names']) < 3: out('fewer than 3 usable .xy files'); return 2
+        if len(d['names']) < 3: out('%d .xy files found but fewer than 3 usable (the others were left out, see above)' % len(found)); return 2
         names = d['names']; csig = IM.signatures(d); a.M = len(csig); A = None; tsig = None
         U.ProblemInt.POS_MAX = 127; U.ProblemInt.WTOT = 2048
     else:
