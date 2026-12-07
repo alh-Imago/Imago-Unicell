@@ -1102,4 +1102,13 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Added:** `scale_t8_v2.py`, `scale_t9_v2.py`, `scale_t10_v2.py` (clones of v1, which stay): rig `scale_t1_t2_v5`, helpers `scale_t5_t6_v7`, new option `--shell` (default `score_shell_v48`). Dry runs plan; the rig starts shell v48 offline. NOT yet run on the card.
 - **Still to do:** Alan reruns T8 v2 (then T9 v2, T10 v2) with SCORE_JTAG_K=128; T7 (soak) not yet run on this build; the better error text for a wrong window.
 
-Next entry: #1906.
+## #1906 (7 Dec 2026) -- T8, T9, T10 rerun with shell v48 on ht4s8u32n2i1024d8192j128: all pass; the old shell was the cause; T7 v3 written (Alan, OptiPlex)
+
+- **Run:** `SCORE_JTAG_K=128 ... scale_t8_v2.py / scale_t10_v2.py / scale_t9_v2.py --blocks 4 --build ht4s8u32n2i1024d8192j128` (the v2 files of #1905, shell `score_shell_v48`), 6,000 kHz.
+- **T8 (mixed widths): 254 of 254 jobs correct at every width.** Ladder lw 0 to 5, 9 of 9 each; slowest block 374,109 / 180,113 / 115,933 / 140,074 / 52,228 / 50,142 clocks. Five mixed rounds of 40 jobs with random widths, 40 of 40 each (5 to 8 batches, 2.2 to 2.5 s); 31 s in all. So lw 4 and lw 5 DO run on this build; the "code 2" of #1905 came from the old shell (score_shell_v37) the v1 rig drove, as inferred there. NOW SHOWN by the rerun.
+- **T10 (work larger than the card): 2,748 of 2,748 jobs correct, 217 s.** 8 chains of 40 stages (320 jobs, 40 waves, about 2,333 code words against 1,024): 320 of 320, 67 s; vsum, vmax, vmin, vcount over 600 chunks (60,000 words, 3 levels, first level in 2 waves), all four merged answers equal Python (vsum 3,840,807,894). The vsum "no answer" of #1905 did not repeat: it was a v37 run, so the old shell is the likely cause, but a link drop is not excluded by one clean rerun.
+- **T9 (multi-stage): 853 of 853 jobs correct** again (12 pipelines, 12 merges of up to 12,000 words).
+- **Added `scale_t7_v3.py`** (clone of v2, which stays): v2 drove score_shell_v37 through scale_t1_t2_v3 / scale_t5_t6_v2 and did not give the rig the block count; v3 uses scale_t1_t2_v5 and scale_t5_t6_v7, `--shell` (default score_shell_v48), and `blocks`. Dry run plans; not run on the card.
+- **Scale tests on the d8192 j128 build now:** T1 T2 T4 T5 T6 (#1830) and T3, T8, T9, T10 pass; T7 (soak) is the one still to run.
+
+Next entry: #1907.
