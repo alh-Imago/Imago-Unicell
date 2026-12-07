@@ -1,0 +1,23 @@
+{
+ "format": "import_recipe_v1",
+ "name": "pxrd_4_21_v1",
+ "about": "powder X-ray diffraction scans (.xy: position, counts) -> 64 equal-mass points per scan, as unmix_import_v1.py does (ledger #1896): cover 4.0..21.5, resample to 2048 points, remove the baseline (rolling minimum over 1.5 units), unit mass, 64 equal-mass slices",
+ "input": {"layout": "columns", "headings": false, "names": ["C1", "C2"]},
+ "actions": {
+  "Range": {"do": [["cover", 4.0, 21.5]]},
+  "Grid": {"do": [["resample", 2048, 4.0, 21.5]]},
+  "Clean": {"do": [["baseline", 1.5]]},
+  "Unit": {"do": [["normalise"]]},
+  "Unit01": {"do": [["scale01"]]},
+  "Sig64": {"do": [["signature", 64]]}
+ },
+ "steps": [
+  {"from": ["C1", "C2"], "action": "Range", "result": ["x0", "y0"]},
+  {"from": ["x0", "y0"], "action": "Grid", "result": ["x1", "y1"]},
+  {"from": ["x1", "y1"], "action": "Clean", "result": ["x2", "y2"]},
+  {"from": ["y2"], "action": "Unit", "result": ["d"]},
+  {"from": ["x1"], "action": "Unit01", "result": ["g"]},
+  {"from": ["g", "d"], "action": "Sig64", "result": ["pos", "w"]}
+ ],
+ "output": {"kind": "mixture", "position": "pos", "weight": "w"}
+}
