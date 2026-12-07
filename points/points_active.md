@@ -1140,4 +1140,11 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Window v38:** Alan opened it and the Import editor and said it is "perfect, much better than the random mock up i made" (his own mock-up of the page). He did not paste anything from it, so the details (button opens the editor in a second window, `help` lists `import`) are reported by him in general words only, not checked line by line.
 - **Still not done:** see #1908 (scblocks_v9 standalone imem, auto width before waves, full-hour T7, sending a recipe from the editor to the window, docs for `import`).
 
-Next entry: #1911.
+## #1911 (7 Dec 2026) -- decision: splitting one job over two cards waits for the new PC and the two Arria 10 cards
+
+- **Question (Alan):** could a job be split over two cards (the Kintex S-Core and the Tang Nano 20K, or later more cards), swapping data between them, depending on how interrelated the pieces are.
+- **Answer given (reasoning only, nothing built or measured):** today the shell holds one card at a time (JTAG for the Kintex, serial for the Tang), the cards have no link to each other and, as far as I know, run different designs; the host would be the go-between and a host exchange takes milliseconds against a clock of nanoseconds. So: independent pieces that meet only at the end (columns of an import, the 10 starts of the unmixing run, halves of a sum) are fine; a pipeline with large hand-over chunks is workable; anything that needs the other piece's result every step (carry across slices or lanes) stays inside one card.
+- **Alan's decision:** wait. He has one partly broken Kintex card; the sensible test is two identical cards, which he will have as the two identical Arria 10 cards on the new PC, with PCIe and DDR (so a large shared buffer and a faster card-to-card path than a JTAG host exchange). Direct card-to-card swapping at clock speed would be a hardware project and is not planned.
+- **Not done:** no code, no shell change. Candidate first test when the hardware is there: a split batch with independent pieces (10 starts, 5 on each card) with the host merging the answers; the shell would first need to hold two cards at once.
+
+Next entry: #1912.
