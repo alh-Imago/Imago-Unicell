@@ -14,10 +14,12 @@ This repository holds more than one design. Each lives on its own branch; [**the
 
 | branch | what it is, in a line | start here |
 |---|---|---|
-| [`main`](https://github.com/alh-Imago/Imago-Unicell/tree/main) | **UniCell**: a computer built as a field of small cells, where the wiring is the program. Tang Nano 20K and Kintex-7 shown on hardware. Last change 29 Oct 2026. | this page |
+| [`main`](https://github.com/alh-Imago/Imago-Unicell/tree/main) | **UniCell**: a computer built as a field of small cells, where the wiring is the program. Tang Nano 20K and Kintex-7 shown on hardware. UniCell work last changed 29 Oct 2026; since then only this page was updated. | this page |
 | [`S-Core_go`](https://github.com/alh-Imago/Imago-Unicell/tree/S-Core_go) | Everything in `main`, plus **S-Core**: one RISC-V program at any width, run by fusing 1-bit slices; shell, browser window and import on a Kintex-7 card over JTAG. The branch work is done on now. | [`s-core/README.md`](https://github.com/alh-Imago/Imago-Unicell/blob/S-Core_go/s-core/README.md) |
 | [`Hex-N`](https://github.com/alh-Imago/Imago-Unicell/tree/Hex-N) | **Hex-N**: pattern recognition built from counting and adding, taught on the PC and run on an FPGA (spoken digits on the Kintex card, 936 of 1,079 right). A separate project that shares roots with UniCell; not meant to be merged into `main`. | [`docs/hex-n/README.md`](https://github.com/alh-Imago/Imago-Unicell/blob/Hex-N/docs/hex-n/README.md) |
 | [`kintex-timing-repeat-kit`](https://github.com/alh-Imago/Imago-Unicell/tree/kintex-timing-repeat-kit) | A small kit for repeating timing runs on the Kintex card over JTAG. Prepared, not run on the card. | its commit message |
+
+Four more branches on GitHub (`claude/cross-tile-router`, `claude/ecstatic-galileo-gch2bo`, `flexsub-assembler-step1`, `gh-pages`) are old working branches already inside `main`, and the project's web site; they are not designs.
 
 How they connect, briefly: UniCell is the root. Hex-N keeps its root idea (small cells wired to neighbours) and changes what a cell is and how it is programmed (trained, not written). S-Core is a different idea (a conventional instruction set made adaptable) that keeps UniCell's way of working and its cards. The detail, and what is documented against what is only Alan's account, is in section 6a of the design map.
 
