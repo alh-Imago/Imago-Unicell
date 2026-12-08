@@ -1250,4 +1250,8 @@ Done on `Hex-N` (commit 8f76d47b): `main` merged in (it was 374 commits behind; 
 
 Not done: `main` itself is unchanged (it still has the old README and no branch table); `kintex-timing-repeat-kit` is unchanged.
 
-Next entry: #1926.
+## #1926 -- 8 Dec 2026 -- Correction to #1924/#1925: there are eight branches on GitHub, not four
+
+The design map and the README branch table named four branches because the local checkout listed those. `git ls-remote` shows eight: the four already listed plus `claude/cross-tile-router`, `claude/ecstatic-galileo-gch2bo`, `flexsub-assembler-step1` (old working branches, nothing of their own that `main` lacks, measured with `git rev-list`) and `gh-pages` (the web site, 11 own commits). Both files now say so. Fixed in `docs/DESIGN_MAP_v1.md` and `README.md`; manual regenerated.
+
+Next entry: #1927.

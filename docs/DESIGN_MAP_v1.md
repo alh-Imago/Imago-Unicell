@@ -1,6 +1,6 @@
 # The design map: every design in this repository (v1, 8 Dec 2026)
 
-Written because the repository has grown wide: four branches, several hardware lines, two projects that share a card, a large ledger and a lot of archived work. This page says what each design is, how it computes, where it stands and what evidence there is, how the designs relate, and where to read more. It is a map, not a replacement for the documents it points to.
+Written because the repository has grown wide: four design branches (and four housekeeping ones), several hardware lines, two projects that share a card, a large ledger and a lot of archived work. This page says what each design is, how it computes, where it stands and what evidence there is, how the designs relate, and where to read more. It is a map, not a replacement for the documents it points to.
 
 **How to read the labels.** *Measured* = seen in a git command or a tool run while writing this page (the command is named). *Stated* = taken from the project's own documents (the file is named); I have not re-checked it against the code or the hardware. *Not known* = no document or measurement says. If this page and a design's own documents disagree, the design's documents (and the code) are right: fix this page and log it.
 
@@ -18,6 +18,8 @@ Written because the repository has grown wide: four branches, several hardware l
 | `S-Core_go` | 3,499 | 17 Apr to 8 Dec 2026 | forked from the tip of `main` (`e63366d9`); 728 commits ahead, 0 behind | everything in `main` plus the S-Core line (the S-Core README was added 12 Nov); **the branch the work has been done on since 29 Oct** |
 | `Hex-N` | 3,407 at 8 Dec before the update; 3,782 after | 17 Apr to 20 Nov 2026 (the update adds 8 Dec) | forked from `main` on 8 Oct 2026 (`98336cbd`, "Ledger: Hex-N cell v1"); was 1,010 ahead and 374 behind `main`; since #1925 it contains all of `main` and is 1,011 ahead | a separate project that shares lineage and some ideas with UniCell; its own README says it is not meant to be merged into `main` |
 | `kintex-timing-repeat-kit` | 2,772 | to 17 Nov 2026 | 1 commit ahead of `main` | a small kit for repeating Kintex timing runs over JTAG, "prepared, not run on the card" (its commit message) |
+
+Four more branches exist on GitHub (found with `git ls-remote`, 8 Dec; I had missed them in the first version of this page). Three are old working branches whose work is already inside `main` (each has no commits of its own that `main` lacks): `claude/cross-tile-router` (last 20 Oct), `claude/ecstatic-galileo-gch2bo` (last 8 Oct, the Wasserstein-2 engine) and `flexsub-assembler-step1` (last 4 Oct, the Flex-Sub assembler's first step). The fourth, `gh-pages`, is the project's web site (last change 8 Oct, "the small unit"); it has its own 11 commits and is not a design.
 
 Tags: `v1.2` (25 Apr 2026, "Claudette v1.2 -- edge separation and bridge handshake") and `composer-v2.0` (5 May 2026), the earliest named points. The project's first commit is 17 Apr 2026.
 

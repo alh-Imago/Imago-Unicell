@@ -19,6 +19,8 @@ This repository holds more than one design. Each lives on its own branch; [**the
 | [`Hex-N`](https://github.com/alh-Imago/Imago-Unicell/tree/Hex-N) | **Hex-N**: pattern recognition built from counting and adding, taught on the PC and run on an FPGA (spoken digits on the Kintex card, 936 of 1,079 right). A separate project that shares roots with UniCell; not meant to be merged into `main`. | [`docs/hex-n/README.md`](https://github.com/alh-Imago/Imago-Unicell/blob/Hex-N/docs/hex-n/README.md) |
 | [`kintex-timing-repeat-kit`](https://github.com/alh-Imago/Imago-Unicell/tree/kintex-timing-repeat-kit) | A small kit for repeating timing runs on the Kintex card over JTAG. Prepared, not run on the card. | its commit message |
 
+Four more branches on GitHub (`claude/cross-tile-router`, `claude/ecstatic-galileo-gch2bo`, `flexsub-assembler-step1`, `gh-pages`) are old working branches already inside `main`, and the project's web site; they are not designs.
+
 How they connect, briefly: UniCell is the root. Hex-N keeps its root idea (small cells wired to neighbours) and changes what a cell is and how it is programmed (trained, not written). S-Core is a different idea (a conventional instruction set made adaptable) that keeps UniCell's way of working and its cards. The detail, and what is documented against what is only Alan's account, is in section 6a of the design map.
 
 ---
