@@ -1222,4 +1222,9 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **What this does not show:** the 28 timed-out simulation tests were not rerun to completion after the move (they need iverilog and long runs; the import check above is the evidence for them, not a run), and the baseline before the move was partial. Alan runs the full set on demand (`python3 tools/quick_check_v2.py`).
 - **Docs:** `s-core/archive/README.md` has the section; `s-core/README.md` and manual v4 chapter 14 say that older files named in their tables moved to `archive/`; `S_CORE_TODO.md` ticked.
 
-Next entry: #1922.
+## #1922 (8 Dec 2026) -- correction to #1920: a stray test output file was committed at the repository root
+
+- **Error (mine):** `shell_results.json` (one line, `[{"job": 0, "result": [3072, 750, 192]}]`) was committed at the repository root in #1920 (commit 6f010456). It is the output of a shell test (`test_score_shell_v49_2.py`) that I ran once from the repository root instead of from `s-core/` (the tests write it into the folder they run in; s-core/ has its own, untracked copy). `git add -A` took it in. It made Alan's `git pull` stop ("untracked working tree files would be overwritten") and so he could not get the new files.
+- **Fix:** the file is removed (`git rm`); nothing else changed. Alan's own copy in the root, if any, is not needed. Lesson for this session: run the tests from `s-core/` and check `git status` before `git add -A`.
+
+Next entry: #1923.
