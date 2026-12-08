@@ -1234,4 +1234,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Plan, as Alan said it (a plan, nothing designed or built):** new PC, the two identical Arria 10 cards, PCIe and DDR; the two-card job split waits for it (#1911); long soaks and data traffic belong on the PCIe side, the JTAG link being for short bursts (#1915).
 - **Still wanted before the move (Alan's earlier plan, 8 Dec):** one combined document describing all the branches of the repository with links; not started (the branches have not been listed yet).
 
-Next entry: #1924.
+## #1924 -- 8 Dec 2026 -- The design map: one page describing every design and branch (docs/DESIGN_MAP_v1.md)
+
+Alan asked (8 Dec) for an overarching revisit of all the designs in the repository: a description of each, how they relate, the approaches used, with links. Written as `docs/DESIGN_MAP_v1.md`: branches (measured with git: main 2,771 commits to 29 Oct; S-Core_go 3,499, 728 ahead of main and 0 behind; Hex-N 3,407, 1,010 ahead and 374 behind, forked 8 Oct; remote-only kintex-timing-repeat-kit 2,772, 1 ahead), folders, UniCell (full cell, stripped cell and Arria 10, sub and flex on the Tang, tools and VM, experiments), S-Core, Hex-N, Onion, a relationship diagram and comparison table, cards, where to start.
+
+Scope, honestly: git facts were measured; every design's own claims are taken from its documents (labelled *stated*) and hardware results were not re-run; the Hex-N branch was read only through its README and file lists. One new row (S-Core) added to `docs/STATUS_MAP.md`. Open for Alan, decided nowhere: whether main should receive S-Core_go, whether Hex-N should be brought up to date, whether to write a short lineage note. Not edited: `docs/build_manual.py` and `docs/manual.html` (standing note #1524); the map is not in the manual yet.
+
+Next entry: #1925.
