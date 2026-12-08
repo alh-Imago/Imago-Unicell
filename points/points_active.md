@@ -1191,4 +1191,11 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Still true (#1916):** the two paths are separate (`unmix_blind_flow_v4.py --xy` loads the files itself); `import ... run` is only for command recipes.
 - **New (no card):** `scan_distance_v1.py FILE.npz FRAGMENT...` prints the distance between the picked scans (mean absolute difference of the 64 positions), the smallest, median and largest distance over all pairs for comparison, and each picked scan's nearest other scan. Meant for the 47/48 question (is `AT027-48_2_...` a repeat of sample 47 or 48). Tested here on three made-up scans only; shows similarity, not proof of a repeat; not yet run on the real file.
 
-Next entry: #1918.
+## #1918 (8 Dec 2026) -- the 47 / 48_2 question: what the names and the patterns say
+
+- **MEASURED by Alan (pasted, `scan_distance_v1.py /tmp/pxrd_recipe.npz AT027-47 AT027-48`):** 31 scans; distance over all pairs smallest 0.00031, median 0.00070, largest 0.00137. Only TWO scans match: `AT027-47_ML033_Fum05_BDC05_FA_2250_4-20_15min.xy` and `AT027-48_2_ML033_Fum05_BDC05_FA_2250_4-20_15min_28102019.xy` (there is no plain AT027-48 scan in the 31). Distance between the two: 0.00075, about the median. Nearest scan to 47: AT027-38_ML050_Fum05_BDC05_FA_2063_4-20_15min (0.00038); nearest to 48_2: AT027-33_ML075_Fum0375_BDC0625_FA_1875_4-20_15min (0.00036).
+- **What the names say (read from the file names, not measured):** `48_2` carries exactly the conditions of 47 (ML033, Fum05, BDC05, FA 2250, 4-20, 15 min), so by its name it is a second scan or repeat of the 47 recipe, with a date stamp 28102019.
+- **What the patterns say:** by this crude distance the two are NOT unusually alike (the distance is typical, and each is closer to a different sample). So the data do not show them as near-identical repeats. The distance compares only the 64 equal-mass slice positions after baseline removal, so a different background, peak width or sample amount could hide a true repeat; it is a hint, not a test.
+- **Open:** the answer belongs to Alan's son (his set; the xlsx `AT027_PXRD_List.xlsx` may say, not looked at). Nothing here changes the blind-unmixing results.
+
+Next entry: #1919.
