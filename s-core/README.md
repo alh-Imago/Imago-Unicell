@@ -69,6 +69,8 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v49.md`)
 
 ## What to read
 
+*Rows below that name an older version (for example `scwin_v31.py`, `score_shell_v35.py`, `S_CORE_MANUAL_v3.md`, `scale_t1_t2_v2.py`) name files that moved to `archive/` on 8 Dec (ledger #1921); `archive/README.md` lists them, and `FILE_MAP_v2.md` shows the newest of each family.*
+
 | file | what it is | state |
 |---|---|---|
 | `../current/latest.md` | live state, newest first | current |

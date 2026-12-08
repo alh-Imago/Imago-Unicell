@@ -109,6 +109,7 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - [ ] Join the recipe import to the unmixing flow (a flow that reads the saved `.npz`); `import ... run` of a commands recipe on the card.
 - [ ] `scblocks_v9.py` standalone imem default (Mistral item 4, a one-line fix in a new version); resolve `lw=auto` before waves (only if wanted).
 - [ ] Alan's son: is `AT027-48_2_...` a repeat of sample 47 or sample 48 (#1900, #1919)?
+- [x] Tidy: 154 older numbered files moved to `archive/` (#1921); 103 older ones stay because live code still mentions them (list: `python3 retire_old_versions_v1.py`).
 - [ ] Alan reads `S_CORE_MANUAL_v4.md`, `IMPORT_GUIDE_v1.md` and the new manual page through.
 - [ ] Two cards: splitting a job over two cards waits for the new PC and the two identical Arria 10 cards (#1911).
 

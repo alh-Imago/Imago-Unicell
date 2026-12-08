@@ -458,7 +458,7 @@ Everything above goes over JTAG. *Measured over JTAG:* the card computes a 43-jo
 
 ## 14. File map
 
-The full numbered list, both folders, is `FILE_MAP_v2.md` (regenerated 7 Dec by `make_file_map_v1.py`). The files this manual relies on (current line, 1 Dec 2026):
+The full numbered list, both folders, is `FILE_MAP_v2.md` (regenerated 8 Dec by `make_file_map_v1.py`). On 8 Dec (#1921) 154 older versions moved to `archive/`; a file named in this table that is not in `s-core/` any more (for example `score_build_v4.py`) is there, and the newest of each family is in the map. The files this manual relies on (current line, 1 Dec 2026):
 
 | file | what |
 |---|---|
