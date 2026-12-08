@@ -1185,4 +1185,10 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **New (no card):** `compare_import_v1.py FILE.npz FOLDER...` checks that the recipe import (`import pxrd_4_21_v1 FOLDER save FILE.npz`) gives the same patterns as `unmix_import_v1.py`, scan by scan by file name. Tested here on three made-up scans (identical, difference 0); NOT yet run on the real data.
 - **Open:** run it on the real data (Alan); then, if wanted, a version of the blind flow that reads the saved `.npz` of the recipe import, which would join the two paths; the 47/48 question.
 
-Next entry: #1917.
+## #1917 (8 Dec 2026) -- the recipe import equals unmix_import_v1 on all of Alan's real PXRD scans; a scan-similarity tool
+
+- **MEASURED by Alan (pasted):** `import pxrd_4_21_v1 "<Adam Tollitt 1>" save /tmp/pxrd_recipe.npz` read 31 files and left 1 out (`AT027-36_...`, covers 4.00..10.83 only), 31 mixtures of 64 points; then `compare_import_v1.py` on the same folder: 31 scans on each side, **largest difference in positions 0 and in weights 0 -- the same patterns** as `unmix_import_v1.py`. So on the real data the shell `import` with the saved recipe reproduces exactly what the blind runs of #1896 to #1897 used.
+- **Still true (#1916):** the two paths are separate (`unmix_blind_flow_v4.py --xy` loads the files itself); `import ... run` is only for command recipes.
+- **New (no card):** `scan_distance_v1.py FILE.npz FRAGMENT...` prints the distance between the picked scans (mean absolute difference of the 64 positions), the smallest, median and largest distance over all pairs for comparison, and each picked scan's nearest other scan. Meant for the 47/48 question (is `AT027-48_2_...` a repeat of sample 47 or 48). Tested here on three made-up scans only; shows similarity, not proof of a repeat; not yet run on the real file.
+
+Next entry: #1918.
