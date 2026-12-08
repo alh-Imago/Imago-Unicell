@@ -6,7 +6,7 @@
 
 **Capture.** Flex exit ports in (`out_data/valid/ack`), round-robin between exits, one word per cycle, stored as {exit tag, data} in arrival order; `count` says how many; host reads through `rd_addr/rd_data` (valid one cycle later). When full it stops acking, so the design stalls and nothing is lost.
 
-**Host side.** The only host-facing signals are the write port, `start/count/done` and the read port, so JTAG, a UART/USB-serial link (Tang Nano's BL616), or an SD card can fill and read them. The old Intel ISSP bridge (`fpga/host_bridge_bram_icm.tcl`) is not usable on Gowin.
+**Host side.** The only host-facing signals are the write port, `start/count/done` and the read port, so JTAG, a UART/USB-serial link (Tang Nano's BL616), or an SD card can fill and read them. The old Intel ISSP bridge (`fpga/archive/arria10_super_line/scripts/host_bridge_bram_icm.tcl`) is not usable on Gowin.
 
 **Measured.** Test `tests/vm/test_playout_v1.py`: playout alone gives every lane its own words in order under random consumer stalls; the 4-point Wasserstein-2 engine (#1034) fed only by playout and read only from capture gives the reference squared distances (cfg_valid pulse needed after reset, as for any flex design). Gowin synthesis (yosys, pre place-and-route): playout with 14 lanes ~ 370 LUT + ~570 FF + 2 BSRAM; capture, 1 exit ~ 75 LUT + 87 FF + 2 BSRAM. (ALU cells not counted.)
 
@@ -23,6 +23,10 @@ Terminal labels read from the photographs (the kit's pin-table images are still 
 Proposed SPI link, ESP32 master, FPGA slave: SCLK IO18, MOSI IO23, MISO IO19, CS_N IO5, READY IO34 (the ESP32's default VSPI pins, so full-speed hardware SPI). The FPGA drives only MISO and READY, neither a strapping pin (IO5 is a strapping pin but the ESP32 drives it). On the FPGA side the edge connector pins 73-77 from the board file. Not wired. Unverified: whether a fitted camera, or anything else on the board, also uses IO18/19/23/5/34 (expected free with no camera fitted) -- check with a continuity test. The ESP32's own SD slot (IO14/15/2/4/12/13) is left alone.
 
 ## The SPI bridge and the whole unit (ledger #1036)
+Registers 11 to 14 (direct mode): 11 DIRECT (read/write bit 0; 1 = the design is fed from the sensor pins SENS[0..1], Tang pins 72 and 71, about once a millisecond, and its result is latched), 12 LIVE_RESULT (newest result), 13 LIVE_COUNT, 14 SENSOR_PINS (what the FPGA sees). Built with `tools/sd_unit_top_v1.py --direct`, the unit powers up in direct mode.
+
+Register 10 (DESIGN_ID, read-only) says which design the bitstream wraps: ASCII `CORD`, `RELY`, `TREE` for the known ones, otherwise the CRC32 of the design's top-module name (set by `tools/sd_unit_top_v1.py`, also in `lanes.json`). 0 = an older bitstream.
+
 `spi_bridge_v1.v` is an SPI slave (mode 0, MSB first, everything in the system clock domain): SCLK must be slower than clk/16 (27 MHz -> at most ~1.6 MHz; 1 MHz or less on a breadboard). `sd_unit_v1.v` ties it to `sd_stream_v1`, `playout_v1` and `capture_v1` around any flex design. `tools/sd_unit_top_v1.py --icm design.icm --output dir` wraps any flex design and writes `unit_top.v`, `unit_top.cst`, `lanes.json` (which entry is which lane), `FILES.txt`, `README_UNIT.md`.
 
 SPI transaction (CS low ... CS high, big-endian): `0x01 WR_REG addr d3..d0` | `0x02 RD_REG addr pad` then four more clocks return d3..d0 | `0x03 WR_WORDS hi lo` then 4-byte words (auto-increment) into the playout RAM | `0x04 RD_WORDS hi lo pad` then 4-byte words out of the capture RAM.
@@ -63,3 +67,5 @@ LEDs of the generated top (active low outputs, lit = true): LED0 heartbeat, LED1
 **WiFi control (addendum 9).** `tools/esp32/unicell_unit_web/`: ESP32 web page (login, run, SD load/save, status) over the same SPI link; guide section in `docs/unit_bringup_guide.md`. Syntax-checked only, not run on a real ESP32.
 **The ESP32's own SD card (addendum 13, not tried).** Wiring for the optional file card used by the web sketch: CS IO32, SCK IO33, MOSI IO25, MISO IO26, 3V3, GND (a separate HSPI bus; the unit link keeps IO5/18/19/23). IO27, IO14, IO13 and IO4 stay free for a later JTAG loader.
 
+
+**Live sensor feed (addendum 16, simulation only).** A sensor reading packed as a SensorTrix word (amount in bits 31..16, location in 15..0) can be fed one sample at a time into the running design over SPI with no reset and no SD card: clear capture, write the word to playout address 0, PLAY_COUNT = lanes, play, poll CAP_COUNT, read. Test: `tests/vm/test_unit_live_feed_v1.py` (relay design, then four sensor channels summed by the reduction tree). Measured: 5,216 clocks per sample at the slowest allowed SPI speed, about 5,000 samples/s at most. No sensor or ESP32 sensor loop exists yet; a direct in-fabric sensor reader is not built.

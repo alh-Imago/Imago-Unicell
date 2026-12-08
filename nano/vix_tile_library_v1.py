@@ -293,7 +293,7 @@ TILE_ADDER = register(VixTileSpec(
     ports=[TilePort("in_a", "in", "upstream_mask"), TilePort("in_b", "in", "upstream_mask"),
            TilePort("out", "out", "downstream_mask")],
     arrivals_needed=2,
-    optional_params=["second_output", "second_downstream_mask"],  # ledger #976/#980/#981 (FLEX family only; `carry_mode` is an accepted alias): the ONE flag the compiler sets to ask for the carry-out as a second output word, delivered after the sum to the same downstream
+    optional_params=["second_output", "second_downstream_mask", "join_mode"],  # ledger #1105: join_mode (VIXeN) | ledger #976/#980/#981 (FLEX family only; `carry_mode` is an accepted alias): the ONE flag the compiler sets to ask for the carry-out as a second output word, delivered after the sum to the same downstream
 ))
 
 TILE_SUBTRACTOR = register(VixTileSpec(
@@ -304,7 +304,7 @@ TILE_SUBTRACTOR = register(VixTileSpec(
            TilePort("out", "out", "downstream_mask")],
     fixed_core_config={"subtract_mode": 1},
     arrivals_needed=2,
-    optional_params=["second_output", "second_downstream_mask"],  # ledger #976/#980/#981 (flex only; `carry_mode` is an alias): the raw carry of a + ~b + 1, i.e. NOT-borrow
+    optional_params=["second_output", "second_downstream_mask", "join_mode"],  # ledger #1105: join_mode (VIXeN) | ledger #976/#980/#981 (flex only; `carry_mode` is an alias): the raw carry of a + ~b + 1, i.e. NOT-borrow
 ))
 
 TILE_MUL = register(VixTileSpec(
@@ -325,8 +325,33 @@ TILE_MUL = register(VixTileSpec(
                  "a second port to wire up.",
     ports=[TilePort("in_a", "in", "upstream_mask"), TilePort("in_b", "in", "upstream_mask"),
            TilePort("out", "out", "downstream_mask")],
-    optional_params=["second_downstream_mask"],   # ledger #981 (flex only): faces the second word leaves by; absent = same faces as the first
+    optional_params=["second_downstream_mask", "join_mode"],   # ledger #981 (flex only): faces the second word leaves by; absent = same faces as the first. ledger #1105: join_mode (VIXeN)
     param_names=["second_output"],   # ledger #980: canonical name; `wide_mode` is an accepted alias (place() renames it)
+    arrivals_needed=2,
+))
+
+TILE_DIV = register(VixTileSpec(
+    name="div", core="div",
+    description="Ledger #1073: unsigned division (the quotient). NOT commutative: whichever arrival lands FIRST is the DIVIDEND, the second the DIVISOR, "
+                 "so the placer must make the dividend arrive first, as for the subtractor. x / 0 = all ones; the remainder by zero is the dividend. "
+                 "The cell is busy for a number of ticks after the divisor arrives (the VM: `width`; the RTL: ceil(32/STEPS) clocks), "
+                 "which delays only what waits on it. `remainder_primary` swaps the two words; `second_output` also delivers the other one as a second word "
+                 "(after the first is acknowledged), by `second_downstream_mask` or else the same faces. Needs the standard core `div` (the VM has it; RTL: "
+                 "div_cell_v4 / div_cell_v4c, carrier slot 15).",
+    ports=[TilePort("in_a", "in", "upstream_mask"), TilePort("in_b", "in", "upstream_mask"),
+           TilePort("out", "out", "downstream_mask")],
+    optional_params=["second_output", "second_downstream_mask", "remainder_primary", "steps", "join_mode"],   # ledger #1105: join_mode (VIXeN)
+    arrivals_needed=2,
+))
+
+TILE_REM = register(VixTileSpec(
+    name="rem", core="div",
+    description="Ledger #1073: the unsigned REMAINDER (a mod b) from the same division core, `remainder_primary` fixed on: one word out. "
+                 "Dividend first, divisor second, as for `div`. x mod 0 = x.",
+    ports=[TilePort("in_a", "in", "upstream_mask"), TilePort("in_b", "in", "upstream_mask"),
+           TilePort("out", "out", "downstream_mask")],
+    fixed_core_config={"remainder_primary": 1},
+    optional_params=["second_output", "second_downstream_mask", "join_mode"],   # ledger #1105
     arrivals_needed=2,
 ))
 

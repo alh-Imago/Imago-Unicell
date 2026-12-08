@@ -46,6 +46,9 @@ TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(TOOLS_DIR)
 sys.path.insert(0, TOOLS_DIR)
 import flexsub_icm_netlist_v1 as nl  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "nano"))
+from icm_v3 import wiring_tile_partner  # noqa: E402
+NATIVE_WIRING_TILES = os.environ.get("UNICELL_NATIVE_TILES", "1") != "0"     # ledger #1165: native cross / corner cells; =0 brings the ram-relay stand-ins back
 import flexsub_assemble_v1 as fsa  # noqa: E402
 
 class IcmGenError(ValueError):
@@ -63,6 +66,7 @@ CORES = {
     "comparator": {"kind": "single", "module": "compare_cell_v4s"},    # signed(data) >= threshold -> 0/1, same as the VM
     "adder": {"kind": "pair", "module": "adder_cell_v4s"},
     "mul": {"kind": "pair", "module": "mul_cell_v4s"},                  # low 32 bits of the product
+    "div": {"kind": "pair", "module": "div_cell_v4s"},                  # ledger #1070/#1072: unsigned division, dividend = operand A (arrival order). The sub cell is instantiated at its default STEPS=32: the whole division in ONE clock, the same fixed one-cycle latency as every other sub cell (the looped forms have a longer latency and a throughput limit the planner does not model)
     # nano: first arrival = HELD operand A (registered, loaded by load_hold), second = FLOWING operand B. The held register
     # is loaded a cycle before the gate sees it, so A must arrive exactly ONE cycle before B (unlike adder/mul).
     "nano": {"kind": "pair", "module": "nano_cell_v4s", "hold_flow": True},
@@ -307,8 +311,9 @@ def lower_branches(cells, inputs, outputs):
 MUL_REALISATIONS = {"lut": {"module": "mul_cell_v4s", "cost": {"LUT4": {"default": 4277, "nowidelut": 1398}}},
                     "dsp2": {"module": "mul_cell_v4s_dsp2", "primitive": "MULT36X36"}}
 MUL_MODULES = {k: v["module"] for k, v in MUL_REALISATIONS.items()}
+RING_LAG = 1      # ledger #1111: clocks the refire waits after the word reaches the measure point (counter -> stop latch settling); measured, see tests/vm/test_sub_ring_v1.py
 BUILT_WIDTH = 32     # the width every --icm generator builds today (ledger #958: a declared min_bit_width above this is refused)
-FLEX_STAGE1_CORES = {"ram", "adder", "mul", "nano", "comparator", "accumulator", "latch", "branch", "sequencer", "priority"}
+FLEX_STAGE1_CORES = {"ram", "adder", "mul", "div", "nano", "comparator", "accumulator", "latch", "branch", "sequencer", "priority"}
 LUT_BUDGET_FRACTION = 0.9
 
 
@@ -370,7 +375,7 @@ def choose_multipliers(mul_cells, man, mode, nowidelut=False):
                   "logic_unit": unit, "synth_flow": flow, "lut_multiplier_cost_estimate": (n_lut * cost) if cost else None, "lut_budget": budget, "reason": why}
 
 
-def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelut=False, width=None):
+def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelut=False, width=None, rings=False):
     """Everything the emitter needs, with every refusal raised here. Returns a plain dict."""
     doc, recs, cells, edges, inputs, outputs, ext_out, warnings = nl.extract(icm_path)
     # ledger #981: which WORD(S) each (consumer, second-output cell) edge carries: "first", "second" or "both" (the default: no second_downstream_mask = the second word follows the first)
@@ -389,6 +394,9 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
         if "output dropped" in w_:
             problems.append(f"{w_}. In the VM that offer is never accepted and the sender stalls for ever; fixed-latency wiring would silently drop it, "
                             f"which is a different behaviour -- fix the wiring (the neighbour must listen on the opposite face).")
+    if rings:                                                    # ledger #1109: a ring entry's host side (the VM's inject point) becomes a real port
+        import flexsub_ring_v1 as ring
+        cells, edges, inputs, outputs, _ring_added = ring.add_host_entries(cells, edges, inputs, outputs, ext_out)
     # priority arbiters that only serialised two operands onto one input are eliminated (dedicated ports replace them)
     cells, inputs, outputs, tiekeys, eliminated, pri_problems = nl.eliminate_priority(cells, inputs, outputs)
     if family == "flex":
@@ -407,7 +415,7 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
                  "therefore the output's arrival time -- is variable. Fixed-latency wiring cannot align a variable latency, and a second item entering "
                  "while one is circulating would collide; that needs the handshake (flex) or an explicit one-item-at-a-time host contract. Not translated on sub.")
     _, cyclic_pre = nl.hop_depths(cells, [(q, c_, None, None, ()) for c_, roles_ in inputs.items() for lst_ in roles_.values() for q, _ in lst_])
-    if cyclic_pre:
+    if cyclic_pre and not rings:
         problems.append(CYCLE_MSG)                                  # checked on the WHOLE graph, before any pruning can hide a ring
     marked = {c for c in cells if cells[c].io_name == "result"}
     if marked:
@@ -541,11 +549,11 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
     # --- ledger #976: SECOND-OUTPUT cells. The compiler sets ONE flag on the cell (`second_output`: an adder's carry, a multiplier's high word; `carry_mode`/`wide_mode` are aliases); the planner records which cells have it so
     # the assembler/emitter builds the second port (SECOND_PORT=1) and routes it. In the VM the second word goes to the SAME downstream as the first, one after the other; on flex that is
     # a merge core (arbitrate, first port first) in front of each consumer, so a consumer must be a single-input relay-type cell (ram / comparator).
-    second_ports = sorted(c for c, r in cells.items() if r.core in ("adder", "mul") and (r.core_config or {}).get("second_output"))
+    second_ports = sorted(c for c, r in cells.items() if r.core in ("adder", "mul", "div") and (r.core_config or {}).get("second_output"))
     if second_ports and family != "flex":
         problems.append(f"{second_ports}: a second output word (second_output on an adder / mul) exists on the flex family only; the sub family has no second port, so it would be silently dropped")
     elif second_ports:
-        for c in sorted(c for c, r in cells.items() if r.core in ("adder", "mul") and (r.core_config or {}).get("second_downstream_mask") and not (r.core_config or {}).get("second_output")):
+        for c in sorted(c for c, r in cells.items() if r.core in ("adder", "mul", "div") and (r.core_config or {}).get("second_downstream_mask") and not (r.core_config or {}).get("second_output")):
             problems.append(f"{c}: second_downstream_mask is set but second_output is off -- there is no second word to route")
         for c in second_ports:
             if c in exits_set:
@@ -586,10 +594,20 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
                                   f"per DRAINED OFFER while this design does so once per CYCLE, so the result would depend on the rate -- not translated. "
                                   f"(set/clear from a level source is idempotent and is translated.)")
 
+    ring_back = set()                    # ledger #1109: edges that CLOSE a ring (only when rings are allowed): timing / operand order are worked out without them, the wiring keeps them
+    if cyclic and rings:
+        import flexsub_ring_v1 as ring
+        ring_back = ring.back_edges([c for c in cells if not srcs_of[c] and cells[c].io_name] + [c for c in cells if not srcs_of[c] and not cells[c].io_name], srcs_of)   # host entries first, so the ring is cut where the host enters
+        bad = sorted(d for s_, d in ring_back if CORES[cells[d].core]["kind"] == "pair")
+        if bad:
+            raise IcmGenError(f"{bad}: the edge that closes a ring enters a two-operand cell -- only a ring that closes into a relay / merge (its entry) is translated")
+        if family != "flex" and len({s_ for s_, d in ring_back}) != 1:
+            raise IcmGenError("a sub ring is built with ONE measure point (lap-by-lap hold and refire, ledger #1111); this design has %d closing edges" % len(ring_back))
+    srcs_fwd = {c: [q for q in srcs_of[c] if (q, c) not in ring_back] for c in srcs_of}
     order = []
     remaining = set(cells)
     while remaining:
-        ready = [c for c in sorted(remaining) if all(q not in remaining for q in srcs_of[c])]
+        ready = [c for c in sorted(remaining) if all(q not in remaining for q in srcs_fwd[c])]
         if not ready:
             raise IcmGenError("internal: dependency order could not be resolved")
         order += ready
@@ -601,7 +619,7 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
         return (t_vm[q], tiekeys.get((c, q), (0, 0)))
 
     for c in order:
-        r, srcs = cells[c], srcs_of[c]
+        r, srcs = cells[c], srcs_fwd[c]
         extra = 0                                           # addons are wiring: no latency
         # the VM's hop-count time -- operand IDENTITY only. A branch that absorbed its reference merge still pays that merge's hop in the VM.
         t_vm[c] = max((t_vm[q] for q in srcs), default=0) + 1 + (1 if "merge_removed" in branch_plans.get(c, {}) else 0)
@@ -650,15 +668,15 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
             live = [q for q in srcs if q not in const]
             if r.core == "priority" and any(q in const for q in srcs):
                 raise IcmGenError(f"{c}: a priority with a constant (always-valid) source -- it would win every round it is allowed to (strict) or take its share for ever, and the stream would be starved. Not translated.")
-            if len(srcs) > 1 and CORES[r.core]["kind"] != "level" and r.core != "priority":   # a MERGE (gated OR, Alan #924: "a free OR when needed"); a priority arbitrates its own sources
-                if len(live) != len(srcs):
+            if len(srcs_of[c]) > 1 and CORES[r.core]["kind"] != "level" and r.core != "priority":   # (ledger #1109: counted on ALL sources, a ring's closing edge included)   # a MERGE (gated OR, Alan #924: "a free OR when needed"); a priority arbitrates its own sources
+                if any(q in const for q in srcs_of[c]):
                     raise IcmGenError(f"{c}: a merge that includes a constant source -- the constant is always valid, so the OR "
                                       f"would swamp the stream; no definite behaviour. Not translated.")
                 if family == "sub" and len({t_rtl[q] for q in live}) > 1:
                     raise IcmGenError(f"{c}: merge of sources arriving at different latencies "
                                       f"{sorted((q, t_rtl[q]) for q in live)} -- the cell's output time would depend on WHICH source fired, "
                                       f"which a fixed-latency design cannot align; that needs flow control (flex). Not translated on sub.")
-                merges[c] = list(srcs)
+                merges[c] = list(srcs_of[c])
             t_in = max((t_rtl[q] for q in live), default=0)
         t_rtl[c] = None if c in const else t_in + 1 + extra
     mul_impl, mul_info = choose_multipliers([c for c in cells if cells[c].core == "mul"], man, mul_mode, nowidelut)
@@ -674,7 +692,7 @@ def plan(icm_path, align=True, man=None, mul_mode="auto", family="sub", nowidelu
             "holds": hold_set,
             "oneshots": oneshot_set, "addons": addons, "merges": merges,
             "branch_plans": branch_plans, "branch_port": branch_port, "second_ports": second_ports, "word_of": word_of, "merge_core_modes": getattr(doc, "_merge_core_modes", {}), "exits": [c for c in order if c in exits_set and c in cells], "pruned": pruned, "exit_rule": exit_rule, "min_bit_width": declared_width,
-            "mul_impl": mul_impl, "mul_info": mul_info}
+            "mul_impl": mul_impl, "mul_info": mul_info, "ring_back": ring_back}
 
 
 def emit_top(top, p, width=32):
@@ -698,6 +716,10 @@ def emit_top(top, p, width=32):
     a("    input  wire rst,")
     a("    input  wire cfg_valid,")
     ports = []
+    ring_n = p.get("ring_steps")
+    ring_back = p.get("ring_back") or set()
+    if ring_back:                                                   # ledger #1111: the sub ring's control ports
+        ports += ["    input  wire        ring_release", "    output wire        ring_held", "    output wire        ring_stopped"]
     for c in entries:
         n = pname(cells[c].io_name, c)
         if cells[c].core == "sequencer":                          # a tick, not a datum: the pulse that advances the sequence
@@ -709,6 +731,8 @@ def emit_top(top, p, width=32):
         ports += [f"    output wire [31:0] out_{n}_data", f"    output wire        out_{n}_valid"]
     a(",\n".join(ports))
     a(");")
+    if ring_back:
+        a("wire ring_fire;   // the refire: the ONLY thing that carries the held word from the measure point back to the entry (ledger #1111)")
     for c in p["order"]:
         i = _ident(c)
         a(f"wire [31:0] {i}_d; wire {i}_v;")
@@ -743,7 +767,7 @@ def emit_top(top, p, width=32):
         if len(srcs) == 1:
             return net(cid, srcs[0])
         i = _ident(cid)
-        nets = [net(cid, q) for q in srcs]
+        nets = [((net(cid, q)[0], "ring_fire") if (q, cid) in ring_back else net(cid, q)) for q in srcs]   # a ring's closing edge is offered ONLY when refired
         terms = " | ".join(f"({v} ? {d} : 32'h0)" for d, v in nets)
         a(f"wire [31:0] {i}_mrg_d = {terms};   // gated-OR merge of {len(srcs)} sources")
         a(f"wire {i}_mrg_v = " + " | ".join(v for _, v in nets) + ";")
@@ -760,10 +784,17 @@ def emit_top(top, p, width=32):
             d, v = f"{pi}_d", f"{pi}_v"
         return d, v
 
+    tile_lanes = {}                                              # ledger #1165: tile -> {entering face: (slice node, data net, valid net)}; one native cross_cell_v4s / corner_cell_v4s per tile
     for c in p["order"]:
         r, i = cells[c], _ident(c)
         cfg = r.core_config or {}
         out_d, out_v = f"{i}_d", f"{i}_v"
+        wt = cfg.get("wire_tile")
+        if wt and r.core == "ram" and NATIVE_WIRING_TILES:
+            srcs_ = [src for lst in inputs.get(c, {}).values() for src, _ in lst]
+            dd_, vv_ = feed(c, srcs_)
+            tile_lanes.setdefault(wt["tile"], {})[wt["enter"]] = (c, dd_, vv_, wt)
+            continue
         if c in addons and CORES[r.core]["kind"] != "branch":   # the cell drives a private raw net; the addon wiring drives {i}_d (valid is untouched)
             out_d = f"{i}_raw_d"
             a(f"wire [31:0] {out_d};")
@@ -786,7 +817,7 @@ def emit_top(top, p, width=32):
                   f".flow_in_data({bd}), .valid_in({vin}), .data_out({out_d}), .valid_out({out_v}));")
             else:
                 vin = bv if role["valid_from"] == "B" else av
-                word = hexw(int(bool(cfg.get("subtract_mode", 0)))) if r.core == "adder" else "32'h0"
+                word = hexw(int(bool(cfg.get("subtract_mode", 0)))) if r.core == "adder" else (hexw(2 if cfg.get("remainder_primary", 0) else 0) if r.core == "div" else "32'h0")
                 ca = cfg_args(word)
                 a(f"{mod} #(.CELL_ID(16'd{idx[c]})) {i} ({ca}, "
                   f".in_a({ad}), .in_b({bd}), .valid_in({vin}), .data_out({out_d}), .valid_out({out_v}));")
@@ -869,6 +900,39 @@ def emit_top(top, p, width=32):
                   f".data_in({dd}), .valid_in({vv}), .data_out({out_d}), .valid_out({out_v}));")
         if c in addons and CORES[r.core]["kind"] != "branch":
             a(f"assign {i}_d = {addon_expr(addons[c], out_d)};   // addon chain (mask/shift/lane-cut/invert) as pure wiring, no latency")
+    for tname, lanes_ in sorted(tile_lanes.items()):
+        wt0 = next(iter(lanes_.values()))[3]
+        part = wiring_tile_partner(wt0["kind"], {"turn": wt0["turn"]})
+        pc = []
+        for f_ in "NSEW":
+            if f_ in lanes_:
+                c_, dd_, vv_, wt_ = lanes_[f_]
+                if part[f_] != wt_["leave"]:
+                    raise IcmGenError(f"{tname}: slice {c_} enters {f_} and leaves {wt_['leave']}, but a {wt_['kind']} tile pairs {f_} with {part[f_]}")
+                pc += [f".din_{f_.lower()}({dd_})", f".valid_in_{f_.lower()}({vv_})"]
+                o_ = part[f_].lower()
+                pc += [f".data_out_{o_}({_ident(c_)}_d)", f".valid_out_{o_}({_ident(c_)}_v)"]
+            else:
+                pc += [f".din_{f_.lower()}(32'h0)", f".valid_in_{f_.lower()}(1'b0)"]
+        for o_ in "NSEW":
+            if o_ not in {part[f_] for f_ in lanes_}:
+                pc += [f".data_out_{o_.lower()}()", f".valid_out_{o_.lower()}()"]
+        kind_ = "cross_cell_v4s" if wt0["kind"] == "cross" else "corner_cell_v4s"
+        prm_ = "" if wt0["kind"] == "cross" else f", .TURN({wt0['turn']})"
+        a(f"{kind_} #(.CELL_ID(16'd{idx[next(iter(lanes_.values()))[0]]}){prm_}) u_{_ident(tname)} (.clk(clk), .rst(rst), .cfg_valid(cfg_valid), " + ", ".join(pc) + f");   // {wt0['kind']} tile {tname}: {len(lanes_)} lane(s) in use")
+    if ring_back:
+        xc = sorted({s_ for s_, d in ring_back})[0]
+        xi = _ident(xc)
+        a("// ---- ring control (ledger #1111; Alan: the ring completes ONE lap, halts at the measure point, is refired; no timing of the ring is needed) ----")
+        a(f"localparam RING_LAG = {RING_LAG};")
+        a("reg [3:0] ring_age = 4'd0;")
+        a("wire ring_held_w, ring_stop_w, ring_cnt_v, ring_held_v, ring_stop_v; wire [31:0] ring_cnt_d, ring_held_d, ring_stop_d;")
+        a(f"latch_cell_v4s #(.CELL_ID(16'd60002)) u_ring_held ({cfg_args()}, .set_in({xi}_v), .clear_in(ring_fire), .toggle_in(1'b0), .data_out(ring_held_d), .valid_out(ring_held_v));   // the measure point has a word")
+        a(f"accumulator_cell_v4s #(.CELL_ID(16'd60000)) u_ring_count ({cfg_args('{7\'b0, 16\'d' + str(ring_n) + ', 1\'b1, 8\'d1}')}, .inc_pulse({xi}_v), .dec_pulse(1'b0), .data_out(ring_cnt_d), .valid_out(ring_cnt_v));")
+        a(f"latch_cell_v4s #(.CELL_ID(16'd60001)) u_ring_stop ({cfg_args()}, .set_in(ring_cnt_v), .clear_in(ring_release), .toggle_in(1'b0), .data_out(ring_stop_d), .valid_out(ring_stop_v));")
+        a("assign ring_held = ring_held_d[0]; assign ring_stopped = ring_stop_d[0];")
+        a("always @(posedge clk) begin if (rst || !ring_held) ring_age <= 4'd0; else if (ring_age != 4'hF) ring_age <= ring_age + 4'd1; end")
+        a("assign ring_fire = ring_held & ~ring_stopped & (ring_age >= RING_LAG);   // refire while allowed; the stop is set by the counter RING_LAG clocks after the Nth arrival")
     for c in exits:
         n, i = pname(cells[c].io_name, c), _ident(c)
         a(f"assign out_{n}_data = {i}_d;")
@@ -877,15 +941,37 @@ def emit_top(top, p, width=32):
     return "\n".join(L) + "\n", pad_count[0]
 
 
-def generate(icm_path, output, top=None, align=True, cell_dir=None, man_path=None, mul_mode="auto", family="sub", nowidelut=None, merge_mode="arbitrate", width=None):
+def _refuse_div_steps(icm_path):
+    """ledger #1077: the sub divider is built at 32 quotient bits per clock only. A record asking for another K is refused with the reason (a looped divider needs a latency and throughput model in the planner)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nano"))
+    import icm_v3, target_capabilities_v1 as tc
+    try:
+        recs = icm_v3.IcmV3File.load(icm_path).records
+    except ValueError:                                           # a hierarchical file (ledger #1111): the netlist reader flattens it
+        recs = nl.extract(icm_path)[1]
+    bad = [m for m in tc.check_records([r for r in recs if r.core == "div"], "sub") if "steps" in m]
+    if bad:
+        raise ValueError("; ".join(bad))
+
+
+def generate(icm_path, output, top=None, align=True, cell_dir=None, man_path=None, mul_mode="auto", family="sub", nowidelut=None, merge_mode="arbitrate", width=None, rings=False, ring_steps=None):
     if width not in (None, BUILT_WIDTH) and family != "flex":
         raise ValueError("-w with --icm applies to -s flex only (the sub family is fixed 32 bits)")
     if family == "flex":
         import flexsub_icm_flex_v1 as ff
-        return ff.generate_flex(icm_path, output, top=top, cell_dir=cell_dir, man_path=man_path, nowidelut=nowidelut, merge_mode=merge_mode, width=width)
+        return ff.generate_flex(icm_path, output, top=top, cell_dir=cell_dir, man_path=man_path, nowidelut=nowidelut, merge_mode=merge_mode, width=width, rings=rings, ring_steps=ring_steps)
+    _refuse_div_steps(icm_path)
     man = fsa.load_man_flexsub(man_path) if man_path else None
     nowidelut, nowidelut_why = fsa.resolve_nowidelut(nowidelut, man)
-    p = plan(icm_path, align, man=man, mul_mode=mul_mode, nowidelut=nowidelut)
+    p = plan(icm_path, align, man=man, mul_mode=mul_mode, nowidelut=nowidelut, rings=rings)
+    if p["ring_back"]:
+        if not ring_steps:
+            raise ValueError("the design has a ring and no control mechanism: a ring with nothing to stop it runs away (Alan, ledger #1110). Give --ring-steps N: the ring completes one lap, halts at the measure point and is refired, N laps, then it stops and raises ring_stopped.")
+        if not 1 <= int(ring_steps) <= 65535:
+            raise ValueError("--ring-steps must be 1..65535")
+        p["ring_steps"] = int(ring_steps)
+    elif ring_steps:
+        raise ValueError("--ring-steps given but the design has no ring")
     stem = re.sub(r"[^A-Za-z0-9_]", "_", os.path.basename(icm_path).split(".")[0])
     top = top or f"icm_{stem}_sub"
     cell_dir = cell_dir or fsa.DEFAULT_CELL_DIR

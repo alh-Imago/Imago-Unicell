@@ -170,6 +170,8 @@ These fields were added after the first generation of the file (`#887`). Each is
 | `device.logic.native_ff_variants` | the 20 Gowin DFF primitives and the one native control input each offers beyond clock/data (CE, or an init pin, or CE + one init pin) -- never two (`#907`) | read live from yosys's cell library |
 | `cell_costs` | per flex cell, LUT4 / ALU / DFF at W = 4, 8, 16, 18, 24, 32: the single cell in the `-nowidelut` flow (the card's default) and in the historical wide-LUT flow, a 3x3 array, and for adder / mul / mul_dsp the cell with its second port built (`second_port`) (`#975`/`#976`) | `docs/measurements/flex_width_sweep_975/costs.json`, from `tools/flex_width_sweep_v1.py` |
 
+**MAN 1.2 (ledger #1165, 13 Oct 2026): `cell_costs` re-measured.** `man_version` 1.2; generator `tools/man_gen/gen_tang_nano_20k_man_v2.py` (the v1 generator is kept and reproduces the archived 1.1 file `docs/man/archive/tang-nano-20k.man.v1_1.json`, apart from machine paths). The figures come from `docs/measurements/flex_width_sweep_1165/costs.json` and say what measured them: `cell_costs.measured_with` = the yosys version, the card (Sipeed Tang Nano 20K, GW2AR-LV18QN88C8/I7) and the scope (synthesis only). What changed: the plain multiplier `mul` is mapped onto a DSP block by default (5 LUT4 + 1 MULT; the old LUT-array figure is the new `single_nowidelut_nodsp` row), `div`, `cross` and `corner` rows are new, and accumulator, compare, nano, branch and priority moved. Two extra flows are recorded for every cell: `single_nowidelut_nodsp` and `single_nowidelut_gw2a` (the card's own chip family; it changes no count).
+
 How to read `cell_costs` (`#975`/`#976`): use the **single-cell `-nowidelut`** figure for fit checks. It is smooth in W:
 adder W + 5, nano 7W + 33, mask W + 5, ram W + 6, the LUT multiplier roughly 1.41W^2 - 3.94W + 10.2. Latch, router, shift
 stage and the DSP multiplier do not grow with W. Do not project from the wide-LUT flow, which is not smooth in W. The 3x3 array
@@ -180,3 +182,23 @@ cluster, not of runtime-configurable cells. A built second port adds +4 LUT4 to 
 The merge cell is in the sweep since `#976` (about W + 17). **Not covered yet:** there are no place-and-route or timing figures in
 `cell_costs` (those are in `docs/measurements/nowidelut_sweeps_950/`); multi-cell routed clusters are not measured.
 
+
+## `kintex7-ypcb00338.man.json` -- the Kintex-7 card (ledger #1235)
+
+The XC7K480T card (board YZCA-00338-104, PCB 00338-P1), the third MAN and the first for Xilinx. **Hand-assembled, not read from a chip
+database** (there is none in the cloud workspace): written by `python3 tools/man_gen/gen_kintex7_ypcb00338_man_v1.py` (`--check` for drift),
+with every fact marked measured, quoted or assumed, and null where unknown. Measured on the card: JTAG IDCODE `0x23751093`; clock and
+three LEDs seen working (demo and our own blink, #1194, #1197). Quoted: 74,650 slices and 1,920 DSP (datasheet note). Assumed: LED polarity,
+50 MHz value. Not checked: schematic. The `.xdc` beside it holds the four proven pins. Readers: identity, Flex-Sub loader and VM mirror accept
+it; the Quartus loader refuses it clearly. **Update (#1254-#1260):** the assembler now writes the openXC7 files for this card (see the build section below). Still missing: `card_fit_v1` has no LUT6 mode (it falls into the Intel ALM path and refuses with a misleading message). Test: `tests/vm/test_man_kintex7_ypcb00338_v1.py`.
+
+
+## `synthesis.build` -- how to build for this card (ledger #1253-#1260)
+The MAN file also says how a card is built. `synthesis.build.flow` is one of:
+| flow | for | what the assembler makes |
+|---|---|---|
+| `openxc7` | Kintex-7 (open tools, Nix) | `.sv` cells, top with LEDs and power-on reset, `.xdc`, a Makefile (FAMILY, PART, BOARD, TOP_MODULE, CHIPDB), `kit.json` |
+| `gowin-apicula` | Tang Nano 20K (open tools) | the Gowin project as before |
+| `export-only` | closed tools (Arria 10 / Quartus) | plain Verilog folder + README + `ASSEMBLY.json`; you synthesise it yourself |
+If `flow` is missing the vendor decides (gowin -> gowin-apicula, intel -> export-only); a Xilinx MAN without a `flow`, or an unknown `flow`, is refused. A new open-source target is a new MAN file with its own flow. Other fields: `build_command`, `load_command` (SRAM only, never flash), `timing_check`, and `startup` (a command the user may need typed first; `ask_user` makes the front end prompt for it and keep the answer only on the user's PC). The Tang and Arria 10 MAN files were left untouched (proven) and use the defaults.
+The front end that reads all this is `tools/frontend/` (UniCell Bench, `tools/frontend/README.md`).

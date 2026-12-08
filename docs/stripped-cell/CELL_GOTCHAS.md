@@ -272,6 +272,9 @@ Run `which iverilog yosys` before trusting a green run.
 
 ## Wiring/structural gotchas — real, enforced by a composed tile, not just described here
 
+### VIXeN fixes the constant-pairs-with-itself problem with `join_mode` (`#1102`, `#1105`)
+The two gotchas below (arrival-order pairing, and a live constant pairing with itself) are properties of the STANDARD capture: the VM's `SuperGrid`, and the carrier cells up to `v1d`. VIXeN (`unicell_vixen_v1`, the final carrier) adds `join_mode` to the adder, multiplier and divider: A is the lowest upstream face, B the next, and the cell fires only when BOTH are present, as the flex cells do. Measured: the looped CORDIC (fixed constants into 9 adders) gave only the K+K junk on the standard capture and equals its independent model, word for word to step 1000, with `join_mode` on in a full carrier grid. It is off by default and needs two faces in `upstream_mask`; the older carriers ignore the bit, so the compile target `vixen` is what switches it on (`nano/join_pass_v1.py` marks every two-face adder/mul/div that a fixed-mode ram feeds). A flex cell always joins, and a sub cell cannot pair a constant with itself (one valid for both operands, aligned by padding), so the key does nothing on either.
+
 ### A continuously-live constant source double-counts at a two-arrival (matched-pair) core (`#742`)
 **Real, confirmed directly, matters for ANY code generator feeding a
 compile-time-known constant into `adder` (or any future core with the
@@ -319,3 +322,6 @@ recombiner at all.
 *(No composed tile exists for this yet — real, concrete follow-up
 once the branch cell itself is built: register a `recombiner_4way`
 composed tile so this structure never has to be hand-wired.)*
+
+## A sub block must never be handed a second word while one is still held (ledger #1112/#1113)
+A sub cell has no ack and no queue, so a word offered to it cannot be refused and a word it emits cannot be made to wait. Putting a sub block between cells that DO have flow control without the bridge (`sub/verilog/flex_sub_bridge_v1.v`) silently loses words as soon as the receiving side stalls (tested: a bridge with the one-in-flight gate removed loses words with a stalling sink). Use the bridge at every sub <-> other-family crossing; it admits one word at a time and holds the result until the far side acks.

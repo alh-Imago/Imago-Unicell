@@ -109,9 +109,10 @@ SECTIONS = [
      "intro":"Compile a program, watch it run, drive individual cells, and load "
              "multiple independent programs onto one shared grid as named regions "
              "&mdash; either at a manual offset or via a real auto-placement search. "
-             "Run it with:<br><br><code>python3 nano/workbench_v1.py</code><br>"
+             "Run it with:<br><br><code>python3 nano/workbench_v7.py</code><br>"
              "→ opens at <code>http://localhost:7420</code>",
-     "parts":[{"sub":"The original scoping note (what's dead vs. reusable from the old workbench)",
+     "parts":[{"sub":"A plain guide: tabs, using it with the card, reading the grid","md":"docs/WORKBENCH_USER_GUIDE.md"},
+              {"sub":"The original scoping note (what's dead vs. reusable from the old workbench)",
                "md":"docs/stripped-cell/design-notes/workbench_scope.md"}],
      "links":[("Continue → Hardware","#sec-hw","section")]},
 
@@ -123,6 +124,7 @@ SECTIONS = [
               {"sub":"Small unit bring-up: Tang Nano + ESP32","md":"docs/unit_bringup_guide.md"},
               {"sub":"MAN files (card capabilities)","md":"docs/man/README.md"},
               {"sub":"Toolchain setup (both lines)","md":"docs/shared/TOOLCHAIN_SETUP.md"},
+              {"sub":"UniCell Bench: the card front end","md":"tools/frontend/README.md"},
               {"sub":"Tools: the assembler and measurement tools","md":"tools/README.md"},
               {"sub":"Arria 10 programming procedure","md":"hardware/Arria10_Programming_Procedure.md"},
               {"sub":"Real bring-up findings","md":"hardware/YPCB_00338_bringup_findings.md"}],
@@ -163,9 +165,10 @@ SECTIONS = [
              "embedded inline, the same real reason the Session Logs section (next) "
              "links out instead of reprinting.",
      "parts":[{"sub":"The active plan","md":"current/PLAN.md"}],
-     # current/latest.md is ~940 KB (one summary per ledger entry); embedding it would more than
-     # double this page, so it is linked like points.md (ledger #993).
+     # current/latest.md (current state, ~170 KB; older state in current/latest_history.md, ~840 KB) is far too big to embed
+     # in this page, so it is linked like points.md (ledger #993, #1036 addendum 45).
      "links":[("Open current/latest.md — newest state first","../current/latest.md","run"),
+              ("Open current/latest_history.md — older state","../current/latest_history.md","run"),
               ("Open points.md — the full decision log","../points.md","run"),
               ("Continue → Sessions","#sec-sessions","section")]},
 

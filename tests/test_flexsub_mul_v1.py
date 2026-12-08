@@ -10,6 +10,7 @@ Layers: (1) the cells are cycle-for-cycle identical; (2) the ladder arithmetic a
 right under each realisation; (4) real synthesis shows the DSP blocks actually used and the LUTs actually paid.
 """
 import json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "../tools")); import yosys_stat_v1 as _ys
 import os
 import random
 import re
@@ -115,13 +116,8 @@ endmodule
 def synth_counts(folder):
     rec = json.load(open(os.path.join(folder, "ASSEMBLY.json")))
     files = [f for f in rec["files"] if f.endswith(".v")]
-    out = subprocess.run(["yosys", "-p", f"read_verilog -sv {' '.join(files)}; hierarchy -top {rec['top']}; synth_gowin -top {rec['top']} -json /dev/null; stat"],
-                         cwd=folder, capture_output=True, text=True, timeout=600).stdout
-    c = {}
-    for line in out.split("Number of cells")[-1].splitlines():
-        p = line.split()
-        if len(p) == 2 and p[1].isdigit():
-            c[p[0]] = int(p[1])
+    out = _ys.run_text(["yosys", "-p", f"read_verilog -sv {' '.join(files)}; hierarchy -top {rec['top']}; synth_gowin -top {rec['top']} -json /dev/null; stat"], cwd=folder, timeout=600)
+    c = _ys.cell_counts(out)
     return sum(v for k, v in c.items() if k.startswith("LUT")), c.get("MULT36X36", 0)
 
 
@@ -220,8 +216,8 @@ endmodule
     print("   the MAN is the SINGLE source of the card's DSP facts")
     import flexsub_assemble_v1 as fsa
     man = fsa.load_man_flexsub(TANG)
-    decl = open("/usr/share/yosys/gowin/cells_xtra.v").read()
-    got = {n: (int(re.search(rf"module {n} \(\.\.\.\);.*?input\s+\[(\d+):0\]\s+A\b", decl, re.S).group(1)) + 1) for n in ("MULT18X18", "MULT36X36")}
+    decl = open(_ys.gowin_cells_xtra_path() or "/usr/share/yosys/gowin/cells_xtra.v").read()
+    got = {n: (int(re.search(rf"module {n}\s*\((?:\.\.\.|[^)]*)\);.*?input\s+\[(\d+):0\]\s+A\b", decl, re.S).group(1)) + 1) for n in ("MULT18X18", "MULT36X36")}
     check("the Tang MAN's DSP primitives equal what yosys itself declares (operand widths 18 and 36), so it cannot drift from the toolchain",
           {n: man["dsp_primitives"][n]["operands"] for n in got} == {n: [w, w] for n, w in got.items()}, str(man["dsp_primitives"]))
     check("the sharing is recorded as DERIVED, with its arithmetic (a 36x36 uses (36/18)^2 = 4 of a block's 4 multipliers = 1 block)",

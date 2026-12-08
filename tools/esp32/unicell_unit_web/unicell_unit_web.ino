@@ -6,7 +6,7 @@
 //    Until WiFi is set (or if it cannot connect) the ESP32 makes its own network "UniCell-Unit" (password = the web password): join it and open http://192.168.4.1/
 //  * SECURITY: this is plain HTTP with a password, for a trusted home/lab network only. Do not expose it to the internet. It can overwrite raw SD-card blocks (never blocks below 16).
 //
-// Pick the design that is loaded on the FPGA (one line below), then upload this sketch.
+// Upload this sketch, then on the web page's Setup card pick the design that is loaded on the FPGA (it must match the bitstream) and which sensor feeds each input.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
@@ -15,28 +15,11 @@
 #include <FS.h>
 #include <SD.h>
 #include "unit_link.h"
+#include "sensors.h"
 
-// ---- which design is on the FPGA --------------------------------------------------------------------------------------------------------------------
-#define DESIGN_CORDIC 1      // 1 input word per item, 1 result: the CORDIC z-convergence (fpga/build/unit_cordic_v1)
-// #define DESIGN_TREE4 1    // 4 input words per item, 1 result: the sum of the four (nano/examples/parallel_reduction_tree)
-// #define DESIGN_RELAY 1    // 1 input word per item, the same word back (nano/examples/small_relay_chain)
-
-#if defined(DESIGN_TREE4)
-  #define DESIGN_NAME  "Parallel reduction tree (sum of 4)"
-  #define LANES        4
-  #define LANE_NAMES   "four input words per item"
-  #define EXAMPLE      "1 2 3 4\n10 20 30 40\n100 200 300 400"
-#elif defined(DESIGN_RELAY)
-  #define DESIGN_NAME  "Relay chain (word passes through)"
-  #define LANES        1
-  #define LANE_NAMES   "one input word per item"
-  #define EXAMPLE      "7\n123456\n-5"
-#else
-  #define DESIGN_NAME  "CORDIC z convergence"
-  #define LANES        1
-  #define LANE_NAMES   "angle z0"
-  #define EXAMPLE      "50000\n-50000\n0\n12345\n-12345\n90000"
-#endif
+// ---- which design is on the FPGA, and which sensor feeds each input: chosen at run time (web page "Setup" card, or `design relay` in the Serial Monitor), kept in flash ----
+#include "design.h"
+#include "sampler.h"
 
 // ---- the ESP32's OWN SD card (optional; holds bitstreams, input files, results, the offline kit) ----------------------------------------------------
 // A separate SPI bus (HSPI) on four free pins, so it cannot disturb the link to the unit (IO5/18/19/23). Use a 3.3 V-ONLY microSD breakout (see docs/unit_bringup_guide.md).
@@ -56,62 +39,7 @@ static Preferences prefs;
 static String wifiSsid, wifiPass, webPass;
 static bool apMode = false;
 
-static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UniCell unit</title>
-<style>
-:root{--bg:#10151c;--card:#1a222d;--ink:#e6edf5;--dim:#8fa3b8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--line:#2b3644}
-@media (prefers-color-scheme:light){:root{--bg:#f4f6f9;--card:#fff;--ink:#14202e;--dim:#5b6b7e;--line:#d8dee6}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 2px}p.sub{margin:0 0 14px;color:var(--dim)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
-h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:0 0 10px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.tile b{display:block;font-size:12px;color:var(--dim);font-weight:600}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--dim)}.ok{background:var(--ok)}.bad{background:var(--bad)}
-textarea,input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px ui-monospace,monospace}
-textarea{min-height:110px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1 1 120px}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:600 14px system-ui;cursor:pointer}button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:disabled{opacity:.5}table{width:100%;border-collapse:collapse;margin-top:10px;font:14px ui-monospace,monospace}td,th{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:600}
-#msg{min-height:1.4em;margin-top:8px;color:var(--dim)}#msg.bad{color:var(--bad)}small{color:var(--dim)}
-</style></head><body><main>
-<h1>UniCell unit</h1><p class="sub" id="design"></p>
-<div class="card"><h2>Status</h2><div class="tiles" id="tiles"></div></div>
-<div class="card"><h2>Run</h2>
-<small id="lanehint"></small>
-<textarea id="items" spellcheck="false"></textarea>
-<div class="row"><button id="run">Run through the design</button><button class="alt" id="ex">Example</button></div>
-<table id="res" hidden><thead><tr><th>#</th><th>input</th><th>result</th></tr></thead><tbody></tbody></table></div>
-<div class="card"><h2>SD card (raw blocks)</h2>
-<small>Blocks below 16 are refused. Saving overwrites raw blocks on the card.</small>
-<div class="row"><input id="blk" type="number" min="16" value="64" aria-label="start block"><input id="nb" type="number" min="1" max="8" value="1" aria-label="blocks"></div>
-<div class="row"><button class="alt" id="sload">Load blocks into the unit</button><button class="alt" id="ssave">Save results to blocks</button><button class="alt" id="sinit">Re-init card</button></div></div>
-<div class="card"><h2>Files on the ESP32's own card</h2>
-<small id="fhint"></small>
-<table id="ftab"><tbody></tbody></table>
-<div class="row"><input id="fup" type="file"><button class="alt" id="fsend">Upload</button></div></div>
-<div id="msg"></div><p><small>Design and simulate on your own computer: <a href="https://github.com/alh-Imago/Imago-Unicell" target="_blank" rel="noopener">github.com/alh-Imago/Imago-Unicell</a>, then <code>python3 nano/frontend_v1.py</code> (needs internet only to fetch it; this unit works without).</small></p></main>
-<script>
-const $=id=>document.getElementById(id);let lanes=1;
-function msg(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':''}
-async function api(path,body){const o=body?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)}:{};
- const r=await fetch(path,o);const j=await r.json().catch(()=>({ok:false,error:'bad reply'}));if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j}
-function tile(l,v,ok){return '<div class="tile"><b>'+l+'</b><span class="dot '+(ok===true?'ok':ok===false?'bad':'')+'"></span>'+v+'</div>'}
-async function status(){try{const s=await api('/api/status');lanes=s.lanes;$('design').textContent=s.design;$('lanehint').textContent='One item per line, '+s.laneNames+' (whole numbers, negatives allowed).';
- $('tiles').innerHTML=tile('Unit link',s.idOk?'answers (ID '+s.id+')':'no answer',s.idOk)+tile('SD card',s.sdReady&&!s.sdError?'ready':(s.sdError?'error '+s.errCode+' (cmd '+s.errCmd+', rx 0x'+s.errRx.toString(16)+')':'not ready'),s.sdReady&&!s.sdError)
- +tile('Results waiting',s.capCount,null)+tile('Network',s.ip+' ('+s.rssi+' dBm)',null)+tile('Uptime',Math.floor(s.uptime/1000)+' s',null)}catch(e){$('tiles').innerHTML=tile('Link',e.message,false)}}
-$('ex').onclick=()=>{$('items').value=EXAMPLE};
-$('run').onclick=async()=>{$('run').disabled=true;msg('Running...');try{const txt=$('items').value;const r=await api('/api/run',{items:txt});
- const rows=txt.trim().split(/\n+/);$('res').hidden=false;$('res').tBodies[0].innerHTML=r.results.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+(rows[i]||'')+'</td><td>'+v+'</td></tr>').join('');msg(r.results.length+' result(s)')}catch(e){msg(e.message,true)}$('run').disabled=false;status()};
-async function sd(op){if(op==='save'&&!confirm('Overwrite raw card blocks starting at '+$('blk').value+'?'))return;try{if(op==='init'){await api('/api/sdinit',{x:1})}else{await api('/api/sd',{op:op,block:$('blk').value,n:$('nb').value})}msg('SD '+op+' done')}catch(e){msg(e.message,true)}status()}
-async function files(){try{const f=await api('/api/files');$('fhint').textContent=f.card?(f.used+' of '+f.total+' kB used. Names: letters, digits . - _ and space.'):'No SD card in the ESP32 (the ESP32 reads its own card on start-up: insert it and press its reset).';
- $('ftab').tBodies[0].innerHTML=f.files.map(x=>'<tr><td style="text-align:left">'+x.name+'</td><td>'+x.size+' B</td><td><a href="/files?name='+encodeURIComponent(x.name)+'">download</a></td><td><a href="#" data-del="'+x.name+'">delete</a></td></tr>').join('')}catch(e){$('fhint').textContent=e.message}}
-$('ftab').onclick=async e=>{const n=e.target.dataset&&e.target.dataset.del;if(!n)return;e.preventDefault();if(!confirm('Delete '+n+'?'))return;try{await api('/api/filedel',{name:n});files()}catch(x){msg(x.message,1)}};
-$('fsend').onclick=async()=>{const f=$('fup').files[0];if(!f){msg('choose a file first',1);return}msg('Uploading '+f.name+'...');try{const fd=new FormData();fd.append('file',f,f.name);const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json().catch(()=>({ok:false,error:'bad reply'}));if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));msg('Uploaded '+j.bytes+' bytes');files()}catch(x){msg(x.message,1)}};
-$('sload').onclick=()=>sd('load');$('ssave').onclick=()=>sd('save');$('sinit').onclick=()=>sd('init');
-let EXAMPLE='';fetch('/api/status').then(r=>r.json()).then(s=>{EXAMPLE=s.example;$('items').value=s.example});
-status();setInterval(status,3000);files();
-</script></body></html>)HTML";
+#include "page.h"   // the web page (kept in a header so the Arduino IDE does not mangle its JavaScript)
 
 static bool authed() {
   if (server.authenticate("unicell", webPass.c_str())) return true;
@@ -121,15 +49,17 @@ static bool authed() {
 static void sendJson(int code, const String& body) { server.sendHeader("Cache-Control", "no-store"); server.send(code, "application/json", body); }
 static void sendErr(int code, const String& e) { sendJson(code, String("{\"ok\":false,\"error\":\"") + e + "\"}"); }
 
-static String exampleJson() { String s = EXAMPLE; s.replace("\n", "\\n"); return s; }
+static String exampleJson() { String s = dsg().example; s.replace("\n", "\\n"); return s; }
 
 static void handleRoot() { if (!authed()) return; server.sendHeader("Cache-Control", "no-store"); server.send_P(200, "text/html", PAGE); }
 
 static void handleStatus() {
   if (!authed()) return;
-  uint32_t id = rd_reg(R_ID), s = rd_reg(R_STATUS), cap = rd_reg(R_CAP_COUNT);
-  String j = "{\"ok\":true,\"design\":\"" DESIGN_NAME "\",\"lanes\":" + String(LANES) + ",\"laneNames\":\"" LANE_NAMES "\",\"example\":\"" + exampleJson() + "\"";
+  uint32_t id = rd_reg(R_ID), s = rd_reg(R_STATUS), cap = rd_reg(R_CAP_COUNT), did = (id == UNIT_ID) ? rd_reg(R_DESIGN_ID) : 0;
+  int loaded = design_by_id(did);
+  String j = "{\"ok\":true,\"design\":\"" + String(dsg().name) + "\",\"lanes\":" + String(dsg().lanes) + ",\"laneNames\":\"" + dsg().laneNames + "\",\"example\":\"" + exampleJson() + "\"";
   j += ",\"id\":\"0x" + String(id, HEX) + "\",\"idOk\":" + (id == UNIT_ID ? "true" : "false");
+  j += ",\"loaded\":\"" + String(loaded >= 0 ? DESIGNS[loaded].name : (did ? "an unknown design" : "an older bitstream (no ID)")) + "\",\"loadedKey\":\"" + String(loaded >= 0 ? DESIGNS[loaded].key : "") + "\",\"match\":" + (loaded == g_design ? "true" : "false");
   j += ",\"sdReady\":" + String((s & S_SD_READY) ? "true" : "false") + ",\"sdError\":" + String((s & S_SD_ERROR) ? "true" : "false");
   j += ",\"errCode\":" + String((s >> 8) & 31) + ",\"errCmd\":" + String((s >> 16) & 63) + ",\"errRx\":" + String(s >> 24);
   j += ",\"readyPin\":" + String(digitalRead(PIN_READY)) + ",\"capCount\":" + String(cap);
@@ -147,13 +77,85 @@ static void handleRun() {
       char* e; long long v = strtoll(p, &e, 10); in[n++] = (int32_t)v; p = e;
     } else p++;
   }
-  if (n == 0 || n % LANES) { sendErr(400, String("need a multiple of ") + LANES + " numbers per run (" + LANE_NAMES + ")"); return; }
-  int items = n / LANES;
-  const char* err = run_items(in, items, LANES, out);
+  const int L = dsg().lanes;
+  if (n == 0 || n % L) { sendErr(400, String("need a multiple of ") + L + " numbers per run (" + dsg().laneNames + ")"); return; }
+  int items = n / L;
+  const char* err = run_items(in, items, L, out);
   if (*err) { sendErr(500, err); return; }
   String j = "{\"ok\":true,\"results\":[";
   for (int i = 0; i < items; i++) { if (i) j += ","; j += String((long)out[i]); }
   sendJson(200, j + "]}");
+}
+
+// Live sensor feed: read the sensor chosen for each input lane, make one item (one word per lane), run it through the design, return readings + result.
+// Tree / relay designs get the packed SensorTrix word (amount<<16 | location); the CORDIC gets the raw 16-bit amount as its angle (scale it in your sensor function).
+static void handleLive() {
+  if (!authed()) return;
+  const int L = dsg().lanes;
+  int32_t in[MAX_LANES], out[1]; String r = "";
+  uint32_t t0 = millis();
+  for (int i = 0; i < L; i++) {
+    const Sensor& sn = SENSORS[g_laneSensor[i]];
+    uint16_t a = g_latest[i];                      // sampled continuously on core 0 (sampler.h)
+    in[i] = dsg().rawAngle ? (int32_t)a : (int32_t)sensor_word(sn, a);
+    if (i) r += ",";
+    r += String("{\"name\":\"") + sn.name + "\",\"loc\":" + sn.loc + ",\"amount\":" + a + "}";
+  }
+  const char* err = run_items(in, 1, L, out);
+  if (*err) { sendErr(500, err); return; }
+  sendJson(200, String("{\"ok\":true,\"readings\":[") + r + "],\"seq\":" + String((unsigned long)g_sampleSeq) + ",\"result\":" + String((long)out[0]) + ",\"ms\":" + String(millis() - t0) + "}");
+}
+
+// Direct mode: the sensor pins wired to the Tang feed the design themselves; this ESP32 only READS the result out (registers 12, 13, 14) and can switch the mode (register 11).
+static void handleDirect() {
+  if (!authed()) return;
+  if (rd_reg(R_ID) != UNIT_ID) { sendErr(500, "the unit does not answer"); return; }
+  uint32_t on = rd_reg(R_DIRECT) & 1, res = rd_reg(R_LIVE_RESULT), cnt = rd_reg(R_LIVE_COUNT), pins = rd_reg(R_SENS) & 15;
+  sendJson(200, String("{\"ok\":true,\"on\":") + (on ? "true" : "false") + ",\"result\":" + String((long)(int32_t)res) + ",\"count\":" + String((unsigned long)cnt) + ",\"pins\":" + String((unsigned long)pins) + "}");
+}
+static void handleDirectSet() {
+  if (!authed()) return;
+  bool want = server.arg("on") == "1";
+  if (rd_reg(R_ID) != UNIT_ID) { sendErr(500, "the unit does not answer"); return; }
+  wr_reg(R_DIRECT, want ? 1 : 0);
+  if (((rd_reg(R_DIRECT) & 1) != 0) != want) { sendErr(500, "this bitstream has no direct mode: reload a current unit_top.fs (fpga/build/unit_*_v1)"); return; }
+  sendJson(200, "{\"ok\":true}");
+}
+
+// Setup: which design is on the FPGA and which sensor feeds each input lane. Saved in flash; read back at start-up.
+static void handleConfig() {
+  if (!authed()) return;
+  String j = String("{\"ok\":true,\"design\":\"") + dsg().key + "\",\"designs\":[";
+  for (int i = 0; i < DESIGN_COUNT; i++) { if (i) j += ","; j += String("{\"key\":\"") + DESIGNS[i].key + "\",\"name\":\"" + DESIGNS[i].name + "\",\"lanes\":" + DESIGNS[i].lanes + "}"; }
+  j += "],\"sensors\":[";
+  for (int i = 0; i < SENSOR_COUNT; i++) { if (i) j += ","; j += String("\"") + SENSORS[i].name + "\""; }
+  j += "],\"laneSensor\":[";
+  for (int i = 0; i < MAX_LANES; i++) { if (i) j += ","; j += String(g_laneSensor[i]); }
+  sendJson(200, j + "],\"avgMs\":" + String((unsigned)g_avgMs) + ",\"avgMax\":" + String((unsigned)AVG_MS_MAX) + "}");
+}
+static void handleAvgSet() {
+  if (!authed()) return;
+  long v = server.arg("ms").toInt(); if (v < 0 || v > AVG_MS_MAX) { sendErr(400, "averaging window must be 0 to 200 ms"); return; }
+  g_avgMs = (uint16_t)v; prefs.putUInt("avgms", (uint32_t)v);
+  sendJson(200, "{\"ok\":true}");
+}
+static void saveConfig() {
+  prefs.putString("design", dsg().key);
+  String l = ""; for (int i = 0; i < MAX_LANES; i++) { if (i) l += ","; l += String(g_laneSensor[i]); }
+  prefs.putString("lsens", l);
+}
+static void handleConfigSet() {
+  if (!authed()) return;
+  int d = design_index(server.arg("design").c_str());
+  if (d < 0) { sendErr(400, "unknown design"); return; }
+  int ls[MAX_LANES]; for (int i = 0; i < MAX_LANES; i++) ls[i] = g_laneSensor[i];
+  for (int i = 0; i < MAX_LANES; i++) {
+    String k = String("s") + i;
+    if (server.hasArg(k)) { int v = server.arg(k).toInt(); if (v < 0 || v >= SENSOR_COUNT) { sendErr(400, "unknown sensor"); return; } ls[i] = v; }
+  }
+  g_design = d; for (int i = 0; i < MAX_LANES; i++) g_laneSensor[i] = ls[i];
+  saveConfig();
+  sendJson(200, "{\"ok\":true}");
 }
 
 static void handleSd() {
@@ -175,15 +177,17 @@ static bool goodName(const String& n) {
 static void handleFiles() {
   if (!authed()) return;
   if (!haveFiles) { sendJson(200, "{\"ok\":true,\"card\":false,\"files\":[]}"); return; }
-  String j = "{\"ok\":true,\"card\":true,\"total\":" + String((unsigned long)(SD.totalBytes() / 1024)) + ",\"used\":" + String((unsigned long)(SD.usedBytes() / 1024)) + ",\"files\":[";
-  File root = SD.open("/"); bool first = true;
+  // NOTE: SD.usedBytes() scans the whole card's allocation table and can block this single-threaded server for many seconds on a big card (the page then looks dead),
+  // so "used" is the sum of the listed files' sizes and "total" is the card size, both instant.
+  String list = ""; bool first = true; uint64_t used = 0;
+  File root = SD.open("/");
   for (File f = root.openNextFile(); f; f = root.openNextFile()) {
     if (f.isDirectory()) continue;
     String n = f.name(); if (!goodName(n)) continue;
-    if (!first) j += ","; first = false;
-    j += "{\"name\":\"" + n + "\",\"size\":" + String((unsigned long)f.size()) + "}";
+    if (!first) list += ","; first = false; used += f.size();
+    list += "{\"name\":\"" + n + "\",\"size\":" + String((unsigned long)f.size()) + "}";
   }
-  sendJson(200, j + "]}");
+  sendJson(200, "{\"ok\":true,\"card\":true,\"total\":" + String((unsigned long)(SD.cardSize() / 1024)) + ",\"used\":" + String((unsigned long)(used / 1024)) + ",\"files\":[" + list + "]}");
 }
 static void handleDownload() {
   if (!authed()) return;
@@ -251,25 +255,43 @@ static void serialCmd(char* s) {
   else if (!strcmp(cmd, "webpass") && a && strlen(a) >= 8) { webPass = a; prefs.putString("webpass", webPass); Serial.println("web password changed (the own-network password too, after a restart)"); }
   else if (!strcmp(cmd, "webpass")) Serial.println("usage: webpass <at least 8 characters, no spaces>");
   else if (!strcmp(cmd, "ip")) Serial.printf("http://%s/  user: unicell  password: %s\n", (apMode ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str(), webPass.c_str());
-  else if (!strcmp(cmd, "id")) { uint32_t v = rd_reg(R_ID); Serial.printf("ID = 0x%08X %s\n", (unsigned)v, v == UNIT_ID ? "OK" : "WRONG"); }
+  else if (!strcmp(cmd, "id")) { uint32_t v = rd_reg(R_ID); Serial.printf("ID = 0x%08X %s\n", (unsigned)v, v == UNIT_ID ? "OK" : "WRONG"); if (v == UNIT_ID) { uint32_t d = rd_reg(R_DESIGN_ID); int k = design_by_id(d); Serial.printf("design on the Tang = 0x%08X (%s); Setup says %s\n", (unsigned)d, k >= 0 ? DESIGNS[k].name : (d ? "unknown" : "older bitstream, no ID"), dsg().name); } }
+  else if (!strcmp(cmd, "design") && a && design_index(a) >= 0) { g_design = design_index(a); saveConfig(); Serial.printf("design: %s (it must match the bitstream on the FPGA)\n", dsg().name); }
+  else if (!strcmp(cmd, "design")) Serial.printf("design now: %s.  usage: design cordic | relay | tree\n", dsg().name);
+  else if (!strcmp(cmd, "scan")) {           // scan [pin] [raw]: is the wobble on an analog pin room-light flicker, noise, or a wiring problem? (addendum 51)
+    int pin = SENSORS[1].pin; bool raw = false; char* t[2] = {a, b};
+    for (int i = 0; i < 2; i++) if (t[i]) { if (!strcmp(t[i], "raw")) raw = true; else if (atoi(t[i]) >= 32 && atoi(t[i]) <= 39) pin = atoi(t[i]); }
+    adc_scan_run(pin, raw);
+  }
   else if (!strcmp(cmd, "reboot")) ESP.restart();
-  else Serial.println("commands: wifi <ssid> <password> | wificlear | webpass <pw> | ip | id | reboot");
+  else Serial.println("commands: wifi <ssid> <password> | wificlear | webpass <pw> | ip | id | design <cordic|relay|tree> | scan [pin] [raw] | reboot");
 }
 
 void setup() {
   Serial.begin(115200);
   link_begin();
+  sensors_begin();
+  sampler_begin();
   fileSpi.begin(FILE_SCK, FILE_MISO, FILE_MOSI, FILE_CS);
   haveFiles = SD.begin(FILE_CS, fileSpi, 4000000);
   Serial.println(haveFiles ? "ESP32 SD card: found" : "ESP32 SD card: none (fine; the file panel will say so)");
   prefs.begin("unicell", false);
   wifiSsid = prefs.getString("ssid", ""); wifiPass = prefs.getString("pass", ""); webPass = prefs.getString("webpass", "");
   if (webPass.length() < 8) { webPass = randomPass(); prefs.putString("webpass", webPass); Serial.printf("\nFirst boot: web password generated: %s   (change with: webpass <new>)\n", webPass.c_str()); }
-  Serial.println("\nUniCell unit web control. Design: " DESIGN_NAME);
+  g_design = design_index(prefs.getString("design", "cordic").c_str()); if (g_design < 0) g_design = 0;
+  design_parse_lanes(prefs.getString("lsens", "").c_str());
+  { uint32_t a = prefs.getUInt("avgms", 20); g_avgMs = a > AVG_MS_MAX ? 20 : (uint16_t)a; }
+  Serial.printf("\nUniCell unit web control. Design: %s  (change it on the page's Setup card, or: design cordic|relay|tree)\n", dsg().name);
   startNetwork();
   server.on("/", HTTP_GET, handleRoot);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/run", HTTP_POST, handleRun);
+  server.on("/api/live", HTTP_GET, handleLive);
+  server.on("/api/direct", HTTP_GET, handleDirect);
+  server.on("/api/direct", HTTP_POST, handleDirectSet);
+  server.on("/api/config", HTTP_GET, handleConfig);
+  server.on("/api/config", HTTP_POST, handleConfigSet);
+  server.on("/api/avg", HTTP_POST, handleAvgSet);
   server.on("/api/sd", HTTP_POST, handleSd);
   server.on("/api/sdinit", HTTP_POST, handleSdInit);
   server.on("/api/files", HTTP_GET, handleFiles);

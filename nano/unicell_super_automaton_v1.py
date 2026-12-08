@@ -119,6 +119,9 @@ _PROG_TABLES: dict = {
         1: ("dir6", "adder_upstream_mask"),
         2: ("bool", "adder_subtract_mode"),
         3: ("raw20", "addon_config"),
+        # ledger #1305: ids 4 and 5 (added to adder_cell_v4.v in #1036, left out of this table until now; #1284 found the gap)
+        4: ("bool", "adder_carry_mode"),                 # PROG_ID_SECOND_OUTPUT: second_output <= prog_word[0]
+        5: ("dir6", "second_mask"),                      # PROG_ID_SECOND_DOWNSTREAM_MASK: prog_word[5:0]
         7: ("complete", None),
     },
     "ram": {
@@ -189,6 +192,41 @@ _PROG_TABLES: dict = {
         15: ("complete", None),
     },
 }
+# ledger #1305: the four cores that had no word-programming table (found by #1284), each read directly from its own RTL's `case (prog_id)` block (the standard-family files named below).
+# The VM's mul is the wide-mode mul (mul_cell_v5.v: ids 0 1 2 3 4 7; mul_cell_v4.v has no ids 2 or 4). All masks are prog_word[5:0]; addon_config is prog_word[19:0].
+_PROG_TABLES.update({
+    "mul": {                                              # mul_cell_v5.v
+        0: ("dir6", "mul_downstream_mask"),
+        1: ("dir6", "mul_upstream_mask"),
+        2: ("bool", "mul_wide_mode"),                     # PROG_ID_WIDE_MODE <= prog_word[0]
+        3: ("raw20", "addon_config"),
+        4: ("dir6", "second_mask"),                       # PROG_ID_SECOND_DOWNSTREAM_MASK
+        7: ("complete", None),
+    },
+    "div": {                                              # div_cell_v4.v
+        0: ("dir6", "div_downstream_mask"),
+        1: ("dir6", "div_upstream_mask"),
+        2: ("bool", "div_remainder_primary"),             # PROG_ID_REM_PRIMARY <= prog_word[0]
+        3: ("raw20", "addon_config"),
+        4: ("bool", "div_second_output"),                 # PROG_ID_SECOND_OUTPUT <= prog_word[0]
+        5: ("dir6", "second_mask"),                       # PROG_ID_SECOND_DOWNSTREAM_MASK
+        7: ("complete", None),
+    },
+    "priority": {                                         # priority_cell_v4.v: NOTE upstream is id 0 and downstream id 1 (the reverse of most cores)
+        0: ("dir6", "pri_upstream_mask"),
+        1: ("dir6", "pri_downstream_mask"),
+        2: ("priority_ranks", None),                      # PROG_ID_PRIORITY_RANKS: one word sets four 2-bit ranks and the scheduling bit, and clears the credits
+        3: ("raw20", "addon_config"),
+        7: ("complete", None),
+    },
+    "merge": {                                            # merge_cell_v4.v: addon_config is id 5 here, not 3
+        0: ("dir6", "mrg_downstream_mask"),
+        1: ("dir6", "mrg_upstream_mask"),
+        2: ("raw2", "mrg_mode"),                          # PROG_ID_MODE <= prog_word[1:0]
+        5: ("raw20", "addon_config"),
+        7: ("complete", None),
+    },
+})
 _PROG_ID_WIDTH_4BIT = {"branch", "nano"}   # real, confirmed -- see table comment above; nano_gate_v4.v ALSO uses a real 4-bit PROG_ID field (prog_id = prog_data_val[23:20], COMPLETE=15), found by #665's own real RTL testbench, not previously caught
 
 # Real width->mask lookup for the "rawN"/"dirN" kind strings above --
@@ -358,6 +396,24 @@ class SuperCell:
     mul_wide_mode: bool = False
     mul_captured_hi: int = 0
     mul_delivering_hi: bool = False
+
+    # ── div (ledger #1069): unsigned division core. Two arrivals (first = dividend, second = divisor, the adder/mul order convention),
+    # a fixed `div_busy` ticks of work (one per bit of the word, the restoring long division the LaTeX front end unrolls), then the
+    # quotient is offered; with second_output the remainder follows through the same mechanism as mul's high half. x/0 gives all ones, remainder = dividend.
+    # VM model only: the tick count is a design figure (width), to be checked against RTL when the RTL exists.
+    div_downstream_mask: int = 0
+    div_upstream_mask: int = 0
+    div_a_reg: int = 0
+    div_a_arrived: bool = False
+    div_out_buffer: int = 0
+    div_data_valid: bool = False
+    div_second_output: bool = False
+    div_remainder_primary: bool = False
+    join_mode: bool = False                  # VIXeN (#1105): adder / mul / div take A from the lowest upstream face and B from the next, only when BOTH are present (a true join, as the flex cells)
+    join_mode: bool = False                  # VIXeN (#1105): adder / mul / div take operand A from the lowest upstream face and B from the next, and only when BOTH are present (a true join, as the flex cells)
+    div_captured_second: int = 0
+    div_delivering_second: bool = False
+    div_busy: int = 0
 
     # ── accumulator ──
     acc_downstream_mask: int = 0
@@ -561,6 +617,15 @@ class SuperCell:
             self._prog_program_done = True
         elif kind == "bool":
             setattr(self, field, bool(data & 1))
+        elif kind == "priority_ranks":
+            # ledger #1305, priority_cell_v4.v: {scheduling_mode = [8], rank_w = [7:6], rank_e = [5:4], rank_s = [3:2], rank_n = [1:0]}; the four credits are cleared by the same write.
+            # The RTL's scheduling_mode is ONE bit (strict / weighted); the VM's third mode (2, the sequenced-channel prototype, #772) cannot be set by a word.
+            self.pri_rank_n = data & 0x3
+            self.pri_rank_s = (data >> 2) & 0x3
+            self.pri_rank_e = (data >> 4) & 0x3
+            self.pri_rank_w = (data >> 6) & 0x3
+            self.pri_scheduling_mode = (data >> 8) & 1
+            self.pri_credit_n = self.pri_credit_s = self.pri_credit_e = self.pri_credit_w = 0
         elif kind == "half_low":
             cur = getattr(self, field)
             setattr(self, field, (cur & 0xFFFF0000) | (data & 0xFFFF))
@@ -715,12 +780,21 @@ class SuperCell:
             cell.adder_downstream_mask = dm(cfg.get("downstream_mask", 0))
             cell.adder_upstream_mask = dm(cfg.get("upstream_mask", 0))
             cell.adder_subtract_mode = bool(cfg.get("subtract_mode", 0))
+            cell.join_mode = bool(cfg.get("join_mode", 0))
             cell.adder_carry_mode = bool(cfg.get("second_output", cfg.get("carry_mode", 0)))   # ledger #1036: canonical ICM name second_output; carry_mode is its alias
             cls._second_mask(cell, rec, cfg, dm)
         elif core == "mul":
             cell.mul_downstream_mask = dm(cfg.get("downstream_mask", 0))
             cell.mul_upstream_mask = dm(cfg.get("upstream_mask", 0))
             cell.mul_wide_mode = bool(cfg.get("second_output", cfg.get("wide_mode", 0)))   # ledger #980: canonical ICM name second_output; wide_mode is its alias (same bit)
+            cell.join_mode = bool(cfg.get("join_mode", 0))
+            cls._second_mask(cell, rec, cfg, dm)
+        elif core == "div":
+            cell.div_downstream_mask = dm(cfg.get("downstream_mask", 0))
+            cell.div_upstream_mask = dm(cfg.get("upstream_mask", 0))
+            cell.div_second_output = bool(cfg.get("second_output", 0))
+            cell.div_remainder_primary = bool(cfg.get("remainder_primary", 0))
+            cell.join_mode = bool(cfg.get("join_mode", 0))
             cls._second_mask(cell, rec, cfg, dm)
         elif core == "accumulator":
             cell.acc_downstream_mask = dm(cfg.get("downstream_mask", 0))
@@ -882,6 +956,25 @@ class SuperCell:
         self.ram_data_valid = True
         return (True, None)
 
+    def _join_finish(self, deliver, faces, b):
+        """Run the ordinary 'second operand arrived' step with B as the injected word (A is already in the cell's A register), join mode off for that one call."""
+        self.join_mode = False
+        try:
+            got = deliver({}, b)
+        finally:
+            self.join_mode = True
+        return (faces, None) if got[0] is True else (set(), None)
+
+    def _join_take(self, arrivals, mask, blocked):
+        """VIXeN join mode (#1105). A is the lowest upstream face, B the next (the RTL's j_a_oh / j_b_oh). Returns ('go', a, b, {faces}) when both are present and the cell can take them,
+        else ('wait', None) (an operand is present but not both, or the cell is full: nothing is acknowledged, the sender holds) or ('idle', None) when nothing for this cell has arrived."""
+        faces = sorted((d for d in _DIR_BIT if (mask >> _DIR_BIT[d]) & 1), key=lambda d: _DIR_BIT[d])
+        if not any(d in arrivals for d in faces):
+            return ("idle", None)
+        if len(faces) < 2 or blocked or faces[0] not in arrivals or faces[1] not in arrivals:
+            return ("wait", None)
+        return ("go", arrivals[faces[0]] & self.mask, arrivals[faces[1]] & self.mask, {faces[0], faces[1]})
+
     # ── adder: adder_cell_v1.v -- two-stage A-then-B capture. #521's
     # real extension: subtract_mode computes A-B via the same real
     # two's-complement approach the RTL uses (invert B, add 1) --
@@ -891,6 +984,15 @@ class SuperCell:
     def _deliver_adder(self, arrivals, injected):
         if self.adder_carry_mode and self.adder_data_valid:      # ledger #1036: with the second word pending, no operand is taken until the whole two-word delivery is done (as the multiplier's wide_mode)
             return (False, None)
+        if self.join_mode:
+            r = self._join_take(arrivals, self.adder_upstream_mask, self.adder_data_valid)
+            if r[0] == "idle":
+                return (True, None)
+            if r[0] == "wait":
+                return (set(), None)
+            _, a, b, faces = r
+            self.adder_a_reg, self.adder_a_arrived = a, True
+            return self._join_finish(self._deliver_adder, faces, b)
         matched = {d: v for d, v in arrivals.items() if (self.adder_upstream_mask >> _DIR_BIT[d]) & 1}
         if not matched and injected is None:
             return (True, None)
@@ -931,6 +1033,14 @@ class SuperCell:
         # overlap, unchanged.
         if self.mul_wide_mode and self.mul_data_valid:
             return (False, None)
+        if self.join_mode:
+            r = self._join_take(arrivals, self.mul_upstream_mask, self.mul_data_valid)
+            if r[0] == "idle":
+                return (True, None)
+            if r[0] == "wait":
+                return (set(), None)
+            self.mul_a_reg, self.mul_a_arrived = r[1], True
+            return self._join_finish(self._deliver_mul, r[3], r[2])
         matched = {d: v for d, v in arrivals.items() if (self.mul_upstream_mask >> _DIR_BIT[d]) & 1}
         if not matched and injected is None:
             return (True, None)
@@ -955,6 +1065,43 @@ class SuperCell:
         self.mul_delivering_hi = False
         self.mul_data_valid = True
         self.mul_a_arrived = False
+        return (True, None)
+
+    # ── div (ledger #1069): capture A (dividend), then B (divisor); compute; stay busy `width` ticks; then offer. ──
+    def _deliver_div(self, arrivals, injected):
+        if self.div_second_output and self.div_data_valid:
+            return (False, None)      # like mul's wide mode: nothing new until both words have left
+        if self.join_mode:
+            r = self._join_take(arrivals, self.div_upstream_mask, self.div_data_valid or self.div_busy > 0)
+            if r[0] == "idle":
+                return (True, None)
+            if r[0] == "wait":
+                return (set(), None)
+            self.div_a_reg, self.div_a_arrived = r[1], True
+            return self._join_finish(self._deliver_div, r[3], r[2])
+        matched = {d: v for d, v in arrivals.items() if (self.div_upstream_mask >> _DIR_BIT[d]) & 1}
+        if not matched and injected is None:
+            return (True, None)
+        val = 0
+        for v in matched.values():
+            val |= v & self.mask
+        if injected is not None:
+            val |= injected & self.mask
+        if not self.div_a_arrived:
+            self.div_a_reg = val
+            self.div_a_arrived = True
+            return (True, None)
+        if self.div_data_valid:
+            return (False, None)
+        a, b = self.div_a_reg & self.mask, val & self.mask
+        q, r = (self.mask, a) if b == 0 else (a // b, a % b)
+        first, second = (r, q) if self.div_remainder_primary else (q, r)
+        self.div_out_buffer = first
+        self.div_captured_second = second
+        self.div_delivering_second = False
+        self.div_data_valid = True
+        self.div_busy = self.width
+        self.div_a_arrived = False
         return (True, None)
 
     # ── accumulator: accumulator_cell_v1.v -- unconditional, never
@@ -1252,6 +1399,10 @@ class SuperCell:
         mask = self.second_mask if (self.mul_delivering_hi and self.second_mask) else self.mul_downstream_mask
         return (self.mul_out_buffer, self.mul_data_valid, mask)
 
+    def _offer_state_div(self) -> Tuple[int, bool, int]:
+        mask = self.second_mask if (self.div_delivering_second and self.second_mask) else self.div_downstream_mask
+        return (self.div_out_buffer, self.div_data_valid and self.div_busy == 0, mask)
+
     def _offer_state_comparator(self) -> Tuple[int, bool, int]:
         return (self.cmp_out_buffer, self.cmp_data_valid, self.cmp_downstream_mask)
 
@@ -1319,6 +1470,14 @@ class SuperCell:
             return
         self.mul_data_valid = False
         self.mul_delivering_hi = False
+
+    def _clear_valid_div(self) -> None:
+        if self.div_second_output and not self.div_delivering_second:
+            self.div_out_buffer = self.div_captured_second
+            self.div_delivering_second = True
+            return
+        self.div_data_valid = False
+        self.div_delivering_second = False
 
     def _clear_valid_priority(self) -> None:
         self.pri_data_valid = False
@@ -1391,6 +1550,9 @@ register_core_handler("adder", CoreHandler(
 register_core_handler("mul", CoreHandler(
     deliver=SuperCell._deliver_mul, offer_state=SuperCell._offer_state_mul,
     continuously_live=False, clear_valid=SuperCell._clear_valid_mul))
+register_core_handler("div", CoreHandler(
+    deliver=SuperCell._deliver_div, offer_state=SuperCell._offer_state_div,
+    continuously_live=False, clear_valid=SuperCell._clear_valid_div))
 register_core_handler("accumulator", CoreHandler(
     deliver=SuperCell._deliver_accumulator, offer_state=SuperCell._offer_state_accumulator,
     continuously_live=True, clear_valid=SuperCell._clear_valid_accumulator))
@@ -1546,6 +1708,10 @@ class SuperGrid:
         retry: Dict[Tuple[int, int], List[Tuple[Optional[Tuple[int, int]], Optional[int], int]]] = {}
 
         pre_tick_pending = {pos: c.pending_ack for pos, c in self.cells.items()}
+
+        for cell in self.cells.values():          # ledger #1069: a cell that is busy for several ticks (the divider) counts them down here
+            if getattr(cell, "div_busy", 0) > 0:
+                cell.div_busy -= 1
 
         current = self._pending
         self._pending = {}
@@ -1724,7 +1890,7 @@ class SuperGrid:
         while ticks < max_ticks:
             self.tick()
             ticks += 1
-            if not self._pending:
+            if not self._pending and not any(getattr(c, "div_busy", 0) for c in self.cells.values()):
                 return ticks
         if self._pending:
             raise TimeoutError(f"did not quiesce within {max_ticks} ticks")

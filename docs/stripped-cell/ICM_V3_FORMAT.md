@@ -70,7 +70,7 @@ than raising.
 | 7 | `branch` | v3 (#542) |
 | 8 | `mul` | VM core since #757; table added #823 |
 | 9 | `priority` | VM core since #751; table added #823 |
-| 10 | `cross` | the crossing tile (#999; number confirmed by Alan): no control logic, one tick per tile per direction; no native RTL core yet (the netlist extractor builds each used direction from a ram relay slice); flex VM only |
+| 10 | `cross` | the crossing tile (#999; number confirmed by Alan): no control logic, one tick per tile per direction; native RTL cells in every family since #1165 (`cross_cell_v4[c]`, `cross_cell_v4sa`, `cross_cell_v4s`; the generated netlist tags each used direction as a slice and the flex / sub emitters group a tile's slices into ONE cell instance); flex VM only |
 | 12 | `merge` | the merge core (#1036): two input faces, one result, four modes (A only / B only / arbitrate / join-or) — the flex `merge_cell_v4sa` brought into the main theme; native RTL `merge_cell_v4[c]`, carrier `core_select` 14; std VM, flex (as a relay behind a merge core) |
 | 11 | `corner` | the corner tile (#1035, Alan): a wiring tile that TURNS words instead of passing them straight (see below); one `turn` bit; native RTL core `corner_cell_v4[c]` and carrier `core_select` 12 (the carrier numbers its cores differently from the ICM; 11 is the `v1d` addon pseudo-target); flex VM, std (super-cell) VM and netlist splice |
 
@@ -145,6 +145,7 @@ Flex-only generators record hold/one-shot as build parameters, not new `cfg_data
 | `subtract_mode` | `[8]` | |
 | `second_output` | `[12]` | also deliver the carry (0/1 word; subtract = NOT-borrow) as a second word. Alias `carry_mode`. #976/#980 |
 | `second_downstream_mask` | `[16:13]` | faces the second word leaves by; empty = same as `downstream_mask`. #981 |
+| `join_mode` | `[24]` | VIXeN (#1105): 1 = true join: A from the lowest upstream face, B from the next, taken only when both are present (needs two faces). Default 0 = the standard capture. Carrier RTL bit: `cfg_data[40]` of the `e` cores |
 
 **accumulator** (3):
 
@@ -210,6 +211,7 @@ comment uses them (#609). It has no upstream field (nothing to capture):
 | `upstream_mask` | `[7:4]` | |
 | `second_output` | `[12]` | also deliver the high half of the 2W product. Alias `wide_mode` (#853/#854, #980) |
 | `second_downstream_mask` | `[16:13]` | faces the high word leaves by; empty = same as `downstream_mask`. #981 |
+| `join_mode` | `[24]` | VIXeN (#1105): as on the adder |
 
 **priority** (9). The ranks are 2 bits each (#814). The width of
 `scheduling_mode` is a generous 2 bits, not a hardware-confirmed width.
@@ -259,11 +261,10 @@ How the generators treat it (`tools/flexsub_icm_generate_v1.py`,
 word keeps its direction, and there is no control logic. It costs **one
 tick per tile per direction of travel**, like every other core: each used
 direction is its own one-word register slice, so the two axes never
-share state (#999, Alan's change). There is no native RTL core in any
-family yet. The Flex-Sub netlist extractor (`splice_crosses`) gives every
-used (tile, direction) an ordinary ram relay slice. `FlexGrid` models
+share state (#999, Alan's change). The std line has native cores (`cross_cell_v4[c]`, #1036) and, since #1165, so do flex (`cross_cell_v4sa`, width-parameterised) and sub (`cross_cell_v4s`). The Flex-Sub netlist extractor (`splice_crosses`) still gives every
+used (tile, direction) a slice node (an ordinary ram relay in the netlist, tagged `wire_tile`); the emitters then instantiate ONE native cell per tile (`UNICELL_NATIVE_TILES=0` brings the relays back). `FlexGrid` models
 those slices as hidden relay cells; the std VM does not model the tile.
-Open: native per-family cores and cost rows.
+Cost rows: measured in `docs/measurements/flex_width_sweep_1165/` (#1165).
 
 | Field | Bits |
 |---|---|
@@ -373,6 +374,8 @@ each target either meets it or refuses:
 | `second_output` | mul only (sequential, same faces) | adder, mul | — |
 | `second_downstream_mask` | — | adder, mul | — |
 | shift amount | coarse + fine | any 0-31 | coarse only |
+
+`join_mode` (#1105): adder, mul and div on target `vixen` (the standard line on the VIXeN carrier); `flex` and `sub` accept it and ignore it (flex cells always join; the sub cells have one valid for both operands and the generator pads the earlier path until they meet, #1108); `std` (the older carriers, which ignore the bit) refuses it. The compile target `vixen` runs `nano/join_pass_v1.py`, which sets it wherever a fixed-mode ram feeds a two-face adder/mul/div.
 
 The std VM (`SuperGrid`) refuses `second_output` on an adder and any
 `second_downstream_mask`. `FlexGrid` accepts and mirrors both.

@@ -100,6 +100,10 @@ SHAPES = {
                 out=("data_out", "valid_out"), ack_out="ack_out", ack_in="ack_in",
                 stim_data=["in_b"], cfg="zero",
                 opt_open=[("ack_in_hi", ["data_out_hi", "valid_out_hi"])]),   # flex only: the high word's own port (#974), left unused here
+    "div": dict(file=("div_cell", ""), in_data="in_a", in_valid="valid_in",      # ledger #1070 (flex) / #1072 (sub)
+                out=("data_out", "valid_out"), ack_out="ack_out", ack_in="ack_in",
+                stim_data=["in_b"], cfg="zero",
+                opt_open=[("ack_in_r", ["rem_out", "valid_out_r"])]),     # the remainder's own port, left unused here
     "mul_dsp": dict(file=("mul_cell", "_dsp"), in_data="in_a", in_valid="valid_in",
                     out=("data_out", "valid_out"), ack_out="ack_out", ack_in="ack_in",
                     stim_data=["in_b"], cfg="zero", max_width=36,
@@ -169,6 +173,8 @@ def load_man_flexsub(path):
         "pnr_family": (device.get("apicula") or {}).get("family"),
         "native_width": logic.get("native_width"),
         "board": man.get("board", {}),
+        "build": (man.get("synthesis") or {}).get("build"),          # ledger #1251: the card's build flow as data (Xilinx MANs carry it)
+        "openxc7_part": device.get("openxc7_part"),
         # resource data the assembler READS (Alan #941/#942: "the dsp type and availability and other resources have to be held in the man file ...
         # but used by the assembler"). Nothing here is assumed about a vendor.
         "synth_nowidelut_supported": ((man.get("synthesis") or {}).get("nowidelut") or {}).get("supported"),
@@ -309,7 +315,7 @@ def check_ports(base, family, path, module, real=None):
         raise ValueError(f"{module}: shape table disagrees with the real module header -- " + "; ".join(problems))
 
 
-def generate_top(top_name, family, base, n, width, real_in):
+def generate_top(top_name, family, base, n, width, real_in, target="gowin"):
     sh = shape_for(base, family)
     info = FAMILIES[family]
     module = cell_module(base, family)
@@ -325,13 +331,27 @@ def generate_top(top_name, family, base, n, width, real_in):
     a("`timescale 1ns / 1ps")
     a("")
     a(f"module {top_name} (")
-    a("    input  wire BOARD_CLK,")
-    a("    input  wire BTN_RST_N,")
-    a("    input  wire BTN_ENTRY,")
-    a("    output wire LED0_N,")
-    a("    output wire LED1_N,")
-    a("    output wire LED2_N")
-    a(");")
+    if target == "xilinx":          # ledger #1251: the pins come from the card's MAN build.top_ports (CLK, LED0-2 active-high, no buttons)
+        a("    input  wire CLK,")
+        a("    output wire LED0,")
+        a("    output wire LED1,")
+        a("    output wire LED2")
+        a(");")
+        a("wire BOARD_CLK = CLK;")
+        a("wire BTN_ENTRY = 1'b0;                       // no entry button on this card")
+        a("reg [7:0] por = 8'h00;                       // no reset button: own power-up reset")
+        a("always @(posedge CLK) if (!(&por)) por <= por + 8'd1;")
+        a("wire BTN_RST_N = &por;")
+        a("wire LED0_N, LED1_N, LED2_N;")
+        a("assign LED0 = ~LED0_N; assign LED1 = ~LED1_N; assign LED2 = ~LED2_N;   // the design drives them active-low; the card's LEDs are active-high (shown on the card, #1254)")
+    else:
+        a("    input  wire BOARD_CLK,")
+        a("    input  wire BTN_RST_N,")
+        a("    input  wire BTN_ENTRY,")
+        a("    output wire LED0_N,")
+        a("    output wire LED1_N,")
+        a("    output wire LED2_N")
+        a(");")
     a(f"localparam W = {width};")
     a(f"localparam N = {n};")
     a("reg [3:0] rst_sr = 4'hF;")
@@ -478,6 +498,71 @@ def _derive_deps(top_path, cell_dir):
     return sorted(found.items())
 
 
+FLOWS = ("gowin-apicula", "openxc7", "export-only")
+# Flow used when a card's MAN has no synthesis.build.flow (ledger #1258). The two cards that exist (Tang, Arria 10) keep their proven MAN files untouched;
+# a NEW card states its own flow in its MAN file and never needs this table. A Xilinx MAN without a build section is refused (no safe default).
+VENDOR_DEFAULT_FLOW = {"gowin": "gowin-apicula", "intel": "export-only"}
+
+
+def resolve_flow(man):
+    """Which build flow a card gets: the MAN's synthesis.build.flow, else the vendor default above. No MAN: the original Gowin synthesis-only output."""
+    if man is None:
+        return "gowin-apicula"
+    flow = (man.get("build") or {}).get("flow")
+    if flow is None:
+        flow = VENDOR_DEFAULT_FLOW.get(man["vendor"])
+        if flow is None:
+            raise ValueError(f"MAN {man['card_id']} (vendor {man['vendor']!r}) states no build flow (synthesis.build.flow) and there is no default for its vendor")
+    if flow not in FLOWS:
+        raise ValueError(f"MAN {man['card_id']}: unknown build flow {flow!r}; known flows: {', '.join(FLOWS)}")
+    return flow
+
+
+def export_readme(man, top_name, family, base, n, width, files):
+    b = man.get("board", {}) if man else {}
+    clk = next(iter((b.get("clock") or {}).values()), {}) if isinstance(b.get("clock"), dict) else {}
+    L = [f"# {top_name} -- plain Verilog for {man['card_id'] if man else 'a card'} (made by tools/flexsub_assemble_v1.py, ledger #1258)", "",
+         f"This card's toolchain is not built by this project ({man['vendor'] if man else 'unknown'}; flow: export-only). The folder holds the design as plain Verilog for you to",
+         "synthesise, place and route in your own tools. Nothing here has been built or run for this card by this project.", "",
+         f"* Design: {n}-cell {base} ({family} family), data width {width}. Top module `{top_name}` in `{top_name}.v`; the other .v files are the cells it uses.",
+         "* Top-level ports: `BOARD_CLK` (input clock), `BTN_RST_N` (input, active-low reset), `BTN_ENTRY` (input, tie low if unused), `LED0_N`, `LED1_N`, `LED2_N` (outputs, active-low).",
+         "  They are observability outputs for a test design: connect or constrain them as your card allows."]
+    if clk.get("pin"):
+        L.append(f"* The card's MAN records its clock on pin {clk['pin']}" + (f" at {clk.get('freq_hz')} Hz" if clk.get("freq_hz") else "") + ". Other pins: see the MAN file and its pin file.")
+    else:
+        L.append("* Pins and clock: see the card's MAN file and its pin file (not translated here: this project has no constraint format for this toolchain).")
+    L += ["", "Files: " + ", ".join(files)]
+    return "\n".join(L) + "\n"
+
+
+def generate_xdc(man):
+    """The .xdc from the Xilinx MAN's own board table (clock and LED pins, io standards, clock period)."""
+    b = man["board"]
+    try:
+        clk = b["clock"]["CLK"]
+        leds = [b["leds"][f"LED{i}"] for i in range(3)]
+    except KeyError as e:
+        raise ValueError(f"MAN {man['card_id']} board table is missing {e} -- cannot build an .xdc") from e
+    L = ["## GENERATED by tools/flexsub_assemble_v1.py from the card's MAN board table (ledger #1251)",
+         f"set_property PACKAGE_PIN {clk['pin']} [get_ports CLK]", f"set_property IOSTANDARD {clk['io_standard']} [get_ports CLK]",
+         f"create_clock -period {clk['period_ns']:.3f} -name sys_clk [get_ports CLK]"]
+    for i, l in enumerate(leds):
+        L += [f"set_property PACKAGE_PIN {l['pin']} [get_ports LED{i}]", f"set_property IOSTANDARD {l['io_standard']} [get_ports LED{i}]"]
+    return "\n".join(L) + "\n"
+
+
+def generate_openxc7_makefile(man, top_name, sources):
+    bd = man["build"]
+    mk = bd["makefile"]
+    return "\n".join([
+        f"# GENERATED by tools/flexsub_assemble_v1.py from the card's MAN (build section), ledger #1251.",
+        f"# Copy this folder into demo-projects/ ({mk['placement']}), then:  {bd['build_command']}   and   {bd['load_command']}",
+        f"# {bd['load_target']}. {bd['timing_check']}.",
+        f"FAMILY  = {mk['FAMILY']}", f"PART    = {man['openxc7_part'] or mk['PART']}", f"BOARD   = {mk['BOARD']}",
+        f"PROJECT = {top_name}", f"TOP_MODULE = {top_name}", f"XDC     = {top_name}.xdc",
+        "ADDITIONAL_SOURCES = " + " ".join(sources), f"CHIPDB  = {mk['CHIPDB']}", "PYPY3  ?= python3", "", f"include {mk['include']}", ""])
+
+
 def resolve_nowidelut(request, man):
     """Should the generated `synth_gowin` script carry `-nowidelut`? (Alan, after ledger #950: it becomes the DEFAULT for the Gowin generators, but not where the card's
     toolchain does not offer it -- the Arria 10 path has no such option.) The card's own MAN says what its toolchain supports and what the default is
@@ -533,14 +618,59 @@ def assemble_flexsub(family, cell, n, output, man_path=None, width_arg=None, top
     top_name = top or f"flexsub_{base}_{suffix}_n{n}_w{width}"
     os.makedirs(output, exist_ok=True)
     top_path = os.path.join(output, f"{top_name}.v")
+    flow = resolve_flow(man)
+    target = "xilinx" if flow == "openxc7" else "gowin"
+    if flow == "openxc7" and not (man and man.get("build")):
+        raise ValueError(f"MAN {man['card_id']} is a Xilinx card but has no synthesis.build section -- cannot say how to build it")
     with open(top_path, "w") as f:
-        f.write(generate_top(top_name, family, base, n, width, real[0]))
+        f.write(generate_top(top_name, family, base, n, width, real[0], target))
 
     dep_pairs = _derive_deps(top_path, cell_dir)
     deps = [f for f, _ in dep_pairs]
     if cell_file not in deps:
         raise RuntimeError(f"dependency derivation did not find {cell_file} -- generated top is wrong")
     import shutil
+    if flow == "export-only":
+        for fname, src in dep_pairs:
+            shutil.copy2(os.path.join(src, fname), os.path.join(output, fname))
+        files = [f"{top_name}.v"] + deps + ["README.md", "kit.json"]
+        with open(os.path.join(output, "README.md"), "w") as f:
+            f.write(export_readme(man, top_name, family, base, n, width, files))
+        with open(os.path.join(output, "kit.json"), "w") as f:
+            json.dump({"title": f"{top_name} -- Verilog only, for your own tools ({man['card_id']})", "card_id": man["card_id"], "flow": "export-only"}, f, indent=1)
+            f.write("\n")
+        record = {"generator": "tools/flexsub_assemble_v1.py", "family": family, "cell": base, "cell_module": module, "cells": n, "width": width,
+                  "width_source": width_source, "man": man["card_id"], "top": top_name, "files": files + ["ASSEMBLY.json"], "pnr": False, "flow": "export-only",
+                  "synth_flags": "-nowidelut" if nowidelut else "(wide-LUT mapping)", "synth_flags_reason": nowidelut_why,
+                  "note": "export-only card: plain Verilog and a README, no build script (the card's toolchain is not built by this project)"}
+        with open(os.path.join(output, "ASSEMBLY.json"), "w") as f:
+            json.dump(record, f, indent=2)
+            f.write("\n")
+        return record
+    if target == "xilinx":
+        # ledger #1251: openXC7 flow -- dependencies renamed .sv (the flow reads .sv as SystemVerilog), top stays <PROJECT>.v, .xdc + Makefile from the MAN
+        sv = []
+        for fname, src in dep_pairs:
+            new_name = os.path.splitext(fname)[0] + ".sv"
+            shutil.copy2(os.path.join(src, fname), os.path.join(output, new_name))
+            sv.append(new_name)
+        with open(os.path.join(output, f"{top_name}.xdc"), "w") as f:
+            f.write(generate_xdc(man))
+        with open(os.path.join(output, "Makefile"), "w") as f:
+            f.write(generate_openxc7_makefile(man, top_name, sv))
+        with open(os.path.join(output, "kit.json"), "w") as f:       # read by the front end (ledger #1257): title, card, flow, the startup-command default
+            json.dump({"title": f"{top_name} -- made by the assembler ({family} {base}, {n} cells) for {man['card_id']}", "card_id": man["card_id"],
+                       "flow": man["build"].get("flow"), "startup": man["build"].get("startup")}, f, indent=1)
+            f.write("\n")
+        files = [f"{top_name}.v"] + sv + [f"{top_name}.xdc", "Makefile", "kit.json"]
+        record = {"generator": "tools/flexsub_assemble_v1.py", "family": family, "cell": base, "cell_module": module, "cells": n, "width": width,
+                  "width_source": width_source, "man": man["card_id"], "top": top_name, "files": files, "pnr": False, "flow": "openxc7",
+                  "build": man["build"]["build_command"], "load": man["build"]["load_command"],
+                  "note": "built by the card's openXC7 flow (make); this assembler's Xilinx output has not yet been built or loaded on a card"}
+        with open(os.path.join(output, "ASSEMBLY.json"), "w") as f:
+            json.dump(record, f, indent=2)
+            f.write("\n")
+        return record
     for fname, src in dep_pairs:
         shutil.copy2(os.path.join(src, fname), os.path.join(output, fname))
 

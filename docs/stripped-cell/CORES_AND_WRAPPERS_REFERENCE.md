@@ -33,6 +33,14 @@ in three of them). Check the file, not the version number.
 | VIX Carrier | `*_v4.v`, `*_v4c.v`, `unicell_vix_carrier_v1.v` | Arria 10 (not built), Tang (does not fit, #887) | simulation only | "The VIX Carrier" |
 | **sub / flex** | `sub/verilog/*_v4s.v`, `*_v4sa.v` | **Tang Nano 20K, the current line** | simulation + synthesis + place-and-route; not yet on the board | **next section** |
 
+## How the version names work (Alan, 16 Oct 2026; checked against the files and the assembler, 17 Oct, ledger #1177)
+
+- **The number after `_v` is the level of that file** (`adder_cell_v4`, `mul_cell_v5`). Higher is newer. Each core has its own number, so `mul_cell` is at v5 while most others are at v4. Shells have their own numbers too (`*_shell_v1`, `*_shell_v1c`, `*_shell_v1e`).
+- **The assembler picks by the number.** `resolve_core_file` in `tools/project_assemble_v1.py` (ledger #567) matches only names of the form `<core>_v<number>.v` and takes the highest number, so nobody has to track versions by hand.
+- **A letter after the number marks a variant branch, not a newer version.** `c` is the carrier version of a core (it drops the addon chain). `e` is the cores of the VIXeN carrier (the `c` cores plus the flex family's behaviours: join mode, the sequenced channel, hold / feedback set from config; see the VIXeN section). `s` and `sa` are the sub and flex families (`*_v4s`, `*_v4sa`). The files do not spell out what `e` stands for.
+- **Letter files are never picked automatically**, because the picking pattern allows digits only. They are chosen by name: the carrier generators list the shells they accept (`make_carrier_subset_v3` takes `v1c` and `v1e`). So a carrier or VIXeN core cannot be pulled in by accident when a plain core is asked for.
+- The generated index `fpga/verilog/VERSIONS.md` follows the same rule; it lists which older files anything still names, and re-run `python3 tools/verilog_versions_v1.py` after adding versions.
+
 ## The sub (v4s) and flex (v4sa) families — the current line (`points.md` #898-#986)
 
 Full design record: `sub/README.md`. In summary, each cell is
@@ -70,7 +78,7 @@ Shell-level ports, common to every flex cell: `clk`, `rst`,
 | shift stage `shift_stage_v4sa.v` | `data_in`, `valid_in` | shift fixed at build time; on generated flex/sub designs, shifts, masks and inverts are plain wiring instead (#939/#985) | 5 / 0 / 20 |
 | nano `nano_cell_v4sa.v` | `hold_in_data` + `load_hold` (held operand A), `flow_in_data` + `valid_in` (flowing operand B) | universal 2-input bitwise gate selected by topology; no pattern compare | 159 / 0 / 48 |
 | branch `branch_cell_v4sa.v` | `in1_*`, `in2_*` (each fixed or flowing), `cfg_emit_fixed_value`; outputs `_1`, `_2` | 3-way signed compare; per-outcome routing to out1/out2/both/neither; emit source fixed/in1/in2/diff (#918) | 122 / 36 / 69 |
-| cross (no cell file; ICM core_select 10) | none: passes W↔E and N↔S straight through | the crossing tile (#999): no control logic; one tick per tile per direction (a one-word register slice per used direction). Today the netlist extractor builds each slice from a ram relay; native per-family cores are open | one register slice per used direction, no logic |
+| cross (no cell file; ICM core_select 10) | none: passes W↔E and N↔S straight through | the crossing tile (#999): no control logic; one tick per tile per direction (a one-word register slice per used direction). Flex and sub have native cells since #1165 (`cross_cell_v4sa` / `corner_cell_v4sa`, WIDTH-parameterised, and `cross_cell_v4s` / `corner_cell_v4s`): four independent slices per module, proven equal to the ram relays they replace clock for clock; the std line has `cross_cell_v4[c]` | one register slice per used direction, no logic |
 | corner (`corner_cell_v4.v` / `corner_cell_v4c.v`; ICM core_select 11; carrier `core_select` 12, #1035) | none: pairs E-N + W-S (`turn` 0) or E-S + W-N (`turn` 1), both ways | the corner tile: no control logic; four independent one-word slices, one tick per tile, no addon chain (the v4 and v4c are the same module); lets two lanes cross by turning | four one-word register slices, no logic |
 | cross (`cross_cell_v4.v` / `cross_cell_v4c.v`; ICM core_select 10; carrier `core_select` 13, #1036) | none: W<->E and N<->S straight through | the crossing tile as a native core: the corner module with CROSS=1; four one-word slices, one tick per tile, no addon chain; bypasses the carrier's shared addon chain | four one-word register slices, no logic |
 | merge (`merge_cell_v4.v` / `merge_cell_v4c.v`; ICM core_select 12; carrier `core_select` 14, #1036) | two faces (A, B) from `upstream_mask`; `mode` in `cfg_data[13:12]` | A only / B only / arbitrate (round-robin) / join-OR; one word held at a time; v4 has the three-addon chain, v4c does not | 1 result register + 2 join holds |
@@ -93,6 +101,17 @@ two-source strict form that the generator turns into operand wiring.
 the generators, checked against the VM. The flex cells are also checked
 against `FlexGrid` at W = 4…36. **None has run on the physical board
 yet.** The board has run a cell from the VIX `_v4c` generation (#896).
+
+## The sub bridge — a PERMANENT part of any mixed design (`sub/verilog/flex_sub_bridge_v1.v`, ledger #1112/#1113, Alan 12 Oct 2026)
+
+Wherever a sub block (fixed latency, no ack, nothing can refuse or queue a word) meets any cell family that has flow control, the crossing is this pair of registered stages. It is not specific to flex: the contract on the far side is only "a valid level, an ack, the transfer happens when both are high in the same clock".
+
+- `flex_to_sub_v1`: takes a word only when the sub section is idle (one word in flight), acks it that clock, presents it to the sub entry as a one-clock valid pulse with its data (+1 clock).
+- `sub_to_flex_v1`: catches the sub block's output pulse and HOLDS it. The held word is the **measure point**: its level is the far side's valid, its data is what a comparator / branch / check cell reads. The far side's ack releases it and pulses `done`, which re-opens the input.
+- Mapping, both proven against real cells with the unchanged module: **flex** (`valid_out`/`ack_in`; `ack_out` of the sink) and **standard v4c** (`fire_*` is the valid, `ack_in_*` the ack; the sink takes an `arrived_*` pulse when its `ready_out` is high). The nano shell is not done. Flex <-> standard / carrier now has its own stateless adapters, `flex_std_adapter_v1.v` (ledger #1160, proven with real v4 and v4c cells): a std cell takes `ack_in` as a one-clock event, so the adapter sends `fire & flex_ack`; the other way it needs the std cell's `ready_out`. Any other family needs only adapter wiring, never a change to the bridge.
+- Cost: the pair adds 2 clocks over the sub block's own latency; one word in flight, so period = sub latency + 3. A queued version that keeps one result per clock through the sub block is not built.
+- The same holding register is the ring's measure point (ledger #1111): a sub ring halts there each lap and is refired.
+- **Automatic insertion (ledger #1114):** a block tagged `"family": "sub"` in an ICM-VIX file gets the bridge wherever it meets another family, placed by `tools/flexsub_mixed_v2.py` (called by `project_assemble_v1.py --icm`; blocks may also be `std` or `carrier`, ledger #1162). The Composer lists the bridges a design will get; the Workbench colours cells by family.
 
 ## Real design principle: prefer a CORE over a specialist cell, stated explicitly (Alan, 2026-08-25)
 
@@ -280,6 +299,10 @@ config-time selectable, not synthesis-time fixed.
 - **Sim-only, but real Quartus fit already confirmed for the wrapping top-level (SDC-verified, real timing):** accumulator, comparator, latch — the three cells themselves aren't independently Quartus-built yet, but `top_sentinel_discrete_test_v2.v` (the self-test wrapping all three) has a real, SDC-confirmed fit: 78 ALM, `clk_div` 272.26 MHz, no failing paths (`points.md` #306-#308).
 - **Sim-only, no Quartus attempt yet:** `shift_lane_addon_v1.v`, `nibble_mask_addon_v1.v`, `invert_addon_v1.v` — the first real ADDON instances (`#311`), faithfully ported and testbench-verified, not yet wired into any cell or built in Quartus.
 - **A genuinely different SHELL (see its own section above), real at the RTL level, sim-only above it:** the super carrier shell itself is Quartus-confirmed real silicon (`#320`-`#323`); everything built on top of it this session (ICM v3, the VM, the tile library, the compiler) is real and tested in software/simulation, not yet independently Quartus/silicon-confirmed as those specific multi-cell layouts.
+
+## VIXeN — the final VIX carrier (`unicell_vixen_v1.v`, ledger #1105, Oct 2026)
+
+A clone of the `v1d` carrier (which is untouched) with five cores swapped for `e` versions, so the carrier cores reach the flex family's behaviours (the command core on the sub side is the one exception). New in the `e` cores: **join mode** on `adder_cell_v4e`, `mul_cell_v5e`, `div_cell_v4e` (`cfg_data[40]`, PROG_ID 6; A from the lowest upstream face, B from the next, fires on both; off = the old behaviour); the **sequenced channel** on `priority_cell_v4e` (a fixed turn order, accepts only the due face; cfg `[21]` on, `[24:22]` length, `[32:25]` the four 2-bit turns, PROG_ID 3); **hold / feedback / re-emit / update / self-update from config** on `nano_gate_v4e` (`cmd_latch[18:14]`, ORed with the live wires, PROG_ID 7). Shells `*_shell_v1e`. Benches: `tb_vixen_join_v1.v`, `tb_vixen_priority_seq_v1.v`, `tb_vixen_nano_cfg_v1.v`, with mutation checks in `tests/vm/test_vixen_v1.py`. Measured cost on the ram/adder/branch cut (yosys, `synth_gowin -nowidelut`): +113 LUT4 (about +10%) over `v1d`. Proof: the full 61-cell looped CORDIC in a VIXeN carrier grid equals the independent model to step 1000 from two different saved states. Not done: a board run; branch parity between the flex and carrier shapes.
 
 ## The VIX Carrier — a real, third, newest generation, distinct from both tables above (`points.md` #628-#666, #719-#731, 2026-09-04 through 2026-09-15)
 

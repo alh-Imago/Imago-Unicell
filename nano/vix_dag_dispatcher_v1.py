@@ -196,6 +196,9 @@ def compile_dag(instructions: List[DagInstr], target: Optional[str] = None
         if ref_count.get(instr.name, 0) > 1:
             taps[instr.name] = _TapPoint(pos=out_frontier.pos, cell=instr_cell, claimed_dirs=[])
 
+    if target == "vixen":                        # ledger #1105: a fixed constant feeding a two-face adder/mul/div needs the join (else it pairs with itself, #1102)
+        import join_pass_v1 as _jp
+        _jp.apply(all_cells)
     icm = vix.IcmVixFile(patterns={"main": vix.HierPattern(cells=all_cells)},
                           placements=[vix.HierPlacement(instance="main", pattern="main", at=(0, 0))],
                           name="dag_dispatch")
@@ -262,6 +265,10 @@ def _place_for_opcode(opcode: str, cell_id: str, row: int, col: int,
         raise ValueError(f"no real library entry for opcode {opcode!r} -- #752's own escalation "
                           f"ladder applies: check the shared library, then AI research, then Composer")
     second = _second_output_params(opcode, instr_params)   # refuses a flag on an opcode that has no second output (before any branch below)
+    if (instr_params or {}).get("join_mode"):               # ledger #1105 (VIXeN): ask for a true join on a two-operand cell; refused on any other core, absent / 0 = nothing written
+        if entry.tile.core not in ("adder", "mul", "div"):
+            raise ValueError(f"opcode {opcode!r} has no join_mode: only add/sub/mul/div cells take two operands")
+        second = {**second, "join_mode": 1}
     if entry.port_style == "unconditional":
         # nano_gate has no real, named "in" port at all (#718/#781's
         # own confirmed finding) -- only "out" is real and named;

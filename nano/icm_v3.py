@@ -134,6 +134,9 @@ SEL_CORNER = 11
 #: Alan, 8 Oct 2026: `merge` -- the flex family's MERGE core, brought into the main theme. Two input faces (the two set bits of `upstream_mask`, in N,S,E,W order: the first is A, the second B) and one output;
 #: `mode` 0 = A only, 1 = B only, 2 = ARBITRATE (one at a time, round-robin), 3 = JOIN-OR (wait for both, output A|B). Core number 12 (the carrier numbers it 14).
 SEL_MERGE = 12
+#: ledger #1069/#1070 (Alan, 12 Oct 2026): `div` -- unsigned division, dividend first and divisor second (arrival order, like `sub`); the quotient, and with `second_output` the remainder as a second word.
+#: `remainder_primary` swaps them (the remainder first). x/0 = all ones, remainder = dividend. Core number 13 (the carrier numbers it 15). RTL: flex v4sa (#1070), sub v4s (#1072), cardinal v4 / v4c and the carrier slot 15 (#1073).
+SEL_DIV = 13
 
 def merge_cores_as_relays(records):
     """ledger #1036: the flex family builds a merge as a relay (ram) fed by two sources with a merge core in front (the mode is per consumer cell). An ICM `merge` core therefore becomes a
@@ -169,6 +172,7 @@ CORE_NAMES = {
     SEL_CROSS: "cross",
     SEL_CORNER: "corner",
     SEL_MERGE: "merge",
+    SEL_DIV: "div",
 }
 CORE_IDS = {name: sel for sel, name in CORE_NAMES.items()}
 
@@ -268,6 +272,8 @@ _ADDER_FIELDS = {
     "second_output": (12, 12),
     # ledger #981: where the SECOND word goes (adder carry / mul high word). Empty (0, the default) = the same faces as downstream_mask (the second word follows the first). Flex family only.
     "second_downstream_mask": (13, 16),
+    # ledger #1105 (VIXeN): true join -- A from the lowest upstream face, B from the next, taken only when both are present. Same bit (24) on adder / mul / div.
+    "join_mode": (24, 24),
 }
 
 # Accumulator: accumulator_cell_v1.v lines 87-98 (extended #515/#519 --
@@ -342,6 +348,19 @@ _MUL_FIELDS = {
     "upstream_mask": (4, 7),
     "second_output": (12, 12),   # ledger #980: canonical name; `wide_mode` is an accepted alias (see SECOND_OUTPUT_ALIASES)
     "second_downstream_mask": (13, 16),   # ledger #981: faces the second word leaves by (empty = same as downstream_mask); flex family and the standard cells (#1036)
+    "join_mode": (24, 24),                # ledger #1105 (VIXeN)
+}
+
+# ledger #1070: `div` -- the mul's field layout plus `remainder_primary` (bit 17): the remainder is the first word, the quotient the second.
+_DIV_FIELDS = {
+    "downstream_mask": (0, 3),
+    "upstream_mask": (4, 7),
+    "second_output": (12, 12),
+    "second_downstream_mask": (13, 16),
+    "remainder_primary": (17, 17),
+    # ledger #1077: quotient bits per clock (K) -- a BUILD-time (design-time) choice, read when the design is generated; it is not changed on a running cell (more steps = more logic). 0 = not set (each family's own default). Same bit position in the ICM word for every family; flex builds the cell with .STEPS(K), sub refuses K other than 32, the VM ignores it (timing there is data-driven).
+    "steps": (18, 23),
+    "join_mode": (24, 24),                # ledger #1105 (VIXeN)
 }
 
 # points.md #823: `priority` -- confirmed directly against `unicell_super_automaton_v1.py`'s own `elif core ==
@@ -430,6 +449,7 @@ CORE_FIELD_TABLES = {
     SEL_CROSS: _CROSS_FIELDS,
     SEL_CORNER: _CORNER_FIELDS,
     SEL_MERGE: _MERGE_FIELDS,
+    SEL_DIV: _DIV_FIELDS,
 }
 
 # Direction-valued fields per core -- these accept either a raw int or a
@@ -465,6 +485,7 @@ _DIR_FIELDS = {
     # constraint), not a one-hot mask -- left as a raw int.
     SEL_BRANCH: ("route_low", "route_equal", "route_high"),
     SEL_MUL: ("downstream_mask", "upstream_mask", "second_downstream_mask"),
+    SEL_DIV: ("downstream_mask", "upstream_mask", "second_downstream_mask"),
     SEL_PRIORITY: ("upstream_mask", "downstream_mask"),
 }
 

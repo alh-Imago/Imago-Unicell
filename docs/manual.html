@@ -171,581 +171,184 @@
       <section class="panel active" id="sec-idea" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§01 / 10</span></div><h1 class="ptitle">Topology Is Computation</h1><p class="intro">A spatial FPGA compute architecture where the physical WIRING is the program, not a thing the program runs on. There's no CPU, no instruction set, and no shared bus &mdash; a physical cell holds a fixed set of real hardware cores, each wired directly to its North/South/East/West neighbors. Computation happens as values arrive and propagate across that topology, one hop at a time. In the Arria 10 line a two-operand cell fires once it has received arrivals from two directions (a <strong>two-arrival firing model</strong>); in the current Tang Nano 20K line each cell has a dedicated port per role and the wiring is generated from the program file. A timing pulse only schedules when data passes between cells (the cell internals are unclocked); the acknowledge handshake controls the flow, and the freeze line lets a cell be reprogrammed, have its state captured, or be reloaded without data moving or a partial design pre-firing.<br><br><strong>What this actually is, stated plainly:</strong> a research project building real, working pieces of this architecture, on real hardware, with real measured numbers &mdash; not a general-purpose computer, not commercially packaged. Current work runs on a Sipeed Tang Nano 20K as a testbed and proof of concept, with an open toolchain; the earlier Arria 10 line found that card's ceiling and closed.</p><hr class="rule"><div class="doc"></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-start"><span class="ref-kind">§</span><span class="ref-text">Continue → Start Here</span></a></aside><nav class="pagenav"><span class="pn pn-empty"></span><button class="pn pn-next" data-target="sec-start">Start ›</button></nav></section>
 <section class="panel" id="sec-start" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§02 / 10</span></div><h1 class="ptitle">Start Here</h1><p class="intro">Orientation and your first run: what the project is, current status, and how to get the VM/workbench going.</p><hr class="rule"><div class="doc"><div class="partsub">Read me first<span class="partsrc">README.md</span></div>
 <h1>Imago UniCell</h1>
-<p>A spatial compute architecture built on one principle: <strong>topology is
-computation</strong>. There's no CPU, no instruction set, no shared bus.
-Programs are described as physical topology — which of a fixed set of
-hardware cores sits where, wired to its physical neighbors — and
-computation happens as values arrive and propagate outward across that
-topology, one hop at a time.</p>
-<p><strong>Timing, in Alan's words (2026-10-06):</strong> there is a timing pulse, but
-it only schedules when data is passed from one cell to the next; the
-cell internals are unclocked. Most designs use the two-arrival model (a
-cell waits for both of its operands), so skew between paths can almost
-be ignored. It is the <strong>ack</strong> that really controls flow. That is why
-the <strong>freeze</strong> line works so well. It disconnects a cell's inputs and
-outputs from the flow, so a frozen cell can be reprogrammed without
-moving any data. Each cell's state can be captured and its latch values
-stored as a series of data, to be reloaded at any time. Freeze also
-stops a partly loaded design from pre-firing in a half-built state.</p>
-<p><strong>What this is:</strong> a research project building working pieces of a new
-FPGA architecture, on real hardware, with measured numbers. It is not
-a general-purpose computer, not commercially packaged, and not
-something you can <code>pip install</code> today.</p>
+<p>A computer built as a field of small cells, where the wiring is the program.</p>
+<p>You are welcome to look around. This page gives the idea, the design features that make UniCell what it is, what has actually been shown on real hardware (and what has not), and where to begin. It is a research project by one author, Alan Hill, developed with Claude. It is not a finished product, and it does not pretend to be one.</p>
+<p><em>Status, 24 October 2026 (ledger #1318): a working research system with a confirmed path onto two cards, the Tang Nano 20K and the Kintex-7. Nothing is claimed beyond what the table further down lists. The full record is the ledger in <a href="../points/INDEX.md"><code>points/</code></a>; the previous, much longer README is kept whole as <a href="../docs/README_STATUS_RECORD_20261020.md"><code>docs/README_STATUS_RECORD_20261020.md</code></a>.</em></p>
 <hr />
-<h2>Where things stand (October 2026)</h2>
-<p>The project has two hardware lines. The second one is where current
-work happens.</p>
-<ol>
-<li><strong>The Arria 10 line (2026-08/09)</strong> — the super carrier shell
-   (<code>unicell_super_v3.v</code>, 8 cores per cell) on an IEI Mustang-F100-A10.
-   Every core was confirmed on that silicon over JTAG. A measured
-   ceiling of roughly 200-250 cells on that card closed hardware work
-   there (see <a href="#the-arria-10-line-the-super-carrier-shell-unicell-s">The Arria 10 line</a>
-   below). It is still the reference for the VM's standard ("std") mode.</li>
-<li><strong>The Tang Nano 20K line (from 2026-09-28, ledger #886 onward)</strong> — a
-   Sipeed Tang Nano 20K (Gowin GW2AR-LV18, 20,736 LUT4, 48 18x18
-   multipliers) arrived and hardware work resumed on it, with a fully
-   open toolchain (yosys → nextpnr-himbaechel-gowin → gowin_pack). A
-   UniCell core has <strong>run on the physical board</strong> (#896). Measuring the
-   original cells on this chip showed they are far too large for it
-   (one VIX carrier position is ~80% of the chip, #887), so two new,
-   stripped cell families were built for it: <strong>sub</strong> and <strong>flex</strong>
-   (below). The board's role is a testbed and proof of concept, not an
-   accelerator (#891).</li>
-</ol>
-<p>The ledger in <a href="../points/INDEX.md"><code>points/</code></a> is the full record. Every
-design decision, measurement and correction is there with its reasoning.
-<a href="../current/latest.md"><code>current/latest.md</code></a> has a one-paragraph summary per
-recent entry.</p>
-<h2>The active line: the sub and flex cell families (<code>sub/</code>)</h2>
-<p>Alan's direction for the Tang (#898): strip each cell down to its bare
-compute function. That means no add-on chain, no 4-way cardinal
-routing and no runtime routing decisions: "computing through physics,
-not control." Every cell lives in <a href="../sub/verilog/"><code>sub/verilog/</code></a> with
-its own self-checking testbench. The full design record is
-<a href="../sub/README.md"><code>sub/README.md</code></a>.</p>
+<h2>One repository, four branches</h2>
+<p>This repository holds more than one design. Each lives on its own branch; <a href="https://github.com/alh-Imago/Imago-Unicell/blob/S-Core_go/docs/DESIGN_MAP_v1.md"><strong>the design map</strong></a> (<code>docs/DESIGN_MAP_v1.md</code>) describes all of them, how they relate and how each led to the others.</p>
 <table>
 <thead>
 <tr>
-<th>Family</th>
-<th>Files</th>
-<th>What it is</th>
+<th>branch</th>
+<th>what it is, in a line</th>
+<th>start here</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>sub</strong> (v4s)</td>
-<td><code>*_cell_v4s.v</code></td>
-<td>Fixed 32-bit, no handshake. Every cell has exactly one cycle of latency, so a design is timed statically: the generator pads early operands with relay cells. Add-ons (mask, shift, invert) become plain wiring. One result per cycle.</td>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/tree/main"><code>main</code></a></td>
+<td><strong>UniCell</strong>: a computer built as a field of small cells, where the wiring is the program. Tang Nano 20K and Kintex-7 shown on hardware. Last change 29 Oct 2026.</td>
+<td>this page</td>
 </tr>
 <tr>
-<td><strong>flex</strong> (v4sa)</td>
-<td><code>*_cell_v4sa.v</code></td>
-<td><code>WIDTH</code>-parameterised (the Tang's native width is <strong>18</strong>, #903/#913), with a point-to-point valid/ack handshake and a global freeze (#906). No alignment or padding is needed; one item per two cycles per cell.</td>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/tree/S-Core_go"><code>S-Core_go</code></a></td>
+<td>Everything in <code>main</code>, plus <strong>S-Core</strong>: one RISC-V program at any width, run by fusing 1-bit slices; shell, browser window and import on a Kintex-7 card over JTAG. The branch work is done on now.</td>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/blob/S-Core_go/s-core/README.md"><code>s-core/README.md</code></a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/tree/Hex-N"><code>Hex-N</code></a></td>
+<td><strong>Hex-N</strong>: pattern recognition built from counting and adding, taught on the PC and run on an FPGA (spoken digits on the Kintex card, 936 of 1,079 right). A separate project that shares roots with UniCell; not meant to be merged into <code>main</code>.</td>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/blob/Hex-N/docs/hex-n/README.md"><code>docs/hex-n/README.md</code></a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/alh-Imago/Imago-Unicell/tree/kintex-timing-repeat-kit"><code>kintex-timing-repeat-kit</code></a></td>
+<td>A small kit for repeating timing runs on the Kintex card over JTAG. Prepared, not run on the card.</td>
+<td>its commit message</td>
 </tr>
 </tbody>
 </table>
-<p>Cells in both families: adder (add/subtract), multiplier (LUT, and a
-DSP version using <code>MULT36X36</code>), comparator, accumulator, latch,
-sequencer, ram, router, mask, shift stage, nano (the universal 2-input
-gate), and branch. Flex also has a <strong>merge</strong> core (<code>merge_cell_v4sa</code>:
-A only / B only / arbitrate / join-OR, #955).</p>
-<p>Main results, all measured with yosys <code>synth_gowin</code> and, where stated,
-real place-and-route:</p>
-<ul>
-<li><strong>Stripping pays.</strong> For example, the adder went from 2,348 LUT4
-  (full cell) to 66 LUT4 (v4s, #898). Fixing a config value at build
-  time instead of loading it at runtime cuts further: a shift stage costs
-  26 LUT4 against 3,261 (#899).</li>
-<li><strong>The handshake is cheaper than expected.</strong> The flex adder with
-  ack+freeze is 37 LUT4, against 66 for the no-ack v4s (#906); the
-  nano shows the same (#917).</li>
-<li><strong>18 bits fits the chip.</strong> ALU use scales exactly with width (32 → 18
-  = 0.5625 on every arithmetic cell). A 100-cell 18-bit chain
-  place-and-routes at 287 MHz against the board's 27 MHz clock (#910).</li>
-<li><strong><code>-nowidelut</code> is the default Gowin flow</strong> (#950/#952). It is about
-  3x smaller across all families, and the LUT multiplier is ~3x smaller
-  <em>and</em> ~3x faster. The card's MAN file sets the default; <code>--wide-lut</code>
-  opts out.</li>
-<li><strong>Cost against width</strong> for every flex cell at W = 4…32 is in
-  <a href="../docs/measurements/flex_width_sweep_975/"><code>docs/measurements/flex_width_sweep_975/</code></a>
-  and in the Tang MAN's <code>cell_costs</code> (#975/#976). For example,
-  adder = W + 5 LUT4 and nano = 7W + 33.</li>
-<li><strong>Second output ports</strong> (#974-#981): the adder can deliver its carry
-  and the multiplier its high word as a second word on its own port.
-  That makes multi-word arithmetic work: a 64-bit add from two 32-bit
-  limbs is proven in RTL. The port is a build parameter (<code>SECOND_PORT</code>)
-  and costs nothing unless a design asks for it.</li>
-</ul>
-<h3>From an ICM file to Verilog: the Flex-Sub assembler</h3>
-<p>The existing assembler (<code>tools/project_assemble_v1.py</code>) takes a family
-flag and can read an ICM-VIX file as a map of the design:</p>
-<pre><code class="language-bash"># an N-cell chain of one flex cell type at the card's native width
-python3 tools/project_assemble_v1.py -s flex -S adder --cells 100 --man docs/man/tang-nano-20k.man.json --output build/chain
-
-# a whole design from an ICM-VIX file, as handshake (flex) or fixed-latency (sub) hardware
-python3 tools/project_assemble_v1.py -s flex --icm nano/examples/cordic_z_convergence.icm-hier.json --man docs/man/tang-nano-20k.man.json --output build/cordic
-python3 tools/project_assemble_v1.py -s sub  --icm nano/examples/parallel_reduction_tree.icm-hier.json --man docs/man/tang-nano-20k.man.json --output build/tree
-</code></pre>
-<p>The width comes from <code>-w</code>, else the MAN's <code>native_width</code>, else 32
-(#914). The multiplier uses DSP blocks while the MAN says the card has
-them, falls back to the LUT multiplier, and refuses if even that does
-not fit (<code>--mul auto|lut|dsp</code>, #941/#942). Each merge's mode can be
-chosen (<code>--merge-mode</code>, #957). Every compiled program in the test
-corpus (41 programs, compiled from LLVM IR via
-<code>tools/flexsub_compile_v1.py</code>) and the hand-built 36-cell CORDIC run as
-generated Verilog. Each one's output equals the VM's and plain
-arithmetic, under random stalls on flex. <strong>Limits:</strong> the <code>--icm</code>
-generators still build 32-bit designs; genuine cycles (rings with a
-data-dependent exit) are refused; on sub, a sequencer feeding a
-two-operand cell is refused.</p>
-<h2>The ICM stays target-agnostic</h2>
-<p>The program format never names a target or a family. It states what a
-design <em>needs</em>, and each target either provides it or refuses:</p>
-<ul>
-<li><strong><code>min_bit_width</code></strong> (#958/#959) is an optional header flag in ICM v3,
-  v4 and VIX files: "this design needs at least N bits". If it is
-  absent, the width is 32. Values stay sign-extended in the 32-bit
-  fields. A target narrower than the flag refuses; it never truncates.</li>
-<li><strong><code>second_output</code></strong> (bit 12 on adder and mul; <code>carry_mode</code> and
-  <code>wide_mode</code> are accepted aliases) and <strong><code>second_downstream_mask</code></strong>
-  (bits 13-16) ask for the carry or high word, optionally on its own
-  faces (#980/#981). The compiler sets the flag only when a program
-  needs both results; the default is off.</li>
-<li><strong>Shift amount</strong> (#985/#986) is one number. flex makes any amount
-  from 0 to 31 (it is wiring); std makes coarse taps plus fine; sub
-  makes coarse taps only.</li>
-<li><strong>Per-target capability table</strong> (<code>nano/target_capabilities_v1.py</code>):
-  when a target is named, the compiler refuses at compile time what that
-  target cannot do. With no target named, the ICM is produced unchanged.</li>
-</ul>
-<p>Field tables: <a href="../docs/stripped-cell/ICM_V3_FORMAT.md"><code>docs/stripped-cell/ICM_V3_FORMAT.md</code></a>,
-<a href="../docs/stripped-cell/ICM_VIX_FORMAT.md"><code>docs/stripped-cell/ICM_VIX_FORMAT.md</code></a>.</p>
-<h2>The VM: std mode and mirror mode (<code>FlexGrid</code>)</h2>
-<p>Alan's ruling (#960): the VM comes <em>before</em> the fit, because a fit can
-only be proved by a VM that can mirror the target.</p>
-<ul>
-<li><strong>std mode</strong> (<code>SuperGrid(records, width=W)</code>) is the original VM,
-  unchanged in behaviour. Since #961 it takes a data width (default 32).</li>
-<li><strong>mirror mode for flex</strong> (<code>nano/flex_grid_v1.py</code>, <code>FlexGrid(records,
-  width=W, merge_mode=...)</code>) is a subclass with its own per-core
-  handlers. An empty <code>FlexGrid</code> is proved identical to <code>SuperGrid</code>
-  (#965). Each flex core was then added and checked against the
-  <strong>generated RTL as the oracle</strong> at W = 4, 8, 18, 32 and 36 (#966-#973).
-  Where the RTL has a limit, FlexGrid refuses with the reason rather
-  than guessing.</li>
-</ul>
-<p>That work also found and fixed real RTL defects in the flex cells: the
-nano and sequencer captured while unarmed (#956/#971), the comparator
-threshold above 32 bits (it now has its own port, #972), the
-accumulator below 16 bits (#973), and the mask above 32 bits (the mask
-word now scales with the width, #968).</p>
-<h3>Floating point on cells</h3>
-<p><a href="../docs/stripped-cell/design-notes/fp32_stage_map_second_ports.md"><code>docs/stripped-cell/design-notes/fp32_stage_map_second_ports.md</code></a>
-maps an fp32 add and multiply onto cells in 16 stages (#982). These
-stages are built from real flex cells, with no loops, and tested
-RTL == FlexGrid == the Python model: unpack, carry → exponent bump,
-multiplier high word → normalise bit, a 5-stage left-normalise with
-exponent adjust, sticky, round-to-nearest-even (#982-#984), and
-alignment: a variable right shift that also collects the sticky bits,
-built from one multiplier per stage using both of its output words
-(#987/#988). An open fp assembler (<code>tools/fp_assembler_v1.py</code>, #989)
-generates those blocks for any format (fp32, fp16, bfloat16), with
-operand timing balanced automatically.</p>
-<p>Built from flex cells and bit-exact in the generated RTL (as of #1027):</p>
-<ul>
-<li><strong>The adder</strong> (<code>tools/fp_add_v1.py</code>, #990): normals and zero (#990);
-  inf, nan and overflow (#1001); subnormal inputs and results with
-  gradual underflow (#1006); all five IEEE rounding modes and the sign
-  of an exact zero (#1007). It also runs at fp64 on a 64-bit cell word
-  (#1027).</li>
-<li><strong>The multiplier</strong> (<code>tools/fp_mul_v1.py</code>, #1008): fp16, all five
-  modes, subnormals, zeros, inf, nan and overflow; fp32 on a 64-bit
-  cell word (#1011).</li>
-<li><strong>The comparator</strong> (<code>tools/fp_compare_v1.py</code>, #1009): -1 / 0 / +1,
-  or 2 when either input is a nan; fp16, bfloat16, and fp32 on a 64-bit
-  word (#1011).</li>
-<li><strong>Wider words</strong> (#1010/#1011): <code>-s flex --icm -w W</code> builds a W-bit
-  design, and the ram's constant port scales with the cell.</li>
-<li><strong>Tight placement</strong> (<code>tools/tightplace_v1.py</code>, #1012-#1016, #1026):
-  the loose builds were mostly relays (a placer gives every op a column
-  and routes through gutter lanes, <code>tools/netplace_v1.py</code>). Drawing each
-  block as a map shrank the comparator from 641 to 74 cells, the fp16
-  multiplier from 5,805 to 1,103 (folded into a U), and the fp16 adder
-  from 1,702 to 1,531 (<code>*_tight_v1.py</code>).</li>
-</ul>
-<p>To route these, the <strong>crossing tile</strong> (<code>cross</code>, ICM core 10, #999) lets
-one lane pass straight over another. It has no control logic and costs
-one tick per tile per direction (a register slice), like every other
-core. Still open: an automatic placer (layouts are drawn or templated),
-and a delay-line cell for the remaining pure-delay lanes (#1015).</p>
-<h2>On the physical board</h2>
-<p><a href="../docs/man/tang-nano-20k-getting-started.md"><code>docs/man/tang-nano-20k-getting-started.md</code></a>
-covers the first flashable deliverable, a <code>sequencer</code> core counting on
-the LEDs. It is built from source to a committed bitstream
-(<code>fpga/build/unicell_tang_nano_20k_smoke_v2.fs</code>). It is <strong>confirmed
-working on the physical board</strong> (#896); use v2, because v1's reset
-button held the design in reset. The board's MAN file
-(<code>docs/man/tang-nano-20k.man.json</code>) is generated from the chip database
-rather than written by hand.</p>
-<p><strong>The flex cells have run on the board</strong> (#1023-#1025). Ten
-self-checking bitstreams (relay chains, adders with stalls and
-constants, the three priority modes, the ram's hold and one-shot) each
-feed a generated flex design a fixed stream and compare the output with
-words from FlexGrid stored in the bitstream. All ten pass on the real
-Tang Nano 20K and match the simulation. Because the board's USB serial
-link went silent after repeated loads, they run as two grouped
-bitstreams, one load per power-up: <code>tools/board_tests_v1.py</code>,
-<code>tools/board_groups_v1.py</code>, and <code>run_groups.sh</code> give 10 of 10 PASS in
-one run. This proves the cell RTL and the handshake on silicon at
-27 MHz with small designs, not capacity or speed. The ESP32 host link is now
-built and running: see <a href="#the-small-unit-tang-nano-20k--sd-card--esp32">The small unit</a> below.</p>
+<p>How they connect, briefly: UniCell is the root. Hex-N keeps its root idea (small cells wired to neighbours) and changes what a cell is and how it is programmed (trained, not written). S-Core is a different idea (a conventional instruction set made adaptable) that keeps UniCell's way of working and its cards. The detail, and what is documented against what is only Alan's account, is in section 6a of the design map.</p>
 <hr />
-<h2>The small unit: Tang Nano 20K + SD card + ESP32</h2>
-<p>A working test tool built around any flex design (ledger #1036, addenda 1-12). An SD card (raw 512-byte blocks) feeds a playout RAM, the design runs, a capture RAM collects the results and writes them back to the card; an ESP32 controls it all over SPI (and by WiFi: a password-protected web page for running the unit from a phone or laptop).
-<strong>Verified on the real board:</strong> the CORDIC design (all six test angles match the simulator) and a full SD-card round trip. The reduction-tree and relay designs also fit the Nano and pass in simulation, but have no bitstream yet. The Wasserstein engine does not fit this chip.
-<strong>Not yet tried on hardware:</strong> the WiFi web sketch, the S1 reset button, loading a design from the ESP32 (research only).
-Start with <a href="../docs/unit_bringup_guide.md"><code>docs/unit_bringup_guide.md</code></a>; the ready-made bitstream is <code>fpga/build/unit_cordic_v1/unit_top.fs</code>; the ESP32 sketches are in <code>tools/esp32/</code>.</p>
-<hr />
-<h2>The Arria 10 line: the super carrier shell (Unicell-S)</h2>
-<p><em>This was the active line until 2026-09; it is now the earlier line (see
-"Where things stand" above). It remains the reference for the VM's std
-mode and for ICM v3/v4.</em></p>
-<p>The <strong>super carrier shell</strong> is — a
-single physical FPGA cell that holds multiple real, different cores
-simultaneously, with the active one chosen by a runtime configuration
-write (<code>core_select</code>), not a synthesis-time choice. Every core is
-always physically present in every bitstream; only the selected one
-ever does real work. Cells wire directly to their North/South/East/
-West physical neighbors — there is no addressed bus anywhere in this
-design.</p>
-<p><strong><code>unicell_super_v3.v</code> is the recommended baseline for this line</strong> — the
-real, cheapest, fastest, and most placement-tolerant of every shell
-version built and measured, confirmed across four independent real
-axes (ALM, Fmax, register-scaling behavior at array scale, and
-tolerance of physical placement constraints). It holds 8 cores (nano,
-RAM, adder, accumulator, comparator, latch, sequencer, branch), each
-with its own separate, dedicated internal storage:</p>
+<h2>The idea</h2>
+<p><strong>Topology is computation.</strong> There is no CPU, no instruction fetch, no decode stage, no program counter and no shared bus. A program is a <em>wiring</em>: which of a small set of fixed hardware cores sits where, joined to its physical neighbours. Values arrive, a cell does its one job, and the result moves on to the next cell, one hop at a time. In the sub family every cell takes exactly one tick, so a design's timing is known in advance; in the flex family the handshake absorbs the differences.</p>
+<p>Memory and compute are not separate places: each cell holds its own state, so there is no separate memory to attach, and more cells means more compute and more memory together.</p>
+<h2>Three things that set it apart</h2>
+<p>These are the main takeaways of the <strong>system design</strong>. They are not about the cell design, not about speed, and not even about parallelism, though the storm tests below show that too. They follow from the structure: the wiring is the program, and nothing sits between an input and the cell it lands on. Each one is stated with what was measured, the ledger entries that hold the run, and what the measurement does not cover. The cards and the designs are small; none of this has been shown at scale.</p>
+<p><strong>1. A saved state that belongs to the design, not to the board.</strong> A running design can be frozen, its state written to one file, and the file loaded again later. The file is keyed by the design's own cell names (<code>lp.fb3</code>, not an address or a bit position) and carries the design, its layout fingerprint, and for every cell and register its name, width and value. Nothing in it is a mask, mode or position: those come from the design, so a changed design is refused rather than half-loaded.
+- <em>Shown.</em> The name-keyed save in the VM resumed a looped CORDIC and matched the uninterrupted run (#1093). The one self-describing state file (#1156, #1157) went real card to simulator (#1154), simulator to real card (#1155), card to VM (#1159) and VM to card (#1161), each time continuing to the model's answer. A state captured on the card survived the card being <strong>powered off</strong> and restored from the file alone (#1158).
+- <em>Bit-exact where the claim is made.</em> On the card, in four cuts for each of two designs, the end state after capture, reset and restore was identical to the uninterrupted run (#1150, #1152). The VM leg is weaker, and the entry says so: the VM continues to the right <em>words</em>, not to the same cycle-by-cycle state, and refuses a state it cannot express exactly (#1159).
+- <em>Not shown.</em> A second board, or a different kind of card (#1155, #1158); the time unpowered was not measured; the VM leg covers one design. A hand-written design can get save and restore from a scan chain, and the ledger built one for comparison (#1150); the claim here is the name-keyed, design-level file that moves between a card, a simulator and the VM. The prior-art review is a first pass and does not prove that nothing else does this (see below).</p>
+<p><strong>2. No interrupts.</strong> Inputs land on cells and the computation elsewhere is not touched. There is no interrupt controller, handler or context switch to pay for, so there is no tax to measure on the design itself; the measurement is of what the alternative costs on a microcontroller beside it.
+- <em>The design.</em> A job of 64 words took 131 clocks alone, beside 4 and beside 8 busy "storm" lanes, as one of 4 copies, and through 1, 2, 4 and 8 lanes behind one shared port: 131 each, equal to the simulation (#1183; the first run, #1182, had its storm lanes deleted by synthesis, which #1183 corrects). With 24 busy lanes running, an edge on an input pin was answered by the design in the same 8 clocks every time (#1208), and still when a second input changed at a random moment (#1210).
+- <em>Buttons straight into the fabric.</em> On a separate board, a multi-function shield (HW-262) had its buttons wired directly to two input pins of the Tang. There was no ESP32 or other processor in the path and no driver software: the pins feed cells of the reduction-tree design, and the tree's sum is shown on the shield's four-digit display, with its buzzer, by a small block of logic in the fabric. One button held gave 2000 on the display, both gave 4000 and sounded the buzzer, and the display went back to 0000 on release (#1036 addenda 40 to 42). The first run was powered only through the Tang's signal pins and the check was repeated with the shield properly powered (addendum 42). This was a manual bench check, not a timed one; the timed version is the 8-clock measurement above.
+- <em>The contrast.</em> On an ESP32 with plain <code>attachInterrupt()</code> handlers, a noisy second input of about 15,650 interrupts a second (#1216) raised the worst-case answer from about 4 to 6 us to 8 to 9 us and, 3 times in 8,192 events, left an edge unanswered for over 2 ms (#1216, #1219). With the compute loop on the storm slowed the ESP32's own job by about 14% (#1220), and by about 35% with 20 us of work per interrupt (#1223). More threads of one job on one core stretched it 2.01, 4.01 and 8.02 times for 2, 4 and 8 threads with throughput unchanged at about 226 jobs a second (#1213).
+- <em>Limits.</em> The design samples its pins once per millisecond, so an edge reaches the result up to a millisecond later (that spread is the sampling window, #1208), and a pulse shorter than the window is caught with probability width over 1 ms (#1225). The ESP32 numbers are one device, one sketch, one run each (some repeated, #1221); they say nothing about faster handlers or a second core. The 131-clock job is one small constant job on one clock, and the shared output port does queue (#1183).</p>
+<p><strong>3. Steady flow.</strong> The time a result takes is fixed by the wiring, so it does not move with load. A job took <strong>131 clocks</strong> whether alone or beside 8 busy lanes (#1183). The design's own part of an input-to-result time was <strong>8 clocks (296 ns)</strong> on every one of 2,048 rising and 2,048 falling edges, idle or busy, with no spread (#1208), and again on every event with two inputs changing (#1210). Timing is a property of the structure, not something tuned afterwards.
+- <em>Limits.</em> Stall-free runs on one small design on one card at 27 MHz. The idle and busy runs use the same stimulus and a clocked deterministic design, so they print digit-for-digit equal numbers; that shows the load added no delay on that run and is not a second independent confirmation (#1208). Nothing here is claimed for the Kintex, for larger designs, or for the serial line and SPI, which do queue.</p>
+<h2>What makes the design what it is</h2>
+<ul>
+<li><strong>The wiring is the program.</strong> A design is written down as an ICM file: what each cell is, how it is configured, and which neighbours it listens to and sends to. Cells have no addresses; they are wired to the cells next to them.</li>
+<li><strong>A small set of fixed cores.</strong> Nano (a universal two-input gate built from NOR logic, with twelve selectable functions), adder, multiplier, divider, comparator, accumulator, latch, sequencer, ram, branch, priority, merge, and the crossing and corner tiles that let one lane pass over another. New behaviour is made by composing these, not by inventing a specialist cell. A counter and a comparator beside an adder is preferred to an adder that knows when to stop.</li>
+<li><strong>Two arrivals, and an acknowledge.</strong> A cell fires when both of its operands have arrived, so small differences in path length do not matter. The timing pulse only schedules when a word is handed from one cell to the next; the cell internals are not clocked. In the handshake family it is the acknowledge that governs the flow.</li>
+<li><strong>Freeze, capture, restore.</strong> A freeze line disconnects a cell from the flow, so it can be reprogrammed without moving any data, and a design that is only half loaded cannot start early. Each cell's state can be read out as a series of words and loaded back later, in the same card, a simulated card or the VM.</li>
+<li><strong>One design, several kinds of cell.</strong> The same ICM describes a design for three families: <strong>flex</strong> (a valid and acknowledge handshake, width set at build time, 18 bits on the Tang), <strong>sub</strong> (fixed one-cycle cells, timed statically, no handshake) and the original <strong>standard / carrier</strong> cells that the Arria 10 line was built on. The ICM never names a target. It states what a design needs, and a target either provides it or refuses; it never truncates.</li>
+<li><strong>Cells can program cells.</strong> The command core can freeze a neighbour and send it a new configuration. A standard command cell reprogrammed carrier cells (adder, accumulator, multiplier) live on the Tang (#1087-#1089).</li>
+<li><strong>The VM is held to the hardware.</strong> The Python VM and the generated Verilog are checked against each other cycle by cycle. The flex VM (<code>FlexGrid</code>) was built using the generated RTL as the oracle, and that comparison found and closed real defects in both. On the Kintex card a <strong>fingerprint</strong> of the running design is read back and compared with the folder it was built from (a wrong design is refused), and <strong>wire witnesses</strong> let the card report which connections and cells actually carried a word.</li>
+<li><strong>Honest measurement.</strong> Stripping the cells down paid: the adder went from 2,348 LUT4 to 66, and 37 with the handshake. A like-for-like test did not favour UniCell: a 4-stage 32-bit CORDIC was about six times larger than hand-written Verilog in the sub family (<a href="../docs/measurements/UNICELL_VS_PURE.md"><code>docs/measurements/UNICELL_VS_PURE.md</code></a>). Both results are in the record, with their limits.</li>
+</ul>
+<h2>What has been shown on real hardware</h2>
+<p>One card, small designs, one PC. This shows that the cells, the handshake, freeze and restore, and the tool chain work on silicon. It does not show capacity or speed at scale. The numbered rows of the full table, with the run lines and signatures, are in the <a href="../docs/README_STATUS_RECORD_20261020.md#confirmed-on-the-card-and-what-is-still-simulation-only-20-october-2026">status record</a>.</p>
 <table>
 <thead>
 <tr>
-<th>Shell</th>
-<th>Real change from v3</th>
-<th>Real N=1 ALM / Fmax</th>
-<th>Real N=10 array avg (ALM/cell)</th>
+<th>Card</th>
+<th>What was confirmed</th>
+<th>Ledger</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>unicell_super_v1.v</code></td>
-<td>6 cores (original)</td>
-<td>233 ALM / 129.48 MHz</td>
-<td>not measured at array scale</td>
+<td><strong>Tang Nano 20K</strong> (Gowin GW2AR-LV18, 27 MHz)</td>
+<td>A sequencer counting on the LEDs; ten self-checking flex-cell tests (10 of 10); mixed flex, standard, carrier and sub designs equal to simulation; loops and rings; back-pressure, freeze, and save and restore in flight with identical end state; faults injected during capture and restore all caught and retried; a LaTeX formula carried through to a bitstream; cross and corner tiles; the division core; "no interrupts" and parallel-work tests (131 clocks each, equal to simulation)</td>
+<td>#896, #1024, #1087-#1187</td>
 </tr>
 <tr>
-<td><code>unicell_super_v2.v</code></td>
-<td>+sequencer (7 total)</td>
-<td>305 ALM / 99.57 MHz</td>
-<td>not measured at array scale</td>
+<td><strong>Kintex-7</strong> (XC7K480T)</td>
+<td>An ICM file picked in the front end, built into a project with the open openXC7 flow and fed and read over JTAG: a relay chain, two 4-input reduction trees, the 36-cell CORDIC and a 61-cell looped CORDIC each equal the VM (the CORDIC and the 61-cell design also passed a 16-word signed set); design fingerprint accepted and a wrong design refused; wire witnesses saw every connection and cell on the card's own wires, 39 of 39 and 40 of 40 for the CORDIC and 60 of 60 and 61 of 61 for the 61-cell design</td>
+<td>#1264-#1318</td>
 </tr>
 <tr>
-<td><strong><code>unicell_super_v3.v</code></strong></td>
-<td><strong>+branch cell (8 total) — current baseline</strong></td>
-<td><strong>479 ALM / 107.05 MHz</strong></td>
-<td><strong>1030.5 ALM/cell / 68.5-75.1 MHz</strong></td>
-</tr>
-<tr>
-<td><code>unicell_super_v4.v</code></td>
-<td>shared external storage (1 register for all 8 cores)</td>
-<td>708 ALM / 96.9 MHz</td>
-<td>1307.4 ALM/cell / 58.6 MHz — <strong>costs more, not adopted</strong></td>
-</tr>
-<tr>
-<td><code>unicell_super_v5.v</code></td>
-<td>v4's storage, written per-bit instead of one wide mux</td>
-<td>721 ALM / 95.0 MHz</td>
-<td>not measured — <strong>ties v4, not adopted</strong></td>
-</tr>
-<tr>
-<td><code>unicell_super_v6.v</code>/<code>v7.v</code>/<code>v8.v</code></td>
-<td>3 cores' own config fields read live off the shell instead of re-latched locally</td>
-<td>483-487 ALM / 96-107 MHz</td>
-<td>not measured — <strong>one core (compare) shows a real, solid win; the other two are inconclusive against normal build variance</strong></td>
+<td><strong>Arria 10</strong> (IEI Mustang-F100-A10)</td>
+<td>Every core of the super carrier shell, over JTAG. A measured ceiling of about 200 to 250 cells closed hardware work there; it is still the reference for the VM's standard mode</td>
+<td>Aug-Sep 2026</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Real, honest summary of that exploration:</strong> v4/v5's shared-storage
-idea was tried, measured, and found to cost more than it saves — a
-real, negative, useful result, not a dead end hidden from view. v6-v8
-found one small, real, confirmed win (the comparator core) and two
-inconclusive results, closed for now rather than chased further.
-Full detail, including every real Quartus number behind the table
-above, is in the ledger (<code>points/points_07_572-652.md</code> onward; see
-<code>points/INDEX.md</code>).</p>
-<p>(target: IEI Mustang-F100-A10, Arria 10 GX, 10AX066H2F34E2SG, 25 MHz
-fabric clock)</p>
-<p><strong>Every one of this project's own core capabilities has real,
-independent, JTAG-based functional confirmation on actual silicon</strong> —
-not just simulation, not just "Quartus compiled it" — via a real
-In-System Sources and Probes debug channel built specifically to give
-an unambiguous pass/fail regardless of whether a given board's own
-LEDs are reliably wired (a real uncertainty found and worked around
-early in this project). Branch cell in particular went from zero real
-hardware history to fully confirmed — standalone, and through the
-real v3 shell's own <code>core_select</code> routing — in one session.</p>
-<p>For full detail, see <a href="../docs/stripped-cell/SUPER_CELL_INTERNALS.md"><code>docs/stripped-cell/SUPER_CELL_INTERNALS.md</code></a>.</p>
-<h2>The Arria 10's scale ceiling, and why hardware work on it closed</h2>
-<p><strong>This card's own real, measured ceiling is roughly 200-250 cells,</strong>
-at a real Fmax of 65-75 MHz at that scale (251,680 ALM / ~1030 ALM per
-real cell, <code>unicell_super_v3.v</code>'s own array-scale measurement — every
-alternative design tried costs more, not less, per cell). That Fmax
-is a genuine ~2.5-3x margin over the card's actual 25 MHz fabric-clock
-requirement — functionally comfortable — but 200-250 cells is not a
-large substrate by any real measure, and a systematic investigation
-(shared storage, config-sharing, physical placement constraints, a
-"moat" of small buffer cells around each super-cell) found no lever
-that moved this ceiling by more than a small amount, let alone an
-order of magnitude.</p>
-<p>Multi-card scaling remains real and possible in principle (a switched
-PCIe backplane, not the direct card-to-card link this device's own
-transceivers can't provide), but reaching a genuinely serious workload
-that way would need tens to hundreds of cards and the enterprise-class
-backplane infrastructure that implies — a real, honest cost that
-undercuts the point of a small, novel compute substrate rather than
-fulfilling it.</p>
-<p><strong>Conclusion at the time: this project's near-term identity is a
-small, correctness-proven hardware platform, not a compute
-accelerator in any competitive sense.</strong> Hardware exploration on the
-Arria 10 was closed as a deliberate result. (Hardware work has since
-resumed on a different, smaller board, the Tang Nano 20K, as a
-testbed: see "Where things stand" above.) The genuinely promising path to real scale is a future custom
-ASIC (matching this project's own clockless/asynchronous architecture
-ideas, closest in spirit to Wave Computing's own DPU design) —
-confirmed as real and worth pursuing eventually, and confirmed as not
-a near-term undertaking. Ongoing work continues on the VM and
-tooling side, where scale and design exploration remain genuinely
-free of any real hardware ceiling.</p>
-<h2>The software stack (shared by both lines), and how it's verified</h2>
-<p>Everything below lives in <a href="../nano/"><code>nano/</code></a> unless noted, and every
-piece states plainly whether it's simulation-only or independently
-confirmed on real hardware — that distinction is kept honest
-throughout the project's own documentation, never blurred.</p>
+<p><strong>Not shown:</strong> a design larger than a small one on any card, clock rates for the LaTeX-built designs beyond estimates, a direct sub-to-carrier crossing (the assembler refuses it on purpose), more than the five designs that have run through the Kintex path (the largest has 61 cells), or any 3D hardware. A hand-written Verilog design gets the same save and restore from a clock enable and a scan chain (<a href="../docs/freeze/PURE_VERILOG_FREEZE.md"><code>docs/freeze/PURE_VERILOG_FREEZE.md</code></a>). Every mechanism here also has published relatives: dataflow circuits, elastic CGRAs, FPGA state save (<a href="../docs/prior_art/PRIOR_ART_REPORT.md"><code>docs/prior_art/PRIOR_ART_REPORT.md</code></a>). The review is a first pass and is not a proof of novelty either way.</p>
+<h2>Ways in</h2>
+<p>Start wherever suits you. Each page also shows the command-line equivalent of what it does.</p>
+<table>
+<thead>
+<tr>
+<th>If you want to...</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follow the whole build in order: MAN file, project, Walker</td>
+<td>the tabbed front end, <code>python3 nano/frontend_v1.py</code> (port 7421)</td>
+</tr>
+<tr>
+<td>Watch a design run, drive cells, see what changes</td>
+<td>the <strong>Workbench</strong>, <code>python3 nano/workbench_v7.py</code> (port 7420), guide in <a href="../docs/WORKBENCH_USER_GUIDE.md"><code>docs/WORKBENCH_USER_GUIDE.md</code></a>; it can read a card's own SHAPE and show the difference</td>
+</tr>
+<tr>
+<td>Turn an ICM file into a project for a real card and run it</td>
+<td><strong>UniCell Bench</strong>, <code>python3 tools/frontend/unicell_frontend_v7.py --demo &lt;demo folder&gt; --repo .</code>, notes in <a href="../tools/frontend/README.md"><code>tools/frontend/README.md</code></a></td>
+</tr>
+<tr>
+<td>Write a formula instead of drawing cells</td>
+<td>the LaTeX front end, <code>python3 nano/latex_cli_v1.py "y = (a + b)^2 - 3c" --set a=2 --set b=3 --set c=4 -o poly.icm</code></td>
+</tr>
+<tr>
+<td>Write a program</td>
+<td>the DSL (<a href="../docs/stripped-cell/UNICELL_S_DSL_MANUAL.md">manual</a>), the Python-AST front end, or LLVM IR</td>
+</tr>
+<tr>
+<td>Learn how computers work through the cells</td>
+<td>the <a href="../docs/teaching_manual.html">teaching manual</a>, 24 interactive tabs, every figure captured from a real run; not yet tried with real learners</td>
+</tr>
+<tr>
+<td>Read the whole project as a manual</td>
+<td><a href="../docs/manual.html"><code>docs/manual.html</code></a></td>
+</tr>
+<tr>
+<td>Explore six-face (stacked, 3D) cells</td>
+<td>the 3D kit, below</td>
+</tr>
+</tbody>
+</table>
+<h2>Other parts that have been built</h2>
 <ul>
-<li><strong>ICM v3/v4</strong> — the program format: real <code>SUPER_LATCH[79:0]</code> encode/
-  decode, verified two independent ways (bit-for-bit against real,
-  iverilog-compiled RTL test vectors, and mechanically re-derived
-  straight from the RTL's own comments). ICM v4 extends this with a
-  second real record kind for DSP wrapper cells (below), mixed freely
-  with ordinary super-cell records in the same file.</li>
-<li><strong>A real VM</strong> (<code>SuperGrid</code>/<code>SuperCell</code>) — event-driven, every core in
-  every shell version, a real registry so a new core type can be added
-  without touching the VM's own dispatch code. It takes a data width
-  (<code>width=W</code>, default 32), and <code>FlexGrid</code> mirrors the flex family (see
-  above).</li>
-<li><strong>A tile library</strong> — primitive cores plus composed multi-cell patterns
-  (<code>sentinel</code>, <code>dual_threshold_monitor</code>, <code>twin_sentinel</code>, DSP-wrapper
-  compositions), with real nested composition.</li>
-<li><strong>A compiler and a real, purpose-built DSL</strong> — <code>place</code>/<code>define</code>/<code>expose</code>
-  syntax, real diagnostics (what/problem/why/suggestion, not bare
-  exceptions), a naming-hygiene lint, and a circular-reference guard.
-  See <a href="../docs/stripped-cell/UNICELL_S_DSL_MANUAL.md"><code>docs/stripped-cell/UNICELL_S_DSL_MANUAL.md</code></a>
-  — every example in it was independently compiled and confirmed
-  working before being written down, not just described.</li>
-<li><strong>A second, genuinely independent frontend</strong> — a real Python-AST
-  parser (a declarative subset of actual Python syntax), proven to
-  produce byte-identical output to the DSL for the same program.</li>
-<li><strong>A real LLVM IR frontend</strong> — compiles real, working loops (both
-  ascending and descending counting patterns) straight from LLVM IR's
-  own <code>phi</code>/<code>br</code>/<code>icmp</code> control flow onto a real, proven 4-cell bounded
-  loop-ring construction, plus <code>select</code> (ternary) and <code>icmp eq</code>/<code>ne</code>,
-  each lowered to a small composition of existing primitives — no
-  bespoke hardware needed for any of it. Deliberately narrow, stated
-  plainly: single induction variable, no nested loops yet.</li>
-<li><strong>A real AI-interaction port</strong> (<code>VMSession</code>) — compile → load → run →
-  inspect, in one clean object, with real JSON introspection of any
-  cell or the whole grid.</li>
-<li><strong>A step-by-step, tabbed browser front end</strong> — the recommended
-  starting point: MAN file generation (Intel or Xilinx; pick the card maker in the
-  dropdown), Quartus project generation,
-  the simulated Walker, and a Hex-N tab (serial VM, unit files, programmer plan), each its own tab, walking through this
-  project's own real build process in order. Every action-performing
-  page also shows the exact equivalent CLI command. Run it with:
-  <code>bash
-  python3 nano/frontend_v2.py
-  # → http://localhost:7421</code></li>
-<li><strong>A working browser workbench</strong> — compile a program, watch it run,
-  drive individual cells, load multiple independent programs onto one
-  shared grid as named regions, or let it auto-play at a chosen rate
-  until you pause it or the design naturally settles. Linked from the
-  front end above ("Other tools"), or run directly:
-  <code>bash
-  python3 nano/workbench_v1.py
-  # → http://localhost:7420</code></li>
-<li><strong>Real hard-IP wrapper cells</strong> — a DSP arithmetic/comparison wrapper
-  and a shared-BRAM interface, both <strong>independently confirmed on real
-  silicon</strong>: correct fire/ACK/re-arming for the DSP wrapper, and real
-  BRAM read/write plus real ICM (<code>SUPER_LATCH</code>) loading over an actual
-  JTAG host bridge — the first genuinely host-driven hardware success
-  in this project's own history. Honest note: the current DSP wrapper
-  uses a real, hardware-confirmed soft-logic floating-point IP, not
-  the chip's own hard DSP blocks — that path is real and deferred, not
-  yet built.</li>
-<li><strong>Real MAN/SHAPE/placement tooling</strong> (<code>tools/</code>, <code>docs/man/</code>,
-  <code>docs/shapes/</code>) — a MAN file captures one card's own real, fixed
-  capabilities (device resources, confirmed pin assignments); a SHAPE
-  file captures one <em>compiled design's</em> own real cell-to-cell wiring,
-  extracted straight from its RTL; a placement file adds real physical
-  bounding boxes pulled from Quartus's own Control Signals report. See
-  <code>tools/README.md</code> for each tool's own real scope and honest
-  limitations.</li>
-<li><strong>A real Quartus project generator</strong> (<code>tools/project_assemble_v1.py</code>)
-  — given a MAN file and a cell count, produces a complete, ready-to-
-  import Quartus project for a real N-cell array, guarding directly
-  against a real, already-confirmed Quartus behavior (pruning logic it
-  can prove unreachable) rather than assuming it away. Now also
-  supports targeting any real shell version (not just the built-in
-  ones), a real per-cell LogicLock placement mode, and a custom,
-  explicit dependency-file list (with a real, advisory compatibility
-  check) for mixing and matching core versions without hand-writing a
-  Quartus project file list each time.</li>
+<li><strong>The sub and flex families</strong> (<a href="../sub/README.md"><code>sub/</code></a>): every cell with its own self-checking testbench, measured costs against width, and a second output port so that, for example, a 64-bit add from two 32-bit limbs works. The Flex-Sub assembler (<code>tools/project_assemble_v1.py</code>) turns an ICM file into Verilog for a chosen family and card.</li>
+<li><strong>Arithmetic from cells.</strong> A division core (one cell instead of about 23,000 for a written-out division); a LaTeX front end that checks every design against a plain evaluation of the same formula; stored plans and blocks (Horner polynomials, sums, a multiply-accumulate block, matrices); and floating point built from cells (the adder complete in all five rounding modes with subnormals, inf and nan; the fp16 multiplier; the fp16 and bfloat16 comparator).</li>
+<li><strong>The small unit:</strong> a Tang Nano 20K, an SD card and an ESP32 as a test tool for any flex design. The CORDIC design and a full SD-card round trip have run on the real board (<a href="../docs/unit_bringup_guide.md"><code>docs/unit_bringup_guide.md</code></a>).</li>
+<li><strong>The 3D exploration</strong> (<a href="../experimental/three_d/README.md"><code>experimental/three_d/</code></a>): a software study of cells with six faces (north, south, east, west, up, down) for stacked-chip designs. It has its own composer (a floor plan, a rotatable 3D view and a depth slider that shows one layer and fades the rest), an automatic placer that proves each layout by running it, a file format (ICM-3D v2) and its own manual and <strong>download kit</strong> (<code>python3 experimental/three_d/make_bundle_v1.py</code>; the kit needs only Python). It is <strong>exploration only</strong>: there is no 3D RTL and no card, and the automatic placer's layouts are larger than the hand-placed one (80 cells against 44 for the NOR adder). The paper audit of what each cell type needs for six faces is <a href="../experimental/three_d/CELL_AUDIT_6_FACE.md"><code>experimental/three_d/CELL_AUDIT_6_FACE.md</code></a>.</li>
+<li><strong>Hex-N:</strong> an idea for a silicon neural cell that shares roots with UniCell, kept on its own branch. It is a different design and nothing on it changes the UniCell results here.</li>
 </ul>
-<h2>The VIX Carrier — a 9-core generation (sim-only, no Quartus data)</h2>
-<p>Alongside <code>unicell_super_v1.v</code>-<code>v8.v</code> above, a genuinely separate,
-parallel core family was built: a real 9th core (<code>command</code>), each of
-the 9 cores wrapped in its own new cardinal control shell (so
-<code>active</code>/<code>freeze_in</code>/nano's own feedback ports become real 4-way
-cardinal ports instead of flat wires), all combined into one
-mutually-exclusive, runtime-selected cell: <code>unicell_vix_carrier_v1.v</code>
-("V" for version, "IX" for the real 9th-core count). The command core
-watches for a real toggle pattern to trigger a burst, or drives a
-freeze-and-relay programming sequence onto a neighboring cell — real,
-new mechanisms this project didn't have before.</p>
-<p><strong>Real, honest status:</strong> RTL and VM both real and sim-verified —
-including a genuine bounded loop-ring wired through the new cardinal
-shells, and a command core actually programming a fresh, never-
-configured target end to end. <strong>No Quartus/silicon data exists for
-this family yet</strong> — the Quartus license expired before a real build
-could be run — and it has no portable, on-disk ICM file format of its
-own; ICM v3/v4 above are scoped to the older lineage only. (On the
-Tang Nano 20K one carrier position measures ~80% of the chip, #887,
-which is what led to the sub/flex families.) Full detail:
-<a href="../docs/stripped-cell/CORES_AND_WRAPPERS_REFERENCE.md"><code>docs/stripped-cell/CORES_AND_WRAPPERS_REFERENCE.md</code></a>.</p>
 <h2>Quick start</h2>
-<p>No installable package exists yet — everything runs as scripts directly
-from a clone of this repo. The flex/sub suites need <code>iverilog</code> and
-<code>yosys</code> on the path, and <code>pytest</code> and <code>llvmlite</code> installed. <strong>Without
-<code>iverilog</code> they skip and exit 0, which looks like a pass</strong> (#965), so
-check before trusting a run:</p>
-<pre><code class="language-bash">git clone https://github.com/alh-Imago/Imago-Unicell.git
-cd Imago-Unicell
-python3 quickstart.py        # checks what you have installed, runs a 10-second self-test, says what to do next
-which iverilog yosys &amp;&amp; python3 -c &quot;import pytest, llvmlite&quot;
-
-# Run the VM test suite, then the flex/sub suites (each is a plain script)
-python3 -m pytest tests/vm -q
-for t in tests/test_*.py; do python3 &quot;$t&quot; || echo &quot;FAILED: $t&quot;; done
-
-# Compile a DSL program to a real ICM v3 file
-python3 nano/dsl_cli_v1.py your_program.uc -o out.icm
-
-# Generate Verilog for the Tang Nano 20K from an ICM-VIX file (flex family)
-python3 tools/project_assemble_v1.py -s flex --icm nano/examples/small_relay_chain.icm-hier.json \
+<p>Get the folder (<code>git clone</code>, or the zip or <code>.onion</code> kit built by <code>tools/make_package_v1.py</code>) and run:</p>
+<pre><code class="language-bash">python3 quickstart.py --install      # a private environment inside the folder, the pip tools, and a self-test
+python3 quickstart.py                # what you have, and what to do next
+which iverilog yosys &amp;&amp; python3 -c &quot;import pytest, llvmlite&quot;   # check the toolchain before trusting a test run
+</code></pre>
+<p>Two programs pip cannot supply are listed with the command for your system: <code>iverilog</code> (simulation) and <code>openFPGALoader</code> (loading a board). <strong>Without <code>iverilog</code> the flex and sub suites print SKIP and exit 0, which looks like a pass</strong> (#965). The install path has been tried on Linux only.</p>
+<pre><code class="language-bash">python3 tools/quick_check_v2.py --changed   # only the tests that name a file you changed
+python3 tools/quick_check_v2.py             # everything except the slow ones
+python3 tools/quick_check_v2.py --full      # everything: takes hours
+</code></pre>
+<p><code>tests/vm</code> held about 2,960 tests on 20 October and has grown since (the 3D work alone adds 55). The last full run (20 October, #1307) was 2,958 passed and 13 skipped; its only failures were old tests since replaced by newer files.</p>
+<p>A first design, from an ICM file to Verilog for the Tang:</p>
+<pre><code class="language-bash">python3 tools/project_assemble_v1.py -s flex --icm nano/examples/small_relay_chain.icm-hier.json \
     --man docs/man/tang-nano-20k.man.json --output build/relay
-
-# Or drive the whole compile → run → inspect loop from Python directly
-python3 -c &quot;
-import sys; sys.path.insert(0, 'nano')
-from vm_ai_port_v1 import VMSession
-
-session = VMSession.from_dsl('''
-program my_sentinel {
-    place s1 as sentinel at (0, 0) {
-        inc: n
-        dec: s
-        clear: s
-        out: e
-        cmp.threshold: 8
-    }
-}
-''')
-session.tick(5)
-print(session.describe())
-&quot;
-
-# Or open the tabbed front end (MAN file -&gt; Quartus project -&gt; Walker)
-python3 nano/frontend_v2.py
-
-# Or just open the browser workbench directly
-python3 nano/workbench_v1.py
 </code></pre>
 <h2>Documentation</h2>
 <ul>
-<li><a href="../docs/README.md"><code>docs/README.md</code></a> — the documentation index.</li>
-<li><a href="../sub/README.md"><code>sub/README.md</code></a> — the sub and flex cell families:
-  every cell, its measurements, and the design rules behind it.</li>
-<li><a href="../docs/man/README.md"><code>docs/man/README.md</code></a> — MAN files: one card's
-  fixed capabilities (Arria 10 and Tang Nano 20K), including the DSP,
-  synthesis and cost tables the assembler reads.</li>
-<li><a href="../docs/man/tang-nano-20k-getting-started.md"><code>docs/man/tang-nano-20k-getting-started.md</code></a>
-  — flashing the first deliverable onto the board.</li>
-<li><a href="../docs/stripped-cell/ICM_V3_FORMAT.md"><code>docs/stripped-cell/ICM_V3_FORMAT.md</code></a>
-  and <a href="../docs/stripped-cell/ICM_VIX_FORMAT.md"><code>docs/stripped-cell/ICM_VIX_FORMAT.md</code></a>
-  — the program formats, including the target-agnostic flags.</li>
-<li><a href="../tools/README.md"><code>tools/README.md</code></a> — the assembler (both lines),
-  the Flex-Sub generators, the measurement tools, and their limits.</li>
-<li><a href="../docs/stripped-cell/UNICELL_S_DSL_MANUAL.md"><code>docs/stripped-cell/UNICELL_S_DSL_MANUAL.md</code></a>
-  — the DSL language reference.</li>
-<li><a href="../docs/stripped-cell/SUPER_CELL_INTERNALS.md"><code>docs/stripped-cell/SUPER_CELL_INTERNALS.md</code></a>
-  — the Arria 10 line's shell/RTL reference.</li>
-<li><code>points/</code> — the project's append-only, numbered decision log (split
-  across files since it outgrew GitHub's render limit; start at
-  <a href="../points/INDEX.md"><code>points/INDEX.md</code></a>). Every design decision, bug
-  found and measurement taken is in here with its reasoning.</li>
-<li><a href="../current/latest.md"><code>current/latest.md</code></a> — a short summary per recent
-  ledger entry, newest first.</li>
-<li><a href="../docs/shared/DOCS_AND_STATIC_PAGES_AUDIT.md"><code>docs/shared/DOCS_AND_STATIC_PAGES_AUDIT.md</code></a>
-  — which docs are current and which have fallen behind. Read it before
-  relying on an older reference doc.</li>
+<li><a href="../docs/README.md"><code>docs/README.md</code></a>: the documentation index. <a href="../docs/shared/DOCS_AND_STATIC_PAGES_AUDIT.md"><code>docs/shared/DOCS_AND_STATIC_PAGES_AUDIT.md</code></a> says which docs are current and which have fallen behind; read it before relying on an older reference.</li>
+<li><a href="../sub/README.md"><code>sub/README.md</code></a>: the sub and flex families, every cell and its measurements. <a href="../tools/README.md"><code>tools/README.md</code></a>: the assembler and measurement tools.</li>
+<li><a href="../docs/stripped-cell/ICM_V3_FORMAT.md"><code>docs/stripped-cell/ICM_V3_FORMAT.md</code></a> and <a href="../docs/stripped-cell/ICM_VIX_FORMAT.md"><code>ICM_VIX_FORMAT.md</code></a>: the program formats. <a href="../experimental/three_d/ICM_3D_FORMAT.md"><code>experimental/three_d/ICM_3D_FORMAT.md</code></a>: the six-face format.</li>
+<li><a href="../docs/man/README.md"><code>docs/man/README.md</code></a>: MAN files, one card's fixed capabilities; <a href="../docs/man/tang-nano-20k-getting-started.md"><code>docs/man/tang-nano-20k-getting-started.md</code></a>: the first flashable design.</li>
+<li><a href="../docs/PROJECT_PHILOSOPHY.md"><code>docs/PROJECT_PHILOSOPHY.md</code></a>: why the project is built the way it is.</li>
+<li><a href="../points/INDEX.md"><code>points/</code></a>: the append-only numbered ledger of every decision, measurement and correction; <a href="../current/latest.md"><code>current/latest.md</code></a>: a short summary of each recent entry, newest first.</li>
+<li><a href="../docs/README_STATUS_RECORD_20261020.md"><code>docs/README_STATUS_RECORD_20261020.md</code></a>: the earlier, detailed README: the full card table, the Arria 10 shell history and its scale ceiling, the VIX carrier, the floating-point write-up and the notes on archived work.</li>
 </ul>
-<h2>What's genuinely archived, and why</h2>
-<p>A large amount of earlier work — an older, addressed-bus cell
-architecture (<code>gate_state</code>-configured cells sharing a wired-OR bus), its
-own compiler/VM/tile-library stack, an OS-layer (Companion/Shore/Ward),
-a domain-model ecosystem (the Trix family), and assorted tooling — is
-real prior work, but built for a fundamentally different, incompatible
-architecture than the one described above. None of it is deleted:
-every file is preserved byte-for-byte, independently checksum-verified,
-in <code>archeology/onion/</code> (real, searchable metadata per archive — see
-<code>points.md</code> #364-#367 for the full record of what moved and why). If
-you're looking for something referenced in older material and it's not
-where you expect, it's very likely in there.</p>
-<p>The Trix family specifically is a real, deliberate conclusion, not
-just an artifact of the archival sweep: designing a proper interface
-for even one small, well-bounded piece of real hardware (see the DSP
-design notes under <code>docs/stripped-cell/design-notes/</code>) takes genuine,
-careful, bit-level work — checking exactly which operations touch which
-part of a value, finding real constraints that only show up once you
-go and check. Trix wasn't one domain needing that treatment; it was a
-whole family of them (fluid dynamics, neuron models, MIDI, sensor data,
-and more), each with a genuinely different natural structure, each
-needing that same depth of design work done again from scratch — on a
-substrate that's still flat 32-bit integers today, with no signed
-number representation and no fixed-point convention at all. Real,
-useful domain logic, not lost — just not something this substrate is
-ready to carry yet, and not a small gap to close.</p>
+<h2>Earlier work</h2>
+<p>An older, addressed-bus architecture, its compiler and VM, an OS layer and a family of domain models were built for a different, incompatible design and have been archived, not deleted: every file is kept byte for byte in <code>archeology/onion/</code> with searchable metadata. The Arria 10 line (the super carrier shell, eight cores per cell) and the nine-core VIX carrier are described in the status record above; the VIX carrier has RTL and VM results only, with no Quartus or silicon data.</p>
 <h2>Licence</h2>
-<p>Imago UniCell is dual-licensed, with software and hardware under
-separate permissive licences appropriate to each:</p>
-<ul>
-<li><strong>Software</strong> (the Python VM, compiler, tooling) — <a href="../LICENSE">MIT License</a></li>
-<li><strong>Hardware</strong> (Verilog RTL, cell architecture, FPGA gateware) —
-  <a href="../LICENSE-HARDWARE">CERN Open Hardware Licence v2 - Permissive</a></li>
-</ul>
-<p>Both are permissive and attribution-only. You are free to use, study,
-modify, make, and distribute every part of this project, including
-commercially, provided you retain the relevant notices. See
-<a href="../NOTICE">NOTICE</a> for the full explanation of which licence covers which
-files and why.</p>
+<p>Software (the Python VM, compiler and tools): <a href="../LICENSE">MIT</a>. Hardware (Verilog RTL, cell architecture, FPGA gateware): <a href="../LICENSE-HARDWARE">CERN Open Hardware Licence v2, Permissive</a>. Both are permissive and ask only that the notices are kept. See <a href="../NOTICE">NOTICE</a> for which licence covers which files.</p>
+<p><strong>Copyright (c) 2026 Imago UniCell Project.</strong></p>
 <div class="partsub">Documentation index<span class="partsrc">docs/README.md</span></div>
 <h1>docs/</h1>
 <p>This is the NEW documentation folder — distinct from <code>archeology/</code>,
@@ -768,6 +371,11 @@ The documents that describe the current line:</p>
   stripped and why, measured costs, the design rules (two roles = two
   ports), the merge core, the FlexGrid fixes and the second ports.</li>
 <li><strong><code>unit_bringup_guide.md</code></strong> and <strong><code>playout_capture_v1.md</code></strong> — the small unit (Tang Nano 20K + SD card + ESP32): bring-up on the real board, WiFi control, the register map, wiring sheet and measured results. <code>../quickstart.py</code> is the first command after a clone.</li>
+<li><strong><code>WIRING_REFERENCE_v1.md</code></strong> (ledger #1173) -- every ESP32 and Tang wiring arrangement used or planned (SPI link, SD slot, analog and digital sensors, direct mode with no ESP32, the HW-262 shield, the ESP32 SD card, the JTAG idea), with diagrams, pin tables and what was actually run on the board.</li>
+<li><strong><code>ESP32_BITSTREAM_LOADER_v1.md</code></strong> (ledger #1177) -- loading a precompiled design into an FPGA from an ESP32: a separate, general method, kept apart from the UniCell architecture. A proposed route, NOT built.</li>
+<li><strong><code>PRIOR_ART_AND_CONTRIBUTION_v3.md</code></strong> (v1, v2 kept; v2 is ledger #1181, v3 #1183) and <strong><code>NO_INTERRUPT_PARALLEL_TEST_PLAN_v3.md</code></strong> (v1, v2 kept; ledger #1177, v2 #1181, v3 #1183) -- what the project builds on and what it claims; and the planned tests for the no-interrupt and parallelism claims (a plan, no results yet).</li>
+<li><strong><code>../nano/examples/card_tested/</code></strong> (ledger #1177) -- eleven designs tested on the card as plain ICM files (the ten group tests and the native cross/corner tiles), with <code>python3 tools/replay_card_icm_vm_v2.py</code> to replay them in the VM (#1179).</li>
+<li><strong><code>WORKBENCH_USER_GUIDE.md</code></strong> (ledger #1302) -- a plain guide to the Workbench page (<code>nano/workbench_v7.py</code>): its tabs, the sequence with the real card, how to read the grid. <code>media/</code> holds the 34-second clip of it (<code>workbench_v7_demo.mp4</code>, <code>.webm</code>), made by <code>tools/workbench_clip_v1.py</code>.</li>
 <li><strong><code>man/README.md</code></strong> and <strong><code>man/tang-nano-20k-getting-started.md</code></strong> —
   the card files (Arria 10 and Tang Nano 20K). They cover what the
   assembler reads (<code>native_width</code>, DSP primitives, <code>synthesis.nowidelut</code>,
@@ -922,7 +530,8 @@ sweep (see <code>../archeology/README.md</code> for the full reorganization):</p
 </ul>
 <p>Everything else that used to live loose at the repo root or in <code>docs/</code>
 has moved to <code>../archeology/</code>, split by which cell line it actually
-describes (FULL cell / stripped cell / shared).</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-cell"><span class="ref-kind">§</span><span class="ref-text">Continue → The Cell</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-idea">‹ The Idea</button><button class="pn pn-next" data-target="sec-cell">The Cell ›</button></nav></section>
+describes (FULL cell / stripped cell / shared).</p>
+<p><em>20 Oct 2026 (ledger #1303):</em> <code>VM_CORE_GAP_ANALYSIS.md</code> (a 2026-08-08 snapshot whose gaps are all closed) moved to <code>../archeology/shared/docs/software/</code>; <code>latest_history.md</code> (older <code>latest.md</code> text) and <code>points</code>-style detail stay here or in <code>../points/</code>.</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-cell"><span class="ref-kind">§</span><span class="ref-text">Continue → The Cell</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-idea">‹ The Idea</button><button class="pn pn-next" data-target="sec-cell">The Cell ›</button></nav></section>
 <section class="panel" id="sec-cell" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§03 / 10</span></div><h1 class="ptitle">The Cell</h1><p class="intro">The current line's cells are the <strong>sub</strong> and <strong>flex</strong> families built for the Tang Nano 20K: each cell stripped to one function, with a dedicated port per role. sub is fixed-latency with no flow control; flex is width-parameterised (18 bits on the Tang) with a point-to-point handshake. The earlier Arria 10 line's <strong>super carrier shell</strong> holds eight cores in one physical cell, chosen by a runtime configuration write, and the standalone <strong>nano cell</strong> is that line's NOR-gate logic core on its own.</p><hr class="rule"><div class="doc"><div class="partsub">The sub and flex cell families (current line)<span class="partsrc">sub/README.md</span></div>
 <h1>sub/ -- the "v4s" (stripped) cell family</h1>
 <p>Real design direction from a live conversation with Alan (2026-09-29 evening into
@@ -1928,6 +1537,32 @@ one-word register slice, so the two axes never share state, and long chains of t
 core <code>cross</code>, core_select 10 (confirmed by Alan). In RTL the netlist extractor gives every used (tile, direction) an ordinary ram
 relay slice. FlexGrid models the slices as hidden relay cells. The layout engine lets a route cross another at right angles and
 adds one hop to both routes. <strong>Open:</strong> native cores per family (built from ram slices today), and cost rows for the router and MAN.</p>
+<h2>Writing a program for the compiler: what places, what does not, and how fast you can feed it (<code>#1064</code>)</h2>
+<p>Notes from compiling a CORDIC (rotate-by-angle) as plain LLVM IR, 2 to 10 iterations, and running it in the step simulator and in generated flex RTL. All of it was measured; where something was not measured it says so.</p>
+<p><strong>Use the <code>routed_x</code> placer when the program's wires must cross.</strong> <code>compile_llvm_via_dag(src, placer="routed_x")</code>. The default (<code>auto</code>) and <code>routed</code> still refuse any program whose routes must cross ("non-planar"). <code>routed_x</code> lets two routes pass straight through one cell at right angles and lowers that cell to one <code>cross</code> tile. A CORDIC needs this from its second iteration, because x and y feed each other every step. A program that needs no crossing places identically under both. Not yet used by the router: the <code>corner</code> tile (a bend inside a square); corners are still placed by hand.</p>
+<p><strong>A value can feed at most three consumers, and <code>routed_x</code> now handles more (<code>#1065</code>).</strong> A cell has four faces and one is the input. With <code>placer="routed_x"</code> the compiler inserts pass-through <code>copy</code> cells when a value is read more than three times (a relay tree: three readers per group, each group behind one copy). Each copy level adds one tick per item. The default placers still refuse such a program, and now say so in plain words and point at <code>routed_x</code>. The <code>ashr</code> form of CORDIC (which reads x and y four times from the second iteration) places at 2 and 3 iterations this way and matches the integer model in the step simulator and in generated flex RTL. The biased-shift form below is no longer needed for that reason, only if you want fewer cells.</p>
+<p><strong>Logical versus arithmetic shift.</strong> <code>lshr</code> fills with zeros, <code>ashr</code> copies the sign bit. A signed value shifted with <code>lshr</code> goes wrong when it is negative. <code>ashr</code> works with <code>routed_x</code>; the biased form (add 0x80000000, <code>lshr</code>, subtract <code>1 &lt;&lt; (31 - i)</code>) gives the same arithmetic result from <code>lshr</code> with fewer cells.</p>
+<p><strong>Feed items slowly.</strong> Each input cell takes a new value only when it is free. In the 10-iteration CORDIC, items 30 or 50 ticks apart gave wrong results; 500 ticks apart gave right ones. The safe minimum was <strong>not</strong> measured, only these points. Until it is, start generous and shorten it while checking the output against a model.</p>
+<p><strong><code>and</code>, <code>or</code>, <code>xor</code> and the step simulator (corrected, <code>#1065</code>).</strong> An earlier version of this page said <code>or</code> gave no output in the step simulator and might be a compiler bug. It was not: the logic cell computed the right answer, but the OLD step simulator could not read a result held in a logic cell ("unsupported core nano") and skipped it, so every design ending in <code>and</code>/<code>or</code>/<code>xor</code> looked dead. Use <code>tools/flex_layout_sim_v2.py</code> (<code>StepSim</code>), which reads it. All three match Python in the step simulator and in generated flex RTL, with a variable or a constant on the other side, and in the middle of a chain.</p>
+<p><strong>What the <code>routed_x</code> compiler now does for you (<code>#1065</code>).</strong> It folds operations on two literals (<code>3 + 4</code> becomes <code>7</code>), removes <code>x+0</code>, <code>x-0</code>, <code>x*1</code>, <code>x|0</code>, <code>x^0</code>, <code>x&amp;0xFFFFFFFF</code> and shifts by 0, turns <code>x*0</code> and <code>x&amp;0</code> into <code>0</code>, and drops values nobody reads. The returned value is never replaced. A reader that needs a computed value (<code>icmp</code>, <code>select</code>) keeps what it read. The default placers do none of this.</p>
+<p><strong>Widths.</strong> Simulate at the width the design really uses (32). A narrower simulation (18) gave false mismatches.</p>
+<p><strong>On the Tang Nano 20K.</strong> A 10-iteration 32-bit CORDIC built this way overflows the flip-flops (15,552). How many iterations fit was not measured here. The large designs belong on the carrier family and a large card.</p>
+<p><strong>Tool messages that mislead.</strong> "275 port bits but only 266 free pins" from the place-and-route tool just means the test wrapper has more pins than the package; it says nothing about the design. Wrap it in registers for real runs. Also, <code>--logiclock</code> and <code>-P</code> are silently ignored on the <code>--icm</code> route.</p>
+<h2>Writing a formula in LaTeX (<code>#1066</code>)</h2>
+<p><code>nano/latex_frontend_v1.py</code> (command line: <code>nano/latex_cli_v1.py</code>) turns an integer formula written in LaTeX into a design and <strong>checks it against a plain Python evaluation of the same formula before it hands the design back</strong>. It builds on <code>placer="routed_x"</code>, so it uses the crossing tile, the relay tree, constant folding and the plain refusal messages above. It adds no hardware.</p>
+<pre><code>python3 nano/latex_cli_v1.py &quot;y = (a + b)^2 - 3c&quot; --set a=2 --set b=3 --set c=4 -o poly.icm
+</code></pre>
+<p><strong>What it understands:</strong> whole numbers; one letter = one variable (<code>x</code>), and two letters side by side are a <strong>product</strong> as in maths (<code>xy</code> is x times y; write a longer name as <code>\mathrm{rate}</code>); subscripts <code>x_1</code>, <code>x_{12}</code>; Greek letters; <code>+ - * \cdot \times</code>, unary minus, side-by-side multiplication (<code>2x</code>, <code>3(a+b)</code>); brackets <code>( ) [ ] { } \left( \right)</code>; whole-number powers 0 to 64 (<code>x^2</code>, <code>(a+b)^{3}</code>); an optional <code>name =</code> in front.</p>
+<p><strong>What it does with numbers:</strong> 32-bit whole numbers that wrap around, exactly like the cells (<code>2^31 + 2^31</code> is 0). No fractions.</p>
+<p><strong>Division and remainder (<code>#1067</code>):</strong> <code>a / b</code>, <code>a \div b</code>, <code>\frac{a}{b}</code> give the whole-number quotient (rounded down) and <code>a \bmod b</code> the remainder. They work on <strong>unsigned</strong> 32-bit words: a negative number is its big two's-complement word, so <code>-x / 2</code> is not minus half of x. Dividing by zero gives all ones and the remainder by zero is the dividend (the convention of restoring-division hardware and of RISC-V). A divisor that is a power of two is a shift or a mask and costs a cell or two. <strong>Any other divisor uses the division core (<code>#1076</code>, the default).</strong> The compiler places one division cell (<code>udiv</code>; <code>urem</code> for the remainder), which does restoring long division inside the cell, a few quotient bits per clock, and the answer arrives a fixed number of clocks later. A design with a division is a handful of cells and fits the Tang Nano 20K. The older form is still there: <code>--division unrolled</code> (or <code>division="unrolled"</code>) writes the 32 steps of long division out in space, about <strong>23,000 cells per division</strong>, far too big for the Tang Nano 20K and slow to simulate; it needs only add, subtract, multiply, and/or/xor and shifts, so it suits a target with no division cell. The core form was checked on the VM, on generated flex RTL and on generated sub RTL, including divide by zero; it has <strong>not</strong> yet been run on the v4/v4c cardinal cells (the cells themselves are verified).</p>
+<p><strong>What it refuses, with a message that points at the character:</strong> square roots, functions (sin, log, ...), integrals, sums whose range is not written out, decimals, negative or variable exponents, absolute value, comparisons, anything it does not recognise. It never guesses. LaTeX takes only one digit after <code>^</code> unless braced, so <code>x^23</code> is refused and <code>x^{23}</code> is the power. A number or name straight after a division (<code>a / b c</code>) is refused as ambiguous: add brackets.</p>
+<p><strong>How it is checked:</strong> a fixed set of corner values (0, 1, the sign boundary, all ones) plus random ones are compared with the Python answer twice: the generated operations are run by a small interpreter (fast, full width, every compile), and the compiled design is run in the standard VM unless it is too large for the VM (with the default division core nearly every formula fits; the unrolled form never does, and the compile prints a NOTE saying the VM run was skipped). One mismatch raises an error and no design is returned. The tests also compare random formulas against Python's own big integers; check the division generator at full width on thousands of values and every boundary; and run the same generator at 3 and 4 steps through the VM, the flex step simulator and generated flex RTL (the plumbing: the compiler, the placer and the cells run exactly this operation mix). The streaming helper feeds items at a deliberately generous spacing (a rule of thumb, not a measured limit).</p>
+<p><strong>Polynomials and the plan library (<code>#1078</code>).</strong> <code>nano/arith_plan_library_v1.py</code> holds arithmetic <em>plans</em>: a base pattern, the ports that join one copy to the next, and a rule for repeating it. The first plan is <strong>Horner</strong>: the base stage is <code>acc' = acc * x + c</code>, and a polynomial of degree N is N stages in a chain (a zero coefficient drops its add; a leading 1 drops the first multiply). The front end recognises any one-variable polynomial of degree 2 or more (it expands products and powers, e.g. <code>(x+1)^3</code>, modulo 2^32 like the cells), builds it both as written and as the plan, and <strong>keeps whichever compiles to fewer cells</strong> (<code>--polynomial auto|horner|direct</code>, default auto). Measured: <code>3x^2+2x+1</code> 44 cells direct, 26 by Horner; <code>x^7</code> 61 and 38; <code>x^4+x^3+x^2+x+1</code> 76 and 44; but <code>(x+1)^3</code> is 23 directly and 32 by Horner, so the direct form is kept. A dense polynomial costs exactly 12 cells per degree plus 2 (checked for degrees 1 to 8). Operation counts do not predict this (Horner has more multiplies for <code>x^7</code> yet fewer cells; fan-out and relay cells dominate), which is why the choice is made on compiled cells. Checked on the VM, flex RTL and sub RTL. Sums and dot products became plans in <code>#1079</code>/<code>#1080</code> and matrices in <code>#1082</code> (below).</p>
+<p><strong>Sums and products over a fixed range (<code>#1079</code>).</strong> <code>\sum_{i=1}^{4} i x</code>, <code>\prod_{i=1}^{3} (x+i)</code>, nested sums, and <strong>dot products</strong> by subscript (<code>\sum_{i=1}^{3} a_i b_i</code> uses the variables <code>a_1 b_1 a_2 b_2 a_3 b_3</code>). The bounds are whole numbers written out (at most 64 terms); the index may stand alone, as a subscript (<code>a_i</code>) or as an exponent (<code>x^i</code>). The body is the multiplicative term that follows, so <code>\sum_{i=1}^{3} i x + 1</code> is <code>(1+2+3)x + 1</code>; use brackets to include a sum of terms. The range is written out as a chain (<code>sum_chain</code> / <code>product_chain</code> in <code>arith_plan_library_v1</code>). Measured: a chain over plain variables is exactly <strong>6 cells per term</strong>; a balanced tree was far larger (8 terms: 101 cells against 44), so the chain is the shape. A <strong>dot product grows faster than linearly</strong> (2 to 9 terms: 29, 53, 89, 137, 188, 260, 326, 413 cells; at 8 terms 296 of 326 cells are relay cells): the general placer pays for routing 2n inputs, and a pre-laid-out block of one multiply-add stage that is joined N times would be linear. That block is built (<code>#1080</code>, below). A sum whose range depends on a run-time value needs the loop ring and is refused.</p>
+<p><strong>The stored multiply-accumulate block (<code>#1080</code>).</strong> A formula that is exactly a dot product (a sum of products of distinct variable pairs, two or more terms) is written down directly from <code>nano/arith_blocks_v1.py</code> instead of being routed: one stage is seven cells (two input cells, a priority cell, the multiplier, a priority cell, the adder, one wire cell), stages are joined at a pitch of three rows, so n terms are <strong>exactly 7n - 1 cells</strong> (2 terms 13, 8 terms 55, 16 terms 111, 32 terms 223) against 29, 326, and more for the general placer, whose time also grows steeply (it is not run for a dot product). The cells and masks are the ones the compiler writes; the design is checked on the VM like any other, and a 3-term block was run as generated flex RTL and sub RTL. <code>--blocks off</code> gives the general layout. Only a pure dot product uses it (<code>a b + c d + e</code>, a repeated variable, a coefficient or a subtraction fall back to the general placer).</p>
+<p><strong>The ramp pipe (<code>#1081</code>).</strong> Alan's feed pipe for matrices: a pipe runs north to south past n calc points; at each point a split (a ram cell with two outputs) sends the value to a tap and on down the pipe, and an adder between splits adds the step, so a start value in gives start, start+step, start+2 step ... at taps 0, 1, 2 (<code>arith_blocks_v1.ramp_pipe</code>, 5n-3 cells; 1 to 10 in steps of 1 gives 1 ... 10, in order, and wraps modulo 2^32). Checked on the VM and as generated flex RTL streaming five start values. This is the large form; the small form (one adder looped, the calc point reloading each new number) needs the loop ring and is not built. The pipe is not yet connected to calc points or to the LaTeX input (a matrix needs several outputs from one formula).</p>
+<p><strong>Matrices (<code>#1082</code>).</strong> <code>compile_matrix_latex("A_{ij} = i j", 4, 4)</code> (command line: <code>latex_cli_v1.py "A_{ij} = i j" --matrix 4x4</code>) builds <code>y = A x</code>: the matrix is given by a <strong>rule</strong> for its entries and a <strong>size</strong>, counting rows and columns from 1; <code>x_1 .. x_n</code> are the run-time inputs and <code>y_1 .. y_m</code> the results (several outputs). The rule is an ordinary formula in the two index letters, so a sum (<code>i + j</code>), a product (<code>i j</code>), a product of squares (<code>i^2 j^2</code>), division and remainder all work. Every entry is worked out when the design is built and becomes a constant cell, so <strong>the rule may use only the two index letters</strong>; an entry that depends on a run-time value is refused for now. The design is the stored block <code>matvec</code>: m multiply-accumulate chains side by side, and each vector element runs along one feed line that splits into every chain and crosses each chain's running total through a crossing tile. Cells: <code>8n(m-1) + 7n - 1</code> (2 by 2: 29, 3 by 3: 68, 4 by 4: 123). Checked on the VM against plain Python, a 2 by 3 as generated flex RTL (two outputs) and a 1 by 3 as generated sub RTL (the sub test bench reads one output). Sizes 1 to 16 rows and 2 to 16 columns. <strong>Run-time matrices, chaining and matrix times matrix (<code>#1083</code>).</strong> Write just <code>A_{ij}</code> (no rule) and every entry is an input named <code>A_1_1</code>, <code>A_1_2</code>, ... (same size as the constant form). <code>then=[("B_{ij} = i + j", 3, 2), ...]</code> (command line <code>--then "B_{ij} = i + j @ 3x2"</code>) applies further matrices to the results, y = B (A x): the next block is stacked so its input squares sit right beside the previous block's result cells, reflected about the diagonal each time so the pitch lines up (no wire cells between blocks); each next matrix needs as many columns as the one before has rows. <strong>Matrix times matrix</strong> is done by streaming: the columns of B are fed one after another through one block of A (the same hardware, no copies); the output streams are the columns of C. A spatial copy per column would cost n times the block (for 16 by 16: about 32,000 cells against about 2,000). Checked on the VM, a two-matrix chain as generated flex RTL, a chain ending in one row as sub RTL, and four columns streamed through a 2 by 3 block on flex RTL. The looped small form is not built. The ramp pipe of <code>#1081</code> is not used here: with constant entries a constant cell (one cell) is cheaper than a pipe tap (five cells); the pipe or a counter only pays when entries depend on a run-time value.</p>
+<p><strong>Not supported yet (by choice):</strong> fractions and fixed-point scaling, signed division, comparisons and choices (<code>select</code>), run-time loops and sums (so the looped small form of a matrix), matrix entries that depend on a run-time value, explicit numeric matrices, shifts. Each needs a decision about meaning before it is added. How to write each input, and the reduction advisory (write the reduced formula yourself; measured pairs), is in <code>docs/teaching/latex_writing_guide.md</code> (<code>#1084</code>).</p>
 <h2><code>priority_cell_v4sa</code>: the last flex core, with all three of the VM's modes (<code>#1017</code>/<code>#1018</code>)</h2>
 <p>The priority core is the VM's N-way arbiter: up to four faces (N, S, E, W) compete for one output. On flex it is a core with its own bench, like every other cell.
 Each face has its own data, valid and ready, so a face is <strong>ready only when it is the one granted</strong>: the winner is acknowledged, the losers keep their items where
@@ -3023,7 +2658,7 @@ than raising.</p>
 <tr>
 <td>10</td>
 <td><code>cross</code></td>
-<td>the crossing tile (#999; number confirmed by Alan): no control logic, one tick per tile per direction; no native RTL core yet (the netlist extractor builds each used direction from a ram relay slice); flex VM only</td>
+<td>the crossing tile (#999; number confirmed by Alan): no control logic, one tick per tile per direction; native RTL cells in every family since #1165 (<code>cross_cell_v4[c]</code>, <code>cross_cell_v4sa</code>, <code>cross_cell_v4s</code>; the generated netlist tags each used direction as a slice and the flex / sub emitters group a tile's slices into ONE cell instance); flex VM only</td>
 </tr>
 <tr>
 <td>12</td>
@@ -3223,6 +2858,11 @@ extension.</p>
 <td><code>[16:13]</code></td>
 <td>faces the second word leaves by; empty = same as <code>downstream_mask</code>. #981</td>
 </tr>
+<tr>
+<td><code>join_mode</code></td>
+<td><code>[24]</code></td>
+<td>VIXeN (#1105): 1 = true join: A from the lowest upstream face, B from the next, taken only when both are present (needs two faces). Default 0 = the standard capture. Carrier RTL bit: <code>cfg_data[40]</code> of the <code>e</code> cores</td>
+</tr>
 </tbody>
 </table>
 <p><strong>accumulator</strong> (3):</p>
@@ -3406,6 +3046,11 @@ comment uses them (#609). It has no upstream field (nothing to capture):</p>
 <td><code>[16:13]</code></td>
 <td>faces the high word leaves by; empty = same as <code>downstream_mask</code>. #981</td>
 </tr>
+<tr>
+<td><code>join_mode</code></td>
+<td><code>[24]</code></td>
+<td>VIXeN (#1105): as on the adder</td>
+</tr>
 </tbody>
 </table>
 <p><strong>priority</strong> (9). The ranks are 2 bits each (#814). The width of
@@ -3479,11 +3124,10 @@ the ordered operand pair, <code>A</code> first.</p>
 word keeps its direction, and there is no control logic. It costs <strong>one
 tick per tile per direction of travel</strong>, like every other core: each used
 direction is its own one-word register slice, so the two axes never
-share state (#999, Alan's change). There is no native RTL core in any
-family yet. The Flex-Sub netlist extractor (<code>splice_crosses</code>) gives every
-used (tile, direction) an ordinary ram relay slice. <code>FlexGrid</code> models
+share state (#999, Alan's change). The std line has native cores (<code>cross_cell_v4[c]</code>, #1036) and, since #1165, so do flex (<code>cross_cell_v4sa</code>, width-parameterised) and sub (<code>cross_cell_v4s</code>). The Flex-Sub netlist extractor (<code>splice_crosses</code>) still gives every
+used (tile, direction) a slice node (an ordinary ram relay in the netlist, tagged <code>wire_tile</code>); the emitters then instantiate ONE native cell per tile (<code>UNICELL_NATIVE_TILES=0</code> brings the relays back). <code>FlexGrid</code> models
 those slices as hidden relay cells; the std VM does not model the tile.
-Open: native per-family cores and cost rows.</p>
+Cost rows: measured in <code>docs/measurements/flex_width_sweep_1165/</code> (#1165).</p>
 <table>
 <thead>
 <tr>
@@ -3697,6 +3341,7 @@ each target either meets it or refuses:</p>
 </tr>
 </tbody>
 </table>
+<p><code>join_mode</code> (#1105): adder, mul and div on target <code>vixen</code> (the standard line on the VIXeN carrier); <code>flex</code> and <code>sub</code> accept it and ignore it (flex cells always join; the sub cells have one valid for both operands and the generator pads the earlier path until they meet, #1108); <code>std</code> (the older carriers, which ignore the bit) refuses it. The compile target <code>vixen</code> runs <code>nano/join_pass_v1.py</code>, which sets it wherever a fixed-mode ram feeds a two-face adder/mul/div.</p>
 <p>The std VM (<code>SuperGrid</code>) refuses <code>second_output</code> on an adder and any
 <code>second_downstream_mask</code>. <code>FlexGrid</code> accepts and mirrors both.</p>
 <h2>Scope</h2>
@@ -4128,6 +3773,9 @@ loader's and the save function's job and are not built yet. The <code>flexsub_co
 of the ICM: a strict 8/16/32-bit reader does not store or expect a sign there, and an ICM that carried it would confuse such a reader. So it is defined and written by <strong>that target's own save and load</strong>,
 and declared in the file <strong>when it is used</strong> (i.e. for widths other than 8, 16 or 32), never assumed. The base ICM and its <code>min_bit_width</code> flag are unaffected, and the flag itself never confuses a
 strict system: "at least 18 bits" is satisfied by rounding up to 32.</p>
+<h2>A placement may name the cell FAMILY its block is built from (ledger #1114)</h2>
+<p>A placement may carry an optional <code>"family": "flex"</code>, <code>"sub"</code>, <code>"std"</code> or <code>"carrier"</code> (absent = the design's default, flex; <code>std</code> = the standard line on the standalone v4 shells, <code>carrier</code> = the standard line on the trimmed VIXeN carrier, ledger #1162). It is a statement about HOW the block is to be built, not about what it computes: the VM, the loaders and every tool except the Flex-Sub assembler ignore it (it is not part of the flattened records, so the VM's view of the design is unchanged).</p>
+<p><code>project_assemble_v1.py --icm FILE</code> notices any tag and routes the design to <code>tools/flexsub_mixed_v2.py</code> (v1 handled flex and sub only): the design is split into regions (a connected set of cells of one family), each region is generated by its own family's generator, and a bridge is inserted on every edge between two regions: the sub bridge (<code>sub/verilog/flex_sub_bridge_v1.v</code>) between flex and sub, the stateless adapters (<code>sub/verilog/flex_std_adapter_v1.v</code>, #1160) between flex and std / carrier (and, in series, between std and carrier). A std / carrier region is built by the standard line's own grid generator and joined at its outside faces (<code>ext_*</code> plus the <code>ext_ready</code> port added by <code>tools/grid_ext_ready_v1.py</code>). Refused with a reason: a sub region with other than one entry crossing and one exit crossing, a sub or std / carrier region with host-named cells, a crossing cell with more than one consumer, a std / carrier region with a core the standard line lacks (it has ram, adder, branch, accumulator), more than one carrier region, and std / carrier next to sub (put a flex block between them). The Composer sets the tag from a block's panel and lists the bridges it will cause; the Workbench colours cells by family. Examples: <code>nano/examples/mixed_flex_sub_flex_v1.icm-hier.json</code>, <code>nano/examples/mixed_flex_std_flex_v1.icm-hier.json</code>.</p>
 <div class="partsub">Cores &amp; wrappers reference<span class="partsrc">docs/stripped-cell/CORES_AND_WRAPPERS_REFERENCE.md</span></div>
 <h1>Cores &amp; Wrappers — Cross-Reference Table</h1>
 <p><strong>A living reference, not a deep dive on any one cell.</strong> For the
@@ -4192,6 +3840,14 @@ in three of them). Check the file, not the version number.</p>
 </tr>
 </tbody>
 </table>
+<h2>How the version names work (Alan, 16 Oct 2026; checked against the files and the assembler, 17 Oct, ledger #1177)</h2>
+<ul>
+<li><strong>The number after <code>_v</code> is the level of that file</strong> (<code>adder_cell_v4</code>, <code>mul_cell_v5</code>). Higher is newer. Each core has its own number, so <code>mul_cell</code> is at v5 while most others are at v4. Shells have their own numbers too (<code>*_shell_v1</code>, <code>*_shell_v1c</code>, <code>*_shell_v1e</code>).</li>
+<li><strong>The assembler picks by the number.</strong> <code>resolve_core_file</code> in <code>tools/project_assemble_v1.py</code> (ledger #567) matches only names of the form <code>&lt;core&gt;_v&lt;number&gt;.v</code> and takes the highest number, so nobody has to track versions by hand.</li>
+<li><strong>A letter after the number marks a variant branch, not a newer version.</strong> <code>c</code> is the carrier version of a core (it drops the addon chain). <code>e</code> is the cores of the VIXeN carrier (the <code>c</code> cores plus the flex family's behaviours: join mode, the sequenced channel, hold / feedback set from config; see the VIXeN section). <code>s</code> and <code>sa</code> are the sub and flex families (<code>*_v4s</code>, <code>*_v4sa</code>). The files do not spell out what <code>e</code> stands for.</li>
+<li><strong>Letter files are never picked automatically</strong>, because the picking pattern allows digits only. They are chosen by name: the carrier generators list the shells they accept (<code>make_carrier_subset_v3</code> takes <code>v1c</code> and <code>v1e</code>). So a carrier or VIXeN core cannot be pulled in by accident when a plain core is asked for.</li>
+<li>The generated index <code>fpga/verilog/VERSIONS.md</code> follows the same rule; it lists which older files anything still names, and re-run <code>python3 tools/verilog_versions_v1.py</code> after adding versions.</li>
+</ul>
 <h2>The sub (v4s) and flex (v4sa) families — the current line (<code>points.md</code> #898-#986)</h2>
 <p>Full design record: <code>sub/README.md</code>. In summary, each cell is
 stripped to its bare compute function. There is no add-on chain, no
@@ -4303,7 +3959,7 @@ fixed cells, generated from an ICM file by the Flex-Sub assembler
 <tr>
 <td>cross (no cell file; ICM core_select 10)</td>
 <td>none: passes W↔E and N↔S straight through</td>
-<td>the crossing tile (#999): no control logic; one tick per tile per direction (a one-word register slice per used direction). Today the netlist extractor builds each slice from a ram relay; native per-family cores are open</td>
+<td>the crossing tile (#999): no control logic; one tick per tile per direction (a one-word register slice per used direction). Flex and sub have native cells since #1165 (<code>cross_cell_v4sa</code> / <code>corner_cell_v4sa</code>, WIDTH-parameterised, and <code>cross_cell_v4s</code> / <code>corner_cell_v4s</code>): four independent slices per module, proven equal to the ram relays they replace clock for clock; the std line has <code>cross_cell_v4[c]</code></td>
 <td>one register slice per used direction, no logic</td>
 </tr>
 <tr>
@@ -4353,6 +4009,16 @@ two-source strict form that the generator turns into operand wiring.</p>
 the generators, checked against the VM. The flex cells are also checked
 against <code>FlexGrid</code> at W = 4…36. <strong>None has run on the physical board
 yet.</strong> The board has run a cell from the VIX <code>_v4c</code> generation (#896).</p>
+<h2>The sub bridge — a PERMANENT part of any mixed design (<code>sub/verilog/flex_sub_bridge_v1.v</code>, ledger #1112/#1113, Alan 12 Oct 2026)</h2>
+<p>Wherever a sub block (fixed latency, no ack, nothing can refuse or queue a word) meets any cell family that has flow control, the crossing is this pair of registered stages. It is not specific to flex: the contract on the far side is only "a valid level, an ack, the transfer happens when both are high in the same clock".</p>
+<ul>
+<li><code>flex_to_sub_v1</code>: takes a word only when the sub section is idle (one word in flight), acks it that clock, presents it to the sub entry as a one-clock valid pulse with its data (+1 clock).</li>
+<li><code>sub_to_flex_v1</code>: catches the sub block's output pulse and HOLDS it. The held word is the <strong>measure point</strong>: its level is the far side's valid, its data is what a comparator / branch / check cell reads. The far side's ack releases it and pulses <code>done</code>, which re-opens the input.</li>
+<li>Mapping, both proven against real cells with the unchanged module: <strong>flex</strong> (<code>valid_out</code>/<code>ack_in</code>; <code>ack_out</code> of the sink) and <strong>standard v4c</strong> (<code>fire_*</code> is the valid, <code>ack_in_*</code> the ack; the sink takes an <code>arrived_*</code> pulse when its <code>ready_out</code> is high). The nano shell is not done. Flex &lt;-&gt; standard / carrier now has its own stateless adapters, <code>flex_std_adapter_v1.v</code> (ledger #1160, proven with real v4 and v4c cells): a std cell takes <code>ack_in</code> as a one-clock event, so the adapter sends <code>fire &amp; flex_ack</code>; the other way it needs the std cell's <code>ready_out</code>. Any other family needs only adapter wiring, never a change to the bridge.</li>
+<li>Cost: the pair adds 2 clocks over the sub block's own latency; one word in flight, so period = sub latency + 3. A queued version that keeps one result per clock through the sub block is not built.</li>
+<li>The same holding register is the ring's measure point (ledger #1111): a sub ring halts there each lap and is refired.</li>
+<li><strong>Automatic insertion (ledger #1114):</strong> a block tagged <code>"family": "sub"</code> in an ICM-VIX file gets the bridge wherever it meets another family, placed by <code>tools/flexsub_mixed_v2.py</code> (called by <code>project_assemble_v1.py --icm</code>; blocks may also be <code>std</code> or <code>carrier</code>, ledger #1162). The Composer lists the bridges a design will get; the Workbench colours cells by family.</li>
+</ul>
 <h2>Real design principle: prefer a CORE over a specialist cell, stated explicitly (Alan, 2026-08-25)</h2>
 <p><strong>The real, governing reason, not just a style preference:</strong> a new
 CORE joins <code>unicell_super_v1.v</code>'s own <code>core_select</code> mux — meaning
@@ -4723,6 +4389,8 @@ config-time selectable, not synthesis-time fixed.</p>
 <li><strong>Sim-only, no Quartus attempt yet:</strong> <code>shift_lane_addon_v1.v</code>, <code>nibble_mask_addon_v1.v</code>, <code>invert_addon_v1.v</code> — the first real ADDON instances (<code>#311</code>), faithfully ported and testbench-verified, not yet wired into any cell or built in Quartus.</li>
 <li><strong>A genuinely different SHELL (see its own section above), real at the RTL level, sim-only above it:</strong> the super carrier shell itself is Quartus-confirmed real silicon (<code>#320</code>-<code>#323</code>); everything built on top of it this session (ICM v3, the VM, the tile library, the compiler) is real and tested in software/simulation, not yet independently Quartus/silicon-confirmed as those specific multi-cell layouts.</li>
 </ul>
+<h2>VIXeN — the final VIX carrier (<code>unicell_vixen_v1.v</code>, ledger #1105, Oct 2026)</h2>
+<p>A clone of the <code>v1d</code> carrier (which is untouched) with five cores swapped for <code>e</code> versions, so the carrier cores reach the flex family's behaviours (the command core on the sub side is the one exception). New in the <code>e</code> cores: <strong>join mode</strong> on <code>adder_cell_v4e</code>, <code>mul_cell_v5e</code>, <code>div_cell_v4e</code> (<code>cfg_data[40]</code>, PROG_ID 6; A from the lowest upstream face, B from the next, fires on both; off = the old behaviour); the <strong>sequenced channel</strong> on <code>priority_cell_v4e</code> (a fixed turn order, accepts only the due face; cfg <code>[21]</code> on, <code>[24:22]</code> length, <code>[32:25]</code> the four 2-bit turns, PROG_ID 3); <strong>hold / feedback / re-emit / update / self-update from config</strong> on <code>nano_gate_v4e</code> (<code>cmd_latch[18:14]</code>, ORed with the live wires, PROG_ID 7). Shells <code>*_shell_v1e</code>. Benches: <code>tb_vixen_join_v1.v</code>, <code>tb_vixen_priority_seq_v1.v</code>, <code>tb_vixen_nano_cfg_v1.v</code>, with mutation checks in <code>tests/vm/test_vixen_v1.py</code>. Measured cost on the ram/adder/branch cut (yosys, <code>synth_gowin -nowidelut</code>): +113 LUT4 (about +10%) over <code>v1d</code>. Proof: the full 61-cell looped CORDIC in a VIXeN carrier grid equals the independent model to step 1000 from two different saved states. Not done: a board run; branch parity between the flex and carrier shapes.</p>
 <h2>The VIX Carrier — a real, third, newest generation, distinct from both tables above (<code>points.md</code> #628-#666, #719-#731, 2026-09-04 through 2026-09-15)</h2>
 <p><strong>Real, important naming warning, stated up front:</strong> this is a
 GENUINELY separate lineage from the super carrier shell above, not an
@@ -5171,6 +4839,8 @@ XOR-reduce every output and drive inputs from an LFSR. A cell that
 <h3>Measuring: the flex/sub suites SKIP without <code>iverilog</code> and exit 0 (<code>#965</code>)</h3>
 <p>Run <code>which iverilog yosys</code> before trusting a green run.</p>
 <h2>Wiring/structural gotchas — real, enforced by a composed tile, not just described here</h2>
+<h3>VIXeN fixes the constant-pairs-with-itself problem with <code>join_mode</code> (<code>#1102</code>, <code>#1105</code>)</h3>
+<p>The two gotchas below (arrival-order pairing, and a live constant pairing with itself) are properties of the STANDARD capture: the VM's <code>SuperGrid</code>, and the carrier cells up to <code>v1d</code>. VIXeN (<code>unicell_vixen_v1</code>, the final carrier) adds <code>join_mode</code> to the adder, multiplier and divider: A is the lowest upstream face, B the next, and the cell fires only when BOTH are present, as the flex cells do. Measured: the looped CORDIC (fixed constants into 9 adders) gave only the K+K junk on the standard capture and equals its independent model, word for word to step 1000, with <code>join_mode</code> on in a full carrier grid. It is off by default and needs two faces in <code>upstream_mask</code>; the older carriers ignore the bit, so the compile target <code>vixen</code> is what switches it on (<code>nano/join_pass_v1.py</code> marks every two-face adder/mul/div that a fixed-mode ram feeds). A flex cell always joins, and a sub cell cannot pair a constant with itself (one valid for both operands, aligned by padding), so the key does nothing on either.</p>
 <h3>A continuously-live constant source double-counts at a two-arrival (matched-pair) core (<code>#742</code>)</h3>
 <p><strong>Real, confirmed directly, matters for ANY code generator feeding a
 compile-time-known constant into <code>adder</code> (or any future core with the
@@ -5215,7 +4885,9 @@ relay mode (<code>value_source</code>=0) directly — don't route it through the
 recombiner at all.</p>
 <p><em>(No composed tile exists for this yet — real, concrete follow-up
 once the branch cell itself is built: register a <code>recombiner_4way</code>
-composed tile so this structure never has to be hand-wired.)</em></p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-dsl"><span class="ref-kind">§</span><span class="ref-text">Continue → The DSL &amp; Compiler</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-cell">‹ The Cell</button><button class="pn pn-next" data-target="sec-dsl">DSL ›</button></nav></section>
+composed tile so this structure never has to be hand-wired.)</em></p>
+<h2>A sub block must never be handed a second word while one is still held (ledger #1112/#1113)</h2>
+<p>A sub cell has no ack and no queue, so a word offered to it cannot be refused and a word it emits cannot be made to wait. Putting a sub block between cells that DO have flow control without the bridge (<code>sub/verilog/flex_sub_bridge_v1.v</code>) silently loses words as soon as the receiving side stalls (tested: a bridge with the one-in-flight gate removed loses words with a stalling sink). Use the bridge at every sub &lt;-&gt; other-family crossing; it admits one word at a time and holds the result until the far side acks.</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-dsl"><span class="ref-kind">§</span><span class="ref-text">Continue → The DSL &amp; Compiler</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-cell">‹ The Cell</button><button class="pn pn-next" data-target="sec-dsl">DSL ›</button></nav></section>
 <section class="panel" id="sec-dsl" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§05 / 10</span></div><h1 class="ptitle">The DSL, Compiler &amp; Other Frontends</h1><p class="intro">A real, purpose-built language for authoring Unicell-S programs, plus a real C-AST frontend and a real Python-AST frontend, all compiling down to the exact same shared IR and backend. Every worked example in this reference was independently compiled and confirmed working before being written down.</p><hr class="rule"><div class="doc"><h1>The Unicell-S DSL — Language Manual</h1>
 <p><em>A reference for the language <code>nano/dsl_lexer_v1.py</code>/<code>dsl_parser_v1.py</code>/<code>dsl_compiler_v1.py</code> actually implement, verified against those files and the live tile registries at time of writing (<code>points.md</code> #343, #346, and #347). If this manual and the code ever disagree, the code is right — this document describes what's built, not an aspiration.</em></p>
 <h2>1. What this is</h2>
@@ -5275,6 +4947,7 @@ offer a way to override it independent of that.</p>
   compiler tells you exactly which ports and params that tile actually
   has.</li>
 </ul>
+<p><strong>Optional flags on a two-operand tile (VIXeN, <code>points.md</code> #1105).</strong> <code>adder</code>, <code>subtractor</code>, <code>mul</code>, <code>div</code> and <code>rem</code> accept <code>join_mode: 1</code> as an ordinary field. It makes the cell wait for BOTH of its operand faces (A from the lowest configured face, B from the next) instead of taking any two successive arrivals, which is what a fixed constant needs (otherwise it pairs with itself). It is off when absent, needs two faces in the upstream mask, and only compiles for the targets that have it (<code>vixen</code>; <code>flex</code> and <code>sub</code> accept it and it changes nothing there); the older <code>std</code> target refuses it with a message.</p>
 <h3>3.4 Field values</h3>
 <pre><code>field := IDENT &quot;:&quot; value
 value := IDENT | NUMBER | &quot;[&quot; IDENT (&quot;,&quot; IDENT)* &quot;]&quot;
@@ -5717,8 +5390,88 @@ genuine Python <code>RecursionError</code> (<code>points.md #350</code>). Now ca
 instead, at whichever layer first sees the cycle:</p>
 <pre><code>ValueError: circular composed-tile reference: a -&gt; b -&gt; a -- a tile can
 never (directly or indirectly) contain itself
-</code></pre></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-workbench"><span class="ref-kind">§</span><span class="ref-text">Continue → The Workbench</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-icm">‹ ICM &amp; Cores</button><button class="pn pn-next" data-target="sec-workbench">Workbench ›</button></nav></section>
-<section class="panel" id="sec-workbench" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§06 / 10</span></div><h1 class="ptitle">The Browser Workbench</h1><p class="intro">Compile a program, watch it run, drive individual cells, and load multiple independent programs onto one shared grid as named regions &mdash; either at a manual offset or via a real auto-placement search. Run it with:<br><br><code>python3 nano/workbench_v1.py</code><br>→ opens at <code>http://localhost:7420</code></p><hr class="rule"><div class="doc"><h1>The Unicell-S workbench — design scope</h1>
+</code></pre>
+<h2>13. Choosing the cell family of a block — <code>family:</code> and <code>io_name:</code> (ledger #1115)</h2>
+<p>A <code>place</code> may say which cell family it is built from, and may name a host port:</p>
+<pre><code>place b_add as adder at (1, 4) {
+    in_a: w
+    in_b: n
+    out: e
+    family: sub          # flex (the default), sub, std or carrier
+}
+place a_in as ram_flowing at (1, 0) {
+    in: w
+    out: e
+    io_name: x_in        # the design's own entry (or exit): becomes in_x_in_* / out_x_in_*
+}
+</code></pre>
+<p>Places with the same <code>family:</code> that touch each other become one block of that family. Where two families meet, the Flex-Sub assembler (<code>project_assemble_v1.py --icm</code>) puts the <strong>sub bridge</strong> in by itself (<code>sub/verilog/flex_sub_bridge_v1.v</code>, ledger #1112-#1114): you do not write it.</p>
+<p>A program that uses <code>family:</code> is compiled with the VIX backend and written as ICM-VIX (<code>.icm-hier.json</code>), the form that can carry the tag (one placement per family). <code>dsl_cli_v1.py --target std|vixen|flex|sub</code> chooses that backend explicitly and names the target whose abilities are checked at compile time; a block that names its family is checked against that family's abilities instead (a <code>sub</code> block asking for <code>second_output</code> is refused). The VIX backend has the Tier-0 tiles only (no <code>define</code>), as before. A program that does not use <code>family:</code> and gives no <code>--target</code> compiles exactly as it always did.</p>
+<p><strong>The standard line (ledger #1126).</strong> <code>family: std</code> builds the block on the v4 standalone shells and <code>family: carrier</code> on the VIXeN carrier trimmed to the cores the design uses. Every place of a design must name the same one of these two (or none, with <code>-s</code>), because a bridge between the standard line and flex/sub is not built; <code>project_assemble_v1.py --icm F --tap-io NAME</code> then needs no <code>-s</code> (the tag chooses it, and a conflicting <code>-s</code> is refused). <code>--tap-io</code> names the cell the grid's tap watches; a terminal flowing ram there is made a hold ram (the tap watches, it never acknowledges). The mixed example re-tagged <code>family: std</code> or <code>family: carrier</code> computes x + 1239 on both RTLs (<code>tests/vm/test_dsl_family_std_v1.py</code>).</p>
+<p>The DSL has no negative coordinates: put the constants above the main line by moving the main line down. Worked example: <code>nano/examples/mixed_flex_sub_flex_v1.uc</code> (flex +1000, SUB +234, flex +5, so out = x + 1239); it compiles, assembles and simulates end to end (<code>tests/vm/test_dsl_family_v1.py</code>).</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-workbench"><span class="ref-kind">§</span><span class="ref-text">Continue → The Workbench</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-icm">‹ ICM &amp; Cores</button><button class="pn pn-next" data-target="sec-workbench">Workbench ›</button></nav></section>
+<section class="panel" id="sec-workbench" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§06 / 10</span></div><h1 class="ptitle">The Browser Workbench</h1><p class="intro">Compile a program, watch it run, drive individual cells, and load multiple independent programs onto one shared grid as named regions &mdash; either at a manual offset or via a real auto-placement search. Run it with:<br><br><code>python3 nano/workbench_v7.py</code><br>→ opens at <code>http://localhost:7420</code></p><hr class="rule"><div class="doc"><div class="partsub">A plain guide: tabs, using it with the card, reading the grid<span class="partsrc">docs/WORKBENCH_USER_GUIDE.md</span></div>
+<h1>The Workbench: a plain guide (current page: <code>nano/workbench_v7.py</code>)</h1>
+<p>Written 20 Oct 2026 (ledger #1302) from what was built and tried on 19 Oct (#1294-#1300). Everything here was seen working in a real browser; items marked <em>not tried</em> were not.</p>
+<p>A 34-second clip of the grid running (CORDIC under a simulated-card SHAPE) is at <code>docs/media/workbench_v7_demo.mp4</code> (and <code>.webm</code>); it is also embedded in the Workbench tab of <code>docs/teaching_manual.html</code>.</p>
+<h2>Start it</h2>
+<pre><code class="language-bash">python3 nano/workbench_v7.py        # opens http://localhost:7420
+</code></pre>
+<p>The Workbench runs the UniCell virtual machine (the VM) in your browser. It is a separate web page from the front panel (the Bench) that drives the card; the two do not share a server.</p>
+<h2>The four tabs on the left</h2>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Target</strong></td>
+<td>Optional. Make the grid a checked reflection of a real card: either from a MAN file plus a cell count, or from the card's own SHAPE (<code>card.shape.json</code>, written by the Walker). Leave it unset for free mode.</td>
+</tr>
+<tr>
+<td><strong>Load / save</strong></td>
+<td>Load a design: the <strong>File</strong> drop-down lists what the server finds (the repository's <code>nano/examples</code>, the folder you started in, uploads). <strong>Browse...</strong> opens your computer's file picker; a picked design loads at once (<code>.icm</code> through Load .icm, any other <code>.json</code> through Load hierarchical design).</td>
+</tr>
+<tr>
+<td><strong>Program</strong></td>
+<td>Type or load a small program (DSL or Python) and compile it onto the grid.</td>
+</tr>
+<tr>
+<td><strong>Run</strong></td>
+<td>Step, Step 10, Refresh, <strong>Reset</strong> (back to tick 0 with the design as loaded), Auto-play at a ticks/sec rate, Pause, and Deliver (put one value into one cell).</td>
+</tr>
+</tbody>
+</table>
+<h2>Using it with the real card (the sequence that worked)</h2>
+<ol>
+<li><strong>Walk the card first, in the Bench</strong> (the front panel): Check OpenOCD <strong>once</strong> before anything else on the card side, then Load the folder's bitstream into the card (Build, then Load), then <strong>Walk the card</strong>. Seen on 19 Oct: the Walk button ran only after Check OpenOCD had been used (cause not confirmed). A card with nothing or another design loaded shows magic 00000000 or "IS NOT this folder's design", and no SHAPE is written. Folders made before the v6 Bench have no Walk button; make a new folder.</li>
+<li>The Walk writes <code>card.shape.json</code> in that card build folder (for example <code>~/openFPGALoader/build/demo-projects/&lt;folder&gt;/card.shape.json</code>).</li>
+<li><strong>Workbench, Target tab:</strong> pick that <code>card.shape.json</code> under "From the card's own SHAPE" and press <strong>Use as target</strong>. The status line should say "Card SHAPE target" with the cell and connection counts. The tiles turn copper (Flex).</li>
+<li><strong>Workbench, Load / save tab:</strong> pick the design the folder was built from (for CORDIC, <code>cordic_z_convergence_v2.icm-hier.json</code> in the drop-down) and press <strong>Load hierarchical design</strong>. The Workbench checks the design against the card: every cell and connection must exist on the card, and it reports any connection the card has not yet shown a word crossing.</li>
+</ol>
+<p>Other files in a card build folder (<code>ASSEMBLY.json</code>, <code>design.json</code>, <code>design_map.json</code>, <code>expected.json</code>, <code>kit.json</code>, the large <code>k7_icm_..._flex.json</code>) are build records. They are not loaded in the Workbench.</p>
+<p>With CORDIC the simulated card gives 40 design cells and 36 + 4 on the card: 4 design cells are <strong>absorbed</strong> (the generator folded the entry merges into their branches) and 4 <strong>card-only</strong> merge cores exist only in the hardware. <em>Your own card's counts: not yet seen in the Workbench.</em></p>
+<h2>Reading the grid</h2>
+<ul>
+<li><strong>Background colour</strong> = cell family: Std (green), Carrier (purple), Flex (copper), Sub (teal), Sub.bridge (grey). With a card SHAPE as target everything is Flex; a design that names a family colours by it.</li>
+<li><strong>Inner colour and letters</strong> = core type (ADD adder, BR branch, RAM, and so on; the legend has them all).</li>
+<li><strong>Arrows</strong> on a tile's edges: copper = out, blue = in. Click a tile for its details (the details are kept to the side and only shown for the clicked tile).</li>
+<li><strong>Gold glow</strong> (flash) = a data value changed on the last tick. <strong>Magenta glow</strong> = logic or configuration changed (a field whose name says mask, mode, direction, route, select, sequence, scheduling, subtract, add-on, latency or width). Running data through a design normally changes no logic, so magenta is rare.</li>
+<li><strong>Steady soft glow</strong> = the cell holds a value (a valid flag is set).</li>
+<li><strong>Gold dots</strong> run along the arrows from a cell whose data changed to the neighbour that accepts it. They show per-tick change, not a traced value.</li>
+<li><strong>Click a tile:</strong> the cells its output reaches are outlined with a dashed trail and dashed arrows; click it again to clear. The trail follows the arrows as drawn, it is not a measured data path.</li>
+<li><strong>Dashed outline</strong> = absorbed in the card build (the VM runs it, the card has no separate cell). <strong>"+1" badge</strong> = the card also has a cell at this site that the design does not. <strong>Dashed placeholder tile</strong> = a card-only cell at a site the design does not use (built, but no design has exercised it yet).</li>
+</ul>
+<h2>Limits to know</h2>
+<ul>
+<li>The VM runs every cell in its standard mode; the family colour is shown, not simulated (a fixed-latency sub block cannot be expressed faithfully).</li>
+<li>The mirror runs in the VM's own cell model. A flat DSL or flat ICM program is refused under a card SHAPE target; only the card's own hierarchical design (or one that fits it) loads.</li>
+<li>Sub.bridge tiles rarely appear: the VM has no bridge cells (the assembler inserts them when it builds).</li>
+</ul>
+<div class="partsub">The original scoping note (what&#x27;s dead vs. reusable from the old workbench)<span class="partsrc">docs/stripped-cell/design-notes/workbench_scope.md</span></div>
+<h1>The Unicell-S workbench — design scope</h1>
 <p><em>Captured 2026-08-16 (day 2), based on a real, line-level audit of the
 old <code>workbench.py</code> (2711 lines) -- not a fresh design from nothing.
 Per Alan's own instruction: check the old version first for what's
@@ -5871,7 +5624,7 @@ unverified against the schematic, so start with the SRAM (non-persistent) write 
 Use whichever loader you already used for the smoke test:
 - command line: <code>openFPGALoader -b tangnano20k fpga/build/unit_cordic_v1/unit_top.fs</code> (SRAM: lost when the board loses power; add <code>-f</code> to write it to flash);
 - or the Gowin Programmer program: device GW2AR-18, "SRAM Program", file <code>unit_top.fs</code>.
-LEDs (lit = true): <strong>LED0 blinks slowly (about once a second) = the FPGA is loaded and running. If LED0 is not blinking the bitstream did not load.</strong> LED1 = the ESP32 has pulled chip-select low at least once (stays lit until the next load). LED2 = the ESP32 has clocked SCLK at least once. LED3 = the SD card is up and error-free. LED4 (the fifth LED) = a 1 has arrived on MOSI while chip-select was low: it proves the MOSI wire. (LED1, LED2 and LED4 stay lit until you press the Tang's <strong>S1 button</strong> or reload the FPGA; LED5 is unused.) <strong>S1 (see the S1 label on the board) is the unit's reset:</strong> hold it for a moment and the whole unit restarts as at power-up (SD card re-initialised, registers cleared, LED1/2/4 cleared) with no reload. If it does nothing, the bitstream predates 9 Oct 2026. So: after loading, LED0 should blink; after the first <code>id</code>, LED1 and LED2 should light; if they don't, the CS or SCLK wire isn't reaching the FPGA.</p>
+LEDs (lit = true): <strong>LED0 (the first LED) blinks slowly (about once a second) = the FPGA is loaded and running. If LED0 is not blinking the bitstream did not load.</strong> LED1 = the ESP32 has pulled chip-select low at least once (stays lit until the next load). LED2 = the ESP32 has clocked SCLK at least once. LED3 = the SD card is up and error-free. LED4 (the fifth LED) = a 1 has arrived on MOSI while chip-select was low: it proves the MOSI wire. (LED1, LED2 and LED4 stay lit until you press the Tang's <strong>S1 button</strong> or reload the FPGA; LED5 is unused.) <strong>S1 (see the S1 label on the board) is the unit's reset:</strong> hold it for a moment and the whole unit restarts as at power-up (SD card re-initialised, registers cleared, LED1/2/4 cleared) with no reload. If it does nothing, the bitstream predates 9 Oct 2026. So: after loading, LED0 should blink; after the first <code>id</code>, LED1 and LED2 should light; if they don't, the CS or SCLK wire isn't reaching the FPGA.</p>
 <h2>Step 2 -- ESP32 side (one time)</h2>
 <ol>
 <li>Install Arduino IDE 2 (arduino.cc).</li>
@@ -5927,11 +5680,13 @@ If the ESP32 is a camera module (ESP32-CAM) the camera uses several of IO18/19/2
 <strong>First hardware result (8 Oct 2026):</strong> <code>id</code>, <code>scratch</code> and <code>cordic</code> all passed on the real Tang Nano 20K + ESP32: the six CORDIC angles matched the simulator. The SD card then reported error 2 (no answer from the card); reseating the card fixed it (a contact problem), and <code>sdtest</code> then passed: SD ROUND TRIP OK. If it drops out again: reseat, <code>sdinit</code>, <code>status</code>.
 Other commands: <code>z 100 200 300</code> (your own angles), <code>load 64 1</code> / <code>save 64 1</code>, <code>reg 8</code> (read a register), <code>reg 7 0x1234</code> (write), <code>words 0 8</code> (dump results RAM), <code>help</code>.</p>
 <h2>Reading the unit by hand (for later designs)</h2>
+<p>Live sensors are now read on the ESP32's second core (<code>sampler.h</code>), so a slow sensor no longer holds up the page, and the Live sensors card draws a plot: a strip chart (one band per input plus the design's result) or an X-Y plot of input 1 against input 2. The page polls five times a second while the feed is on.</p>
+<p>The page's "Design on the Tang" tile reads the bitstream's design ID (register 10) and warns if it differs from the Setup choice (one click fixes Setup). Bitstreams built before 9 Oct 2026 have no ID and show grey; reload the current <code>.fs</code> files to get it.</p>
 <p>Registers, SPI protocol and the card layout are in <code>docs/playout_capture_v1.md</code> and <code>fpga/build/unit_cordic_v1/lanes.json</code>. A different design is wrapped the same way: <code>python3 tools/sd_unit_top_v1.py --icm &lt;design.icm&gt; --output &lt;dir&gt;</code> then <code>tools/gowin_sizing/build_unit_bitstream.sh &lt;dir&gt;</code>.</p>
 <h2>WiFi remote control (ledger #1036 addendum 9)</h2>
 <p><code>tools/esp32/unicell_unit_web/</code> is a second sketch (same wiring, same SPI layer in <code>unit_link.h</code>) that puts the unit on your WiFi. <strong>It has been syntax-checked and its logic is covered by the simulation tests, but it has not yet been run on a real ESP32: treat the first run as a test.</strong></p>
 <ol>
-<li>Choose the design that is loaded on the FPGA: near the top of <code>unicell_unit_web.ino</code> leave exactly one of <code>DESIGN_CORDIC</code> (default), <code>DESIGN_TREE4</code>, <code>DESIGN_RELAY</code> defined. This sets how many input words make one item and what the page says.</li>
+<li>Nothing to edit in the sketch for the design any more. Upload it, then on the web page's <strong>Setup</strong> card choose the design that is loaded on the FPGA (CORDIC, Relay or Tree; it must match the bitstream on the Tang) and which sensor feeds each input; press Save setup. The choice is kept in the ESP32's flash, and <code>design cordic|relay|tree</code> in the Serial Monitor does the same for the design. This sets how many input words make one item and what the page says.</li>
 <li>Upload it the same way as the serial sketch (Arduino IDE or <code>arduino-cli compile/upload</code>, board ESP32 Dev Module).</li>
 <li>Serial Monitor (115200, Newline): the first boot prints a generated web password. Type <code>wifi &lt;ssid&gt; &lt;password&gt;</code>; it restarts, joins your WiFi and prints the address. Other commands: <code>ip</code> (address + password), <code>webpass &lt;new, 8+ chars&gt;</code>, <code>wificlear</code>, <code>id</code>, <code>reboot</code>.</li>
 <li>Open <code>http://unicell.local/</code> (or the printed IP) in a browser on the same WiFi. Login: user <code>unicell</code>, the web password.</li>
@@ -5985,6 +5740,33 @@ Proposed route: (1) the ESP32 reads the new bitstream's blocks from the SD card 
 </tbody>
 </table>
 <p><strong>Which module to buy:</strong> a plain <strong>3.3 V-only microSD breakout</strong> (a bare socket on a small board, for example Adafruit's "MicroSD SPI or SDIO card breakout", product 4682, which is marked "3V ONLY"). Avoid the very cheap blue modules with a voltage regulator and level shifter: they are made for 5 V boards, and some keep the MISO line driven even when the card is not selected, which makes the card fail to start on an ESP32 (reported on the Arduino forum). If you already own one, power it from 5 V (VIN) only if it has the regulator, and if the card still does not start, that is the cause. Use a card of 32 GB or less (SDHC), formatted FAT32; a spare 8-16 GB card is plenty. A tiny 20x18 mm bare 3.3 V module sold in 10-packs with 6-way pin strips to solder (CS, MOSI, CLK, MISO, 3V3, GND; read the order off its silkscreen, it varies) is the right kind. If the card will not start, shorten the wires, add a 10 k pull-up from MISO and from CS to 3V3, and lower the 4000000 in <code>SD.begin</code> to 1000000. The card is read when the ESP32 starts, so insert it before power-up or press the ESP32's reset. Files: names of letters, digits, . - _ and space (at most 40, no folders), up to 32 MB each. <strong>Not yet tried on hardware.</strong></p>
+<h2>Live sensors (addendum 17, not run on hardware)</h2>
+<p><code>tools/esp32/unicell_unit_web/sensors.h</code> lists the sensors you can choose from (the Setup card picks which one feeds each input); the web page's <strong>Live sensors</strong> panel (and <code>GET /api/live</code>) reads them, turns each into a SensorTrix word (amount in bits 31..16, location number in bits 15..0), runs one item through the design and shows the readings and the result. Defaults: three analog inputs on GPIO 35, 36, 39. Use <strong>ADC1 pins only</strong> (GPIO 32 to 39): ADC2 does not work while WiFi is on. To add a sensor from your pack, add one line to <code>SENSORS[]</code>: an ADC1 pin for an analog sensor, or pin -1 and a function returning 0..65535 for an I2C/digital one (include its Arduino library at the top of <code>sensors.h</code>). The number of sensors listed must be at least the design's input lanes (1 for CORDIC and relay, 4 for the tree). The CORDIC build receives the raw amount as its angle, so scale it in your function. Simulated end to end: <code>tests/vm/test_unit_live_feed_v1.py</code>.</p>
+<h3>Parts from the SunFounder ESP32 Ultimate Starter Kit (readers written, nothing wired or run)</h3>
+<p><code>sensors.h</code> has ready readers for: potentiometer, light sensor and soil moisture (plain analog, ADC1 pins 35/36/39 only), thermistor (assumed 10 k NTC, B 3950, 10 k divider; swap the resistances if your module is wired the other way), button / tilt switch / PIR motion / obstacle avoidance / line tracking (digital, 0 or 65535; many read LOW when active), ultrasonic (trigger + echo, distance in mm; its echo pin is 5 V, use a divider), and DHT11 (needs the Adafruit "DHT sensor library", off until <code>USE_DHT11</code> is defined). Free digital pins: 16, 17, 21, 22 (and 4, 13, 14, 27, which stay reserved for a later JTAG loader). Not covered: joystick (two analog axes need two ADC1 pins, only three are free), IR receiver (needs a decoding library), camera, displays and motors. Three sensors are active by default (potentiometer, light, thermistor), so the CORDIC and relay builds work as soon as they are wired; the 4-lane tree needs a fourth line enabled in the table.</p>
+<h2>Light sensor looks wrong: the <code>scan</code> command (ledger #1036 addendum 51, not run on a board)</h2>
+<p>Symptom seen earlier: the light trace swings between 0 and about 1200. Likely cause: room lighting flickers at 100 Hz on 50 Hz mains and the unit samples too slowly to see it as a blur. Type <code>scan</code> (light sensor) or <code>scan 36 raw</code> (also dumps the raw readings) in the Serial Monitor. It reads the pin 500 times, 200 microseconds apart (100 ms), and prints min, max, mean, wobble size, the share of the wobble on 50/100/120/150/200/300 Hz, and a one-line VERDICT: FLOOR, CEILING, STEADY, FLICKER, FLICKER at 120 Hz, A STEADY LINE, or NOISE. Run it twice: once under the room light, once with a torch or in the dark.</p>
+<p>How to read it: FLICKER means the wiring is fine and the reader should average over 10 ms or more (not yet changed: decided after you run it). FLOOR or CEILING means look at the wiring. NOISE means look at the supply, the wiring and WiFi.</p>
+<p>Averaging: the Live sensors card has an <strong>Averaging window</strong> slider (0 to 200 ms, default 20, remembered by the ESP32). It sets how long each analog reading (potentiometer, light, thermistor) is averaged over; one setting for all of them. 20 ms covers two cycles of mains-light flicker; raise it if the trace still wobbles, lower it if it follows a real change too slowly. Digital sensors and the ultrasonic one are not averaged. (Added from the board run on 10 Oct 2026, where an untouched potentiometer wobbled by about 90 counts; not yet measured with the slider.)</p>
+<p>Wiring checklist: the module has three pins, A0 (signal), GND and VCC. Signal goes to ESP32 GPIO 36 (the table in <code>sensors.h</code>; SunFounder's own example reads GPIO 35, so either move the wire or change the table). Supply the module from 3.3 V, never 5 V (the ADC pins tolerate 3.3 V only). Use an ADC1 pin (32 to 39) because ADC2 stops working when WiFi is on. SunFounder's text does not say whether the reading rises or falls with light, so check it with the torch. The ESP32 ADC is flat near 0 and near 4095 and not linear; readings below about 100 are not trustworthy.</p>
+<h2>Other ready-made bitstreams (built 9 Oct 2026, timing met at 27 MHz, NOT yet run on a board)</h2>
+<ul>
+<li><code>fpga/build/unit_relay_v1/unit_top.fs</code> -- relay chain: one word in, the same word out. Test: load, LED0 blinks, <code>id</code> passes, then in the web sketch's Live sensors card one sensor's word should come back unchanged.</li>
+<li><code>fpga/build/unit_tree_direct_v1/unit_top.fs</code> -- the same tree, but it powers up in DIRECT mode (see below), so the sensor pins feed it with no ESP32 involved at all.</li>
+<li><code>fpga/build/unit_tree_v1/unit_top.fs</code> -- reduction tree: four words in, their sum out (amounts add, locations add). Test: Live sensors with four sensors active; the result's top 16 bits are the sum of the four amounts.
+Load either with <code>openFPGALoader -b tangnano20k &lt;file&gt;</code>. The bridge sketch's <code>cordic</code> command only fits the CORDIC bitstream; for these two use the web sketch, or <code>reg</code> / <code>words</code> by hand. Simulation results for both: <code>tests/vm/test_unit_live_feed_v1.py</code>.</li>
+</ul>
+<h2>Direct mode: a sensor wired straight to the Tang (no ESP32 in the path)</h2>
+<p>Every current bitstream can feed the design from sensor pins on the Tang itself. Wire a <strong>digital</strong> sensor (PIR, tilt switch, a button) with its signal on <strong>Tang pin 72 (input 1)</strong> and/or <strong>pin 71 (input 2)</strong>, power it from 3V3 (or what the module needs, but its signal must not exceed 3.3 V), and GND to GND. The pins are pulled low inside the FPGA, so an unwired pin reads 0. (Pins 72 and 71 are the next two on the same header as the ESP32 link pins 73 to 77; the build accepts them, but they have not been checked on the board: if your header differs, change <code>SENS</code> in <code>tools/sd_unit_top_v1.py</code>.)</p>
+<p>In direct mode the FPGA itself builds a word per input about once a millisecond (8192 when the sensor is active, 0 when not; location = the input number), feeds it to the design, and latches the newest result. No SPI, no playout RAM, no host. <strong>LED5</strong> (the sixth) lights when the result carries at least one active sensor, <strong>LED4</strong> (the fifth) at two or more.</p>
+<p>Two ways in: on the page, the <strong>Direct sensors</strong> card has a switch (register 11) and reads the result out (registers 12 to 14), so the ESP32 only reads; or load <code>fpga/build/unit_tree_direct_v1/unit_top.fs</code>, which powers up in direct mode, and unplug the ESP32 completely, then touch the sensor: the LEDs follow. In direct mode the ESP-fed Run and live feed refuse to run (switch direct off first). The tree design is the useful one for this: one active sensor gives amount 8192, two give 16384. CORDIC is not meaningful in direct mode.</p>
+<h2>HW-262 multi-function shield (Arduino-style shield, about 3 pounds): buttons in, display and buzzer out, all on the Tang</h2>
+<p>The shield's own parts become the sensor and the response, with no ESP32 in the path. Build: <code>fpga/build/unit_tree_shield_v1/unit_top.fs</code> (tree design, <code>--shield</code>): it powers up in direct mode, the sensor pins are <strong>active low</strong> (a pressed button counts, with the FPGA's pull-up on), the <strong>four-digit display</strong> shows the design's result amount as four hex digits (0000 nothing pressed, 2000 one button, 4000 two buttons), and the <strong>buzzer</strong> sounds at two buttons.</p>
+<p>Wiring (all pins are Tang header numbers; the shield's pins are its Uno header holes):
+- Power the whole shield from the Tang's <strong>3V3</strong> (into the shield's 5V pin) and <strong>GND</strong> to GND, so every signal is 3.3 V. Check with a meter that the shield's 5V pin is the rail the buttons' and chips' supply hangs off before connecting. The LM35 temperature sensor will not work at 3.3 V (unused here).
+- S1 (A1) signal -&gt; Tang <strong>72</strong>; S2 (A2) signal -&gt; Tang <strong>71</strong>. No jumper needed (the FPGA pulls the pins up).
+- Display latch (shield pin <strong>4</strong>) -&gt; Tang <strong>25</strong>; clock (pin <strong>7</strong>) -&gt; Tang <strong>26</strong>; data (pin <strong>8</strong>) -&gt; Tang <strong>27</strong>. Buzzer (shield pin <strong>3</strong>) -&gt; Tang <strong>28</strong>.</p>
+<p>Read from the shield's schematic (<code>docs/hardware/hw262_schematic.png</code>, a picture only, no source file): the display is two 74HC595 chips in a chain (data enters the first, which drives the digit selects; the second drives the segments, so the segment byte goes out first, as built), common-anode, so a 0 lights a segment; data is Uno pin <strong>8</strong>, the buzzer is on pin <strong>3</strong> through a PNP transistor, so <strong>low = sound</strong> (as built); the three buttons pull their line low when pressed, with 10k pull-ups to the shield's 5V rail through jumper J2; the shield's 5V pin is the rail everything hangs off, so feeding it 3.3 V from the Tang runs the whole shield at 3.3 V (the 3.3V pin on the shield is not connected to anything). Still to confirm on the board: the clock (<strong>7</strong>) and latch (<strong>4</strong>) pin numbers (7 is visible on the schematic, 4 is inferred), that Tang pins 25 to 28 and 71, 72 are on your header (read the numbers printed beside the Tang's headers; each pin is one line in <code>tools/sd_unit_top_v1.py</code>), and that the display is bright enough at 3.3 V.</p>
 <div class="partsub">MAN files (card capabilities)<span class="partsrc">docs/man/README.md</span></div>
 <h1>MAN files</h1>
 <p>A MAN file describes a <strong>target card's real identity and capabilities</strong> —
@@ -6212,6 +5994,7 @@ multiplier, so the assembler's <code>mul</code> core does not use it.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>MAN 1.2 (ledger #1165, 13 Oct 2026): <code>cell_costs</code> re-measured.</strong> <code>man_version</code> 1.2; generator <code>tools/man_gen/gen_tang_nano_20k_man_v2.py</code> (the v1 generator is kept and reproduces the archived 1.1 file <code>docs/man/archive/tang-nano-20k.man.v1_1.json</code>, apart from machine paths). The figures come from <code>docs/measurements/flex_width_sweep_1165/costs.json</code> and say what measured them: <code>cell_costs.measured_with</code> = the yosys version, the card (Sipeed Tang Nano 20K, GW2AR-LV18QN88C8/I7) and the scope (synthesis only). What changed: the plain multiplier <code>mul</code> is mapped onto a DSP block by default (5 LUT4 + 1 MULT; the old LUT-array figure is the new <code>single_nowidelut_nodsp</code> row), <code>div</code>, <code>cross</code> and <code>corner</code> rows are new, and accumulator, compare, nano, branch and priority moved. Two extra flows are recorded for every cell: <code>single_nowidelut_nodsp</code> and <code>single_nowidelut_gw2a</code> (the card's own chip family; it changes no count).</p>
 <p>How to read <code>cell_costs</code> (<code>#975</code>/<code>#976</code>): use the <strong>single-cell <code>-nowidelut</code></strong> figure for fit checks. It is smooth in W:
 adder W + 5, nano 7W + 33, mask W + 5, ram W + 6, the LUT multiplier roughly 1.41W^2 - 3.94W + 10.2. Latch, router, shift
 stage and the DSP multiplier do not grow with W. Do not project from the wide-LUT flow, which is not smooth in W. The 3x3 array
@@ -6220,6 +6003,22 @@ cluster, not of runtime-configurable cells. A built second port adds +4 LUT4 to 
 (it needs the full 2W product); <code>mul_dsp</code> goes from 5 to 8.</p>
 <p>The merge cell is in the sweep since <code>#976</code> (about W + 17). <strong>Not covered yet:</strong> there are no place-and-route or timing figures in
 <code>cell_costs</code> (those are in <code>docs/measurements/nowidelut_sweeps_950/</code>); multi-cell routed clusters are not measured.</p>
+<h2><code>kintex7-ypcb00338.man.json</code> -- the Kintex-7 card (ledger #1235)</h2>
+<p>The XC7K480T card (board YZCA-00338-104, PCB 00338-P1), the third MAN and the first for Xilinx. <strong>Hand-assembled, not read from a chip
+database</strong> (there is none in the cloud workspace): written by <code>python3 tools/man_gen/gen_kintex7_ypcb00338_man_v1.py</code> (<code>--check</code> for drift),
+with every fact marked measured, quoted or assumed, and null where unknown. Measured on the card: JTAG IDCODE <code>0x23751093</code>; clock and
+three LEDs seen working (demo and our own blink, #1194, #1197). Quoted: 74,650 slices and 1,920 DSP (datasheet note). Assumed: LED polarity,
+50 MHz value. Not checked: schematic. The <code>.xdc</code> beside it holds the four proven pins. Readers: identity, Flex-Sub loader and VM mirror accept
+it; the Quartus loader refuses it clearly. <strong>Update (#1254-#1260):</strong> the assembler now writes the openXC7 files for this card (see the build section below). Still missing: <code>card_fit_v1</code> has no LUT6 mode (it falls into the Intel ALM path and refuses with a misleading message). Test: <code>tests/vm/test_man_kintex7_ypcb00338_v1.py</code>.</p>
+<h2><code>synthesis.build</code> -- how to build for this card (ledger #1253-#1260)</h2>
+<p>The MAN file also says how a card is built. <code>synthesis.build.flow</code> is one of:
+| flow | for | what the assembler makes |
+|---|---|---|
+| <code>openxc7</code> | Kintex-7 (open tools, Nix) | <code>.sv</code> cells, top with LEDs and power-on reset, <code>.xdc</code>, a Makefile (FAMILY, PART, BOARD, TOP_MODULE, CHIPDB), <code>kit.json</code> |
+| <code>gowin-apicula</code> | Tang Nano 20K (open tools) | the Gowin project as before |
+| <code>export-only</code> | closed tools (Arria 10 / Quartus) | plain Verilog folder + README + <code>ASSEMBLY.json</code>; you synthesise it yourself |
+If <code>flow</code> is missing the vendor decides (gowin -&gt; gowin-apicula, intel -&gt; export-only); a Xilinx MAN without a <code>flow</code>, or an unknown <code>flow</code>, is refused. A new open-source target is a new MAN file with its own flow. Other fields: <code>build_command</code>, <code>load_command</code> (SRAM only, never flash), <code>timing_check</code>, and <code>startup</code> (a command the user may need typed first; <code>ask_user</code> makes the front end prompt for it and keep the answer only on the user's PC). The Tang and Arria 10 MAN files were left untouched (proven) and use the defaults.
+The front end that reads all this is <code>tools/frontend/</code> (UniCell Bench, <code>tools/frontend/README.md</code>).</p>
 <div class="partsub">Toolchain setup (both lines)<span class="partsrc">docs/shared/TOOLCHAIN_SETUP.md</span></div>
 <h1>Toolchain Setup — Arria 10 / Quartus (2026-08-04) and Tang Nano 20K / open Gowin flow (2026-10)</h1>
 <p><em>The Tang Nano 20K section is at the end and covers the current line.</em></p>
@@ -6422,9 +6221,99 @@ constraints and facts are in <code>docs/man/tang-nano-20k.man.json</code> /
 <p><strong>Version caveat.</strong> The recorded synthesis numbers come from yosys
 0.33. A different yosys version may give different counts, so re-measure
 before comparing (<code>#965</code>).</p>
+<div class="partsub">UniCell Bench: the card front end<span class="partsrc">tools/frontend/README.md</span></div>
+<h1>UniCell Bench -- the front end (ledger #1255, ICM panel #1260)</h1>
+<p>A local page for building designs and running them on a card, without typing the same cd and make lines again. Runs on your own PC; standard Python only (3.8+); the terminal library is bundled (<code>vendor/</code>), no internet needed.</p>
+<h2>Start it (plain terminal, Linux)</h2>
+<pre><code>python3 unicell_frontend_v7.py --demo ~/openFPGALoader/build/demo-projects --repo &lt;your Imago-Unicell clone&gt;
+</code></pre>
+<p><code>--repo</code> lets the page find the assembler and the example ICM files; without it the ICM panel asks for the folder.
+It prints an address like <code>http://127.0.0.1:8765/?t=...</code> and opens it in the browser. Keep that terminal open; Ctrl-C stops it. Only this PC can reach it (127.0.0.1, with a one-off key in the address).</p>
+<h2>Build as: trimmed carrier grid (v7, ledger #1336)</h2>
+<p>In <strong>Make a design</strong>, <em>Build as</em> has two choices. <em>Card project (flex)</em> is what the panel always did. <em>Trimmed carrier grid (Verilog for simulation)</em> builds the design as a grid of VIXeN carriers cut down to the cores it needs, and shows the choice of cores as a tick-list:
+* The cores the design needs are ticked and locked. They come from the design file's header (<code>cores_used</code>), which is worked out from the cells each time, so it cannot disagree with the design.
+* Tick any extra core to keep it in the carrier as well. The carrier gets bigger; the grid does not configure the extra cores. (This is Mode A of <code>docs/stripped-cell/design-notes/carrier_build_frontend_scope.md</code>; the ticked-and-locked ones are Mode B.)
+* <em>Observation cell (tap)</em> is the named cell the grid watches (<code>result</code> by default; the list offers the design's own io names, e.g. <code>output</code> for the reduction tree).
+* The result is <code>carrier_top.v</code>, <code>carrier_sub.v</code> and <code>GRID.json</code> in <code>&lt;demo folder&gt;/carrier_builds/&lt;name&gt;</code>. It is simulation Verilog, not a card project, so it does not appear in the Designs list. The carrier grid builds only ram, adder, branch and accumulator designs; anything else is refused by the assembler with a message naming the core.</p>
+<h2>The page</h2>
+<ul>
+<li><strong>Designs</strong> (left): every folder in the demo folder that has a Makefile. Click one: <code>cd &lt;folder&gt;</code> is sent to BOTH shells. The line under the name is the first heading of the folder's README (or <code>kit.json</code> "title").</li>
+<li><strong>Build</strong> shell: button <em>Enter openXC7 shell</em> types <code>nix develop github:openxc7/toolchain-nix</code> (you can also type it). Then <em>Check environment</em> (are yosys, nextpnr-xilinx, openFPGALoader, make and KINTEX7_CHIPDB there?), <em>Build (make)</em> (writes <code>build.log</code> in the folder), <em>Load into the card (SRAM)</em> (asks first; <code>make program JTAG_LINK="-c ft232"</code>).</li>
+<li><strong>Card</strong> shell: a plain shell; the buttons run the kit's OpenOCD scripts through <code>nix shell nixpkgs#openocd --command sh &lt;script&gt;</code> (read, freeze, release, save, load, round trip, sweep). Only buttons for scripts the folder really contains are shown. Count boxes take whole numbers only.</li>
+<li><strong>Results</strong>: the build verdict (Fmax lines, "timing passed" or "TIMING FAILED - do not load"), and the files the scripts wrote (<code>.log .txt .csv</code>; new ones since you picked the design are marked). Click one: a card read is shown decoded (the same decoder as in the kit), a save/load round trip as PASS/FAIL lines, with the raw file under it.</li>
+</ul>
+<p>The two terminals are real shells: you can type in them as usual. The buttons only send fixed commands from a list in the program; nothing it sends writes the card's flash.</p>
+<h2>The ICM panel (end of the pipeline: composer / DSL / LLVM IR -&gt; ICM file -&gt; card)</h2>
+<ul>
+<li>The panel shows which repo it uses and at which commit. If that copy of the repo is too old for the chosen card (for example no Kintex runner), it says so and refuses to make the folder: run <code>git pull</code> in the repo and restart the Bench.</li>
+<li>Pick an ICM file. The list searches the repo examples, Downloads, Documents and any folder you add in the panel (only <code>*.icm-hier.json</code>, the Composer's VIX save, is accepted by the assembler). Pick a card: the list is every MAN file in <code>docs/man/</code>.</li>
+<li><em>Create build folder</em> runs the assembler for you and makes a new folder <strong>inside the demo folder</strong>, so the Designs list picks it up by itself. What it makes depends on the card's <code>flow</code> in its MAN file: <code>openxc7</code> (Kintex: a runner project with Makefile, constraints, test vectors and the OpenOCD scripts), <code>gowin-apicula</code> (Tang: a Gowin project), <code>export-only</code> (closed toolchains such as Arria 10: a plain Verilog folder and a README, for you to synthesise yourself).</li>
+<li>On a Kintex runner project the folder name carries the tag <em>sim vs VM: PASS/FAIL</em>: the generated hardware was simulated and its answers compared with the VM's. The tag is the simulation verdict. On the card, two such projects (<code>small_relay_chain</code>, #1264, and the 4-input <code>reduction_tree4_exit_v1</code>, #1265; two input sets each) have been run and agreed with the VM; other designs have not.</li>
+<li>Extra Card-shell buttons for a runner project: <em>Run vectors v1/v2</em> (feed the test words, read the counts, signatures and last clock) and <em>Read run</em>. Results shows each exit as PASS/FAIL against the VM's expected answer.</li>
+<li>If the MAN file has a <code>startup</code> command (a line your design needs typed first), the page asks you once and keeps your answer only on your PC (<code>~/.config/unicell_bench.json</code>).</li>
+</ul>
+<h2>Not its job</h2>
+<p>It does not install Nix or openXC7, does not make the chip database and never builds or loads by itself. If the environment is not there, <em>Check environment</em> says what is missing.</p>
+<h2>Notes for the instructions (to go into the user instructions when the mirror step is reached, ledger #1293)</h2>
+<ul>
+<li>On the card side, click <strong>Check OpenOCD</strong> once before <strong>Walk the card</strong> (or any other card button) in a session. Seen on the card on 19 Oct 2026: the Walk button ran only after Check OpenOCD had been used. The cause is not confirmed (a guess: the first <code>nix shell nixpkgs#openocd</code> in that terminal has to fetch/start OpenOCD).</li>
+<li>The card has to be programmed with THIS folder's bitstream first (Build, then Load into the card); a card with nothing or another design shows magic 00000000 / "IS NOT this folder's design" and no SHAPE is written.</li>
+<li>Folders made before the v6 Bench have no wide vector set and no Walk button; make a new folder.</li>
+</ul>
 <div class="partsub">Tools: the assembler and measurement tools<span class="partsrc">tools/README.md</span></div>
 <h1>Tools</h1>
+<blockquote>
+<p>Nine one-off, demo and measurement scripts now live in <a href="../experimental/README.md"><code>experimental/</code></a> (moved 9 Oct 2026). Mentions of them below use the old paths.</p>
+</blockquote>
 <p>Standalone utilities and offshoots built alongside the Imago UniCell project.</p>
+<h2>Closed rings on flex (ledger #1109)</h2>
+<p><code>project_assemble_v1.py -s flex --allow-rings --ring-steps N --icm FILE</code>: (ledger #1110: <code>--ring-steps N</code> is mandatory; the generated ring stops after exactly N results and holds the Nth; the host gets <code>ring_stopped</code> and a <code>ring_release</code> pulse; without it the ring is refused) accept a design with genuine feedback. The edge that closes the ring (found by a walk from the host entries) is left out of the timing and operand-order analysis and kept in the wiring; a ring-entry ram that carries an io_name (the VM's inject point) gets a host port plus a merge in front of it; the cell named <code>result</code> is the observation point and becomes a fork (the ring AND the host port). The host must ack each result or the ring waits. Sub too (ledger #1111): <code>-s sub --allow-rings --ring-steps N</code> runs ONE lap, halts at the measure point and refires (no ring timing needed; tb <code>sub/verilog/tb_looped_cordic_closed_sub_v1.v</code>, tests <code>tests/vm/test_sub_ring_v1.py</code>). Without the flag a cycle is refused as before. Example: <code>nano/examples/looped_cordic_v1_closed_flex.icm-hier.json</code>; bench <code>sub/verilog/tb_looped_cordic_closed_flex_v1.v</code>; tests <code>tests/vm/test_flex_ring_v1.py</code>.</p>
+<h2>VIXeN tools (ledger #1105/#1106)</h2>
+<ul>
+<li><code>project_assemble_v1.py --shell vixen</code> builds an array of the VIXeN carrier (dependencies derived from <code>unicell_vixen_v1.v</code>); <code>--shell vix</code> is the older carrier array, unchanged.</li>
+<li><code>carrier_grid_v2.py --icm FILE --out DIR --top NAME [--carrier vixen|v1d]</code> turns an ICM design into a GRID of carriers in Verilog (ram / adder / branch), each configured by its 160-bit VIX_LATCH word, for simulation; <code>records_from_latch()</code> decodes those words back into ICM records (card -&gt; VM). <code>make_carrier_subset_v3.py [--vixen]</code> cuts a carrier to the cores a design uses.</li>
+<li><code>carrier_grid_v3.py</code> (ledger #1116): carrier_grid_v2 with the accumulator added (<code>keep=("ram","adder","branch","accum")</code>); used by the std-line ring-control proof (<code>tests/vm/test_std_ring_v1.py</code>).</li>
+<li><code>standalone_grid_v1.py</code> / <code>standalone_pnr_v1.py</code> (ledger #1117): the same grid from standalone v4 shells, and its yosys (-nowidelut) + nextpnr report for the Tang Nano 20K.</li>
+<li><code>board_loops_v1.py</code> (ledger #1118): builds the self-checking board bitstreams for the ring-controlled loops into <code>fpga/board_tests_loops/</code> (flex_ring, sub_ring, std_ring, mixed_pipe).</li>
+<li><code>board_parallel_v1.py</code> (ledger #1180): builds the stall-free no-interrupt / parallel test bitstreams (T1 isolation, T4 independent copies, T5 shared port) into <code>fpga/board_tests_parallel/</code> (groups P, Q, R); <code>--groups</code>, <code>--only</code>, <code>--no-pnr</code>.</li>
+<li><code>board_parallel_v2.py</code> (ledger #1182): clone of v1 with the storm lanes kept through synthesis (v1 let synthesis delete them); writes <code>fpga/board_tests_parallel_v2/</code>.</li>
+<li><code>board_esp32_c1_v2.py</code> (ledger #1217): C1 stopwatch v2 (no artifact after an unanswered edge; tor/tof/inv counts); writes <code>fpga/board_tests_c1_v2/</code>. Built, not yet run.
+| <code>board_direct_pulse_t4_v1.py</code> | T4 pulse width at the input pin (ledger #1224): Tang drives 12 pulse widths into the design's sensor input, counts how many are caught; builds <code>fpga/board_tests_pulse</code>. |
+| <code>board_esp32_pulse_v1.py</code> | P1 pulse width into the ESP32 (ledger #1227), the mirror of T4: Tang sends 12 pulse widths (100 us to 37 ns); the ESP32 interrupt handler toggles an answer pin; builds <code>fpga/board_tests_esp32_pulse</code>. |
+| <code>make_comparison_sheet_v1.py</code> | Builds the UniCell-against-ESP32 comparison workbook from the saved card results (ledger #1233): <code>fpga/board_results_comparison/unicell_vs_esp32_comparison_v1.xlsx</code>. |
+| <code>kintex_tree4_pack_v1.py</code> | Builds the first Kintex-7 self-check kit (ledger #1234): the Tang std_tree4 design unchanged, a byte-for-byte compare of its report line inside the chip, LED result; writes <code>fpga/kintex7_tests/k7_tree4</code>. |
+| <code>kintex_tree4_pack_v2.py</code> | Clone of the v1 kit output plus a BSCANE2 JTAG user register and OpenOCD read scripts (ledger #1239); writes <code>fpga/kintex7_tests/k7_tree4_jtag</code>. |
+| <code>kintex_freeze_pack_v1.py</code> | Builds the freeze-and-read kit: the Tang std_tree4 grid with one freeze line and a snapshot port, a driver that freezes it at a programmed clock count, and a 1024-bit BSCANE2 register with OpenOCD scripts (ledger #1243); writes <code>fpga/kintex7_tests/k7_freeze</code>. |
+| <code>cell_debug_clone_v1.py</code> | Clones the proven adder and RAM cell + shell files into debug versions (adder_cell_v4f, adder_shell_v1f, ram_cell_v4d, ram_shell_v1d) with one extra output port for the hidden registers (ledger #1247); writes into <code>fpga/verilog/</code>. |
+| <code>kintex_freeze_pack_v2.py</code> | Clone of the freeze kit builder that uses the debug cells and an 84-word scan with the hidden state (ledger #1247); writes <code>fpga/kintex7_tests/k7_freeze_dbg</code>. |
+| <code>kintex_freeze_pack_v3.py</code> | Freeze, save and load kit builder: load-capable cells, cycle-exact freeze, 86-word scan (ledger #1250); writes <code>fpga/kintex7_tests/k7_freeze_load</code>. |
+| <code>cell_debug_clone_v2.py</code> | Clones the debug cells into load-capable v4g/v1g (adds <code>dbg_load_en</code>, <code>dbg_load_state</code>; ledger #1250). |
+| <code>frontend/unicell_frontend_v1.py</code> | UniCell Bench: a local browser page with a design picker, two real shells (Build, Card), whitelisted buttons and a results window (ledger #1255, ICM panel #1260); see <code>tools/frontend/README.md</code>. |
+| <code>replay_card_icm_vm_v3.py</code> | The card replay (every card-tested ICM on the VM against the real card's lines) on FlexGrid v2; v2 of the tool is kept (ledger #1272). |
+| <code>vm_baseline_v1.py</code> | (<code>--grid flex2</code> for FlexGrid v2) Records, and later compares, the words the VM (FlexGrid or SuperGrid) delivers for every example ICM design; for checking that a new VM version changes nothing it should not (ledger #1269). |
+| <code>vm_baseline_v2.py</code> | Clone of v1 (ledger #1276): a design added after the record was taken is listed as NEW and not counted as a difference. |
+| <code>flexsub_icm_generate_v2.py</code>, <code>flexsub_icm_flex_v2.py</code> | Clones of the v1 generator and flex emitter (ledger #1277): a preloaded, unfed, non-fixed ram is a one-shot, not a constant (the standard reading, #1275). Callers not yet moved from v1. |
+| <code>project_assemble_v2.py</code>, <code>kintex_icm_runner_v2.py</code>, <code>frontend/unicell_frontend_v2.py</code> | Clones (ledger #1278): the <code>--icm</code> path and the Bench use generator v2 and check against the original VM grid. Use these for new Kintex folders. |
+| <code>project_assemble_v3.py</code>, <code>kintex_icm_runner_v3.py</code>, <code>frontend/unicell_frontend_v3.py</code> | Clones (ledger #1283): equal words in a row are counted by the hardware, not the VM. Use these for new Kintex folders. |
+| <code>prog_table_vs_rtl_v1.py</code> | Compares the VM's per-core programming tables with the PROG_ID_<em> the standard RTL declares (ledger #1284); lists gaps. |
+| <code>prog_table_vs_rtl_v2.py</code>, <code>prog_word_rtl_check_v1.py</code> | New (ledger #1305). v2 clones the table-vs-RTL list and adds mul, div, priority, merge and command (all 12 cores: every RTL PROG_ID is in the VM table). <code>prog_word_rtl_check_v1.py</code> simulates the real cells in iverilog, writes every id with random words through the cell's own programming channel and compares each programmed register with the VM's after the same words (adder, mul v5, div, priority, merge; needs iverilog). |
+| <code>design_map_v1.py</code> (+ <code>flexsub_icm_generate_v3.py</code>, <code>flexsub_icm_flex_v3.py</code>) | Writes the neighbour map of a generated flex design (cells, CELL_ID, connections, faces, fingerprint) for the Walker (ledger #1285). The v3 generator/emitter write the same Verilog as v2. |
+| <code>project_assemble_v4.py</code>, <code>kintex_icm_runner_v4.py</code>, <code>frontend/unicell_frontend_v4.py</code>, <code>walker_card_v1.py</code> | Clones/new (ledger #1286): the card reports a design fingerprint over JTAG, the folder carries design_map.json, the Walker compares them. Use these for new Kintex folders. |
+| <code>project_assemble_v5.py</code>, <code>kintex_icm_runner_v5.py</code>, <code>flexsub_icm_generate_v4.py</code>, <code>flexsub_icm_flex_v4.py</code>, <code>design_map_v2.py</code>, <code>frontend/unicell_frontend_v5.py</code>, <code>walker_card_v2.py</code> | Clones/new (ledger #1289): WIRE WITNESSES. The generated design gets a read-only <code>witness</code> port (one sticky bit per connection, one per cell); the card read-back carries it; the Walker marks which neighbour connections the card itself saw a word cross and can write the card's SHAPE (<code>--shape OUT</code>, same format as the simulated Walker's, readable with <code>walker_card_v2.read_card_shape</code>). Use these for new Kintex folders. |
+| <code>project_assemble_v6.py</code>, <code>kintex_icm_runner_v6.py</code>, <code>frontend/unicell_frontend_v6.py</code> | Clones (ledger #1291): a wide vector set (<code>vectors_wide.txt</code>, 16 words per entry, plus and minus) so every data-dependent path is used; <code>walk_card.sh</code> runs both sets and then <code>walker_card_v2.py</code>, writing <code>walk_report.txt</code> and <code>card.shape.json</code>; the Bench has a </em><em>Walk the card</em><em> button for it. Use these for new Kintex folders. |
+| <code>project_assemble_v7.py</code>, <code>std_icm_generate_v2.py</code>, <code>frontend/unicell_frontend_v7.py</code> (page <code>frontend/page_v2.html</code>) | Clones (ledger #1336): the carrier build's </em><em>Mode A</em><em>. <code>project_assemble_v7.py -s carrier --icm F --tap-io NAME --keep mul,comparator</code> keeps the named cores in the trimmed VIXeN carrier IN ADDITION to the cores the design uses (those are always kept; the design file's header <code>cores_used</code> lists them). Names: the ICM names (accumulator, comparator, sequencer, multiplier, divider) or the carrier's (accum, compare, seq, mul, div), plus nano, adder, ram, latch, branch, priority, corner, cross, merge, command; an unknown name is refused with the list, and <code>--keep</code> with any family but <code>-s carrier</code> is refused. <code>GRID.json</code> records <code>keep</code> (the final set) and <code>keep_extra</code> (the ones added). A kept core the design does not use only makes the carrier bigger: the grid generator still configures only ram, adder, branch and accumulator, and refuses a design that needs any other core. The Bench v7 has the same choice as a tick-list under </em><em>Build as: Trimmed carrier grid</em>*; it writes Verilog for simulation to <code>&lt;demo&gt;/carrier_builds/&lt;name&gt;</code>, not a card project. Tests: <code>tests/vm/test_carrier_keep_v1.py</code>, <code>tests/vm/test_frontend_v7.py</code>. |
+| <code>core_id_consistency_v1.py</code> | New (ledger #1337): checks that every place that names a core by NUMBER agrees with the RTL it belongs to, and that all ICM files agree with both. Two numberings exist and both are fixed: the original SUPER shell (ICM v3, the composer's <code>core_select</code> bar: ram 1, adder 2, ...) and the VIX carrier (the grid generator, the VM's carrier model: adder 1, ram 2, ...). ICM files name the core, so the difference does not reach a build. <code>python3 tools/core_id_consistency_v1.py</code> prints both numberings and exits 1 on any disagreement within a lineage. Test: <code>tests/vm/test_core_id_consistency_v1.py</code>. |
+| <code>workbench_clip_v1.py</code> | New (ledger #1302): records a clean clip (<code>.webm</code> and <code>.mp4</code>) of the Workbench grid only, CORDIC under a simulated-card SHAPE: <code>python3 tools/workbench_clip_v1.py OUTNAME</code>. Needs iverilog, playwright with Chromium, ffmpeg. |
+| <code>kintex_sizing/size_carrier_k7_v1.sh</code> | New (ledger #1304): sizes the VIX carrier position for the Kintex XC7K480T by yosys <code>synth_xilinx</code> (synthesis only, no place and route). Needs a native yosys (<code>/usr/bin/yosys</code>, apt); the YoWASP yosys here cannot run ABC. |
+| <code>kintex_icm_runner_v1.py</code> | Wraps a generated flex ICM design for the Kintex card: pins, reset, JTAG feed / read of entries and exits, the VM's expected answers, a self-check simulation (ledger #1259; front-end ICM panel #1260); called by <code>project_assemble_v1.py --icm</code> when the card's flow is openxc7. |\n| <code>man_gen/gen_kintex7_ypcb00338_man_v1.py</code> | Writes the MAN file and xdc for the Kintex-7 card (ledger #1235): <code>docs/man/kintex7-ypcb00338.man.json</code>; <code>--check</code> for drift. |</li>
+<li><code>board_esp32_c1_v1.py</code> (ledger #1211): test C1, the Tang as stopwatch and signal generator for an ESP32 interrupt handler; writes <code>fpga/board_tests_c1/</code> (c1_quiet, c1_storm). Built, not yet run.</li>
+<li><code>board_direct_latency_t3_v1.py</code> (ledger #1209): test T3, two input pins (jumpers 86 -&gt; 72 and 53 -&gt; 71); writes <code>fpga/board_tests_latency3/</code>. Card run passed (#1210).</li>
+<li><code>board_direct_latency_v2.py</code> (ledger #1207): clone of v1 with a loop-back pre-check (<code>pre=</code>, <code>res=L</code>) and LED4/LED5 showing pins 86/72; card run passed (#1208).</li>
+<li><code>board_direct_latency_v1.py</code> (ledger #1206; first card run failed, #1207): test T2, edge on a real input pin to the design result, counted on the chip; writes <code>fpga/board_tests_latency/</code> (lat_idle, lat_busy). Needs one jumper Tang pin 86 to pin 72.</li>
+<li><code>board_sub_tiles_v1.py</code> and <code>board_sub_carrier_v1.py</code> (ledger #1184): board bitstreams for the sub-family cross/corner tiles (own six-stream shim, <code>--bite</code> control) and for flex -&gt; sub -&gt; flex -&gt; trimmed carrier -&gt; flex; write <code>fpga/board_tests_sub_tiles/</code> and <code>fpga/board_tests_sub_carrier/</code>.</li>
+<li><code>board_sub_carrier_div_v1.py</code> (ledger #1186): clone of board_sub_carrier_v1.py with the carrier DIVISION core in the middle (<code>fpga/board_tests_sub_carrier_div/</code>).</li>
+<li><code>nano/join_pass_v1.py</code> (used by the <code>vixen</code> compile target) sets <code>join_mode</code> where a fixed constant feeds a two-face adder/mul/div.</li>
+</ul>
 <h2><code>project_assemble_v1.py</code> — real N-cell Quartus project generator</h2>
 <p>Given a MAN file (a card's own real capabilities, see <code>docs/man/</code>)
 and a cell count, generates one complete, self-contained folder ready
@@ -6494,8 +6383,32 @@ to before (#921). The cells are in <code>sub/verilog/</code>; see <code>sub/READ
 <td><strong>Step 1.</strong> An N-cell chain of one cell type (<code>-s flex -S adder --cells 100</code>), with the generated top, <code>.ys</code>, <code>build.sh</code> and <code>ASSEMBLY.json</code>. Every instantiation is checked against the cell's real parsed port list. It also owns the <code>-nowidelut</code> resolver (<code>resolve_nowidelut</code>) and the multiplier ladder.</td>
 </tr>
 <tr>
+<td><code>flexsub_mixed_v1.py</code></td>
+<td>(ledger #1114) Mixed-family designs: blocks tagged <code>"family": "flex"</code>/<code>"sub"</code> in an ICM-VIX file are cut into regions, each built by its own generator, and the sub bridge is inserted on every crossing automatically. <code>project_assemble_v1.py --icm FILE</code> calls it by itself when a tag is present. Example <code>nano/examples/mixed_flex_sub_flex_v1.icm-hier.json</code>; bench <code>sub/verilog/tb_mixed_flex_sub_flex_v1.v</code>; tests <code>tests/vm/test_mixed_blocks_v1.py</code>.</td>
+</tr>
+<tr>
+<td><code>flexsub_mixed_v2.py</code></td>
+<td>(ledger #1162) v2 of the above = v1 plus <code>"family": "std"</code> / <code>"carrier"</code> regions (standard line on the standalone shells / the trimmed VIXeN carrier). A std-line region is built by its own grid generator and joined to its flex neighbour by the stateless adapters of <code>sub/verilog/flex_std_adapter_v1.v</code> (#1160) at its outside faces, with <code>ext_ready</code> exported by <code>grid_ext_ready_v1.py</code>. <code>project_assemble_v1.py --icm</code> now calls v2. Example <code>nano/examples/mixed_flex_std_flex_v1.icm-hier.json</code>; tests <code>tests/vm/test_mixed_std_regions_v1.py</code>.</td>
+</tr>
+<tr>
+<td><code>flexsub_mixed_v3.py</code></td>
+<td>(ledger #1171) v3 = v2 plus the DIVISION core in std / carrier regions (with <code>carrier_grid_v4.py</code> and <code>standalone_grid_v2.py</code>); <code>board_mixed_div_v1.py</code> builds the card bitstreams, <code>board_tiles_v1.py</code> (#1169) and <code>board_mixed_std_v1.py</code> (#1168) the others.</td>
+</tr>
+<tr>
+<td><code>export_card_icm_v1.py</code></td>
+<td>(ledger #1177) writes the ten group-test designs that ran on the card as plain ICM v3 files (<code>nano/examples/card_tested/</code>) with an index of inputs, VM words and the card's result line.</td>
+</tr>
+<tr>
+<td><code>replay_card_icm_vm_v1.py</code></td>
+<td>(ledger #1177) loads each of those ICM files into the VM's flex grid, feeds the streams and checks the words against the index and the card's count and first words.</td>
+</tr>
+<tr>
+<td><code>export_card_icm_v2.py</code>, <code>replay_card_icm_vm_v2.py</code></td>
+<td>(ledger #1179) v2 adds the native cross/corner tiles design (several entries and exits, read round-robin like the card's shim) in a separate <code>multi_stream_designs</code> list; the v1 pair is unchanged and still passes.</td>
+</tr>
+<tr>
 <td><code>flexsub_icm_netlist_v1.py</code></td>
-<td>Read-only (<code>splice_crosses</code> gives each used direction of a <code>cross</code> or <code>corner</code> tile a one-tick ram relay slice, #999/#1035; a corner pairs its faces by <code>turn</code>). It derives the real netlist from an ICM-VIX or v3 file (cell masks plus grid position; the <code>connections</code> list is advisory) and says what each family can and cannot express (#923).</td>
+<td>Read-only (<code>splice_crosses</code> gives each used direction of a <code>cross</code> or <code>corner</code> tile a one-tick slice node tagged <code>wire_tile</code>, #999/#1035; the flex and sub emitters group a tile's slices into one native <code>cross_cell_v4sa</code> / <code>corner_cell_v4sa</code> / <code>_v4s</code> instance, #1165; a corner pairs its faces by <code>turn</code>). It derives the real netlist from an ICM-VIX or v3 file (cell masks plus grid position; the <code>connections</code> list is advisory) and says what each family can and cannot express (#923).</td>
 </tr>
 <tr>
 <td><code>flexsub_icm_generate_v1.py</code></td>
@@ -6670,7 +6583,7 @@ data. <code>--check</code> exits 1 if either committed file is stale. It needs
 committed file (#975). See <code>docs/man/README.md</code>.</p>
 <h2>The local browser tools share one look (<code>nano/ui_theme_v1.py</code>, ledger #998)</h2>
 <p>The front panel (<code>python3 nano/frontend_v2.py</code>, port 7421; running <code>frontend_v1.py</code> now starts v2 too, its pages are kept for the tests: Start, MAN file, Create cells, Walker, Other tools, Composer, Hex-N, Manual; the Hex-N tab holds the unit-file check, serial VM, demo export, programmer plan and the assembler status) and the
-workbench (<code>python3 nano/workbench_v1.py</code>, port 7420) use one stylesheet and one header/nav from <code>nano/ui_theme_v1.py</code>.
+workbench (<code>python3 nano/workbench_v7.py</code> now, v1 is the original; port 7420) use one stylesheet and one header/nav from <code>nano/ui_theme_v1.py</code>.
 That module is presentation only. A new page should call <code>ui.page(title, body, active=...)</code> rather than carry its own CSS.</p>
 <h2><code>shape_extract_v1.py</code> — real cell-to-cell adjacency extraction</h2>
 <p>Given a top-level Verilog file, extracts the real cell-to-cell
@@ -6729,6 +6642,57 @@ specifically).
 - <code>esp32/unicell_unit_bridge/</code> -- Arduino sketch: ESP32 as SPI master to the small unit (docs/unit_bringup_guide.md).
 - <code>esp32/unicell_unit_web/</code> -- Arduino sketch: WiFi web control of the small unit (run, SD load/save, status; docs/unit_bringup_guide.md, WiFi section).
 - <code>sd_unit_top_v1.py</code> -- ledger #1036: wrap any flex design (an ICM) in the SD-card + ESP32-SPI small unit; writes a Tang Nano <code>unit_top.v</code>, pin file, lane map and README (docs/playout_capture_v1.md).</p>
+<h2><code>alu_ladder_v1.py</code> -- the measured tables of <code>docs/measurements/ALU_LADDER.md</code></h2>
+<p><code>python3 tools/alu_ladder_v1.py [--write|--check]</code> builds the cell-cost and board-unit tables from <code>docs/measurements/flex_width_sweep_975/costs.json</code> and the committed <code>fpga/build/unit_*_v1/unit_top_report.json</code>; <code>--write</code> puts them in the page, <code>--check</code> fails if the page is out of date (run it after rebuilding a bitstream).</p>
+<h2><code>make_package_v1.py</code> -- the one-stop download (zip and .onion)</h2>
+<p><code>python3 tools/make_package_v1.py [--onion]</code> builds <code>dist/unicell-kit-&lt;date&gt;-&lt;commit&gt;.zip</code> (every tracked file + the Onion tool + START_HERE.txt) and, with <code>--onion</code> and the <code>onion</code> command available, the same tree as a <code>.onion</code> packed by the tool inside it, round-trip checked. Unzip, then <code>python3 quickstart.py --install</code>. The <code>.onion</code> is packed with <code>--no-audit</code> because Onion's audit block overflows its 16-bit length field on a tree this large (about 1,650 files); a bug in Onion, not in the package.</p>
+<h2><code>verilog_versions_v1.py</code> -- index of older core versions</h2>
+<p>Writes <code>fpga/verilog/VERSIONS.md</code>: for every versioned core family, what still names each older version (so it is clear which can be archived safely).</p>
+<h2><code>nor_adder_v1.py</code> -- a 32-bit adder from NOR-built gates only</h2>
+<p><code>python3 tools/nor_adder_v1.py --measure</code> rebuilds the hand-drawn Kogge-Stone tile (17 <code>nano</code> gates + relay/shift cells), assembles it and the dedicated adder cell against the Tang Nano 20K MAN, runs yosys and FlexGrid, and writes <code>docs/measurements/nor_adder_v1.json</code>; <code>--check</code> fails if that file is out of date. <code>build_folded()</code> is the near-square layout used for the carrier-line cost (Table D). Proof of correctness: <code>tests/vm/test_nor_adder_v1.py</code>.</p>
+<h2><code>nor_adder_3d_v1.py</code> -- the NOR-built adder in a six-neighbour grid (VM only)</h2>
+<p><code>python3 tools/nor_adder_3d_v1.py --measure</code> searches layouts of the same adder in <code>nano/experimental_3d_nor_v2.py</code> (gate and shift cells on a six-face grid), checks the best against real addition and writes <code>docs/measurements/nor_adder_3d_v1.json</code>; <code>--check</code> fails if the file is out of date. Tests: <code>tests/vm/test_nor_adder_3d_v1.py</code>. Thought experiment: no RTL.</p>
+<ul>
+<li>
+<p><code>std_icm_generate_v1.py</code> (ledger #1123): ICM -&gt; standard line. <code>project_assemble_v1.py -s std --icm F [--allow-rings --ring-steps N]</code> (standalone v4 shells) or <code>-s carrier</code> (VIXeN trimmed to the cores used). Ring control comes from <code>nano/std_ring_control_v1.py</code>; <code>GRID.json</code> carries the io map.</p>
+</li>
+<li>
+<p><code>board_designs_v1.py</code> (ledger #1124): self-checking card bitstreams of designs built by <code>-s std</code> (4-input sum tree; looped CORDIC with generated ring control) -&gt; <code>fpga/board_tests_designs/</code>.</p>
+</li>
+<li>
+<p><code>board_designs_v1.py --family carrier</code> (ledger #1127): the same two designs on the trimmed VIXeN carrier -&gt; <code>fpga/board_tests_designs_carrier/</code>. <code>std_icm_generate_v1.py</code> also normalises DSL output (<code>normalise</code>) and makes the observed cell a hold ram (<code>observe</code>).</p>
+</li>
+<li>
+<p><code>board_serial_probe_v1.py</code> (ledger #1130): cell-free bitstreams that stream CRC-32-framed lines, plus <code>check_probe.py</code>; measures the serial line to the PC by itself -&gt; <code>fpga/board_serial_probe/</code>.</p>
+</li>
+<li>
+<p><code>board_serial_probe_v2.py</code> (ledger #1131): the probe with LED1 = card is transmitting, and a read of every other ttyUSB when silent -&gt; <code>fpga/board_serial_probe_v2/</code>.</p>
+</li>
+<li>
+<p><code>serial_capture_v1.py</code> + <code>board_runner_v2.py</code> (ledger #1138): the Python raw serial reader (opened before the load) and a tool that gives a board-test folder a <code>run_all_v2.sh</code> using it, replacing the <code>stty</code>+<code>cat</code> reader that stalls on the Tang Nano 20K (#1137); see <code>hardware/tang_nano_20k/</code>.</p>
+</li>
+<li>
+<p><code>flex_scan_net_v1.py</code> -- clones flex cells with a scan chain and joins them (ledger #1145); <code>flex_scan_check_v1.py</code> -- A/B simulation of capture and restore through it, with deliberate breaks.</p>
+</li>
+<li><code>board_scan_v1.py</code> -- card top (scan controller, image memory, CRC, UART) and <code>SimCard</code>; <code>scan_host_v1.py</code> -- PC side of the CRC-framed capture/restore protocol (+ <code>FaultLink</code>); <code>scan_flow_check_v1.py</code> -- the whole flow with damage on the wire (ledger #1146).</li>
+<li><code>scan_pty_bridge_v1.py</code> -- the simulated scan card behind a pseudo serial port (to run <code>fpga/board_tests_scan/scan_card_host.py</code> without the board); <code>fpga/baselines/looped_pure_v1/</code> -- the usual-FPGA looped CORDIC wrapper (ledger #1147).</li>
+<li>
+<h1>1151: tools/scan_swap_v1.py, board_scan_v2.py, flex_scan_net_v2.py, scan_host_v2.py, scan_flow_check_v2.py -- LaTeX-design scan kit (fpga/board_tests_scan_latex/).</h1>
+</li>
+<li>
+<h1>1156: tools/scan_image_v1.py -- pack/unpack/show the single self-describing state file (tests/vm/test_scan_image_v1.py).</h1>
+</li>
+<li>
+<h1>1159: tools/vm_state_bridge_v1.py -- card/simulator state file &lt;-&gt; VM (FlexGrid) for the LaTeX design (tests/vm/test_vm_state_bridge_v1.py).</h1>
+</li>
+<li>
+<h1>1160: sub/verilog/flex_std_adapter_v1.v (+ tb, tests/vm/test_flex_std_adapter_v1.py) -- flex &lt;-&gt; std/carrier handshake adapters.</h1>
+</li>
+<li>
+<h1>1162: tools/grid_ext_ready_v1.py -- adds the <code>ext_ready</code> output (each cell's ready_out at its outside face) to a generated std / carrier grid; used by flexsub_mixed_v2.</h1>
+</li>
+<li>tools/yosys_stat_v1.py (ledger #1164): cell_counts() reads yosys stat in both layouts; run_text() runs yosys with -l and returns the full log (this yosys cuts stdout short).</li>
+</ul>
 <div class="partsub">Arria 10 programming procedure<span class="partsrc">hardware/Arria10_Programming_Procedure.md</span></div>
 <h1>Imago UniCell — Arria 10 GX660 Programming Procedure</h1>
 <h2>Repeatable guide for IEI Mustang-F100 cards (2-card and 8-card builds)</h2>
@@ -8872,6 +8836,7 @@ Test (CLEAR is sent first by itself, no reload needed between runs): <code>nix s
 <section class="panel" id="sec-roadmap" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§09 / 10</span></div><h1 class="ptitle">Roadmap &amp; The Project&#x27;s Own Record</h1><p class="intro">Where the project is heading, the active plan, and the full, honest, append-only decision log &mdash; every real design decision, bug found, and measurement taken, with its actual reasoning, not just a changelog line. <code>points.md</code> itself is genuinely huge (300+ numbered entries, one growing project-long log) &mdash; linked below rather than embedded inline, the same real reason the Session Logs section (next) links out instead of reprinting.</p><hr class="rule"><div class="doc"><h1>Imago UniCell — Active Plan</h1>
 <p><em>Single source of truth for what needs doing and why.</em></p>
 <blockquote>
+<p><strong>UPDATE (2026-10-20, ledger #1303): where the work stands after the card-SHAPE and Workbench days (#1288-#1302).</strong> Done: card wire witnesses and the complete card SHAPE (CORDIC on the Kintex card, 39 of 39 connections); the one-click Walk button; the mirror taking the card SHAPE as its target; Workbench v7 (tabs and drop-downs, Browse, Composer-style grid, Reset, ghost path, data/logic glow, animated flow, card-only and absorbed cells); a plain Workbench guide (<code>docs/WORKBENCH_USER_GUIDE.md</code>). OPEN, from the ledger's own lists (not an order; that is Alan's call): (1) Alan's own <code>card.shape.json</code> loaded in the Workbench, to compare its counts with the simulated card's 4 absorbed / 4 card-only; (2) a design with a card-only cell at an unused site, to exercise the placeholder tile; (3) the mirror checks only the card's own hierarchical design, flat programs are not checked against a SHAPE; (4) parked VM word-programming gaps (adder ids 4-5; mul, div, priority, merge and command tables); (5) the in-cell ping of #501 (not built; the card uses wire witnesses instead); (6) the fp32 multiply and compare work noted in #982-#1009; (7) the other items in the 6 and 8 Oct blocks below that have not since been closed. The ledger and <code>current/latest.md</code> are the record of what is done.</p>
 <p><strong>UPDATE (2026-10-08, ledger #1036 addenda 4-12): the small-unit tool and what is open on it.</strong> Done: SD + SPI-bridge unit around any flex design; CORDIC and an SD round trip verified on the real Tang Nano 20K with an ESP32; WiFi web sketch written; S1 reset; quickstart.py. OPEN, in order: (1) on hardware: load the rebuilt bitstream and try S1; run the WiFi sketch on a real ESP32; (2) build bitstreams for the reduction-tree and relay designs; (3) raw SD-block read register in the bridge; (4) host-side PC helper and an optional offline "local kit" served by the ESP32; (5) with a SPARE Tang Nano 20K (about 6 weeks): the ESP32 JTAG loader (schematic notes in docs/unit_bringup_guide.md); (6) the Wasserstein engine needs a bigger part. The statement further down that "no sub/flex design has run on the board" and the ESP32 link being unwired are out of date: both are now done (#896+, #1036).</p>
 <p><strong>UPDATE (2026-10-06, ledger #992): the current open work, gathered from the ledger's own "open" / "next"
 lines for #946-#999.</strong> Everything below this block predates the Tang Nano line. That includes the 2026-09-02
@@ -10467,7 +10432,7 @@ questions that produced real value today:
 received: a placement/usage rule for the compiler, a modeled behavior for the
 VM (per Stage 4's fidelity obligation above), or at minimum a proper name and
 an entry in <code>points.md</code> so it can't be silently rediscovered a third time by
-accident.</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-run" href="../current/latest.md" target="_blank" rel="noopener"><span class="ref-kind">▸ run</span><span class="ref-text">Open current/latest.md — newest state first</span></a><a class="ref ref-run" href="../points.md" target="_blank" rel="noopener"><span class="ref-kind">▸ run</span><span class="ref-text">Open points.md — the full decision log</span></a><a class="ref ref-section" href="#sec-sessions"><span class="ref-kind">§</span><span class="ref-text">Continue → Sessions</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-hexn">‹ Hex-N</button><button class="pn pn-next" data-target="sec-sessions">Sessions ›</button></nav></section>
+accident.</p></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-run" href="../current/latest.md" target="_blank" rel="noopener"><span class="ref-kind">▸ run</span><span class="ref-text">Open current/latest.md — newest state first</span></a><a class="ref ref-run" href="../current/latest_history.md" target="_blank" rel="noopener"><span class="ref-kind">▸ run</span><span class="ref-text">Open current/latest_history.md — older state</span></a><a class="ref ref-run" href="../points.md" target="_blank" rel="noopener"><span class="ref-kind">▸ run</span><span class="ref-text">Open points.md — the full decision log</span></a><a class="ref ref-section" href="#sec-sessions"><span class="ref-kind">§</span><span class="ref-text">Continue → Sessions</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-hexn">‹ Hex-N</button><button class="pn pn-next" data-target="sec-sessions">Sessions ›</button></nav></section>
 <section class="panel" id="sec-sessions" role="tabpanel"><div class="eyebrow">Imago UniCell · Field Manual<span class="sectno">§10 / 10</span></div><h1 class="ptitle">Session Logs</h1><p class="intro">The repo is its own memory. Each working session is logged; rather than reprint them here, this is an index &mdash; open any log directly from your clone.</p><hr class="rule"><div class="doc"><p class="doc"><em>48 logs.</em> These open the raw markdown from your clone (or the hosted tree) — nothing is reprinted here. Dated/archived logs live under <code>archeology/sessions/</code>; the current one lives in <code>current/latest.md</code>.</p><div class="sesslist"><a class="sess" href="../current/latest.md" target="_blank" rel="noopener"><span class="sess-name">Latest session</span><span class="sess-file">current/latest.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-09-02.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-09-02</span><span class="sess-file">archeology/sessions/archive-2026-09-02.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-17.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-17</span><span class="sess-file">archeology/sessions/archive-2026-08-17.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-16.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-16</span><span class="sess-file">archeology/sessions/archive-2026-08-16.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-15.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-15</span><span class="sess-file">archeology/sessions/archive-2026-08-15.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-13.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-13</span><span class="sess-file">archeology/sessions/archive-2026-08-13.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-09.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-09</span><span class="sess-file">archeology/sessions/archive-2026-08-09.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-08.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-08</span><span class="sess-file">archeology/sessions/archive-2026-08-08.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-08-04.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-08-04</span><span class="sess-file">archeology/sessions/archive-2026-08-04.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-07-31.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-07-31</span><span class="sess-file">archeology/sessions/archive-2026-07-31.md</span></a><a class="sess" href="../archeology/sessions/2026-06-22.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-22</span><span class="sess-file">archeology/sessions/2026-06-22.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-17.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-17</span><span class="sess-file">archeology/sessions/archive-2026-06-17.md</span></a><a class="sess" href="../archeology/sessions/2026-06-15-arria10-bitstream.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-15-arria10-bitstream</span><span class="sess-file">archeology/sessions/2026-06-15-arria10-bitstream.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-15.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-15</span><span class="sess-file">archeology/sessions/archive-2026-06-15.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-14.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-14</span><span class="sess-file">archeology/sessions/archive-2026-06-14.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-13.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-13</span><span class="sess-file">archeology/sessions/archive-2026-06-13.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-12.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-12</span><span class="sess-file">archeology/sessions/archive-2026-06-12.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-11.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-11</span><span class="sess-file">archeology/sessions/archive-2026-06-11.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-09.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-09</span><span class="sess-file">archeology/sessions/archive-2026-06-09.md</span></a><a class="sess" href="../archeology/sessions/archive-2026-06-08.md" target="_blank" rel="noopener"><span class="sess-name">archive-2026-06-08</span><span class="sess-file">archeology/sessions/archive-2026-06-08.md</span></a><a class="sess" href="../archeology/sessions/2026-06-05.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-05</span><span class="sess-file">archeology/sessions/2026-06-05.md</span></a><a class="sess" href="../archeology/sessions/2026-06-04.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-04</span><span class="sess-file">archeology/sessions/2026-06-04.md</span></a><a class="sess" href="../archeology/sessions/2026-06-03.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-03</span><span class="sess-file">archeology/sessions/2026-06-03.md</span></a><a class="sess" href="../archeology/sessions/2026-06-01.md" target="_blank" rel="noopener"><span class="sess-name">2026-06-01</span><span class="sess-file">archeology/sessions/2026-06-01.md</span></a><a class="sess" href="../archeology/sessions/2026-05-31.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-31</span><span class="sess-file">archeology/sessions/2026-05-31.md</span></a><a class="sess" href="../archeology/sessions/2026-05-30.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-30</span><span class="sess-file">archeology/sessions/2026-05-30.md</span></a><a class="sess" href="../archeology/sessions/2026-05-29.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-29</span><span class="sess-file">archeology/sessions/2026-05-29.md</span></a><a class="sess" href="../archeology/sessions/2026-05-28.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-28</span><span class="sess-file">archeology/sessions/2026-05-28.md</span></a><a class="sess" href="../archeology/sessions/2026-05-17-python-audit.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-17-python-audit</span><span class="sess-file">archeology/sessions/2026-05-17-python-audit.md</span></a><a class="sess" href="../archeology/sessions/2026-05-17.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-17</span><span class="sess-file">archeology/sessions/2026-05-17.md</span></a><a class="sess" href="../archeology/sessions/2026-05-16.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-16</span><span class="sess-file">archeology/sessions/2026-05-16.md</span></a><a class="sess" href="../archeology/sessions/session_2026-05-16.md" target="_blank" rel="noopener"><span class="sess-name">session_2026-05-16</span><span class="sess-file">archeology/sessions/session_2026-05-16.md</span></a><a class="sess" href="../archeology/sessions/2026-05-15.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-15</span><span class="sess-file">archeology/sessions/2026-05-15.md</span></a><a class="sess" href="../archeology/sessions/session_2026-05-14.md" target="_blank" rel="noopener"><span class="sess-name">session_2026-05-14</span><span class="sess-file">archeology/sessions/session_2026-05-14.md</span></a><a class="sess" href="../archeology/sessions/2026-05-12.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-12</span><span class="sess-file">archeology/sessions/2026-05-12.md</span></a><a class="sess" href="../archeology/sessions/2026-05-11.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-11</span><span class="sess-file">archeology/sessions/2026-05-11.md</span></a><a class="sess" href="../archeology/sessions/2026-05-10.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-10</span><span class="sess-file">archeology/sessions/2026-05-10.md</span></a><a class="sess" href="../archeology/sessions/2026-05-09.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-09</span><span class="sess-file">archeology/sessions/2026-05-09.md</span></a><a class="sess" href="../archeology/sessions/2026-05-08.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-08</span><span class="sess-file">archeology/sessions/2026-05-08.md</span></a><a class="sess" href="../archeology/sessions/2026-05-07-final.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-07-final</span><span class="sess-file">archeology/sessions/2026-05-07-final.md</span></a><a class="sess" href="../archeology/sessions/2026-05-07.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-07</span><span class="sess-file">archeology/sessions/2026-05-07.md</span></a><a class="sess" href="../archeology/sessions/2026-05-06.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-06</span><span class="sess-file">archeology/sessions/2026-05-06.md</span></a><a class="sess" href="../archeology/sessions/2026-05-05.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-05</span><span class="sess-file">archeology/sessions/2026-05-05.md</span></a><a class="sess" href="../archeology/sessions/2026-05-04-bringup.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-04-bringup</span><span class="sess-file">archeology/sessions/2026-05-04-bringup.md</span></a><a class="sess" href="../archeology/sessions/2026-05-04.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-04</span><span class="sess-file">archeology/sessions/2026-05-04.md</span></a><a class="sess" href="../archeology/sessions/2026-05-03.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-03</span><span class="sess-file">archeology/sessions/2026-05-03.md</span></a><a class="sess" href="../archeology/sessions/2026-05-02.md" target="_blank" rel="noopener"><span class="sess-name">2026-05-02</span><span class="sess-file">archeology/sessions/2026-05-02.md</span></a><a class="sess" href="../archeology/sessions/2026-04-28.md" target="_blank" rel="noopener"><span class="sess-name">2026-04-28</span><span class="sess-file">archeology/sessions/2026-04-28.md</span></a></div></div><aside class="tryit"><div class="tryit-label">Try it / Reference</div><a class="ref ref-section" href="#sec-idea"><span class="ref-kind">§</span><span class="ref-text">← Back to The Idea</span></a></aside><nav class="pagenav"><button class="pn pn-prev" data-target="sec-roadmap">‹ Roadmap</button><span class="pn pn-empty"></span></nav></section>
     </div></div>
     <div class="rail" role="tablist" aria-label="Manual sections">

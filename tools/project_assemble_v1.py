@@ -51,7 +51,7 @@ VERILOG_DIR = os.path.join(REPO_ROOT, "fpga", "verilog")
 
 # Real, complete dependency set for unicell_super_v3.v -- every file
 # it actually instantiates, confirmed directly against its own real
-# QSF (fpga/quartus/top_super_v3_branch_test_v1.qsf, #548), not
+# QSF (fpga/archive/arria10_super_line/quartus/top_super_v3_branch_test_v1.qsf, #548), not
 # assumed.
 V3_DEPENDENCIES = [
     "adder_v1.v",
@@ -143,6 +143,13 @@ def find_dependency_file(basename, src_dir):
             candidate = os.path.join(subdir, basename)
             if os.path.exists(candidate):
                 return candidate
+    # archived older cores (fpga/archive/arria10_super_line, moved there by tools/archive_move_v1.py) are still found, so old projects keep generating
+    archive = os.path.join(REPO_ROOT, "fpga", "archive", "arria10_super_line", "verilog")
+    if os.path.isdir(archive) and os.path.abspath(src_dir) == os.path.abspath(VERILOG_DIR):
+        for entry in [""] + sorted(os.listdir(archive)):
+            candidate = os.path.join(archive, entry, basename)
+            if os.path.exists(candidate):
+                return candidate
     raise FileNotFoundError(
         f"real dependency file not found: {basename} (searched {src_dir} directly "
         f"and its own real, immediate subdirectories)"
@@ -209,7 +216,7 @@ def derive_dependencies_recursive(top_file, search_dir):
     return [top_basename] + sorted(visited_files - {top_basename})
 
 
-def derive_vix_dependencies(src_dir):
+def derive_vix_dependencies(src_dir, top_name="unicell_vix_carrier_v1.v"):
     """points.md #734: the real, current VIX Carrier dependency list,
     derived fresh from unicell_vix_carrier_v1.v's own actual real
     instantiations every time this is called -- replaces the old,
@@ -220,7 +227,7 @@ def derive_vix_dependencies(src_dir):
     is added explicitly -- a real, separate host-bridge dependency the
     carrier file itself never instantiates directly, so the recursive
     scan can't find it on its own."""
-    top_file = os.path.join(src_dir, "unicell_vix_carrier_v1.v")
+    top_file = os.path.join(src_dir, top_name)          # ledger #1105: top_name lets the VIXeN carrier (unicell_vixen_v1.v) reuse this
     deps = derive_dependencies_recursive(top_file, src_dir)
     if "debug_issp_probe_v1.v" not in deps:
         deps.append("debug_issp_probe_v1.v")
@@ -230,6 +237,7 @@ def derive_vix_dependencies(src_dir):
 SHELL_REGISTRY = {
     "v3": {"module": "unicell_super_v3", "dependencies": V3_DEPENDENCIES},
     "v4": {"module": "unicell_super_v4", "dependencies": V4_DEPENDENCIES},
+    "vixen": {"module": "unicell_vixen_v1", "dependencies": None},  # ledger #1105: VIXeN, the final carrier (join mode, sequenced priority, nano hold from config); same array wiring as "vix", dependencies derived from unicell_vixen_v1.v
     "vix": {"module": "unicell_vix_carrier_v1", "dependencies": None},  # points.md #734: derived, not hardcoded -- see resolve_shell_dependencies()
 }
 
@@ -852,7 +860,7 @@ def generate_top(top_name, n, rows, cols, cell_id_base=0x1000, probe_name=None, 
     return "\n".join(lines) + "\n"
 
 
-def generate_top_vix(top_name, n, rows, cols, cell_id_base=0x1000, probe_name=None):
+def generate_top_vix(top_name, n, rows, cols, cell_id_base=0x1000, probe_name=None, shell_key="vix"):
     """points.md #647/#648: real, generated N-cell array of
     `unicell_vix_carrier_v1.v` -- the 9-core VIX Carrier, a genuinely
     different real port shape from every prior shell this tool
@@ -895,7 +903,7 @@ def generate_top_vix(top_name, n, rows, cols, cell_id_base=0x1000, probe_name=No
     now needed, and used, only at real array boundaries where no such
     neighbor exists.
     """
-    module_name = SHELL_REGISTRY["vix"]["module"]
+    module_name = SHELL_REGISTRY[shell_key]["module"]
     positions = cell_positions(n, rows, cols)
     pos_set = set(positions)
 
@@ -1371,12 +1379,12 @@ def assemble(man_path, cells, output, top=None, single_core=None, core_path=None
     # back to SHELL_REGISTRY's own registered default for `shell`.
     dependencies = resolve_dependency_list(file_list, files_string)
     if dependencies is None:
-        if shell == "vix" and shell_module is None:
+        if shell in ("vix", "vixen") and shell_module is None:
             # points.md #734: vix has no real static dependency list
             # anymore -- derive it fresh from the real, actual file,
             # every time, so it can never silently go stale again the
             # way VIX_DEPENDENCIES did across the whole #719-#731 arc.
-            dependencies = derive_vix_dependencies(src_dir)
+            dependencies = derive_vix_dependencies(src_dir, "unicell_vixen_v1.v" if shell == "vixen" else "unicell_vix_carrier_v1.v")
         else:
             dependencies = SHELL_REGISTRY[shell]["dependencies"]
 
@@ -1421,8 +1429,8 @@ def assemble(man_path, cells, output, top=None, single_core=None, core_path=None
         shutil.copy(src, os.path.join(output, dep))
         files_written += 1
 
-    if shell == "vix":
-        top_rtl = generate_top_vix(top_name, cells, rows, cols, probe_name=probe_name)
+    if shell in ("vix", "vixen"):
+        top_rtl = generate_top_vix(top_name, cells, rows, cols, probe_name=probe_name, shell_key=shell)
     else:
         top_rtl = generate_top(top_name, cells, rows, cols, probe_name=probe_name, shell=shell, shell_module=shell_module)
     with open(os.path.join(output, f"{top_name}.v"), "w") as f:
@@ -1482,10 +1490,18 @@ def main():
                      help="points.md #590: real, inline comma-separated dependency list (e.g. \"compare_cell_v3.v,latch_cell_v3.v,ram_cell_v1.v,...\") -- an alternative to --file-list for a short real override. Takes precedence over --file-list if both are given.")
     ap.add_argument("--target", default="quartus", choices=["quartus", "yosys"],
                      help="points.md #663: 'quartus' (default) generates the real .qsf/.sdc pair this tool always has. 'yosys' generates a real .ys synthesis script instead (synth_intel_alm -family cyclone10gx -- the closest real family Yosys supports; Arria 10 has NO real model in this open-source techlib, so this gives a genuine same-generation ALM ballpark, not a real Arria 10 number). Cannot combine with --probe.")
-    ap.add_argument("-s", "--family", default=None, choices=["flex", "sub", "nano"],
-                     help="Which cell family to build from (NOT the same as -S, which names ONE core type within the family). 'flex' = the Flex-Sub family in sub/verilog (*_cell_v4sa.v: WIDTH-parameterised, ack+freeze); 'sub' = the fixed-32 stripped family (*_cell_v4s.v); 'nano' = explicit name for the existing default behaviour (the carrier/shell lineage), identical to omitting -s. For flex/sub the core type comes from -S (e.g. `-s flex -S adder`), the count from --cells, the card from --man. Handled by tools/flexsub_assemble_v1.py (Alan's two-step Flex-Sub assembler plan, step 1).")
+    ap.add_argument("-s", "--family", default=None, choices=["flex", "sub", "nano", "std", "carrier"],
+                     help="Which cell family to build from (NOT the same as -S, which names ONE core type within the family). 'flex' = the Flex-Sub family in sub/verilog (*_cell_v4sa.v: WIDTH-parameterised, ack+freeze); 'sub' = the fixed-32 stripped family (*_cell_v4s.v); 'nano' = explicit name for the existing default behaviour (the carrier/shell lineage), identical to omitting -s; 'std' = the standard line on the v4 standalone shells and 'carrier' = the standard line on the VIXeN carrier trimmed to the ICM's cores (both ICM only: --icm, ledger #1123). For flex/sub the core type comes from -S (e.g. `-s flex -S adder`), the count from --cells, the card from --man. Handled by tools/flexsub_assemble_v1.py (Alan's two-step Flex-Sub assembler plan, step 1).")
     ap.add_argument("--icm", default=None, metavar="FILE",
                      help="STEP 2 of the Flex-Sub plan: read this ICM-VIX file (*.icm-hier.json) as a map and generate the design it describes as Verilog into --output. Requires -s sub (fixed-latency design: tools/flexsub_icm_generate_v1.py) or -s flex (handshake design: tools/flexsub_icm_flex_v1.py, ledger #944 onward); --cells is not used.")
+    ap.add_argument("--allow-rings", action="store_true",
+                     help="ledger #1109 (-s flex --icm only): accept a design with a genuine feedback ring. The ring is cut where the host enters (that edge is left out of the timing / operand-order analysis and kept in the wiring), "
+                          "the entry cell gets a host port and a merge, the cell named io_name `result` becomes the observation point (a fork: the ring AND the host port; a host that does not ack stalls the ring). Off by default: a cycle is refused with its reason.")
+    ap.add_argument("--ring-steps", type=int, default=None, metavar="N",
+                     help="ledger #1110 (with --allow-rings): the ring's CONTROL, required for any design with a ring (Alan: a ring without one runs away). The generated design counts the results the host takes, stops after N (the Nth result is held, nothing is fed back) "
+                          "and raises `ring_stopped`; a pulse on `ring_release` lets it run N more. N = 1..65535.")
+    ap.add_argument("--tap-io", default="result", metavar="NAME",
+                     help="ledger #1124 (-s std / -s carrier): the io_name of the cell the grid's tap observes (default `result`).")
     ap.add_argument("--nowidelut", action="store_true",
                      help="Gowin synthesis (-s flex / -s sub, step-1 chains and --icm): FORCE `synth_gowin -nowidelut`. This is already the DEFAULT for the Gowin generators (ledger #951 / Alan's "
                           "ruling after #950: smaller in every cell measured, ~3x smaller and ~3x faster for the LUT multiplier); the card's MAN (synthesis.nowidelut) decides the default, and "
@@ -1513,18 +1529,80 @@ def main():
     if args.merge_mode != "arbitrate" and not (args.icm and args.family == "flex"):
         ap.error("--merge-mode applies only to -s flex --icm (the merge core exists in the flex family)")
 
-    if args.icm:
-        if args.family not in ("sub", "flex"):
-            print("error: --icm needs -s sub or -s flex", file=sys.stderr)
-            return 1
+    if args.icm and args.family in (None, "std", "carrier"):          # ledger #1126: an ICM whose places say `family: std|carrier` (DSL) builds on the standard line without -s
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import flexsub_icm_generate_v1 as fig
+        import std_icm_generate_v1 as _sig0
+        _tags = _sig0.icm_families(args.icm)
+        _std = _tags & {"std", "carrier"}
+        if _std:
+            if _tags - _std or len(_std) > 1:                            # ledger #1162: a design that mixes the standard line with flex / sub (or std with carrier) is built region by region by flexsub_mixed_v2, adapters inserted
+                if args.family in (None, "std", "carrier"):
+                    args.family = "flex"                                  # the default family of any untagged block
+            else:
+                _fam = next(iter(_std))
+                if args.family in ("std", "carrier") and args.family != _fam:
+                    print(f"error: -s {args.family} but the ICM's places say family: {_fam}", file=sys.stderr)
+                    return 1
+                args.family = _fam
+    if args.family in ("std", "carrier") and not args.icm:
+        ap.error("-s %s works from an ICM map only (--icm FILE)" % args.family)
+    if args.icm and args.family in ("std", "carrier"):                # ledger #1123: the ICM drives the standard line too
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import std_icm_generate_v1 as sig
         try:
-            r = fig.generate(args.icm, args.output, top=args.top, align=not args.no_align, cell_dir=args.core_path,
-                             man_path=args.man, mul_mode=args.mul, family=args.family, nowidelut=args.nowidelut_request, merge_mode=args.merge_mode, width=args.width)
+            r = sig.generate(args.icm, args.output, family=args.family, top=args.top, rings=args.allow_rings, ring_steps=args.ring_steps, result_io=args.tap_io)
         except (ValueError, FileNotFoundError, RuntimeError) as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
+        print(f"Family: {args.family}   Source: {args.icm}   Cells: {r['cells']}" + (f"   Ring control: offset {r['ring']['offset']}, reference {r['ring']['reference']}" if r["ring"] else ""))
+        print(f"Output: {args.output}  ({len(r['files'])} files, top {r['top']})   io map in GRID.json")
+        return 0
+    if args.icm:
+        if args.family not in ("sub", "flex"):
+            print("error: --icm needs -s sub, -s flex, -s std or -s carrier", file=sys.stderr)
+            return 1
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import flexsub_icm_generate_v1 as fig
+        import flexsub_mixed_v3 as mix       # ledger #1171: v3 = v2 plus the division core in standard / carrier regions (was v2, #1162)
+        if mix.is_mixed(args.icm):                                   # ledger #1114: a block names its family -> split at the family boundaries, bridge every crossing
+            try:
+                r = mix.generate(args.icm, args.output, top=args.top or "mixed_top", default_family=args.family, man_path=args.man)
+            except (ValueError, FileNotFoundError, RuntimeError) as e:
+                print(f"error: {e}", file=sys.stderr)
+                return 1
+            print(f"Mixed families: {', '.join(x['name'] + '(' + x['family'] + ')' for x in r['regions'])}   Bridges inserted: {len(r['bridges'])}")
+            print(f"Output: {args.output}  ({len(r['files'])} files, top {r['top']})")
+            return 0
+        try:
+            r = fig.generate(args.icm, args.output, top=args.top, align=not args.no_align, cell_dir=args.core_path,
+                             man_path=args.man, mul_mode=args.mul, family=args.family, nowidelut=args.nowidelut_request, merge_mode=args.merge_mode, width=args.width, rings=args.allow_rings, ring_steps=args.ring_steps)
+        except (ValueError, FileNotFoundError, RuntimeError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        if r.get("family") == "flex" and args.man:        # ledger #1259: the card's own flow decides what the folder becomes
+            import flexsub_assemble_v1 as _fa
+            _man = _fa.load_man_flexsub(args.man)
+            _flow = _fa.resolve_flow(_man)
+            if _flow == "openxc7":
+                import kintex_icm_runner_v1 as _kr
+                try:
+                    _k = _kr.wrap(args.output, args.icm, _man)
+                except (ValueError, AssertionError, RuntimeError) as e:
+                    print(f"error: {e}", file=sys.stderr)
+                    return 1
+                print(f"Family: flex   Source: {r['source']}   Cells: {r['cells']}   Card: {_man['card_id']} (openXC7 runner: entries {', '.join(n for n, _ in _k['entries'])}; exits {', '.join(n for n, _ in _k['exits'])})")
+                print(f"Output: {args.output}  project {_k['proj']}: make, make program, then run_vectors.sh (see README.md in the folder)")
+                print(f"Simulation against the VM: {_k['sim']['verdict']}" + ("" if _k["sim"]["verdict"] in ("PASS", "not run") else "   " + "; ".join(_k["sim"].get("fails", []))))
+                return 0
+            if _flow == "export-only":
+                for f in os.listdir(args.output):
+                    if f.endswith(".ys"):
+                        os.remove(os.path.join(args.output, f))
+                with open(os.path.join(args.output, "README.md"), "w") as f:
+                    f.write(_fa.export_readme(_man, r["top"], "flex", os.path.basename(args.icm), r["cells"], r.get("built_width", 32), sorted(os.listdir(args.output))))
+                print(f"Family: flex   Source: {r['source']}   Cells: {r['cells']}   Card: {_man['card_id']} (export-only)")
+                print(f"Output: {args.output}  plain Verilog and a README for your own tools (this card's toolchain is not built here)")
+                return 0
         if r.get("family") == "flex":
             print(f"Family: flex   Source: {r['source']}   Cells: {r['cells']}   Forks: {len(r['forks'])}   Joins: {len(r['joins'])}")
             print(f"Output: {args.output}  ({len(r['files'])} files, top {r['top']})   (handshake design: no alignment, no padding)")
@@ -1536,6 +1614,8 @@ def main():
             print(f"Latency to output {c}: {t} cycles")
         return 0
 
+    if args.family in ("std", "carrier"):
+        ap.error("-s %s works from an ICM map only (--icm FILE)" % args.family)
     if args.family in ("flex", "sub"):
         # Step 1 of the Flex-Sub plan: a separate, additive path; nothing below this block runs.
         _ignored = [n for n, v in (("--logiclock", args.logiclock), ("--shell-file", args.shell_file),
@@ -1561,7 +1641,12 @@ def main():
         print(f"Cells:  {r['cells']}  Width: {r['width']}  (from {r['width_source']})")
         print(f"Card:   {r['man'] or 'none (no --man)'}")
         print(f"Output: {args.output}  ({len(r['files'])} files, top {r['top']})")
-        print("Build:  " + os.path.join(args.output, "build.sh") + ("  (synthesis + place-and-route)" if r["pnr"] else "  (synthesis only)"))
+        if r.get("flow") == "export-only":
+            print("Build:  none -- this card's toolchain is not built here; " + args.output + " holds plain Verilog and a README for your own tools")
+        elif r.get("flow") == "openxc7":
+            print("Build:  openXC7 flow (ledger #1251): copy " + args.output + " next to the demo-projects, then  " + r["build"] + "  and  " + r["load"] + "  (SRAM only)")
+        else:
+            print("Build:  " + os.path.join(args.output, "build.sh") + ("  (synthesis + place-and-route)" if r["pnr"] else "  (synthesis only)"))
         return 0
 
     if args.family is None or args.family == "nano":

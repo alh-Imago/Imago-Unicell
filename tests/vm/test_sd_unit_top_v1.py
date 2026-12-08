@@ -96,12 +96,13 @@ endmodule
 
 @pytest.mark.skipif(not shutil.which("yosys"), reason="yosys not installed")
 def test_the_generated_top_synthesises_for_gowin(built):
-    files = [os.path.join(built, f) for f in open(os.path.join(built, "FILES.txt")).read().split()]
-    r = subprocess.run(["yosys", "-q", "-p", f"read_verilog -sv {' '.join(files)}; hierarchy -top unit_top; synth_gowin -top unit_top -noiopads; tee -o {built}/stat.txt stat"], capture_output=True, text=True)
+    files = open(os.path.join(built, "FILES.txt")).read().split()      # relative to built: this yosys opens only names inside its working folder (#1164)
+    r = subprocess.run(["yosys", "-q", "-p", f"read_verilog -sv {' '.join(files)}; hierarchy -top unit_top; synth_gowin -top unit_top -noiopads; tee -o stat.txt stat"], cwd=built, capture_output=True, text=True)
     assert r.returncode == 0, (r.stderr or r.stdout)[-800:]
     stat = open(os.path.join(built, "stat.txt")).read()
     assert "DPX9" in stat                                          # the playout / capture RAMs became block RAM
-    lut = sum(int(m.group(1)) for m in re.finditer(r"^\s+LUT[1-4]\s+(\d+)", stat, re.M))
+    # yosys prints "<count> LUT4" (0.69 and later) or "LUT4 <count>" (the older layout); read both (ledger #1273)
+    lut = sum(int(m.group(1)) for m in re.finditer(r"^\s+(\d+)\s+LUT[1-4]\b", stat, re.M)) + sum(int(m.group(1)) for m in re.finditer(r"^\s+LUT[1-4]\s+(\d+)", stat, re.M))
     assert 0 < lut < 20736
 
 

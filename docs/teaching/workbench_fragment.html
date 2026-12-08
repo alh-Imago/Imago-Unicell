@@ -1,0 +1,197 @@
+<!-- Workbench fragment for docs/teaching_manual.html (built by docs/build_teaching_manual.py).
+     The screenshot is embedded by the builder (@@WB_IMG@@). Links are relative to docs/. -->
+<div class="wbench" id="wb-root">
+<style>
+  .wbench h2{margin-top:1.6em}
+  .wbench .lead{color:var(--ink-soft);margin:.2em 0 1em}
+  .wbench .linkrow{display:flex;flex-wrap:wrap;gap:10px;margin:.6em 0}
+  .wbench .linkrow a{display:inline-block;padding:7px 14px;border:2px solid var(--accent);border-radius:8px;background:var(--paper-edge);text-decoration:none;color:var(--ink)}
+  .wbench .linkrow a.go{background:var(--accent);color:#fff}
+  .wbench .fig{position:relative;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#0d130f;line-height:0;padding-left:34px}
+  .wbench .fig .inner{position:relative}
+  .wbench .fig img{width:100%;height:auto;display:block}
+  .wbench .box{position:absolute;border:3px solid #f2c24b;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.35);background:rgba(242,194,75,.12);opacity:0;pointer-events:none;transition:opacity .15s}
+  .wbench .box.on{opacity:1}
+  .wbench .num{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#f2c24b;color:#1a1a1a;border:2px solid #fff;font:bold 13px/20px var(--mono);text-align:center;cursor:pointer;padding:0;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .wbench .num.on{background:#fff;border-color:#f2c24b}
+  .wbench ol.keys{list-style:none;margin:.8em 0 0;padding:0;display:grid;gap:6px}
+  .wbench ol.keys li{display:grid;grid-template-columns:2.2em 1fr;gap:8px;align-items:start;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:rgba(255,255,255,.35);cursor:pointer}
+  .wbench ol.keys li.on{border-color:var(--accent);background:rgba(21,117,109,.12)}
+  .wbench ol.keys .n{display:inline-block;width:1.7em;height:1.7em;border-radius:50%;background:#f2c24b;color:#1a1a1a;font:bold .85em/1.7em var(--mono);text-align:center}
+  .wbench ol.keys b{display:block}
+  .wbench ol.keys p{margin:.15em 0 0;font-size:.92em;line-height:1.4}
+  .wbench pre.icm{background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:.78em;line-height:1.45;border-radius:8px;padding:10px 12px;overflow-x:auto;margin:.6em 0}
+  .wbench table.f{border-collapse:collapse;width:100%;font-size:.88em;margin:.6em 0}
+  .wbench table.f th,.wbench table.f td{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+  .wbench table.f td:first-child{font-family:var(--mono);white-space:nowrap}
+  .wbench .fine{font-size:.85em;color:var(--ink-soft);border-top:1px solid var(--rule);margin-top:1.4em;padding-top:.6em}
+  .wbench .says{margin:.7em 0;padding:8px 12px;border-left:4px solid var(--accent);background:rgba(21,117,109,.08);font-size:.95em}
+</style>
+
+<p class="lead">The workbench is the part of the VM you can sit at. You give it a small program, press a button, and watch every cell's registers change as the clock ticks. You can also push a value into any cell yourself. It is the quickest way to see the VM, the thing the previous page described, doing something.</p>
+
+<div class="linkrow">
+  <a class="go" href="http://localhost:7420" target="_blank" rel="noopener">Open the workbench (once it is running)</a>
+  <a href="../nano/workbench_v7.py">Workbench source (v7)</a>
+  <a href="../nano/workbench_v1.py">v1 source</a>
+  <a href="../docs/WORKBENCH_USER_GUIDE.md">Plain guide</a>
+  <a href="../nano/vm_ai_port_v1.py">The session behind it</a>
+  <a href="../docs/stripped-cell/design-notes/workbench_scope.md">Design note</a>
+</div>
+<p style="font-size:.9em;color:var(--ink-soft)">The first link works only after you start the workbench on your own computer: run <code>python3 nano/workbench_v7.py</code> in the repository folder (the numbered picture and the worked example further down are of the first version, <code>nano/workbench_v1.py</code>). It serves on port 7420 and opens your browser by itself (add a number after it for another port). Leave that terminal window open; closing it stops the workbench.</p>
+
+<h2>The current Workbench (v7), added 20 October 2026</h2>
+<p>Everything below this section describes the first Workbench, <code>nano/workbench_v1.py</code>, which is still in the repository and still runs. The page you get today is <code>python3 nano/workbench_v7.py</code> (same port, 7420). It keeps what v1 did and adds: tabs (Target, Load / save, Program, Run); drop-downs of the files it finds with a Browse button; a Reset that returns to tick 0; a small-tile grid like the Composer's; and, when the target is the card's own shape, the card-only and absorbed cells. The clip is a real run of the CORDIC design under a card shape made from the simulated card read-back, recorded in a headless browser: 34 seconds, grid only.</p>
+<video controls loop muted playsinline preload="metadata" poster="@@WB7_POSTER@@" style="width:100%;max-width:1100px;border:1px solid var(--rule);border-radius:8px;background:#0d130f"><source src="@@WB7_VIDEO@@" type="video/mp4"><source src="@@WB7_WEBM@@" type="video/webm">Your browser cannot play the clip; it is <code>docs/media/workbench_v7_demo.mp4</code>.</video>
+<p class="fine">Clip file: <code>docs/media/workbench_v7_demo.mp4</code> (and a .webm copy, together about 1 MB, both embedded in this page); regenerate with <code>python3 tools/workbench_clip_v1.py NAME</code>.</p>
+<ul>
+  <li><strong>Background colour</strong> of a tile is its cell family (Std, Carrier, Flex, Sub, Sub.bridge); with a card shape as the target every tile is Flex. The <strong>inner colour and letters</strong> are the core type (ADD, BR, RAM and so on). Small <strong>arrows</strong> on a tile's edges show where it sends (copper) and receives (blue).</li>
+  <li><strong>Gold glow</strong> means a data value changed on the last tick; <strong>magenta glow</strong> means logic or configuration changed (rare while a design simply runs). A <strong>steady soft glow</strong> means the cell holds a value. <strong>Gold dots</strong> run along the arrows from a cell whose data changed; they show change per tick, not a traced value.</li>
+  <li><strong>Click a tile</strong> to see its details at the side and a dashed trail of the cells its output reaches; click it again to clear. The trail follows the drawn arrows, it is not a measured path.</li>
+  <li><strong>Dashed outline</strong> = a design cell the card absorbed when it was built (the VM runs it, the card has no separate cell). <strong>"+1" badge</strong> = the card also has a cell at that site that the design does not. A <strong>dashed placeholder tile</strong> = a card-only cell at a site the design does not use. With the simulated card for CORDIC: 4 absorbed, 4 card-only (all four share a site, so they show as badges).</li>
+  <li><strong>The sequence with the real card:</strong> Walk the card in the Bench (Check OpenOCD first, folder's own bitstream loaded); then, in the Workbench, Target tab: pick <code>card.shape.json</code> and press <em>Use as target</em>; Load / save tab: pick the design and press <em>Load hierarchical design</em>. The full steps and the limits are in <code>docs/WORKBENCH_USER_GUIDE.md</code>.</li>
+</ul>
+<p class="fine">Not yet seen: Alan's own <code>card.shape.json</code> loaded in this page. The figures above are from the simulated card read-back (ledger #1299).</p>
+
+<h2>1. The first workbench (v1), part by part</h2>
+<p>This is a real screenshot, taken after loading the adder demo, delivering a 7 and a 5, adding a second small program as its own region, and pressing Step twice. Click a number on the picture, or a line in the list, to see where it is.</p>
+
+<div class="fig" id="wb-fig"><div class="inner" id="wb-inner"><img src="@@WB_IMG@@" alt="Screenshot of the workbench with an adder and a ram cell on its grid" width="1180" height="1900"></div></div>
+<ol class="keys" id="wb-keys"></ol>
+
+<h2>2. A worked example: 7 + 5</h2>
+<p>This is exactly what we did to get the screenshot, and what the cell showed at each point. The numbers are copied from the screen, not typed from memory.</p>
+<ol>
+  <li>In <strong>Demos</strong> choose <code>adder_pair</code> and press <strong>Load as single program</strong>. The grid shows one cell, an <strong>adder</strong> at row 0, column 0. It sends its result <strong>east</strong> and takes its two inputs from the <strong>north</strong> and the <strong>west</strong>. Everything is zero or false and <code>data_valid</code> is false: nothing to offer yet.</li>
+  <li>In <strong>Execution</strong> set row 0, col 0, dir <code>n</code>, value <code>7</code> and press <strong>Deliver</strong>. The cell now shows <code>a_reg: 7</code> and <code>a_arrived: true</code>. It has the first number and is waiting for the second.</li>
+  <li>Set dir <code>w</code>, value <code>5</code> and press <strong>Deliver</strong> again. The cell shows <code>out_buffer: 12</code> and <code>data_valid: true</code>, and <code>a_arrived</code> has gone back to false. That is the answer, already waiting to be taken.</li>
+  <li>Press <strong>Step</strong> a few times. Nothing changes: <code>out_buffer</code> stays 12 and <code>data_valid</code> stays true. The adder points east, there is no cell to the east to take the 12, so it simply holds it. A value is never thrown away just because nobody has asked for it.</li>
+  <li>Now add a neighbour. Type <code>program p2 { place r1 as ram_constant at (0,0) { out: e init_data: 42 } }</code> into <strong>Program source</strong>, give it the region name <code>answer_ram</code>, clear both offset boxes and press <strong>Load as region</strong>. The workbench finds a free square by itself, (0, 1), right beside the adder, and the grid now shows a ram cell holding 42.</li>
+  <li>Under the button an amber hint appears: the adder sends east toward that ram cell, but the ram cell is not set up to listen from the west, so the 12 would never arrive. The workbench tells you, but it does not stop you, because in the VM a connection with nobody listening is not an error, only data that goes nowhere.</li>
+</ol>
+<div class="says">That hint is the useful lesson. Two cells being next to each other does not join them. Each cell has to be set to send on a face and the neighbour has to be set to listen on the opposite face. The workbench checks this for you; on the real chip nothing does.</div>
+
+<h2>3. Everything is also a request</h2>
+<p>Each button on the page just sends a request to the workbench's small web server, and the server passes it to the VM. So a script can do exactly what you did by hand. These are the calls behind the buttons you used above:</p>
+<table class="f"><thead><tr><th>request</th><th>what it does</th></tr></thead><tbody>
+  <tr><td>GET /state</td><td>Every cell and its registers, as text a program can read.</td></tr>
+  <tr><td>GET /demos, POST /load_demo</td><td>List the ready-made programs; load one.</td></tr>
+  <tr><td>POST /compile</td><td>Replace everything with a new program (DSL or Python).</td></tr>
+  <tr><td>POST /load_region, /clear_region</td><td>Add a program as a named region, or remove just that region.</td></tr>
+  <tr><td>POST /deliver</td><td>Push a value into one cell from one side.</td></tr>
+  <tr><td>POST /step</td><td>Advance the clock by n ticks.</td></tr>
+  <tr><td>POST /start_run, /pause_run, GET /run_status</td><td>Auto-play at a chosen rate, pause it, ask how far it got.</td></tr>
+  <tr><td>POST /save_icm, /load_icm, /load_icm_region</td><td>Write the grid to an ICM file, or read one back (as the whole grid or as a region).</td></tr>
+  <tr><td>POST /set_target, /clear_target, GET /target, /shells</td><td>Make the grid a checked copy of a real card (below).</td></tr>
+</tbody></table>
+<p>For example <code>curl -s -X POST localhost:7420/load_demo -d '{"name":"adder_pair"}'</code>, then two <code>/deliver</code> calls with value 7 from <code>n</code> and 5 from <code>w</code>, gave back the same cell state as the screen: <code>out_buffer</code> 12, <code>data_valid</code> true. The <strong>Save current grid to file</strong> button writes an ICM file, the same kind of file the Composer saves (see its page). For the single adder it holds one record: <code>"core": "adder"</code> at row 0, column 0, with <code>upstream_mask ["n","w"]</code> and <code>downstream_mask ["e"]</code>, and it says <code>"cell_type": "unicell_super_v1"</code>, the standard-mode cell, not a flex cell.</p>
+
+<h2>4. The real target</h2>
+<p>Normally the grid is free: any shape you like. The <strong>Real target</strong> box makes it a checked copy of a real card instead. You give it a card description (a MAN file; the box starts with <code>docs/man/mustang-f100-a10.man.json</code>), a number of cells and a "shell", which is the set of cell kinds that card's chip can actually contain. Pressing <strong>Set target</strong> with the box as it comes (4 cells, shell v3) gave a 2-by-2 grid for the card <code>mustang-f100-a10-01</code> and the allowed kinds accumulator, adder, branch, comparator, latch, nano, ram and sequencer. After that, a program that asks for a cell the card cannot hold is refused. <strong>Clear target</strong> goes back to free mode.</p>
+
+<h2>5. What it is, and what it is not</h2>
+<ul>
+  <li><strong>It runs the standard-mode VM</strong> (<code>SuperGrid</code>; section 6 below and the <a class="ref" href="#sec-grids">Two Grids</a> tab). The cells on its grid are the standard ones, with fields such as <code>downstream_mask</code> and <code>upstream_mask</code>. They are not the flex cells from the earlier pages (branch with fixed and flowing inputs, priority, shift and so on). Designs for those are drawn and run in the Composer.</li>
+  <li><strong>You give it programs written as text</strong> (the small DSL language, or Python through the Python front end), or ICM files. It has no drawing board. That is the Composer's job; the two are different tools that share the ICM file.</li>
+  <li><strong>It shows registers, not a diagram.</strong> Each cell is a box of its fields. There are no wires drawn and no picture of data moving.</li>
+  <li><strong>Seeing a value is not the same as it having moved.</strong> A cell like the adder holds its answer until a neighbour takes it, so an unchanging screen can mean "finished" or "stuck". The tick counter and the hint line help tell which.</li>
+  <li><strong>Auto-play stops by itself</strong> when a tick produces no activity at all. An empty grid, for instance, ran for one tick and stopped.</li>
+  <li><strong>Machine note:</strong> the workbench script keeps the terminal busy in a tight loop while it waits, so it will use one core of your computer fully until you stop it with Ctrl+C.</li>
+</ul>
+
+<h2>6. Which grid it builds, and what you can set</h2>
+<p>The Two Grids tab described the standard grid (SuperGrid) and the flex mirror (FlexGrid). The Workbench has no choice between them: every route that builds a grid (compile, load a demo, load an ICM file, load a region, set or clear a target, restore a saved state) makes a <code>SuperGrid</code> at 32 bits. The word <code>FlexGrid</code> does not appear anywhere in <code>nano/workbench_v1.py</code>. Pick a thing to do below; the result is what the Workbench really gave when each was run for this page, with the library adder and 200000 + 100000 (a sum that shows the word width: 300000 at 32 bits, 37856 at 18).</p>
+<div class="wb2btns" id="wb2-btns"></div>
+<div class="wb2panel" id="wb2-res" aria-live="polite"></div>
+<h3>What you can set when you start it</h3>
+<table class="wb2t"><thead><tr><th>Setting</th><th>How</th><th>Note</th></tr></thead><tbody>
+  <tr><td>Port</td><td><code>python3 nano/workbench_v1.py 7420</code></td><td>The only command-line option. Default 7420, served on localhost only, and it opens your browser itself.</td></tr>
+  <tr><td>Card and cell count</td><td><code>POST /set_target</code> (the Real target box)</td><td>Checks layout against the card, as the <a class="ref" href="#sec-mirror">Mirror VM</a> tab shows. The grid it makes is still a SuperGrid. Details of the MAN file are on the <a class="ref" href="#sec-man">MAN File</a> tab.</td></tr>
+  <tr><td>Shell</td><td><code>shell</code> in <code>/set_target</code></td><td>Which cell kinds the card's chip contains (shells v1 to v9, from the Mirror tab); programs using other kinds are refused.</td></tr>
+  <tr><td>Auto-play speed</td><td><code>ticks_per_sec</code> in <code>/start_run</code></td><td>Default 1 tick a second.</td></tr>
+  <tr><td>Word width</td><td>&ndash;</td><td>No setting. 32 bits. An ICM file that declares <code>min_bit_width</code> is loaded without error and the declaration is not used.</td></tr>
+  <tr><td>Merge mode</td><td>&ndash;</td><td>No setting; that is a FlexGrid option.</td></tr>
+</tbody></table>
+<div class="says2" id="wb2-says"></div>
+<h3>What it would take to offer a flex Workbench</h3>
+<p>Not built. Reading the code and the runs above: the controller is a thin layer over <code>VMSession</code>, which accepts either grid; the six places that build a <code>SuperGrid</code> would need a choice (and a width, and a merge mode); <code>/state</code> shows cells and the tick count but not which grid or width it is, so the page could not tell you; and the page has no control for either. The same gap is in <code>from_man</code>, which the Workbench uses for targets (Mirror VM tab). Alan's plan is for both to come in the two variants; this page records where it stands.</p>
+<p class="fine">Data: <code>docs/teaching/capture_wb_v1.py</code> &rarr; <code>wb_data.json</code>, from the real controller and a real local HTTP server on a free port. Python VM only; Workbench unit tests not re-run; the live page was not re-checked for this section.</p>
+<style>
+  .wbench .wb2btns{display:flex;flex-wrap:wrap;gap:8px;margin:.5em 0}
+  .wbench .wb2btns button{font:inherit;font-size:.9em;border:2px solid var(--rule);border-radius:8px;background:#fff;padding:5px 11px;cursor:pointer;color:var(--ink);text-align:left}
+  .wbench .wb2btns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wbench .wb2panel{margin:.8em 0;padding:10px 14px;border:1px solid var(--rule);border-left:5px solid var(--accent);border-radius:8px;background:rgba(21,117,109,.07)}
+  .wbench .wb2panel p{margin:.35em 0;font-size:.95em;line-height:1.45}
+  .wbench .wb2panel .mono{font-family:var(--mono);font-size:.84em;word-break:break-word}
+  .wbench table.wb2t{border-collapse:collapse;width:100%;font-size:.88em;margin:.6em 0}
+  .wbench table.wb2t th,.wbench table.wb2t td{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+  .wbench .says2{margin:.7em 0;padding:8px 12px;border-left:4px solid var(--accent);background:rgba(21,117,109,.08);font-size:.95em}
+</style>
+<script>
+(function(){
+  var D=@@WB_DATA@@;
+  function $(id){return document.getElementById(id);}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  var items=[
+    {k:'std',t:'Load the library adder from a file',f:function(p){var r=D.std_route;
+      p.appendChild(el('p',null,'Grid built: '+r.grid+', width '+r.width+'. After 18 ticks the output cell held '+r.r+'.'));
+      p.appendChild(el('p',null,'This is the ordinary path, and it matches the standard grid on the Two Grids tab.'));}},
+    {k:'d18',t:'Load a file that declares 18 bits',f:function(p){var r=D.declared_18;
+      p.appendChild(el('p',null,'The same adder saved with min_bit_width '+r.declared+'. The Workbench accepted it (ok: '+r.ok+') and built a '+r.grid+' at width '+r.width+'. The output was '+r.r+', not 37856.'));
+      p.appendChild(el('p',null,'The declaration travels in the file; the Workbench does not read it. A tool that does is the Composer\u2019s step panel (FlexGrid, through StepSim).'));}},
+    {k:'hand',t:'Put a FlexGrid in by hand',f:function(p){var r=D.flex_by_hand;
+      p.appendChild(el('p',null,'Setting the controller\u2019s session to a FlexGrid at width 18 and then using its ordinary inject, step and state calls worked: '+r.r+' at tick '+r.tick+'.'));
+      p.appendChild(el('p',null,'That is a script poking at the controller, not a feature: no button or request does it, and the state it returns has only these keys: '+D.state_keys.join(', ')+'. Nothing in it says which grid you have.'));}},
+    {k:'lost',t:'Then load anything ordinary',f:function(p){var r=D.flex_then_demo;
+      p.appendChild(el('p',null,'After the hand-placed FlexGrid, loading the adder_pair demo gave back a '+r.grid+' at width '+r.width+'. Every ordinary action builds a fresh SuperGrid, so the swap is lost.'));
+      var s=D.flex_save; p.appendChild(el('p',null,'Saving a hand-placed FlexGrid to a file wrote '+s.cells+' cells and no width ('+(s.min_bit_width_in_file===null?'min_bit_width absent':s.min_bit_width_in_file)+'), so the width does not survive a round trip.'));}},
+    {k:'tgt',t:'Set a target, then load the adder',f:function(p){
+      p.appendChild(el('p',null,'Set target (Tang Nano 20K, 400 cells) made a '+D.target_400.grid+'. Loading the adder then: ok '+D.target_then_load_400.ok+'.'));
+      var q=el('p','mono','At 100 cells instead: '+D.target_then_load_100.error+' \u2026');p.appendChild(q);
+      p.appendChild(el('p',null,'With shell v3 as well the adder loaded (ok '+D.target_shell_v3_load.ok+'): the cells it uses are among v3\u2019s.'));}}
+  ];
+  var box=$('wb2-btns'), res=$('wb2-res');
+  function show(k){[].forEach.call(box.children,function(b){b.className=(b.getAttribute('data-k')===k)?'on':'';});res.innerHTML='';items.filter(function(i){return i.k===k;})[0].f(res);}
+  items.forEach(function(i){var b=el('button',null,i.t);b.type='button';b.setAttribute('data-k',i.k);b.addEventListener('click',function(){show(i.k);});box.appendChild(b);});
+  show('std');
+  $('wb2-says').textContent='Server facts: before anything is loaded /state answers {'+D.http.state_keys.join(', ')+'} (an error, no session). /target returns '+JSON.stringify(D.http.target)+' with no target set; /set_target gave '+D.http.set_target.rows+' rows by '+D.http.set_target.cols+' columns. Demos on offer: '+D.http.demos.join(', ')+'. The served page (about '+Math.round(D.http.page_bytes/1000)+' KB) has no mention of FlexGrid, merge_mode or bit width.';
+})();
+</script>
+
+<p class="fine">The screenshot, the 7 + 5 values, the hint text, the saved ICM record, the target result and the auto-play stop were all taken from the workbench running in a cloud session on 11 October 2026, in a desktop-width browser. Your screen may lay out differently. The saved-file wording and the list of requests come from the source file's header and from running them; the unit tests for the workbench (<code>tests/vm/test_workbench_v1.py</code>) were not re-run for this page.</p>
+
+<script>
+(function(){
+  var root=document.getElementById('wb-root'); if(!root) return;
+  var PCT={"target": [2.03, 4.37, 47.29, 18.58], "demos": [2.03, 23.68, 47.29, 6.68], "source": [2.03, 31.16, 47.29, 15.26], "region": [2.03, 46.95, 47.29, 11.26], "icm": [2.03, 58.95, 47.29, 18.16], "regions": [2.03, 77.79, 47.29, 6.11], "step": [2.03, 84.63, 47.29, 5.26], "auto": [2.03, 89.89, 47.29, 3.68], "deliver": [2.03, 93.58, 47.29, 5.84], "grid": [50.68, 4.37, 47.29, 12.58]};
+  var K=[
+    ['target','Real target','Optional. Gives the grid the shape of a real card: a card file (MAN), a number of cells and a shell, which lists the cell kinds that chip can hold. Set target resets the grid to that shape; Clear target returns to free mode.'],
+    ['demos','Demos','Ready-made programs: a constant ram cell, an adder, the sentinel monitor, a dual threshold monitor, two independent sentinels, and a Python-written sentinel. Pick one and Load as single program, which replaces whatever was on the grid.'],
+    ['source','Program source','Write your own program here, as DSL text or as Python (choose the language above the box). Compile (replaces everything) loads it as the whole grid.'],
+    ['region','Load as a region','Adds the program in the box to the grid beside what is already there, under a name you choose. Give a row and column offset to place it yourself, or clear both and the workbench finds a free square. Under the button, amber hints warn about connections that would never deliver.'],
+    ['icm','Save and load ICM','Save current grid to file writes every cell on the grid (all regions) to an ICM file, the same format the Composer uses. Load file replaces the grid from a file; the second button adds a file as a region.'],
+    ['regions','Regions loaded','The programs you have added alongside the main one, each with its cell count and a Clear button that removes only that region and leaves the others running.'],
+    ['step','Step and tick','Step advances the clock one tick, Step 10 ten ticks, Refresh re-reads the state without ticking. The green tick counter shows how many ticks have run.'],
+    ['auto','Auto-play','Runs the clock for you at the ticks per second you set, until you press Pause or until a tick does nothing at all (the design has settled).'],
+    ['deliver','Deliver','Push one value into one cell: its row and column, the side it comes in from (n, s, e or w) and the value. This is how you feed numbers to a design by hand, as the 7 and 5 were above.'],
+    ['grid','The grid','One box per cell with its position, the faces it sends on (out) and listens on (in), and its registers. The cell in the second region is outlined. Values update after every action.']
+  ];
+  var ANC={target:'L',demos:'L',source:'L',region:'L',icm:'L',regions:'L',step:'L',auto:'L',deliver:'L',grid:'TR'};
+  var fig=$('wb-inner'),keys=$('wb-keys'),els={};
+  function $(id){return document.getElementById(id);}
+  K.forEach(function(k,i){
+    var p=PCT[k[0]];
+    var bx=document.createElement('div');bx.className='box';bx.style.cssText='left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%';fig.appendChild(bx);
+    var nb=document.createElement('button');nb.type='button';nb.className='num';nb.textContent=String(i+1);nb.setAttribute('aria-label','Show part '+(i+1)+': '+k[1]);
+    if(ANC[k[0]]==='L'){nb.style.left='-17px';nb.style.top='calc('+p[1]+'% + 16px)';}
+    else{nb.style.left='calc('+(p[0]+p[2])+'% - 17px)';nb.style.top='calc('+p[1]+'% + 17px)';}
+    fig.appendChild(nb);
+    var li=document.createElement('li');li.innerHTML='<span class="n">'+(i+1)+'</span><div><b></b><p></p></div>';li.querySelector('b').textContent=k[1];li.querySelector('p').textContent=k[2];keys.appendChild(li);
+    els[k[0]]={box:bx,num:nb,li:li};
+    function on(){Object.keys(els).forEach(function(n){var o=els[n],a=(n===k[0]);o.box.className='box'+(a?' on':'');o.num.className='num'+(a?' on':'');o.li.className=a?'on':'';});}
+    nb.addEventListener('click',function(){on();li.scrollIntoView({block:'nearest',behavior:'smooth'});});
+    li.addEventListener('click',on);li.addEventListener('mouseenter',on);
+  });
+})();
+</script>
+</div>

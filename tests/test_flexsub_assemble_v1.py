@@ -11,6 +11,7 @@ the real-port-list guard, a generated chain == the hand-built reference under sy
 generated folders' cell files reproducing the per-cell costs recorded in the ledger/README.
 """
 import copy
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "../tools")); import yosys_stat_v1 as _ys
 import filecmp
 import json
 import os
@@ -76,13 +77,9 @@ def mult_stubs(path):
 
 
 def synth_stat(files, top, cwd, chparam=""):
-    out = subprocess.run(["yosys", "-p", f"read_verilog -sv {' '.join(files)}; {chparam} hierarchy -top {top}; "
-                          f"synth_gowin -top {top} -json /dev/null; stat"], cwd=cwd, capture_output=True, text=True).stdout
-    c = {}
-    for line in out.split("Number of cells")[-1].splitlines():
-        p = line.split()
-        if len(p) == 2 and p[1].isdigit():
-            c[p[0]] = int(p[1])
+    out = _ys.run_text(["yosys", "-p", f"read_verilog -sv {' '.join(files)}; {chparam} hierarchy -top {top}; "
+                          f"synth_gowin -top {top} -json /dev/null; stat"], cwd=cwd)
+    c = _ys.cell_counts(out)
     return (sum(v for k, v in c.items() if k.startswith("LUT")), c.get("ALU", 0),
             sum(v for k, v in c.items() if k.startswith("DFF")), sum(v for k, v in c.items() if k.startswith("MULT")))
 
@@ -112,7 +109,7 @@ try:
     for given, want in (("adder", "adder"), ("adder_cell", "adder"), ("adder_cell_v4sa", "adder"),
                         ("mul_cell_v4sa_dsp", "mul_dsp"), ("mul_dsp3", "mul_dsp3"), ("shift_stage_v4s", "shift_stage")):
         check(f"normalise {given!r} -> {want!r}", fsa.normalise_cell_name(given) == want, fsa.normalise_cell_name(given))
-    check("flex has 15 cells (the merge added at #976, the priority core at #1017), sub has 16 (branch_cell_v4s completes the sub set)", len(fsa.cells_for("flex")) == 15 and len(fsa.cells_for("sub")) == 16,
+    check("flex has 16 cells (the merge added at #976, the priority core at #1017, the divider at #1070), sub has 17 (branch_cell_v4s completes the sub set; the divider at #1072)", len(fsa.cells_for("flex")) == 16 and len(fsa.cells_for("sub")) == 17,
           f"{len(fsa.cells_for('flex'))}/{len(fsa.cells_for('sub'))}")
 
     print("CLI generation + error paths")
