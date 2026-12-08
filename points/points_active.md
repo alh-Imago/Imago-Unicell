@@ -1227,4 +1227,11 @@ These work on the link, so they help whatever the number of blocks or slices; mo
 - **Error (mine):** `shell_results.json` (one line, `[{"job": 0, "result": [3072, 750, 192]}]`) was committed at the repository root in #1920 (commit 6f010456). It is the output of a shell test (`test_score_shell_v49_2.py`) that I ran once from the repository root instead of from `s-core/` (the tests write it into the folder they run in; s-core/ has its own, untracked copy). `git add -A` took it in. It made Alan's `git pull` stop ("untracked working tree files would be overwritten") and so he could not get the new files.
 - **Fix:** the file is removed (`git rm`); nothing else changed. Alan's own copy in the root, if any, is not needed. Lesson for this session: run the tests from `s-core/` and check `git status` before `git add -A`.
 
-Next entry: #1923.
+## #1923 (8 Dec 2026) -- Alan: the JTAG-line work is closed for now; the next stage is the new PC, the cards and PCIe
+
+- **Alan (8 Dec, his words, shortened):** this closes it for now; this build and the others share the same limit (the old PC and the JTAG link); the next stage is a new PC with the cards, testing and expanding into PCIe.
+- **State at this point (from #1905 to #1922, nothing new measured here):** the S-Core line on the Kintex card over JTAG has its scale tests T1 to T10 passed on `ht4s8u32n2i1024d8192j128`, the import (engine, shell command, editor) built and checked on real data, shell v49 and window v38 tried on the card, the documents brought up to date, the older versions archived. Open and NOT done: the USB adapter drops (cause unknown, swap tests planned, #1913 to #1915), the optional items of `S_CORE_TODO.md` section I, Alan reading the new documents.
+- **Plan, as Alan said it (a plan, nothing designed or built):** new PC, the two identical Arria 10 cards, PCIe and DDR; the two-card job split waits for it (#1911); long soaks and data traffic belong on the PCIe side, the JTAG link being for short bursts (#1915).
+- **Still wanted before the move (Alan's earlier plan, 8 Dec):** one combined document describing all the branches of the repository with links; not started (the branches have not been listed yet).
+
+Next entry: #1924.
