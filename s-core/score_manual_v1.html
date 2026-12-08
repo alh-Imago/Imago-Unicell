@@ -1,0 +1,2343 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>S-Core manual</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;color:#1d2530;background:#fafbfc}
+header{position:sticky;top:0;background:#14202e;color:#fff;padding:8px 14px;z-index:5}
+header b{margin-right:14px}
+nav a{color:#cfe3ff;text-decoration:none;margin-right:6px;padding:4px 10px;border-radius:4px;display:inline-block}
+nav a:hover{background:#2a4666}
+nav a.on{background:#cfe3ff;color:#14202e}
+main{max-width:980px;margin:0 auto;padding:10px 22px 60px}
+section{display:none}
+section.on{display:block}
+.what{color:#566; font-style:italic}
+table{border-collapse:collapse;margin:10px 0;font-size:.92em}
+td,th{border:1px solid #c9d1da;padding:4px 8px;vertical-align:top}
+th{background:#eaf0f6}
+code{background:#eef1f4;padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:#14202e;color:#e8eef5;padding:10px 12px;border-radius:5px;overflow:auto}
+pre code{background:none;color:inherit}
+h1{font-size:1.5em} h2{margin-top:1.6em;border-bottom:1px solid #dde3ea;padding-bottom:3px}
+.note{background:#fff7dd;border:1px solid #e6d58a;padding:6px 10px;border-radius:4px}
+</style></head><body><header><b>S-Core</b><nav style="display:inline"><a href="#overview" data-id="overview">Overview</a><a href="#manual" data-id="manual">Manual</a><a href="#import" data-id="import">Import</a><a href="#unmixing" data-id="unmixing">Unmixing</a><a href="#commands" data-id="commands">Commands</a><a href="#todo" data-id="todo">To do</a></nav></header><main><section id="s-overview"><p class="what">What S-Core is, the quick start, what to read, the current files and the tests. &mdash; <code>s-core/README.md</code></p><h1>S-Core</h1>
+<p>A prototype of a <strong>modular, interrupt-free RISC core whose datapath width is a dial.</strong> One RV32I program runs unchanged at 1, 2, 4, 8, 16 or 32 bits per cycle: fusing slices changes the speed, never the answer. It is separate from the UniCell cell grid. Branch: <code>S-Core_go</code>.</p>
+<p><em>Last brought up to date: 8 Dec 2026, ledger #1919 (the 'What to read' table, the quick start, the file and test lines; the older rows of 'The current files' and the paragraphs above them date from 1 Dec and were not re-checked).</em> Live state is in <a href="../current/latest.md"><code>../current/latest.md</code></a> (newest entries first) and the to-do list in <a href="S_CORE_TODO.md"><code>S_CORE_TODO.md</code></a>. This file says where things are; the ledger (<code>../points/</code>) says what was measured. Labels used here: <strong>measured</strong> = seen on the card or in a tool log (ledger number given); <strong>read</strong> = read from the code; anything else is a plan.</p>
+<h2>The idea</h2>
+<ul>
+<li><strong>One ISA at every width.</strong> A 1-bit core takes 32 cycles on a 32-bit add; a 32-bit core takes 1. The compiler sees RV32I either way.</li>
+<li><strong>A pool of 1-bit slices.</strong> Blocks of slices share one code store and one data RAM; a hardware dispatcher (no compute core runs scheduling code) places each job. A job that asks for width <code>lw</code> gets an aligned group of 2<strong>lw slices, run by a </strong>fusion unit** (up to 32 lanes) that takes over the group leader's memory ports for the length of the job.</li>
+<li><strong>No interrupts.</strong> A core runs its own instruction stream until it finishes. Width is chosen when a job starts, not during it.</li>
+<li><strong>You talk to the host, not the cores.</strong> You give the host jobs (a program plus data). The host plans them into batches, loads the card, starts it, reads the answers back and checks each against the answer it computed itself.</li>
+</ul>
+<h2>What it demonstrates: adaptability by design (Alan, 1 Dec 2026, #1746)</h2>
+<p>S-Core is a small lab coprocessor card, not a competitor to a CPU or a GPU, and nothing here is compared with either. What it shows is <strong>adaptability by design</strong>: it is not one fixed processor but a pool of slices that the work shapes, in two ways.
+- <strong>At build time</strong> the shape of the hardware is a parameter (blocks, slices per block, fusion units); the build picker sizes it to the job and the card. Changing it means a new build (20 to 30 minutes for a small one).
+- <strong>At run time, with no rebuild,</strong> the host and the dispatcher adapt the work to the hardware that is there. The host plans jobs into batches that fit a block's shared RAM and code store, orders them (critical first), splits a design too big for far RAM into waves and holds a job until the answer it reads is ready; the dispatcher places each job on the widest aligned group of slices that fits and binds a fusion unit when one is free. This is rule-based adaptation between host and dispatcher: it does not change the hardware, and it does not learn while it runs. It can use measurements taken beforehand: a <strong>card profile</strong> (<code>sc_calibrate_v1.py</code>, a width sweep run once on the card) lets the host choose widths for <code>lw auto</code> jobs, and <code>estimate on</code> also uses each job's instruction count (run through the reference interpreter) and a model of the dispatcher to pick a width per job; both are off by default, and the profile was fitted on crc32 only (#1747). It is not perfect (the fusion-unit cut rule costs about 1.4 % where there are fewer groups than units, #1729). It is part of the definition of the design.
+- The full UniCell cell is also adapted by programming, not by changing hardware, but it does not adapt itself in this way.</p>
+<p><em>Measured (ht4s8u32n2i1024, #1743 and #1745; eight small one-slice jobs, so for these jobs only):</em> eight <strong>different</strong> programs ran together on eight slices of one block in 397,975 clocks, 1.013 x the longest of them alone (392,768); the same eight one after another took 2,960,880 clocks, 7.44 x. Eight copies of <strong>one</strong> program on a block took 0.868 x (the ratio of its shorter job length), and 0.66 % longer than the same eight spread two to a block over four blocks. Every one of the eight programs ran at 134.5 clocks per simulator step (to 0.3 %). New functions are made from the basic steps with no assembly (<code>make</code>, or the job editor page <code>editor/job_editor_v1.html</code>).</p>
+<h2>The current line (Kintex-7 card over JTAG)</h2>
+<p>Target: a Kintex-7 XC7K480T card (YPCB-00338-1P1), open openXC7 / Vivado flows, reached over JTAG (no PCIe). Far RAM is block RAM (two banks, 65,536 words). The older Tang Nano 20K line (UART, 8 slices, v5 to v17 designs) still works but is no longer developed: see <a href="archive/README_s-core_2026-11-16.md"><code>archive/README_s-core_2026-11-16.md</code></a>.</p>
+<p><strong>Where this stage stands, and what comes next (Alan, 1 Dec 2026, #1721).</strong> This README describes the line as it is now: the Kintex-7 card over JTAG, with the <code>ht</code> builds as the front of the work. That is the stage we are at, not the end. The older models (the Tang Nano line and the earlier builds) and this JTAG line will be revisited when, and if, Alan gets a working full tower PC. With that, all the builds can move to PCIe and be tested properly, not only through the JTAG link. Until then nothing here is planned for PCIe; it is a plan that depends on the hardware, not a measured or designed path.</p>
+<p><strong>Reading a build name:</strong> <code>ht2s8u32n2i1024</code> = line <strong>ht</strong>, <strong>2</strong> blocks, <strong>8</strong> slices per block, fusion unit of <strong>32</strong> lanes, <strong>2</strong> units per block, <strong>1024</strong> code words per block.</p>
+<table>
+<thead>
+<tr>
+<th>line</th>
+<th>what it adds</th>
+<th>design (read)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hk</code></td>
+<td>the base line: no multiplier, no byte stores; lw 0 to 5 correct on the card (#1533)</td>
+<td><code>sc_sys_v22</code>, <code>sc_top_k7_v18</code></td>
+</tr>
+<tr>
+<td><code>hm</code>, <code>hq</code></td>
+<td>multiply unit (low half); with the high half</td>
+<td></td>
+</tr>
+<tr>
+<td><code>hp</code></td>
+<td>plus the byte-store unit and byte/halfword loads (measured #1598 to #1602)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>hr</code></td>
+<td>plus byte/halfword loads on fused jobs (all correct, #1610)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>hs</code></td>
+<td>plus misalignment traps (cause 6, cause 7; #1608, #1616)</td>
+<td><code>sc_sys_v29</code>, <code>sc_block_v10</code>, <code>sc_top_k7_v22</code></td>
+</tr>
+<tr>
+<td><strong><code>ht</code></strong></td>
+<td><strong>plus fusion wider than the block; several fusion units per block (<code>n</code>)</strong></td>
+<td><code>sc_sys_v30</code>, <code>sc_block_v11</code>, <code>sc_top_k7_v23</code>; generator <code>k7/make_mb_v18.py NB S ULW NU IMEM LEVEL</code>, stage <code>k7/stage_mb_v17.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>ht</code> on the card (measured, #1693 to #1718), builds <code>ht2s8u32n1</code>, <code>ht2s24u32n1</code>, <code>ht2s24u32n2</code>, <code>ht2s8u32n2</code> (all i1024):</strong>
+- A job wider than the slices of a block takes the largest aligned group the block holds (8 of 8 slices; 16 of 24 slices); the unit still works at its full lane count, so the speed follows the unit's lanes, not the slices held. <code>lw 0 to 5</code> run correctly on 8 and 24 slice blocks.
+- Fusion units per block (<code>n</code>) decide how many fused jobs run at once: <strong>blocks x units per block</strong> groups at a time. Fusion never crosses blocks (each block has its own code store, data RAM and dispatcher; blocks share only far RAM and its arbiter). Cross-block fusion ("fused blocks") is on the to-do list (section H), not designed.
+- A second unit costs 3,422 LUTs per block on 24 slices (59,678 against 52,833 LUTs for two blocks) and 1,905 on 8 slices (28,514 against 24,704).
+- The host cuts a batch so it never holds more fused jobs than the build has units per block (<code>set fused-split</code>, on by default, #1701 to #1706); measured to pay for fused-only batches (2.82x) and, with a rule, for mixed ones.
+- Programs of more than 128 code words work when <code>imem</code> says so (shell v29, #1715): <code>wb_heavy7</code> ran 500 of 500 correct on <code>ht2s8u32n2i1024</code>, two blocks in parallel, 109 M clocks (2.19 s) per block and 2.27 s for the run (#1716, #1718).</p>
+<p>Sizes, slack and what is on the card for every build: <code>builds_measured_v1.json</code>, <code>K7_BUILDS_AND_LOADING_v1.md</code>, and the <code>builds</code> / <code>pick</code> commands of the shell. LUT estimates exist for levels 0, 3, 4, 5 and 6 (fitted on measured builds; the picker <code>score_pick_v6.py</code> added level 6 in #1723: its level term rests on two builds, its second-unit term is an exact line through two pairs and nothing tests it yet, so the first new <code>ht</code> builds are the test; see #1723 for the written predictions); levels 1 and 2 have no estimate.</p>
+<h2>Quick start (from <code>s-core/</code>)</h2>
+<pre><code>git pull
+nix shell nixpkgs#openocd --command python3 score_shell_v49.py      # the shell (no card needed to plan); for a build whose name ends in j128 put SCORE_JTAG_K=128 in front, or type `use BUILD` first
+</code></pre>
+<p>Inside the shell (<code>help</code> lists everything; the generated list is <code>SHELL_v49.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>you want</th>
+<th>type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>see the card and its label</td>
+<td><code>card</code></td>
+</tr>
+<tr>
+<td>choose a build for the host settings (blocks, slices, lanes, units, code words)</td>
+<td><code>use ht2s8u32n2i1024</code></td>
+</tr>
+<tr>
+<td>put that build on the card</td>
+<td><code>load ht2s8u32n2i1024</code></td>
+</tr>
+<tr>
+<td>make a new build (Vivado, in the background)</td>
+<td><code>pick ...</code> to size it, then <code>build NAME force</code>, <code>build status NAME</code>, <code>build collect NAME</code></td>
+</tr>
+<tr>
+<td>add jobs</td>
+<td><code>add vsum seq 1 16 1 lw=3</code>, <code>many ...</code>, <code>addbig ...</code> (see <code>LADDER.md</code>)</td>
+</tr>
+<tr>
+<td>plan / run / check</td>
+<td><code>plan</code>, <code>run</code>, <code>usage</code>, <code>show</code></td>
+</tr>
+<tr>
+<td>run a file of commands</td>
+<td><code>batch batches/ht24n2_units.score</code></td>
+</tr>
+<tr>
+<td>a long test run</td>
+<td><code>batch window_run_medium_v3.score</code> (100 jobs) or <code>window_run_big_v3.score</code> (500 jobs)</td>
+</tr>
+<tr>
+<td>your own program</td>
+<td><code>register NAME FILE.s expect=... out=...</code>, or <code>make NAME STEP... then sum</code> (see <code>PROGRAMS.md</code>)</td>
+</tr>
+<tr>
+<td>the browser window</td>
+<td><code>nix shell nixpkgs#openocd --command python3 scwin_v38.py</code> and it opens http://localhost:8766</td>
+</tr>
+</tbody>
+</table>
+<h2>What to read</h2>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what it is</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>../current/latest.md</code></td>
+<td>live state, newest first</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>S_CORE_TODO.md</code></td>
+<td>what is done and what is open, by section A to H</td>
+<td>current (ledger #1719)</td>
+</tr>
+<tr>
+<td><code>SHELL_v49.md</code></td>
+<td>every shell command, generated from the shell itself</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>K7_BUILDS_AND_LOADING_v1.md</code></td>
+<td>building and loading a Kintex build</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>S_CORE_MANUAL_v4.md</code></td>
+<td>the user manual (draft v4, 8 Dec): v3 plus the import (6.7), shell v49 and window v38, the build <code>ht4s8u32n2i1024d8192j128</code> and its scale tests, the <code>j128</code> window, and the USB adapter drops (13)</td>
+<td>current draft, <strong>not yet read through by Alan</strong> (chapter 15 says what is unchecked)</td>
+</tr>
+<tr>
+<td><code>IMPORT_GUIDE_v1.md</code></td>
+<td>the import: recipes, the shell command <code>import</code>, the Import editor, the checking tools, what is and is not joined up (8 Dec)</td>
+<td>current, not yet read through by Alan</td>
+</tr>
+<tr>
+<td><code>S_CORE_MANUAL_v3.md</code></td>
+<td>the user manual (draft v3, 7 Dec): v2 plus 6.6 (the unmixing flow), the <code>d</code> and <code>j</code> build suffixes and two new limits</td>
+<td>kept; replaced by v4</td>
+</tr>
+<tr>
+<td><code>UNMIX_FLOW_GUIDE_v1.md</code></td>
+<td>the unmixing flow: what it shows, every command and flag of <code>unmix_flow_v1.py</code> to <code>v7.py</code> and <code>unmix_ref_v1.py</code>, how it works, what was measured, the tests, failure messages, and how to reuse it for another big job (7 Dec, #1886)</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>S_CORE_MANUAL_v2.md</code></td>
+<td>the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27)</td>
+<td>kept; replaced by v3; <code>S_CORE_MANUAL_v1.md</code> (27 Nov, <code>hk</code> line and shell v10) is kept as it was</td>
+</tr>
+<tr>
+<td><code>INTERPRETER_SCOPE_v1.md</code></td>
+<td>scope of an interpreter / higher-level language system and what PCIe changes (1 Dec, #1725)</td>
+<td>kept; replaced by v2</td>
+</tr>
+<tr>
+<td><code>INTERPRETER_SCOPE_v2.md</code></td>
+<td>v1 plus section 8, the loop ("the next job depends on the last answer"), three worked examples (1 Dec, #1736)</td>
+<td>a scope, not a design; four loop questions waiting for Alan</td>
+</tr>
+<tr>
+<td><code>editor/job_editor_v1.html</code></td>
+<td>the job editor page: make functions from the basic steps, lay out differing jobs, get the batch for the shell (1 Dec, #1739)</td>
+<td>one self-contained page; checked against the shell's code, not run on the card</td>
+</tr>
+<tr>
+<td><code>editor/job_editor_v2.html</code></td>
+<td>the job editor v2: v1 plus a Run column (several runs in one batch, a <code>pause</code> between them), a box for the pause, a warning when a run's job windows add up to more than the blocks hold, and a "Send to the shell window" button (1 Dec, #1751); v1 kept</td>
+<td>one self-contained page; the batch builder is tested in node (<code>test_job_editor_v2.js</code>) and a two-run batch was fed to the shell (plan only); the Send button was not tried in a real browser</td>
+</tr>
+<tr>
+<td><code>scwin_v31.py</code></td>
+<td>the browser window with a "Job editor" button that opens the editor (served at <code>/editor</code>) in a second window, so both are open at once (#1751)</td>
+<td>tested without a card; the two-window link needs a look in a real browser</td>
+</tr>
+<tr>
+<td><code>looprun_v1.py</code>, <code>score_shell_v35.py</code>, <code>scwin_v32.py</code></td>
+<td>the loop (scope section 8): <code>loop KIND DATA [arg=] [lw=] (rounds=N \| until=same) max=N [keep=] [dry]</code> runs one job again and again, each round's whole answer the next round's data; <code>dry</code> = Python only. The three worked examples agree with the scope's numbers (2 Dec, #1755)</td>
+<td>tested with no card and with a fake card; <strong>not yet run on the real card</strong></td>
+</tr>
+<tr>
+<td><code>looprun_v2.py</code>, <code>score_shell_v36.py</code>, <code>scwin_v33.py</code></td>
+<td>the loop as above plus the seconds each card round took, a total, and "1 round" wording (2 Dec, #1757); the v1 / v35 / v32 files are kept</td>
+<td>tested with a fake card; the time figures come from the first real run of v36</td>
+</tr>
+<tr>
+<td><code>score_shell_v38.py</code>, <code>scwin_v35.py</code></td>
+<td><code>load</code> closes the OpenOCD links that earlier runs left open (no <code>pkill openocd</code> before a load); new command <code>release</code> (3 Dec, #1785)</td>
+<td>tested with stand-in links and a stand-in loader; Alan to try <code>run</code> then <code>load</code> in one session on the card</td>
+</tr>
+<tr>
+<td><code>score_shell_v39.py</code>, <code>scwin_v36.py</code>, <code>score_pick_v8.py</code>, <code>score_build_v6.py</code>, <code>score_store_v5.py</code>, <code>k7/make_mb_v19.py</code></td>
+<td>the shared RAM size per block (<code>dsh=WORDS</code> in <code>pick</code> and <code>build</code>, names ending in <code>d4096</code>); <code>build collect</code> records block RAM tiles (4 Dec, #1795)</td>
+<td>tested with stand-ins and in simulation at 1,024 and 4,096 words (#1794); not yet built or run on the card</td>
+</tr>
+<tr>
+<td><code>score_shell_v37.py</code>, <code>scwin_v34.py</code></td>
+<td><code>loop</code> also says where its time went (link check, card check, scblocks, answer check) and has <code>quick</code> (link check and card check in round 1 only) (2 Dec, #1759)</td>
+<td>tested with stand-ins that sleep; the real split comes from Alan's runs</td>
+</tr>
+<tr>
+<td><code>scale_t1_t2_v2.py</code> + test (T1 repeat and T2 reload through the shell; v1 kept), <code>scale_t5_t6_v1.py</code> + test (T5 big results, T6 full batches), <code>scale_t3_v3.py</code>, <code>scale_t4_v3.py</code>, <code>scale_link_v1.py</code>, <code>test_scale_t3_t4_v3.py</code>, <code>scale_t3_whole_v1.py</code> + test (whole-range pass with originals in a file; v1 and v2 files kept)</td>
+<td>scale tests T3 (far RAM, every address, label put back, whole-range pass for shared cells) and T4 (shared RAM, every block, isolation check) (2 Dec, #1762)</td>
+<td>tested against stand-in cards with faults put in; T3 chunk phase passed on all of the far RAM (#1764, #1765); T3 and T4 passed (#1770)</td>
+</tr>
+<tr>
+<td><code>PICKER_SCOPE_v1.md</code>, <code>FUSION_PLAN.md</code>, <code>MUL_UNIT_DESIGN_v2.md</code>, <code>DSP_FACTS_v1.md</code></td>
+<td>picker, fusion plan, multiply unit, DSP facts</td>
+<td>design notes</td>
+</tr>
+<tr>
+<td><code>BATCH_FORMAT.md</code>, <code>LADDER.md</code>, <code>PROGRAMS.md</code></td>
+<td>job and batch files; a ladder of commands; writing your own program</td>
+<td>guides</td>
+</tr>
+<tr>
+<td><code>FILE_MAP_v2.md</code></td>
+<td>every numbered family, newest version, in <code>s-core/</code> and <code>s-core/archive/</code> (made by <code>make_file_map_v1.py</code>)</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>archive/README.md</code></td>
+<td>what was retired, when, and how to bring it back</td>
+<td>current</td>
+</tr>
+</tbody>
+</table>
+<h2>The current files</h2>
+<p>Files are cloned and numbered, never edited once proven; the newest version of each family is the one to use.</p>
+<table>
+<thead>
+<tr>
+<th>files</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score_shell_v49.py</code>, <code>SHELL_v49.md</code>, <code>test_score_shell_v49_2.py</code></td>
+<td>the shell (v49 adds the <code>import</code> command, the wrong-window hint and keeps a <code>SCORE_JTAG_K</code> you set; the older rows of this table, from <code>score_pick_v6.py</code> down, were written for shell v33 and have not been re-checked): build picker and builder, loader, jobs, planner, runs, <code>usage</code> (per-slice busy clocks read from the card)</td>
+</tr>
+<tr>
+<td><code>scwin_v38.py</code>, <code>test_scwin_v38.py</code></td>
+<td>the browser window on the shell (with an Import editor button): builds panel, live cores, jobs with MATCH, batch plan, settings menu</td>
+</tr>
+<tr>
+<td><code>score_pick_v6.py</code>, <code>score_build_v4.py</code>, <code>score_store_v4.py</code>, <code>score_names_v1.py</code>, <code>score_targets_v1.py</code>, <code>score_testgen_v2.py</code> (tested by <code>test_score_testgen_v5.py</code>)</td>
+<td>picker (legal sizes, LUT estimate with trust labels), <code>build</code> / <code>build collect</code>, the build store, names, board limits, test batches written from a build</td>
+</tr>
+<tr>
+<td><code>scblocks_v7.py</code>, <code>jobcomp_v5.py</code>, <code>scbatch_v3.py</code>, <code>scwaves_v1.py</code></td>
+<td>the host planner: jobs to blocks by cost, batches, the cut rule (<code>fused-split</code>), code store size from <code>imem</code>, waves for designs larger than the card</td>
+</tr>
+<tr>
+<td><code>jobmaker_v3.py</code>, <code>jobio.py</code>, <code>jobiss.py</code>, <code>progs.py</code>, <code>programs/</code></td>
+<td>made kinds, the job convention, the reference interpreter (traps like the board), the program registry</td>
+</tr>
+<tr>
+<td><code>bigrun_v3.py</code>, <code>window_run_*_v3.score</code>, <code>batches/</code></td>
+<td>long test runs and the experiment batch files</td>
+</tr>
+<tr>
+<td><code>sc_sys_v30.v</code>, <code>fpga/sc_block_v11.v</code>, <code>fpga/sc_top_k7_v23.v</code>, <code>uc_unity32.v</code>, <code>uc_unitm32.v</code>, <code>k7/</code></td>
+<td>the <code>ht</code> hardware: dispatcher, block, top, fusion unit and core, generators and stage scripts</td>
+</tr>
+<tr>
+<td><code>profiles/</code>, <code>sc_calibrate_v1.py</code>, <code>lengthest_v1.py</code></td>
+<td>width calibration and the length estimate (older; see the manual)</td>
+</tr>
+</tbody>
+</table>
+<h2>Tests</h2>
+<p>From <code>s-core/</code>: <code>python3 test_score_shell_v49_2.py</code>, <code>test_scwin_v38.py</code>, <code>test_import_engine_v1.py</code>, <code>test_import_editor_v1.py</code>, <code>test_score_waves_v4.py</code>, <code>test_jobmaker_v5.py</code>, <code>test_bigrun_v3.py</code>. From the repository root: <code>python3 tools/quick_check_v2.py --changed</code> runs the tests that name a file you changed. Simulations need <code>iverilog</code> and <code>yosys</code>; without <code>iverilog</code> the suites print SKIP and exit 0, which is not a pass (#965). Check with <code>which iverilog yosys</code>.</p>
+<h2>Limits (read from the RTL, checked by running; see manual 8.5 and ledger #1587)</h2>
+<p>No interrupts, no CSRs; <code>ebreak</code> / <code>ecall</code> halt and anything else illegal traps. Byte and halfword loads and stores exist from level 3 (<code>hp</code>) up; misaligned <code>lh</code>, <code>lhu</code>, <code>sh</code> trap (cause 6) from level 5, but <code>lw</code> / <code>sw</code> are not checked. Multiply exists from level 1; there is no divide (open, to-do F). A job sees only its window of the block's shared RAM (about 247 words of job data); the code store is a build setting (128 or 1,024 words so far). The shell checks a program against the <code>imem</code> setting, which <code>use BUILD</code> fills in.</p>
+<h2>Run the old simulations</h2>
+<p>The original single-core and array experiments (<code>runtests.py</code>, <code>sched_tests.py</code>, the iCE40 area script) and the Tang Nano pool builds are described in the archived README: <a href="archive/README_s-core_2026-11-16.md"><code>archive/README_s-core_2026-11-16.md</code></a>.</p></section><section id="s-manual"><p class="what">From &quot;I have the card&quot; to &quot;my own jobs run, and I know the limits&quot;. &mdash; <code>s-core/S_CORE_MANUAL_v4.md</code></p><h1>The S-Core manual (v4, DRAFT, 8 Dec 2026)</h1>
+<p>For Alan and for anyone who gets an S-Core card from him. It takes you from "I have the card" to "my own jobs run, and I know what the limits are".</p>
+<p><strong>How to read the labels.</strong> <em>Measured</em> = seen on the card or in a tool log (the ledger number is given). <em>Read</em> = read from the code or a file, not measured. Anything else is stated as a plan. If this manual and the code disagree, the code is right: fix the manual and log it.</p>
+<p><strong>What this version covers:</strong> the Kintex-7 card over JTAG, the build lines <code>hk</code> to <code>ht</code> (<code>ht</code> is the newest and the one in use), the shell (<code>score_shell_v49.py</code>) and the browser window (<code>scwin_v38.py</code>). It does not cover the Tang Nano 20K line (older commands, see <code>archive/README_s-core_2026-11-16.md</code>), PCIe (not built; everything here goes over JTAG, chapter 13), or an interpreter for a higher-level language (chapter 11 says what exists and what does not).</p>
+<p><strong>What changed since v3 (7 to 8 Dec).</strong> (1) The shell is v49 and the window v38. (2) A new command, <code>import</code>, and a new page, the Import editor, turn data files (CSV, <code>.xy</code> scans, text, raw bytes) into numbers for jobs and flows: chapter 6.7, with its own guide <code>IMPORT_GUIDE_v1.md</code>. (3) The build <code>ht4s8u32n2i1024d8192j128</code> (4 blocks, 8 slices, 32 lanes, 1024 code words, 8192 shared words, JTAG scan window 128) is the one the scale tests ran on: T1 to T6 and T8 to T10 pass and a 10-minute soak passed (4.3, 12). (4) Builds whose name ends in <code>j128</code> need the host to know the wider scan window: <code>use BUILD</code> first, or start with <code>SCORE_JTAG_K=128</code> in front of the command; shell v49 says so when a read fails with that shape and no longer removes a value you set yourself (3, 5). (5) A one-hour soak on that build gave no wrong answer in 32,544 jobs but lost 5 of 889 runs to the USB adapter dropping off the PC; the same drop was logged all night with nothing running, so it is the adapter or its connection, not the design (13). v3 is left as it is.</p>
+<p><strong>What changed since v2 (1 Dec).</strong> A first big job now runs on the card: the unmixing flow (6.6, with its own guide <code>UNMIX_FLOW_GUIDE_v1.md</code>), which cuts one large job into units whose state is kept in far RAM, with its commands and flags. The build names in use now carry <code>d</code> and <code>j</code> suffixes (4.1); the shared RAM per block can be 8,192 words (12); the longest wait of one script is limited (12); the multiply unit is used by a program of ours on the card (6.6). v2 is left as it is.</p>
+<p><strong>What changed since v1 (27 Nov).</strong> Builds now have a <em>level</em> (multiply unit, byte loads and stores, misalignment traps, fusion wider than the block) and several fusion units per block (chapter 4); the shell picks and builds for you (<code>pick</code>, <code>build</code>); programs of more than 128 code words run (6.4, 12); the shell reads which slices a run held (<code>usage</code>) and why a job trapped (<code>trap</code>); the link check, the card label and the batch banners have now been seen on the real card (5); the instruction list is per level (8.2, 8.5); chapters 9, 10, 12, 13 and 14 are rewritten. v1 is left as it is.</p>
+<hr />
+<h2>1. What S-Core is</h2>
+<p>S-Core is a pool of very small RISC-V cores ("slices", each one bit wide) that you can <strong>fuse</strong>: 2, 4, 8, 16 or 32 slices join to make one wider, faster core for one job. The same program runs at every width and gives the same answer; only the speed changes. There are <strong>no interrupts</strong>: a core runs its own instruction stream until it finishes.</p>
+<p>You do not talk to cores directly. You give the host (your PC) a set of <strong>jobs</strong>. A job is one small program plus one list of data words. The host works out where each job goes, loads everything into the card, starts it, reads the answers back and checks them against the answers it computed itself.</p>
+<p>Words used throughout:</p>
+<table>
+<thead>
+<tr>
+<th>word</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>slice</td>
+<td>one 1-bit core</td>
+</tr>
+<tr>
+<td>block</td>
+<td>a group of slices with its own code store, shared data RAM and dispatcher. The card builds have several blocks (8 in the biggest, 2 in the <code>ht</code> builds in use)</td>
+</tr>
+<tr>
+<td>fusion unit</td>
+<td>the piece in a block that joins slices into one wide core. <code>unit-lw</code> = log2 of its lanes (5 = 32 lanes). A block has one unit, or on level 6 builds several (the <code>n</code> of the name); a unit serves one group at a time</td>
+</tr>
+<tr>
+<td>group</td>
+<td>the slices a fused job holds: 2**lw aligned slices. On a level 6 (<code>ht</code>) build a job may ask for more lanes than the block has slices; it then holds the largest aligned power of two of slices that fits (8 of 8, 16 of 24; measured, #1693 to #1696) and the unit still works at its full lanes</td>
+</tr>
+<tr>
+<td>level</td>
+<td>which extras a build has: multiply unit, byte loads and stores, misalignment traps, fusion wider than the block (4.2)</td>
+</tr>
+<tr>
+<td><code>lw</code></td>
+<td>the width asked for a job: 2**lw slices fused. <code>lw 0</code> = one slice, <code>lw 5</code> = 32</td>
+</tr>
+<tr>
+<td>job</td>
+<td>a program (its <em>kind</em>) plus data. Result = a list of 32-bit words</td>
+</tr>
+<tr>
+<td>window</td>
+<td>the part of a block's shared RAM that one job can see: header, inputs, room for outputs</td>
+</tr>
+<tr>
+<td>far RAM</td>
+<td>the big memory (65,536 words on the card builds) that holds the scripts, code and data for all jobs of a run; the blocks share it</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>a group of jobs that fit in a block's code store and shared RAM at once</td>
+</tr>
+<tr>
+<td>wave</td>
+<td>one whole run of a design that was too big to run at once; the front end cuts a big design into waves</td>
+</tr>
+<tr>
+<td>build</td>
+<td>one bitstream (one shape of the card: level, blocks, slices, unit lanes and count, code words)</td>
+</tr>
+<tr>
+<td>manifest</td>
+<td>the small file next to a build that says its size, timing and what fits where</td>
+</tr>
+</tbody>
+</table>
+<h2>2. What you need</h2>
+<ul>
+<li>The <strong>Kintex-7 XC7K480T card</strong>, powered, with the JTAG cable (ft232 type). <em>Read from the notes:</em> the card is blank after a power-off; load a build each time.</li>
+<li>A PC with <strong>Python 3</strong> and <strong>nix</strong> (the commands use <code>nix shell nixpkgs#openocd</code>, which gives the card link its tools).</li>
+<li>The <strong>openFPGALoader 1.1.1</strong> from the nix store (path below). <em>Measured (#1535, #1536):</em> the system <code>openFPGALoader</code> on Alan's machine does not know this chip (IDCODE 0x23751093) and fails; the nix 1.1.1 one works. The shell tries its <code>loader</code> setting first, then the nix path, then PATH.</li>
+<li>This checkout (branch <code>S-Core_go</code> of alh-Imago/Imago-Unicell), folder <code>s-core/</code>.</li>
+<li><strong>Only to make a new build:</strong> Vivado 2026.2 (free Basic licence). You do not need it to run the builds that already exist.</li>
+<li>Optional: the Python package <code>prompt_toolkit</code> (coloured prompt in the shell).</li>
+<li>The USB lead and the JTAG header board must sit firmly. <em>Measured (#1722):</em> the USB adapter dropped off and came back once on 1 Dec, and the card then answered neither <code>card</code> nor <code>run</code>; the shell itself said "the adapter dropped off USB and came back since the last check (device 41 -&gt; 42)"; moving the lead to a different USB port cleared it, and the card still held its design.</li>
+</ul>
+<p>You need <strong>no card</strong> for: <code>add</code>, <code>show</code>, <code>plan</code>, <code>waves</code>, <code>make</code>, <code>save</code>, <code>open</code>, <code>fit</code>, <code>builds</code>, <code>target</code>. Only <code>load</code> and <code>run</code> touch the card.</p>
+<p><strong>Safety rules that never change:</strong>
+- Loading is <strong>SRAM only</strong>. The flash is never written.
+- A build whose timing failed is <strong>never loaded</strong>. A build with unknown timing needs the word <code>confirm</code>.
+- No secrets (tokens, passwords) go in files, commit messages or notes.</p>
+<h2>3. The first start</h2>
+<pre><code>cd ~/Imago-Unicell-score
+git pull
+cd s-core
+</code></pre>
+<p><strong>The shell</strong> (a command line):</p>
+<pre><code>nix shell nixpkgs#openocd --command python3 score_shell_v49.py
+</code></pre>
+<p><strong>The window</strong> (the same shell inside a browser page, with panels):</p>
+<pre><code>nix shell nixpkgs#openocd --command python3 scwin_v38.py
+</code></pre>
+<p>then open http://localhost:8766 (the program tries to open it for you). The window only talks to your own PC (127.0.0.1); pages from other sites are refused.</p>
+<p><strong>A build whose name ends in <code>j128</code> (for example <code>ht4s8u32n2i1024d8192j128</code>) needs the wider scan window.</strong> The host assumes a 32-byte window unless it is told otherwise. Two ways: type <code>use BUILD</code> first (it sets the window from the name), or start the program with the variable in front: <code>SCORE_JTAG_K=128 nix shell nixpkgs#openocd --command python3 score_shell_v49.py</code>. Without it <code>card</code> reads garbage ("not an S-Core build: ...") or says "window of 128 bytes (more than 32)". Shell v49 adds the hint to those messages and keeps a variable you set when no build is chosen (shell v48 removed it; <em>measured on the card, #1910</em>: with the variable and no <code>use</code>, <code>card</code> reads the label; without it <code>card</code> fails with the hint, and after <code>use</code> it reads the label).</p>
+<p>Without <code>nix shell ...</code> the programs still start; <code>plan</code>, <code>add</code>, <code>make</code> and the rest work, and <code>run</code> tells you the card link is missing.</p>
+<p>Type <code>help</code> for the command list, <code>help COMMAND</code> for one command. <strong>Tab</strong> completes commands, job kinds, settings and file names. Several commands on one line are separated by <code>;</code>. A line starting with <code>#</code> is a comment.</p>
+<p><strong>A first try with no card:</strong></p>
+<pre><code>add vsum 1 2 3 4
+add vmax seq 5 80 3
+show            # the jobs, with the answers they should give
+plan            # what the host would do with them
+save first.json
+</code></pre>
+<p><strong>Then with the card</strong> (chapters 4 and 5 first): <code>card</code>, <code>use ht2s8u32n2i1024</code>, <code>load ht2s8u32n2i1024</code>, <code>run</code>. A batch file only plans and sets things up; <code>run</code> is its own command, typed after the batch (<em>measured, #1722</em>: <code>batch window_run_medium_v3.score</code> printed "104 commands, 0 runs", then <code>run</code> ran the 100 jobs).</p>
+<h2>4. Builds</h2>
+<h3>4.1 Reading a build name</h3>
+<p><code>ht2s8u32n2i1024</code> = line <strong>ht</strong>, <strong>2</strong> blocks, <strong>8</strong> slices per block, fusion unit of <strong>32</strong> lanes, <strong>2</strong> units per block, <strong>1024</strong> code words per block. (Total 16 slices.) The second letter is the <strong>level</strong> (4.2). A name in the older form (<code>hh4s16u16n1</code>) has no code-store number: its code store is 128 words. Two optional suffixes after the code-store number: <code>d&lt;N&gt;</code> = shared RAM words per block (default 256 when absent; up to 8,192, level 6 only above 4,096) and <code>j&lt;N&gt;</code> = payload bytes of one JTAG scan (default 32 when absent). So <code>ht4s8u32n2i1024d8192j128</code> = 4 blocks, 8 slices, 32-lane units, 2 a block, 1,024 code words, 8,192 shared words, 128-byte scans (read from <code>k7/make_mb_v21.py</code>, #1814, #1825).</p>
+<h3>4.2 The lines (levels)</h3>
+<table>
+<thead>
+<tr>
+<th>level</th>
+<th>line</th>
+<th>what it adds</th>
+<th>design files (read)</th>
+<th>on the card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>hk</code></td>
+<td>the base: no multiplier, no byte stores</td>
+<td><code>sc_sys_v22</code>, <code>sc_top_k7_v18</code></td>
+<td>lw 0 to 5 correct (#1533)</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>hm</code></td>
+<td>multiply unit (low half of the product)</td>
+<td><code>sc_sys_v23</code></td>
+<td><code>hm4s16u16n1i1024</code>: every product correct (#1585), 12 to 14 times faster per word than the library multiply (#1586). <code>hm8s32u32n1i1024</code> failed timing at 50 MHz, -0.142 ns against +0.493 ns for the same build without the unit (#1591, #1593)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>hq</code></td>
+<td>plus the high half of the product (<code>lib_mulhu32</code>)</td>
+<td><code>sc_sys_v27</code>, core <code>uc_core_v2w</code></td>
+<td>no <code>hq</code> build measured</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>hp</code></td>
+<td>plus the byte-store unit (<code>sb</code>, <code>sh</code>) and the loads <code>lb lh lbu lhu</code> (unfused jobs only)</td>
+<td><code>sc_sys_v27</code></td>
+<td><code>hp4s16</code> (#1601, #1602), <code>hp8s32</code> (#1604): correct at lw 0; narrow loads at lw 5 trap as designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>hr</code></td>
+<td>plus byte and halfword loads on fused jobs</td>
+<td></td>
+<td>all correct at every width and on 8 blocks (#1610)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>hs</code></td>
+<td>plus misalignment traps: cause 6 (odd <code>lh</code>, <code>lhu</code>, <code>sh</code>) and cause 7 (byte or halfword load of the device window)</td>
+<td><code>sc_sys_v29</code>, <code>sc_block_v10</code>, <code>sc_top_k7_v22</code></td>
+<td>cause 6 read on the card for every odd <code>lh</code>, <code>lhu</code>, <code>sh</code>, 1 and 8 blocks (#1620). Cause 7: the test is written (#1621); I did not check whether it has been run</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong><code>ht</code></strong></td>
+<td>plus fusion wider than the block, and several fusion units per block (<code>n</code>)</td>
+<td><code>sc_sys_v30</code>, <code>sc_block_v11</code>, <code>sc_top_k7_v23</code></td>
+<td>four builds, lw 0 to 5 (#1693 to #1722)</td>
+</tr>
+</tbody>
+</table>
+<p>Older lines, for reading old logs: <code>hd</code> (<code>sc_sys_v17</code>, open tools; do not build with Vivado: every shared-RAM read returned 0, #1476 to #1478), <code>hh</code> (<code>sc_sys_v18</code>, two 32K-word far-RAM banks, mostly no unit), <code>hj</code> (<code>sc_sys_v21</code>, adds the <code>i</code> code-store size; its 32-lane unit failed at lw 5, #1530; cause found, #1531).</p>
+<p><strong>What the <code>ht</code> line does (measured unless marked):</strong>
+- A job wider than the slices of a block takes the largest aligned group the block holds; the unit still works at its full lanes, so the speed follows the unit's lanes, not the slices held (the same <code>vmulhu</code> at lw 4 takes 4,886 clocks on 8 slices and 4,889 on 24, #1693, #1685). <code>usage</code> shows the group: 16 slices held and 8 never busy on a 24-slice block (#1687, #1696).
+- <strong>blocks x units per block</strong> fused jobs run at once. Fusion never crosses blocks: each block has its own code store, data RAM and dispatcher; the blocks share only far RAM and its arbiter (read, #1713). Joining blocks into one wider core ("fused blocks") is on the to-do list, not designed.
+- A second unit costs 3,422 LUTs per block on 24 slices (59,678 against 52,833 LUTs for two blocks) and 1,905 on 8 slices (28,514 against 24,704) (#1709, #1712).
+- <code>fused-split</code> (setting, on): a batch never holds more fused jobs than units per block (#1701 to #1706, measured on the one-unit <code>ht2s24u32n1i1024</code>).</p>
+<h3>4.3 What exists (Vivado, 50 MHz; slack = Vivado's, not Fmax; LUTs of 298,600)</h3>
+<table>
+<thead>
+<tr>
+<th>build</th>
+<th>LUTs</th>
+<th>setup / hold slack</th>
+<th>on the card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hk4s16u16n1i1024</code></td>
+<td>70,077 (23.5 %)</td>
+<td>+3.699 / +0.039 ns</td>
+<td>not tested</td>
+</tr>
+<tr>
+<td><code>hk8s32u32n1i1024</code></td>
+<td>246,006 (82.4 %)</td>
+<td>+0.493 / +0.026 ns</td>
+<td><strong>first-read test; lw 0 to 5 correct; 8 jobs at once at lw 5 on 8 blocks (#1533)</strong>; shell and window runs (#1537 to #1548)</td>
+</tr>
+<tr>
+<td><code>hm4s16u16n1i1024</code></td>
+<td>71,115 (23.8 %)</td>
+<td>+0.885 / +0.035 ns</td>
+<td>multiply unit: every product correct (#1585, #1586); numbers from the ledger, the build is not in <code>builds_measured_v1.json</code></td>
+</tr>
+<tr>
+<td><code>hp8s32u32n1i1024</code></td>
+<td>262,228 (87.8 %)</td>
+<td>+0.441 / +0.036 ns</td>
+<td>high multiply and byte stores correct at lw 0 and lw 5 (#1604)</td>
+</tr>
+<tr>
+<td><code>hr8s32u32n1i1024</code></td>
+<td>265,289 (88.8 %)</td>
+<td>+0.671 / +0.018 ns</td>
+<td>byte and halfword loads at every width and on 8 blocks (#1610)</td>
+</tr>
+<tr>
+<td><code>hs8s32u32n1i1024</code></td>
+<td>266,375 (89.2 %)</td>
+<td>+0.656 / +0.029 ns</td>
+<td>aligned tests correct (#1616); odd <code>lh lhu sh</code> trap with cause 6 (#1620)</td>
+</tr>
+<tr>
+<td><code>hs2s24u32n1i1024</code></td>
+<td>53,505 (17.9 %)</td>
+<td>+1.625 / +0.038 ns</td>
+<td>run on the card; <code>usage</code> read (#1687, #1688)</td>
+</tr>
+<tr>
+<td><code>ht2s8u32n1i1024</code></td>
+<td>24,704 (8.3 %)</td>
+<td>+3.016 / +0.040 ns</td>
+<td>lw 0 to 5 (#1693)</td>
+</tr>
+<tr>
+<td><code>ht2s24u32n1i1024</code></td>
+<td>52,833 (17.7 %)</td>
+<td>+1.469 / +0.049 ns</td>
+<td>lw 0 to 5, <code>usage</code> (#1696)</td>
+</tr>
+<tr>
+<td><code>ht2s24u32n2i1024</code></td>
+<td>59,678 (20.0 %)</td>
+<td>+0.662 / +0.059 ns</td>
+<td>two units per block, fused jobs (#1708, #1709)</td>
+</tr>
+<tr>
+<td><code>ht2s8u32n2i1024</code></td>
+<td>28,514 (9.5 %)</td>
+<td>+3.049 / +0.056 ns</td>
+<td><strong>100, 200 and 500 jobs of <code>wb_heavy7</code> correct (#1716, #1718, #1722)</strong>; label and link check seen on it (#1722)</td>
+</tr>
+<tr>
+<td><code>ht4s8u32n2i1024d8192j128</code></td>
+<td>not in this table</td>
+<td>+1.441 / +0.048 ns (shell's <code>timing:</code> line, 0 failing endpoints)</td>
+<td><strong>4 blocks, window 128, 8192 shared words: scale tests T1, T2, T4, T5, T6 (#1830), T3 (#1905), T8, T9, T10 (#1906) pass; soak 10 min clean (#1907); 1 hour no wrong answer, 5 runs lost to the USB adapter dropping (#1912 to #1915)</strong></td>
+</tr>
+<tr>
+<td><code>hh16s16u1n1</code></td>
+<td>226,031 (75.7 %)</td>
+<td>+0.259 / +0.012 ns</td>
+<td>16 of 16 jobs on 16 blocks (#1503)</td>
+</tr>
+</tbody>
+</table>
+<p>More rows are in <code>builds_measured_v1.json</code> and <code>K7_BUILDS_AND_LOADING_v1.md</code>. The front end shows them with <code>builds</code>. "Fit" means: recommended = within the 80 % working target, tight = over it but built, no = does not fit. <strong>The "card" notes in <code>builds_measured_v1.json</code> lag the ledger</strong> (on 1 Dec the four <code>ht</code> builds and <code>hs2s24u32n1i1024</code> still read "not yet loaded on a card" there, although they have run); this table follows the ledger, and the file is to be brought up to date as its own ledger step.</p>
+<h3>4.4 Make a new build</h3>
+<p>The shell can do the work for you. <code>pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [dsh=WORDS]</code> says what a size would take and prints the exact commands (<code>dsh</code> is the shared RAM per block, a power of two from 32 to 4096, default 256; it sets how big one job's window can be, and the build is then named with a <code>d&lt;WORDS&gt;</code> suffix; the block RAM it adds is arithmetic until a build is measured, and <code>build collect</code> now records the block RAM tiles); <code>build ... go</code> starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed); <code>build status NAME</code> and <code>build collect NAME</code> follow it and read the result back into the store. It is refused when the design does not fit the 80 % target unless you add <code>force</code>. Vivado 2026.2 is needed on that machine.</p>
+<p>By hand, in a plain terminal (not the nix shell), once per terminal, for <code>ht2s8u32n2i1024</code> (the picker prints these lines for any size):</p>
+<pre><code>source /media/alan/InternalHDD/Xilinx/2026.2/Vivado/settings64.sh
+cd ~/Imago-Unicell-score &amp;&amp; git pull
+cd ~/Imago-Unicell-score/s-core/k7
+python3 make_mb_v19.py 2 8 5 2 1024 6                    # NB S ULW NU IMEM LEVEL -&gt; Makefile, top, manifest
+S_CORE=~/Imago-Unicell-score/s-core sh stage_mb_v17.sh   # copies the RTL into rtl/
+vivado -mode batch -source vivado/run_vivado_v5.tcl -tclargs ht2s8u32n2i1024 2&gt;&amp;1 | tee vivado_ht2s8u32n2i1024_v5.log
+</code></pre>
+<p>(<code>ULW</code> = log2 of the lanes: 5 = 32 lanes. <code>LEVEL</code> 0 to 6 as in 4.2.)</p>
+<p><strong>Check before loading.</strong> Vivado exit 0; <code>grep -c "Synth 8-9873" LOG</code> gives 0; both slacks in <code>vivado_out_NAME/timing_summary.txt</code> positive with 0 failing endpoints; the <code>.bit</code> exists. Do not lower the far-RAM DRC <code>REQP-1962</code> (it warned of board damage when lowered).</p>
+<p><strong>Where builds go.</strong> Bitstreams live in <code>vivado_out_&lt;name&gt;/</code> (with <code>timing_summary.txt</code>). The front end finds a build through its manifest <code>sc_k7_&lt;name&gt;.manifest.json</code>, either in your <strong>store folder</strong> or in <code>s-core/k7</code>. Set the store folder once with <code>store FOLDER</code>; it is remembered in <code>~/.score_shell.json</code> (or the file named by <code>SCORE_SHELL_CONFIG</code>).</p>
+<p><strong>Size guide without building.</strong> <code>pick</code> and <code>fit BLOCKS SLICES ULW UNITS [IMEM]</code> give a LUT figure and say whether it fits. <code>pick</code> marks every figure: <strong>measured</strong> (that very build), <strong>fitted</strong> (a least-squares fit over the measured shapes; leaving each measured build out in turn, the fit was off by at most 2.2 to 2.3 %, #1723), <strong>scaled</strong> (from the nearest measured build; no error bound is known) or no estimate. <em>Read, #1723:</em> level 6 got its estimate only on 1 Dec: its level term rests on two builds and its second-unit term is an exact line through two points that nothing tests; written predictions for <code>ht4s8u32n1i1024</code> (48,948 LUTs) and <code>ht4s8u32n2i1024</code> (56,568) wait for the builds. The Tang Nano 20K has no S-Core pool built on this line, so it says "unknown".</p>
+<hr />
+<h2>5. Loading a build and checking the card</h2>
+<p>In the shell or the window:</p>
+<pre><code>builds                       # what is in the store, what fits, timing, bitstream found
+use ht2s8u32n2i1024          # sets blocks, slices, unit-lw, code words and the multiply / narrow-load abilities to the build's own; shows its timing
+load ht2s8u32n2i1024         # puts the bitstream in the card (SRAM), then runs the checks below
+</code></pre>
+<p>A unique piece of a name is enough: <code>use ht2s8u32n2</code> works if only one build matches.</p>
+<p><strong>What is on the card.</strong> <code>use</code> only changes the host's settings and never touches the card. Only <code>load</code> puts a build on the card. The card itself reports version, slices per block, code words and shared RAM size, but not its block count, lanes or name. So after a successful <code>load</code> the shell writes a <strong>label</strong> into far RAM (words 0x0100 to 0x0112: the build name, blocks, slices, lanes, units, code words, time and a checksum) and counts the card's blocks with a probe (<code>card_label_v1.py</code>). <code>card</code> reads them back, so a new shell or the window learns what is on the card without having loaded it. <code>card stamp BUILD</code> writes the label for a build you loaded by hand, after checking that the board matches it. <code>run</code> is refused when the label names a different build than the one chosen, or when the settings ask for more blocks than the card has (fewer is fine). <em>Status:</em> measured on the card since #1716: after <code>load ht2s8u32n2i1024</code> the shell printed "label written on the card (far RAM 0x0100): ht2s8u32n2i1024, the card has 2 blocks", and <code>card</code> read back "label on the card: ht2s8u32n2i1024 (written 10:04:50 01 Dec; 2 blocks, 8 slices, 32 lanes, 1024 code words)" (#1722), also after the USB lead had been moved to another port. <em>Not tested on its own:</em> whether a <code>load</code> clears an older label (each load writes a new one).</p>
+<p><strong>Link check.</strong> Before <code>run</code> the shell checks that the USB adapter (FT232H, 0403:6014) is on the bus and that it has not dropped off and come back since the last check (a loose header board or lead does this), then pings the card (reads the board's version reply). Before <code>load</code> and <code>card</code> it checks the adapter only. If anything fails the command stops, says nothing was sent, and says what to look at; a link error in the middle of a command is followed by the same advice. <code>set linkcheck off</code> skips all of it. <code>link_check_v2.py usb</code> and <code>link_check_v2.py ping</code> do the checks on their own. It cannot tell a loose connection from a bad cable or a card power fault: it reports what it saw and what to check first. <em>Status:</em> seen on the real card (#1722): "the adapter dropped off USB and came back since the last check (device 41 -&gt; 42): look for a loose header board or lead", then, with the card not answering, "the JTAG link answered with a wrong marker (0xf): is the Kintex S-Core bitstream loaded?" and "PING FAILED: OSError: board did not answer (0 of 8 bytes)", each with advice on what to check. The 0xf marker is what a pulled header board reads as; here the cause was the USB port or lead (not proven which).</p>
+<p><strong>Batch banners.</strong> Every batch (the <code>batch</code> command or the window's Batch box) prints a bold <code>======== BATCH START: NAME (N commands) ========</code> line first and a <code>======== BATCH END: NAME, all good ========</code> line last (red, <code>NOT ALL GOOD (E errors, stopped at line L)</code> when something failed), so in a pasted session it is easy to see where a batch begins and ends. <em>Status:</em> seen in the shell on the card (#1716 to #1722, "BATCH START ... BATCH END ... all good"); the window uses the same code; I have not looked at it in the browser.</p>
+<p><strong>Settings menu (window).</strong> In the Settings box, the <code>Settings...</code> button opens a popout over the window (Esc, the close button or a click outside closes it) with one row per shell setting: a drop-down for the on/off and choice settings (<code>linkcheck</code>, <code>estimate</code>, <code>order</code>, <code>lw</code>), a box for the rest (paths, numbers), and a <code>set</code> button (Enter in a box does the same). It sends exactly <code>set NAME VALUE</code>, so it behaves like the prompt; the boxes show the current values and a box you are typing in is not overwritten. Hover a row for its full help. Settings last for the session except the ones marked <em>kept</em> (only <code>openocd</code> in v9). <em>Status (#1571, not re-checked in v2):</em> tested against the fake card; I have not looked at it in the browser.</p>
+<p><strong>Which openocd.</strong> More than one openocd can exist on a machine, and the JTAG code starts whichever comes first on PATH. <code>set openocd PATH</code> names the one to use and saves it in <code>~/.score_shell.json</code>; the shell then puts it first on PATH for itself and everything it starts, and <code>card</code> and the run pre-flight print which openocd and version were used. Without a setting it takes the environment variable <code>SCORE_OPENOCD</code>, then the nix build seen on this card (openocd 0.12.0, a store path of this machine's nixpkgs: if nix replaces it, the next choice is used and the shell says so), then PATH. <em>Status (#1569):</em> seen working on the card: <code>set openocd</code> was not needed, the default took the nix build and <code>card</code> printed <code>openocd: /nix/store/zi88f99wi0fbaa9992jzwb8jykvnpaa5-openocd-0.12.0/bin/openocd - Open On-Chip Debugger 0.12.0 (the nix build proven on this card)</code>.</p>
+<p><strong>Which loader.</strong> <code>set loader PATH</code> names the openFPGALoader for <code>load</code>; this machine's is <code>/nix/store/77r1cv86zjls4xix4kijr1sv9vn9a5yq-openfpgaloader-1.1.1/bin/openFPGALoader</code> (also the built-in default, so it is only needed if another one comes first). <em>Not saved:</em> in shell v9 the loader setting lasts for the session only (unlike <code>set openocd</code>); <code>card</code> does not print which loader it used.</p>
+<p><code>load</code> does three things: it runs <code>openFPGALoader -c ft232 FILE</code>; it runs the <strong>first-read test</strong> (<code>shared_ram_first_v1.py jtag 0</code>, healthy = the card's shared RAM answers <code>B C A B A</code>, which needs a fresh load); and it compares what the board reports (slices per block, code words) against the build. <em>Measured (#1536, and again on <code>ht2s8u32n2i1024</code>, #1722):</em> "first-read test healthy; the board reports 8 slices per block and 1024 code words, as the build says." The line before it, <code>loaded ht2s8u32n2i1024 (setup +3.049 ns, hold +0.056 ns, failing endpoints 0 (timing_summary.txt))</code>, is the timing the shell found for the build. If any step fails, nothing runs; the message says which.</p>
+<p>Before it loads, <code>load</code> closes the OpenOCD links that earlier <code>run</code>s of this shell left open (a run opens a link and never closes it; the loader is a separate program and cannot open the adapter while one is still open). So <code>pkill openocd</code> is not needed before a <code>load</code>. <code>release</code> does the same by hand (shell v38, 3 Dec).</p>
+<p><strong>By hand</strong> (without the shell), from <code>K7_BUILDS_AND_LOADING_v1.md</code>:</p>
+<pre><code>/nix/store/77r1cv86zjls4xix4kijr1sv9vn9a5yq-openfpgaloader-1.1.1/bin/openFPGALoader -c ft232 PATH/TO/NAME.bit     # expect: done 1
+</code></pre>
+<p>After a power-off the card is blank. A USB write error part-way once cleared on a second try (<em>measured</em>, 71 %).</p>
+<p>Other checks of the card (older scripts, still valid): <code>shared_ram_check_v1.py</code> (shared RAM of a block), <code>far_ram_check_v1.py</code> (the two far-RAM banks at 0x2000 and 0x8000), and the ladder in <code>LADDER.md</code>.</p>
+<h2>6. Running jobs</h2>
+<h3>6.1 Add jobs</h3>
+<pre><code>add vsum 1 2 3 4               # kind, then data (numbers; hex is ok)
+add vmax seq 5 80 3            # seq START COUNT STEP: 5, 8, 11 ... 80 numbers
+add vxor 1 2 3 arg=255         # arg = one extra 32-bit number the program may read
+add vsum 1 2 3 lw=5            # width for this job; lw=auto lets the host choose
+add vsum 1 2 3 crit            # put it in the critical queue
+show                           # the jobs and the answers they should give (computed on your PC)
+</code></pre>
+<p>The expected answer is shown the moment you add a job; it is computed by Python (or by the instruction-set simulator, chapter 8), independent of the card.</p>
+<p>Other job commands: <code>list</code>, <code>remove N</code>, <code>dup N [TIMES]</code>, <code>clear</code>, <code>new</code> (also forgets registered programs), <code>save FILE.json</code>, <code>open FILE.json</code>.</p>
+<h3>6.2 Job kinds that exist</h3>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>kinds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>built in</td>
+<td><code>vsum</code> (total), <code>vscale</code>, <code>vstress</code></td>
+</tr>
+<tr>
+<td>library (come in by themselves)</td>
+<td><code>crc32</code>, <code>vgain</code>, <code>vmax</code>, <code>vprefix</code> (running total), <code>vmin</code>, <code>vxor</code>, <code>vcount</code></td>
+</tr>
+<tr>
+<td>yours</td>
+<td>made with <code>make</code> (no program to write) or <code>register</code> (your own assembly). Chapter 7 and 8</td>
+</tr>
+</tbody>
+</table>
+<p>The unmixing program (<code>unmix_pat_v2.s</code> to <code>unmix_pat_v4.s</code>, 16 and 64 points) is a job kind of a different sort: it is not run with <code>add</code> and <code>run</code>; its own driver <code>unmix_flow_v7.py</code> plans, loads and runs it (6.6).</p>
+<p><code>programs</code> lists what is available. More kinds exist in <code>programs/</code> for the newer builds (for example <code>vmulhu</code>, <code>vbyte</code>, <code>vbswap</code>, <code>vmis</code>, <code>vdivc</code>); which of them can run depends on the build (the shell takes the multiply unit and narrow loads from <code>use</code> / <code>load</code>).</p>
+<h3>6.3 Plan and run</h3>
+<pre><code>set blocks 8       # (use already sets it from the build)
+set lw 5           # width for every job: 0..5, auto, or none (each job keeps its own); the shell's own help line still says 0..4, lw 5 has been accepted since #1696
+plan               # what the host will do, no card needed
+run                # runs on the card, then checks every answer
+</code></pre>
+<p><code>run</code> prints the batches and submit order, the far-RAM load ("loaded 10160 words into far RAM in 2.1 s"), "all 2 blocks finished in 0.55 s", per block the steps and clocks, then <code>N of N jobs correct</code>, then the comparison job by job (<code>MATCH</code> or <code>DIFFERENT</code>). The answers are written to <code>shell_results.json</code> (setting <code>out</code>). <code>check RESULT.json</code> compares a result file again later. Right after a run, <code>trap</code> reads why a job stopped (cause number, meaning, address) and <code>usage</code> reads which slices the run held and for how many clocks.</p>
+<p><strong>Reading the numbers.</strong> The card runs at 50 MHz, so 50,000 clocks = 1 ms. "Slowest block" is the clock count of the block that took longest, which decides the run time. <em>Measured (#1540, on <code>hk8s32u32n1i1024</code>):</em> eight jobs (the ladder-6 set) went from 87.6k to 6.5k clocks on the slowest block from <code>lw 0</code> to <code>lw 5</code>, about 13.4 times, repeating within 0.03 % at lw 0 and 0.4 % at lw 5. The first run after a load can be slower; compare repeats with repeats.</p>
+<h3>6.4 Many jobs, big data, and designs larger than the card</h3>
+<table>
+<thead>
+<tr>
+<th>need</th>
+<th>command</th>
+<th>what happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>many similar jobs</td>
+<td><code>many N KIND seq START COUNT STEP [stride=K] [arg=] [lw=] [crit]</code></td>
+<td>adds N jobs at once, validated once (1000 jobs in seconds)</td>
+</tr>
+<tr>
+<td>one data set longer than one job can hold (about 247 words)</td>
+<td><code>addbig KIND DATA [chunk=N] [combine=RULE]</code></td>
+<td>cut into piece-jobs; <code>run</code> puts the answers back together and checks the whole. Totals (sum, min, max, xor, or, and) are totalled again; <code>vprefix</code> carries the running sum; <code>crc32</code> and recipes with diff or prefix cannot be split</td>
+</tr>
+<tr>
+<td>more than the far RAM holds in one run</td>
+<td>nothing extra: <code>run</code> does it</td>
+<td>the front end cuts the design into <strong>waves</strong>, runs them one after another and merges the answers. <code>waves</code> shows the plan without the card</td>
+</tr>
+<tr>
+<td>a job that needs an earlier job's answer</td>
+<td><code>add KIND from=J argfrom=J</code></td>
+<td>a <strong>pipeline</strong>: J must be an earlier job; its card answer feeds this job's data (<code>from</code>) or <code>arg</code> (<code>argfrom</code>); each stage is its own wave</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Programs larger than 128 code words</strong> need <code>set imem</code> (or <code>use</code> of a build with more): the shell checks every program against the code store and refuses one that does not fit, with the sizes ("code needs 132 words, the store has 128", #1715). <em>Measured:</em> the 127-word <code>wb_heavy7</code> (made with <code>make wb_heavy7 mul arg mul arg mul arg mul arg mul arg mul arg mul arg then sum</code>; 132 words with the library multiply, 127 after <code>use</code> of a build with a multiply unit, #1717) ran 200 of 200 (#1716), 500 of 500 (#1718) and 100 of 100 (#1722) correct on <code>ht2s8u32n2i1024</code>.</p>
+<table>
+<thead>
+<tr>
+<th>run on <code>ht2s8u32n2i1024</code></th>
+<th>jobs</th>
+<th>clocks per block</th>
+<th>run</th>
+<th>far-RAM load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>window_run_medium_v3.score</code></td>
+<td>100</td>
+<td>21.88 M / 21.70 M (437.6 / 434.0 ms)</td>
+<td>0.55 s</td>
+<td>10,160 words, 2.1 s</td>
+</tr>
+<tr>
+<td><code>window_run_medium_v2.score</code> (one list doubled)</td>
+<td>200</td>
+<td>43.76 M / 43.40 M</td>
+<td>0.94 s</td>
+<td>20,320 words, 3.6 s</td>
+</tr>
+<tr>
+<td><code>window_run_big_v3.score</code></td>
+<td>500</td>
+<td>109.40 M / 108.49 M</td>
+<td>2.27 s</td>
+<td>50,800 words, 5.2 s</td>
+</tr>
+</tbody>
+</table>
+<p>Time per job per block is constant (about 434,000 to 438,000 clocks) from 50 to 250 jobs per block, and block 0 is about 0.8 % slower than block 1. The far-RAM load time is <strong>not</strong> proportional to the words (4,840, 5,640 and 9,770 words a second in the three runs; no law found, #1722).</p>
+<p><em>Measured (#1548):</em> 300 jobs of <code>vsum</code> over 40 words, with far RAM held to 12,288 words on purpose, ran as 7 waves (43 x 6 + 42 jobs): 300 of 300 correct. A three-stage pipeline (sum of 1 to 100 = 5050, scaled by 3 = 10101, summed again = 10101): 3 of 3 correct, each stage fed the card's own answer. Today a stage can read <strong>one</strong> earlier job, and at most about 247 words.</p>
+<p><em>Not yet measured:</em> a design that really exceeds the card's far RAM (the automatic halving path), and a stage that reads several jobs.</p>
+<h3>6.5 Batch files</h3>
+<p>A batch is a text file of the same commands you type. One per line, or separated by <code>;</code>; <code>#</code> starts a comment. It stops at the first error unless you add <code>continue</code>; at the end it lists every run (jobs correct, slowest block, <code>lw</code>, waves).</p>
+<pre><code>use hk8s32u32n1i1024
+open ladder_6_eight_jobs.json
+set lw 0
+run
+set lw 5
+run
+</code></pre>
+<p>Run it with <code>batch FILE [continue]</code> in the shell or the window's prompt; in the window also the <strong>Batch box</strong>. From the command line: <code>python3 score_shell_v10.py -f FILE.score</code> (exit code 1 on an error; <code>-k</code> goes on after errors; <code>-c "cmd; cmd"</code> runs commands given on the line). A batch may call another batch (4 deep). Examples: <code>batches/ladder6_compare.score</code>, <code>batches/waves_demo.score</code>.</p>
+<h3>6.6 A big job cut into units: the unmixing flow</h3>
+<p><em>Measured (#1871 to #1885).</em> The first large, real job on the card: unmixing 800 mixtures of 64 points against 3 known patterns (D. Mirauta's thesis, the known-basis step only). It ran correctly, every answer equal to a plain-Python reference, in 54.9 s wall (40.5 s on the card) on <code>ht4s8u32n2i1024d8192j128</code>. It shows that a job far bigger than one wait or one window can run, not that the card is fast: his GPU does one such pass in about 0.1 to 0.15 s (#1885, read by eye from his figure).</p>
+<p>How it is done, in short: each mixture is one job per round; a job is a <strong>unit</strong> of at most <code>cap</code> cost evaluations that leaves its whole 14-word <strong>state</strong> in its output; the card's own script saves the state to far RAM and loads it for the next round; if mixtures are left, the host runs the same scripts again (a <strong>pass</strong>); a set too big for far RAM goes in <strong>groups</strong>. Products use the build's multiply unit (guide, 6.6).</p>
+<pre><code>nix shell nixpkgs#openocd --command python3 unmix_flow_v7.py --build ht4s8u32n2i1024d8192j128 --M 800 --blocks 4 --data-base auto
+</code></pre>
+<p>Needs an <code>hm</code>..<code>ht</code> build; <code>unmix_flow_v6.py</code> is the same without the unit. The flags (<code>--M --blocks --preset --cap --rounds --passes --seed --data-base --group-size --rewrite-scripts --text</code>), the output fields, the seven flow versions, the integer limits, the measured table, the tests, the failure messages and the recipe for making your own big job are all in <code>UNMIX_FLOW_GUIDE_v1.md</code>. Exit code 0 = every mixture finished and equal to the Python answer, 1 = wrong or unfinished, 2 = could not run.</p>
+<h3>6.7 Import: data files into numbers</h3>
+<p>The command <code>import</code> (shell v48 and later) reads a data file or a folder through a saved <strong>recipe</strong>, or applies a batch of job commands to one column or row of a file. Short form: <code>import RECIPE SOURCE [preview] [save FILE]</code> and <code>import BATCH.score DATAFILE (column C | row R | bytes) [dry]</code>. The Import editor (the <strong>Import editor</strong> button of the window, or <code>editor/import_editor_v1.html</code>) builds and tests a recipe by clicking. The full explanation, with the recipe format, the action library and the checking tools, is <code>IMPORT_GUIDE_v1.md</code>.</p>
+<p><em>Measured:</em> on Alan's 31 usable PXRD scans the recipe <code>pxrd_4_21_v1</code> gives patterns identical to the code the blind-unmixing runs used (difference 0, #1917). <em>Not joined yet:</em> the unmixing flow (6.6) still loads its <code>.xy</code> files itself and does not read the recipe's saved output; <code>run</code> after <code>import</code> works only for a recipe whose output is commands, and that has not been tried on the card.</p>
+<hr />
+<h2>7. Making a new kind with no program: <code>make</code></h2>
+<pre><code>make bump add 5 xor arg shl 1 then sum
+make flip not
+make top16 shr 16 then max
+</code></pre>
+<p>Steps: <code>add sub xor and or shl shr not</code>, each with a number or <code>arg</code>; <code>mul</code> also works as a step (<code>wb_heavy7</code> is made with it, #1716), although the shell's help line does not list it; an optional ending <code>then sum|xor|or|and|min|max</code>. <code>make</code> writes the assembly program and its Python answer, checks both on the instruction-set simulator, and keeps the kind in <code>programs/made/</code> for later sessions. <strong>A made kind is never changed: use a new name.</strong> <code>code KIND</code> shows the assembly of any made, library or registered kind.</p>
+<h2>8. Your own program (the language)</h2>
+<p>The language is <strong>RV32I assembly</strong>, the plain 32-bit RISC-V integer instructions. There is no compiler on the card side: you write assembly (or copy a library program and change a few lines). <em>Read</em> from <code>PROGRAMS.md</code>; the full guide with a line-by-line example is there.</p>
+<h3>8.1 The shape of every program</h3>
+<table>
+<thead>
+<tr>
+<th>part</th>
+<th>what</th>
+<th>you change it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <code>push ra</code></td>
+<td>saves the way back</td>
+<td>no</td>
+</tr>
+<tr>
+<td>2. <code>call lib_io_in</code></td>
+<td>gives <code>a0</code> = byte address of your inputs, <code>a1</code> = how many</td>
+<td>no</td>
+</tr>
+<tr>
+<td>3. <code>call lib_io_out</code></td>
+<td>gives <code>a0</code> = where answers go, <code>a1</code> = how many fit</td>
+<td>no</td>
+</tr>
+<tr>
+<td>4. the loop</td>
+<td>takes inputs one at a time</td>
+<td><strong>yes: your idea</strong></td>
+</tr>
+<tr>
+<td>5. <code>call lib_io_done</code> (or <code>lib_io_fail</code>), <code>pop ra</code>, <code>ret</code></td>
+<td>reports finished OK (or refused)</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p><code>programs/template.s</code> is the empty version; <code>programs/vmax.s</code> is a real one; <code>vmin.s</code> was made from <code>vmax.s</code> by changing three lines.</p>
+<h3>8.2 The rules</h3>
+<ul>
+<li>RV32I only: add, sub, and, or, xor, shifts, compare, branches, <code>lw</code>, <code>sw</code>, plus what the build's level adds (table below). <strong>No multiply or divide instruction</strong> (the core traps on them). To multiply, <code>call lib_mul32</code> (<code>a0 = a0 * a1</code>, low 32 bits; changes only <code>a0 a1 t0 t1</code>): by shift and add on a build without a multiply unit, and by the hardware unit on a build that has one (level 1 and up; about 14 times faster per word in a loop on <code>hm4s16u16n1i1024</code>, #1586). The shell picks the right one from <code>use</code> / <code>load</code> (setting <code>mul-units</code>). <code>lib_mulhu32</code> gives the high 32 bits (level 2 and up uses the unit, below that shift and add). Divide is still done by hand; dividing by a constant with one multiply was tested on the host (#1590). The full instruction list is in 8.5.</li>
+<li><strong>Word loads and stores on every build.</strong> The level adds more: byte and halfword loads (<code>lb lh lbu lhu</code>) from level 3 (on fused jobs from level 4); byte and halfword stores (<code>sb</code>, <code>sh</code>, through the byte-store unit; the assembler expands them and they clobber <code>t0</code> and <code>t1</code>) from level 3. An odd <code>lh</code>, <code>lhu</code> or <code>sh</code> traps with cause 6 on level 5 and 6 builds. Setting <code>narrow-loads</code> tells the host the card has them (<code>use</code> sets it).</li>
+<li>Touch only your window (inputs and outputs) and your own small stack (16 words by default). Anything else is a trap on the card.</li>
+<li>Keep your values in <code>t2..t6</code> and <code>a2..a7</code>: the four library calls change only <code>t0 t1 a0 a1</code>.</li>
+<li>All programs of one batch together fit in the code store (128 words by default including the library; <strong>1024 on the <code>i1024</code> builds</strong>, set by <code>use</code>; the shell checks programs against <code>set imem</code>, #1715).</li>
+<li><code>main</code> ends with <code>ret</code>, returning 1 in <code>a0</code> for ok. Error codes are 2 and above (2 = output area too small).</li>
+<li>The job's extra number <code>arg</code> is read with <code>li t0,0x10000</code> then <code>lw t5,24(t0)</code>.</li>
+<li><code>lib_io_done</code> takes the number of output words you produced in <code>a0</code>.</li>
+</ul>
+<h3>8.3 Register a program</h3>
+<pre><code>register vmin programs/vmin.s expect=programs.examples_v2:vmin_ref out=1
+</code></pre>
+<p><code>expect=</code> names a Python function that computes the right answer (<code>expect=iss</code> means: check only that the card did what the instructions say, which proves the card is right but not that your idea is). <code>out=</code> = how many answer words to reserve (a number, or <code>same</code>). It is checked at once: it assembles, fits the code store, runs on the instruction-set simulator, finishes with status 1 and agrees with your Python answer. A program that breaks a rule is refused with a message before it reaches the card.</p>
+<p>In a job file:</p>
+<pre><code class="language-json">{&quot;programs&quot;: [{&quot;name&quot;: &quot;vmin&quot;, &quot;source&quot;: &quot;programs/vmin.s&quot;,
+               &quot;expect&quot;: &quot;programs.examples_v2:vmin_ref&quot;, &quot;out&quot;: 1}],
+ &quot;jobs&quot;: [{&quot;kind&quot;: &quot;vmin&quot;, &quot;inputs&quot;: [900, 42, 17000, 42, 5]}]}
+</code></pre>
+<h3>8.4 The instruction-set simulator (<code>jobiss.py</code>)</h3>
+<p>The host has a Python simulator that runs one job instruction by instruction against its window, the way the card does. It is the independent reference for programs without a Python answer, and an early bug catcher: a load or store outside the window, a fetch outside the code region, a runaway loop (over 2,000,000 steps) are traps. It models the multiply unit, the high half, the byte-store unit and the narrow loads when the chosen build has them (<code>jobiss_v3</code>, installed from <code>use</code> / <code>load</code>: read from the code, #1598), and does <strong>not</strong> model divide. It checks that a program does what <em>the instructions say</em>, not what you <em>meant</em>: a wrong program that the simulator and the card run the same way still passes.</p>
+<hr />
+<h3>8.5 The instruction list (from the RTL, checked by running it)</h3>
+<blockquote>
+<p><strong>Newer builds.</strong> The list below is for the core of <code>hk</code> and <code>hm</code>. The lines from <code>hq</code> on (dispatcher <code>sc_sys_v27</code> and later, core <code>uc_core_v2w</code>) also run the byte and halfword LOADS <code>lb lh lbu lhu</code>, have <code>lib_mulhu32</code>, and from <code>hp</code> <code>sb</code> / <code>sh</code> through the byte-store unit; they have run on the card (<code>hp</code> #1601 to #1604, <code>hr</code> #1610, <code>hs</code> #1616, <code>ht</code> #1693 on). <code>HP_BUILD_v1.md</code> still says "nothing has been built or run on a card yet": that file is out of date. I did not re-run the 439-case instruction test on the newer cores for this manual.</p>
+</blockquote>
+<p>Read from the core (<code>uc_core_v2v.v</code>) and checked with <code>test_isa_v1.py</code> (ledger #1587): 439 cases run on the pool simulation, every legal instruction with edge operands against an answer computed from the RISC-V definition, at no fusion (lw 0) and in the fusion unit's lanes (lw 2), all correct. The refused instructions listed below were run too (not every encoding of every refused class) and each one stops the task with the trap flag set.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Runs on the core</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upper immediate</td>
+<td><code>lui</code>, <code>auipc</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Jumps</td>
+<td><code>jal</code>, <code>jalr</code></td>
+<td><code>jalr</code> only with funct3 = 0; the lowest bit of the target is cleared</td>
+</tr>
+<tr>
+<td>Branches</td>
+<td><code>beq bne blt bge bltu bgeu</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>lw</code>, <code>sw</code></td>
+<td>word access only (private data and the shared window)</td>
+</tr>
+<tr>
+<td>Immediate arithmetic</td>
+<td><code>addi slti sltiu xori ori andi slli srli srai</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Register arithmetic</td>
+<td><code>add sub sll slt sltu xor srl sra or and</code></td>
+<td>shift amounts use the low 5 bits</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>any <code>SYSTEM</code> instruction (<code>ebreak</code>, <code>ecall</code>, the CSR instructions)</td>
+<td>all simply stop the task, with no trap; the core does not tell them apart</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Traps (not available):</strong> <code>lb lh lbu lhu sb sh</code> (byte and halfword access); <code>mul mulh mulhsu mulhu div divu rem remu</code> (RV32M: all eight share the funct7 = 1 encoding the core refuses; <code>mul mulh div rem</code> were run); <code>fence</code>; the atomic, floating-point and custom opcodes; any shift or R-type encoding with a wrong funct7. Versus RV32I the core therefore lacks the six byte/halfword memory instructions and <code>fence</code>, and it treats <code>ecall</code>, <code>ebreak</code> and the CSR instructions as the same stop. There is no RV32M and no RV32C. Multiply is a library call or the hardware unit (8.2); divide has no help yet.</p>
+<h2>9. The window (browser)</h2>
+<p><code>scwin_v38.py</code> is the shell (v49) with panels (default port 8766, read from the file). The prompt takes the same commands; the line is coloured as you type, <strong>Tab</strong> completes, <strong>Up/Down</strong> is the history. Pasting several commands at once sends them one line at a time. The page has these panels:</p>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt</strong></td>
+<td>the shell</td>
+</tr>
+<tr>
+<td><strong>Builds</strong></td>
+<td>the store's builds with fit and timing; buttons <code>use</code> and <code>load</code> type the same commands as the prompt, so every check applies; the chosen build first (v26 and later skip builds of other boards)</td>
+</tr>
+<tr>
+<td><strong>Cores</strong></td>
+<td>one row per block asked for, one square per slice, always the same size. Dark = idle, yellow = taken and waiting, green = running, dim green = was in use during the run, red = sequencer error. Fused cores touch. The bar at the left of a row is green when that block ran steps in the last run</td>
+</tr>
+<tr>
+<td><strong>Jobs</strong></td>
+<td>the jobs with their expected answers and verdicts</td>
+</tr>
+<tr>
+<td><strong>Plan and last run</strong></td>
+<td>the batches of the plan and the last run</td>
+</tr>
+<tr>
+<td><strong>Settings</strong></td>
+<td>the settings, and a <code>Settings...</code> popout with one row per setting</td>
+</tr>
+</tbody>
+</table>
+<p>The header has two buttons: <strong>Job editor</strong> (opens <code>/editor</code>) and <strong>Import editor</strong> (opens <code>/editor/import</code>, section 6.7), each in a second window. Plus the <strong>Batch box</strong> ("Batch: design and run in one go": a collapsible text area, "run batch", a keep-going tick, a file chooser).</p>
+<p><strong>What the Cores panel can and cannot show over JTAG.</strong> A square turns green only if a status check catches that core busy. A status read takes 3 to 9 ms over JTAG and the first one lands about 22 to 24 ms after the start, but short runs finish in 0.14 to 0.43 ms, so nothing is caught (<em>measured</em>, #1548: "polls that found it busy: 0"). The panel therefore shows every square of a block that ran steps as "used" after the run. That is block-level knowledge: it does not say which cores did the work. <strong>For the slice-level picture use <code>usage</code> (shell) right after the run:</strong> it reads from the card for how many clocks each slice was marked busy, so a fused run shows its group (<em>measured</em>, #1687, #1688, #1696; "busy" means marked busy by the dispatcher, not that every slice computes, since only the leader slice fetches and holds registers, read #1689, #1713). <em>Not seen by me in a browser:</em> the panels, the "used" squares and the settings popout (state and page-text tests only).</p>
+<hr />
+<h2>10. Settings</h2>
+<p><code>settings</code> lists them; <code>set NAME VALUE</code> changes one. <code>use BUILD</code> sets the build's own values (blocks, slices, unit-lw, imem, narrow-loads, mul-units). This table is generated from the shell's own table (<code>S.SETTINGS</code> of <code>score_shell_v49.py</code>; checked on 8 Dec: the 19 setting names in the table are exactly the 19 of the shell, the wording and defaults were not re-checked), so the defaults and wording are the shell's; note that the help text of <code>lw</code> still says 0..4 although 0..5 is accepted (#1696).</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>default</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blocks</code></td>
+<td><code>1</code></td>
+<td>how many blocks of the card to use</td>
+</tr>
+<tr>
+<td><code>lw</code></td>
+<td><code>None</code></td>
+<td>width for every job: 0..5 (2**lw slices fused), auto, or none (each job keeps its own)</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td><code>auto</code></td>
+<td>submit order inside a batch: auto, kind or width</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td><code>None</code></td>
+<td>card profile (sc_calibrate_v1) for auto width, or none</td>
+</tr>
+<tr>
+<td><code>estimate</code></td>
+<td><code>False</code></td>
+<td>on: choose a width per job from its length (needs profile and lw auto)</td>
+</tr>
+<tr>
+<td><code>margin</code></td>
+<td><code>0.1</code></td>
+<td>the estimate keeps a mix of widths only if it beats the best single width by this much</td>
+</tr>
+<tr>
+<td><code>dsh</code></td>
+<td><code>None</code></td>
+<td>shared RAM words per block of the build: none = ask the card on run (256 for plan); set it to plan for a bigger build</td>
+</tr>
+<tr>
+<td><code>far-words</code></td>
+<td><code>None</code></td>
+<td>far RAM words (65536 on the block-RAM card build): set it to plan for a DDR3 build</td>
+</tr>
+<tr>
+<td><code>slices</code></td>
+<td><code>None</code></td>
+<td>slices per block (only for plan with auto width; a real run asks the board)</td>
+</tr>
+<tr>
+<td><code>loader</code></td>
+<td><code>None</code></td>
+<td>path of the openFPGALoader program; none = the nix one proven on this card, else the one on PATH</td>
+</tr>
+<tr>
+<td><code>imem</code></td>
+<td><code>None</code></td>
+<td>code words per block of the build (the build store sets it with <code>use</code>; none = the planner assumes 128)</td>
+</tr>
+<tr>
+<td><code>fused-split</code></td>
+<td><code>True</code></td>
+<td>on: a batch never holds more fused jobs than the build has fusion units per block (the n of its name), unless an unfused job in it is as costly as the extra fused job; the rest run in later batches. off: all start together as before (v25)</td>
+</tr>
+<tr>
+<td><code>unit-lw</code></td>
+<td><code>None</code></td>
+<td>log2 of the lanes of a fusion unit on the loaded build (3 on the 2x8)</td>
+</tr>
+<tr>
+<td><code>narrow-loads</code></td>
+<td><code>False</code></td>
+<td>on: the card has byte and halfword loads (lb lh lbu lhu); for a card with no build record, e.g. the Tang (ledger #1633). <code>use</code> / <code>load</code> of a build sets it from the build</td>
+</tr>
+<tr>
+<td><code>mul-units</code></td>
+<td><code>0</code></td>
+<td>multiply units per block of the card (0 = none, jobs use the library); for a card with no build record. <code>use</code> / <code>load</code> sets it from the build</td>
+</tr>
+<tr>
+<td><code>linkcheck</code></td>
+<td><code>True</code></td>
+<td>on: before run (and load, card) check the USB adapter and ping the card, and explain link failures in plain words; off: skip the checks</td>
+</tr>
+<tr>
+<td><code>openocd</code></td>
+<td><code>None</code></td>
+<td>path of the openocd program to use (saved for next time); none = your saved path, SCORE_OPENOCD, the nix build proven on this card, then PATH</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td><code>jtag</code></td>
+<td>the link to the card: jtag, or a serial device</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td><code>shell_results.json</code></td>
+<td>where run writes the results</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>11. Where the "interpreter" stands</h2>
+<p>Today there are three things that could be called an interpreter; none runs a high-level language.</p>
+<ol>
+<li><strong>The instruction-set simulator</strong> (<code>jobiss.py</code>, chapter 8.4): runs RV32I job programs on the host as the independent check. Built and used on every <code>register</code> and <code>make</code>.</li>
+<li><strong>The host's expected-answer layer</strong> (<code>Task.expected()</code>, per-kind Python functions): the reference for built-in and library kinds.</li>
+<li><strong><code>make</code> recipes</strong> (chapter 7): a tiny step language (<code>add 5 xor arg shl 1 then sum</code>) that is turned into assembly. This is the nearest thing to a higher-level language that exists.</li>
+</ol>
+<p>Not built (a plan only): an interpreter or compiler that takes a higher-level description and produces job programs, windows and stages itself. If you pursue it, the natural first step is to grow the recipe language of <code>make</code> (more steps, conditions, loops over windows) and let it emit <code>from=</code> pipelines, because the shell already runs those on the card (#1548). That is a suggestion, not a design.</p>
+<hr />
+<h2>12. Limits and what a failure looks like</h2>
+<table>
+<thead>
+<tr>
+<th>limit</th>
+<th>value</th>
+<th>what you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code store per block</td>
+<td>128 words default; up to 1024 on <code>i1024</code> builds (with <code>use</code> or <code>set imem</code>)</td>
+<td>a program that does not fit is refused at <code>register</code> / <code>make</code> / <code>plan</code>, with its size. Measured: 127 words in a 256-word store (#1716)</td>
+</tr>
+<tr>
+<td>shared RAM per block</td>
+<td>256 words (<code>dsh</code>) by default; 8,192 on the <code>d8192</code> builds</td>
+<td>a job's window = header + inputs + outputs; about 247 data words at 256; the plan shows "shared 245/256 words" per batch. The unmixing job at 64 points has a 996-word window, so 8 jobs fit in 8,192 (6.6)</td>
+</tr>
+<tr>
+<td>longest wait of one script</td>
+<td>a 16-bit count of 1,024-clock ticks: at most 1.34 s at 50 MHz</td>
+<td><code>error 6: a WAIT timed out</code>. Cut the work into units shorter than that (6.6; found #1869)</td>
+</tr>
+<tr>
+<td>far RAM</td>
+<td>65,536 words (16-bit far addresses); the blocks share it</td>
+<td>"far-RAM area ends" from the planner: the front end then runs waves</td>
+</tr>
+<tr>
+<td>jobs per batch</td>
+<td>up to 16; fewer when the code store or shared RAM fills</td>
+<td>the host packs automatically (5 jobs of <code>wb_heavy7</code> per batch in #1722)</td>
+</tr>
+<tr>
+<td>widths</td>
+<td><code>lw</code> 0..5 (unit 32 lanes); <code>lw 5</code> needs a build with a 32-lane unit; on level 6 a job may ask for more lanes than the block has slices</td>
+<td>the host refuses a width the build cannot give (checked against the board); a level 5 or lower build refuses a plan that needs more slices than a block has</td>
+</tr>
+<tr>
+<td>fused jobs at once</td>
+<td>blocks x units per block (level 6)</td>
+<td><code>fused-split</code> cuts a batch; extra fused jobs run in later batches</td>
+</tr>
+<tr>
+<td>blocks</td>
+<td>8 on the biggest builds (<code>hk</code>, <code>hp</code>, <code>hr</code>, <code>hs</code> 8 x 32); 2 on most <code>ht</code> builds measured; 4 on <code>ht4s8u32n2i1024d8192j128</code></td>
+<td><code>blocks</code> must not exceed what the card has (the label says)</td>
+</tr>
+<tr>
+<td>LUTs</td>
+<td>298,600 on the card; 80 % is the working target</td>
+<td><code>pick</code> / <code>build</code> say whether a size fits</td>
+</tr>
+</tbody>
+</table>
+<p>Failure signs: <code>DIFFERENT</code> on a job (answer wrong); a program status code 2 or above (refused or output too small); <code>status 0 n_out 0</code> on a job that trapped (read <code>trap</code>); a wave refused with the far-RAM message (halved and retried); <code>load</code> refusing because timing failed or the board does not match the build; the link messages of chapter 5 (adapter dropped, wrong marker 0xf, board did not answer): reseat the header board and the USB lead, try another USB port, <code>card</code>, and <code>load</code> again if the card was powered off. The old failures of this project were silent wrong answers from the wrong build line (<code>hd</code> built in Vivado: every shared-RAM read returned 0) and a unit that got one instruction per S clocks. If a result is wrong: reload the build, run <code>first-read</code>, run the one-job ladder, then bisect.</p>
+<p>Known open items (see <code>S_CORE_TODO.md</code>): a design that really exceeds the card; a stage that reads several jobs; per-wave timing; the Plan panel during waves; keeping earlier waves' answers on disk if a wave fails; the cut rule and slice groups (to-do B); a test of the level 6 size estimate (builds <code>ht4s8u32n1</code> and <code>n2</code>); why the far-RAM load time is not proportional to the words; fused blocks (to-do H); scale tests T1 to T10 (<code>USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md</code>).</p>
+<hr />
+<h2>13. JTAG now, PCIe later</h2>
+<p><strong>The USB adapter drops (measured 7 to 8 Dec, #1912 to #1915).</strong> A one-hour soak (<code>scale_t7_v3.py --minutes 60</code>) on <code>ht4s8u32n2i1024d8192j128</code> gave 889 runs, <strong>32,544 of 32,544 jobs correct, no wrong answer</strong>, probe clocks steady (393,536 to 393,542 slowest-block clocks, spread 0.002 %). Five runs gave no answer (runs 495, 534, 599, 636, 674, never two together), all with <code>LinkError: unexpected drscan answer ... jtag execute failed</code>. The PC's kernel log shows the Kintex adapter (Digilent, FT232H) itself disconnecting from USB and re-appearing: 9 times between 00:18 and 00:33 during the soak, and <strong>81 times from 00:33 to 08:13 with nothing running</strong>, still going at 08:45. Other USB devices on the PC stayed up, no power or over-current line was logged, USB power saving was off, and the adapter sits straight on the PC's root hub. So it is the adapter, its lead, the PC's port or the card's supply, not the S-Core design and not JTAG speed. <strong>The cause is not known</strong> and nothing has been swapped yet (planned: another lead, another port, another computer; one change at a time, 30 to 60 minutes each). Alan's idea is that the box overheats under sustained use (it is made for bursts of programming; the real data path is meant to be PCIe) and that the PC, old and in poor condition when he got it, may be a cause too; neither is tested, and the drops continuing for hours with nothing running do not fit simple overheating. The shell and the soak recover from a drop (the link check retries, the soak closes the links and goes on), so ordinary use is not blocked; long soaks are what suffer. The earlier 4-block soaks that lost 12 % of their runs (#1780, #1781) may have been the same fault; that is not shown.</p>
+<p><strong>JTAG and PCIe.</strong>
+Everything above goes over JTAG. <em>Measured over JTAG:</em> the card computes a 43-job wave in 0.43 ms (#1548); a status read takes 3 to 9 ms; loading far RAM took 2.1 s for 10,160 words and 5.2 s for 50,800 (#1722, #1718), against 0.55 s and 2.27 s of computing for the same runs. So the host time of a big design is dominated by the cable, not the card. A PCIe link (a new PC and card) would change that: far-RAM loads and status reads would be much faster, so waves would cost almost nothing and polls could catch cores running. The plan, wave splitting, stage feeding and checking all happen on the PC side; whether a PCIe access can sit behind the same calls is <strong>not yet checked</strong>, and nothing in the S-Core code talks to the card by PCIe today.</p>
+<p><strong>Alan's position (1 Dec 2026, #1721):</strong> this JTAG line, with the <code>ht</code> builds at the front, is the stage we are at. The older models and this line are to be revisited when, and if, he has a working full tower PC; then all the builds can move to PCIe and be tested properly. Until then nothing is planned or designed for PCIe: it depends on hardware that does not exist yet.</p>
+<hr />
+<h2>14. File map</h2>
+<p>The full numbered list, both folders, is <code>FILE_MAP_v2.md</code> (regenerated 7 Dec by <code>make_file_map_v1.py</code>). The files this manual relies on (current line, 1 Dec 2026):</p>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score_shell_v49.py</code>, <code>SHELL_v49.md</code>, <code>test_score_shell_v49_2.py</code></td>
+<td>the shell and its generated command list (<code>--write-help</code>); the test file <code>test_score_shell_v49.py</code> fails on a PC where <code>/dev/ttyUSB1</code> exists, v49_2 does not (#1909)</td>
+</tr>
+<tr>
+<td><code>import_engine_v1.py</code>, <code>import_shell_v2.py</code>, <code>recipes/</code>, <code>batches/import_sum_v1.score</code>, <code>editor/import_editor_v1.html</code>, <code>compare_import_v1.py</code>, <code>scan_distance_v1.py</code>, <code>IMPORT_GUIDE_v1.md</code></td>
+<td>the import (6.7)</td>
+</tr>
+<tr>
+<td><code>scale_t1_t2_v5.py</code>, <code>scale_t3_whole_v1.py</code>, <code>scale_t5_t6_v7.py</code>, <code>scale_t7_v3.py</code>, <code>scale_t8_v2.py</code>, <code>scale_t9_v2.py</code>, <code>scale_t10_v2.py</code></td>
+<td>the scale tests T1 to T10 (run with <code>SCORE_JTAG_K=128</code> and <code>--blocks 4 --build ht4s8u32n2i1024d8192j128</code>)</td>
+</tr>
+<tr>
+<td><code>scwin_v38.py</code>, <code>test_scwin_v38.py</code></td>
+<td>the browser window (v38 runs shell v49 and has the Import editor button)</td>
+</tr>
+<tr>
+<td><code>score_pick_v6.py</code>, <code>score_build_v4.py</code></td>
+<td>the picker (legal sizes, size estimate with trust labels) and the <code>build</code> runner</td>
+</tr>
+<tr>
+<td><code>score_store_v4.py</code>, <code>score_names_v1.py</code>, <code>score_targets_v1.py</code></td>
+<td>the build store, your own names for builds, board limits</td>
+</tr>
+<tr>
+<td><code>openocd_path_v1.py</code>, <code>link_check_v2.py</code>, <code>card_label_v1.py</code></td>
+<td>the openocd choice, the link check, the label in the card's far RAM and the block-count probe</td>
+</tr>
+<tr>
+<td><code>scwaves_v1.py</code> (and later), <code>scblocks_v7.py</code>, <code>scbatch_v3.py</code>, <code>jobcomp_v5.py</code>, <code>jobmaker_v3.py</code></td>
+<td>the host chain: waves, jobs, batches, scripts, the cut rule, job lists</td>
+</tr>
+<tr>
+<td><code>jobiss_v3.py</code>, <code>jobio_ext_v2.py</code></td>
+<td>the instruction-set simulator and its build-dependent extension</td>
+</tr>
+<tr>
+<td><code>programs/</code> (<code>*.s</code>, <code>made/</code>)</td>
+<td>job programs: template, library, made kinds</td>
+</tr>
+<tr>
+<td><code>k7/</code></td>
+<td>builds: <code>make_mb_v19.py</code>, <code>stage_mb_v17.sh</code>, <code>run_builds_v1.sh</code>, <code>vivado/run_vivado_v5.tcl</code>, manifests</td>
+</tr>
+<tr>
+<td><code>make_manifest_v7.py</code>, <code>targets_v1.json</code>, <code>builds_measured_v1.json</code></td>
+<td>size model, board profiles, measured numbers</td>
+</tr>
+<tr>
+<td><code>bigrun_v3.py</code>, <code>window_run_medium_v3.score</code>, <code>window_run_big_v3.score</code></td>
+<td>the 100- and 500-job runs</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v7.py</code> (v1 to v6 kept), <code>programs/unmix_pat_v4.s</code>, <code>programs/examples_v13.py</code>, <code>unmix_ref_v1.py</code>, <code>test_unmix_flow_v7.py</code>, <code>test_unmix_pat_v4.py</code>, <code>UNMIX_FLOW_GUIDE_v1.md</code></td>
+<td>the unmixing flow (6.6)</td>
+</tr>
+<tr>
+<td><code>LADDER.md</code>, <code>PROGRAMS.md</code>, <code>BATCH_FORMAT.md</code>, <code>K7_BUILDS_AND_LOADING_v1.md</code>, <code>README.md</code></td>
+<td>the older guides (read them for detail; <code>HP_BUILD_v1.md</code> is out of date, see 8.5)</td>
+</tr>
+<tr>
+<td><code>S_CORE_TODO.md</code>, <code>../current/latest.md</code>, <code>../points/</code></td>
+<td>to-do, live state, the append-only ledger</td>
+</tr>
+<tr>
+<td><code>archive/</code></td>
+<td>superseded files (restore with <code>git mv</code>; they import their siblings by plain name, so they do not run from there)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Standing conventions of the project.</strong> Proven files are never edited: a new version is a clone with the number incremented. The ledger (<code>points/</code>) is numbered and append-only. Measurements beat claims: a result is logged with where it came from. Predictions are written before a build or a run.</p>
+<hr />
+<h2>15. What this draft has not been checked against</h2>
+<p><strong>Added in v4 (8 Dec):</strong> the shell v49 and window v38 changes were tried on the card by Alan only as far as <code>card</code> and the window opening (#1910); the line "ht4s8u32n2i1024d8192j128" in 4.3 has no LUT figure because it is not in <code>builds_measured_v1.json</code>; chapters 6.7 and 13 were written from the ledger (#1901 to #1919) and have not been read through by Alan; chapters 1 to 12 other than the lines above are v3's text and were not re-checked against the current files in this version (the older shell numbers in them, for example v39 or v36 in running text, may remain).</p>
+<p><strong>Added in v3 (7 Dec):</strong> chapter 6.6, the <code>d</code> and <code>j</code> suffixes in 4.1 and the two rows of chapter 12 were written from the unmixing runs, the ledger (#1871 to #1885) and <code>k7/make_mb_v21.py</code>; they have not been read through by Alan. The wait limit of 1.34 s and the 135 to 155 clocks a step are the figures of those runs (an estimate for other programs).</p>
+<p>It was written on 1 Dec 2026 from the files, the shell's own tables, the ledger and the card runs pasted that day. It has not been read through by Alan. Specifically: the build commands in 4.4 are the ones the picker prints for <code>ht2s8u32n2i1024</code>; I did not re-run this exact text; the window (chapter 9) was not looked at in a browser by me; cause 7 (5, 4.2) was not checked on the card; the 439-case instruction test of 8.5 was run on the <code>hk</code> core only; the level 6 size estimate (4.4) has no independent test yet; <code>hq</code> has no build. Chapter 13 is a position and a view of what would change, not a measurement.</p></section><section id="s-import"><p class="what">Data files into numbers: recipes, the shell command import, the Import editor, the checking tools. &mdash; <code>s-core/IMPORT_GUIDE_v1.md</code></p><h1>The import guide (v1, 8 Dec 2026)</h1>
+<p>For Alan and for anyone who gets an S-Core card from him. It explains how to take a data file (a CSV, an <code>.xy</code> scan, a plain text file, or any file's raw bytes) and turn it into numbers the S-Core flows and jobs can use, without writing code.</p>
+<p><strong>How to read the labels.</strong> <em>Measured</em> = seen on a real run (the ledger number is given). <em>Read</em> = read from the code, not measured. Anything else is a plan. If this guide and the code disagree, the code is right: tell Alan.</p>
+<p>Run everything from the <code>s-core</code> folder of your checkout (for example <code>~/Imago-Unicell-score/s-core</code>).</p>
+<hr />
+<h2>1. What the import does, in one minute</h2>
+<p>A data file arrives as a table: columns of numbers, or rows, or just bytes. A job on the card wants a plain list of whole numbers. In between there is usually some work: cut the scan to the range you care about, remove the background, scale it, turn it into whole numbers. The import is a way to write that work down once, as a <strong>recipe</strong>, and then apply it to a file, a whole folder of files, or a single column.</p>
+<p>There are three parts, and you can use any of them without the others:</p>
+<table>
+<thead>
+<tr>
+<th>part</th>
+<th>what it is</th>
+<th>file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the <strong>recipe</strong></td>
+<td>a small saved description of the steps (four blocks, section 2)</td>
+<td><code>recipes/NAME.json</code></td>
+</tr>
+<tr>
+<td>the <strong>shell command</strong> <code>import</code></td>
+<td>applies a recipe to a file or folder, or applies a batch of job commands to one column or row of a file (section 3)</td>
+<td><code>score_shell_v49.py</code></td>
+</tr>
+<tr>
+<td>the <strong>import editor</strong></td>
+<td>a web page where you build and test a recipe by clicking, then download it (section 4)</td>
+<td><code>editor/import_editor_v1.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>The engine under all of them is <code>import_engine_v1.py</code> (ledger #1901). Nothing in the import touches the card by itself: the card only gets involved when a recipe's output is a list of commands and you ask the shell to run them (section 3.1).</p>
+<hr />
+<h2>2. The recipe: four blocks</h2>
+<p>A recipe is a JSON file with the format name <code>import_recipe_v1</code> and a name. It has four blocks, in the order Alan sketched them on 7 Dec 2026.</p>
+<p><strong>1. Input — how to read the file.</strong> <em>Layout</em> is <code>columns</code> (each column is a variable; headings, if there are any, are in row 1), <code>rows</code> (each row is a variable; headings in column 1) or <code>bytes</code> (the file's bytes read as 32-bit words, least significant byte first, the way the card reads text). <em>Headings</em> is yes or no. If there are no headings you give the variables names (for example <code>C1</code>, <code>C2</code>). A recipe's own name uses a to z, 0 to 9 and <code>_</code> only, starts with a letter and has at most 24 characters (read, <code>import_engine_v1.py</code>).</p>
+<p><strong>2. Actions — the action library.</strong> An action has a label (a name you choose, for example <code>Clean</code>) and a chain of steps to do. Each step is an action word with its values (a number, or the name of a column). A label may use other labels (written <code>@label</code>). There are three kinds of words:</p>
+<ul>
+<li><em>Import actions</em> (real numbers, done on the PC): <code>cover lo hi</code> (leave the scan out if it does not reach <code>lo</code> to <code>hi</code>), <code>resample n lo hi</code>, <code>baseline window</code>, <code>normalise</code>, <code>scale01</code>, <code>signature nd</code>, <code>quantise posmax wtot</code>, <code>fadd fsub fmul fdiv</code> (by a number or a second column), <code>to_words scale</code>, <code>to_float</code>.</li>
+<li><em>Byte actions</em> (whole words, as the card's programs treat them): <code>byte N</code> (byte N of each word, 0 is the least significant), <code>unpack4</code> (a word into its four bytes), <code>pack4</code>, <code>bswap</code>, <code>hswap</code>, <code>crc32</code> (the standard CRC-32 of the words taken as bytes, the same as <code>programs/crc32.s</code>).</li>
+<li><em>Job-designer words</em> (the same words as the job editor: <code>add 5</code>, <code>shl 2</code>, <code>xor arg</code>, <code>diff</code>, <code>prefix</code>, <code>pair add</code>, <code>... then sum</code>): they use the card's 32-bit arithmetic exactly. A function saved in the designer's library can be used as <code>func:NAME</code>.</li>
+</ul>
+<p><strong>3. Steps — the data entry.</strong> A numbered list. Each step says which columns it reads (<em>from</em>), which action label to apply, and the names of the columns it makes (<em>result</em>). Later steps may read the results of earlier ones.</p>
+<p><strong>4. Output — what comes out.</strong> One of three kinds:</p>
+<ul>
+<li><code>mixture</code>: a position column and a weight column (for example the 64 equal-mass points of a PXRD scan);</li>
+<li><code>table</code>: named columns;</li>
+<li><code>commands</code>: a text template filled in once per row, giving a listing of shell commands. It is only a listing: nothing runs until you say so (section 3.1).</li>
+</ul>
+<p><strong>A saved recipe is never changed under its name.</strong> Saving a different recipe under an old name is refused; a new version gets a new name (for example <code>pxrd_4_21_v2</code>).</p>
+<h3>The recipe that exists today</h3>
+<p><code>recipes/pxrd_4_21_v1.json</code> turns a powder X-ray diffraction scan (an <code>.xy</code> file: position, counts) into 64 equal-mass points, as <code>unmix_import_v1.py</code> does (ledger #1896). In plain words: leave the scan out if it does not cover 4.0 to 21.5; resample to 2048 points over that range; remove the background (a rolling minimum over 1.5 units); scale to unit mass; cut into 64 slices of equal mass. The output is a <code>mixture</code>.</p>
+<hr />
+<h2>3. The shell command <code>import</code></h2>
+<p>Start the shell (no card is needed for <code>preview</code>, <code>dry</code>, or <code>save</code>):</p>
+<pre><code>python3 score_shell_v49.py
+</code></pre>
+<p>Type <code>help import</code> for the short form of what follows. There are two forms.</p>
+<h3>3.1 Form one: a recipe and a data file or folder</h3>
+<pre><code>import RECIPE SOURCE [preview] [save FILE] [run]
+</code></pre>
+<ul>
+<li><code>RECIPE</code> is a <code>.json</code> file, or just the name of one in <code>recipes/</code> (for example <code>pxrd_4_21_v1</code>).</li>
+<li><code>SOURCE</code> is one file or a folder. A folder is read <strong>below</strong> as well: every file in it and in its sub-folders whose ending is <code>.xy</code>, <code>.csv</code>, <code>.dat</code> or <code>.tsv</code> goes through the recipe; other files are ignored. (Read, <code>import_engine_v1.py</code>.)</li>
+<li>If a path has spaces in it, put it in double quotes.</li>
+<li><code>preview</code> prints, for the first file, the values after every step, so you can see what each step did.</li>
+<li><code>save FILE.npz</code> keeps a <code>mixture</code> or <code>table</code> result; <code>save FILE.score</code> writes a <code>commands</code> result as a batch file.</li>
+<li><code>run</code> runs a <code>commands</code> result as a batch. <strong><code>run</code> only works for a recipe whose output is commands.</strong> For a <code>mixture</code> or a <code>table</code> the shell refuses it, with a sentence saying so (#1916).</li>
+<li>A file whose scan does not cover the range (the <code>cover</code> step) is left out and the shell says which one and why; it is not an error.</li>
+</ul>
+<p>Example (measured on Alan's own PXRD set, #1916 and #1917):</p>
+<pre><code>import pxrd_4_21_v1 &quot;/path/to/Adam Tollitt 1&quot; save /tmp/pxrd_recipe.npz
+</code></pre>
+<p>Result: <code>31 files read, 1 left out</code> (the left-out scan, <code>AT027-36_...</code>, covers 4.00 to 10.83 only), 31 mixtures of 64 points, saved.</p>
+<h3>3.2 Form two: a batch of job commands applied to one column or row</h3>
+<pre><code>import BATCH.score DATAFILE (column C | row R | bytes) [headings yes|no] [dry]
+</code></pre>
+<p>You write a batch file of ordinary shell commands once, using placeholders, and the shell fills them with the numbers of one series from a data file:</p>
+<table>
+<thead>
+<tr>
+<th>placeholder</th>
+<th>replaced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{data}</code></td>
+<td>the numbers of the series, as a list</td>
+</tr>
+<tr>
+<td><code>{n}</code></td>
+<td>how many numbers there are</td>
+</tr>
+<tr>
+<td><code>{name}</code></td>
+<td>the name of the series (its heading, or <code>C1</code>...)</td>
+</tr>
+</tbody>
+</table>
+<p><code>column C</code> takes column C (a number, or its heading), <code>row R</code> takes a row, <code>bytes</code> takes the file's bytes as 32-bit words. The numbers must be whole numbers from 0 to 4,294,967,295 (the card's 32-bit words). <code>dry</code> shows the lines the batch would run and runs nothing, so try it first.</p>
+<p>The example batch <code>batches/import_sum_v1.score</code> adds, takes the maximum and takes the xor of <code>{data}</code> and shows the answers. Measured on Alan's machine (#1903): a column holding <code>7 5 12</code> gave <code>24</code> for the sum and <code>12</code> for the maximum.</p>
+<p>If the data file is not there, the shell now says so by name ("cannot read FILE.csv: no such file or folder"). A heading or a name written in capitals in an example (<code>FILE.csv</code>, <code>NAME</code>) is a placeholder: replace it with a real name.</p>
+<hr />
+<h2>4. The import editor</h2>
+<p>A single web page: <code>editor/import_editor_v1.html</code>. Open it from the S-Core window with the <strong>Import editor</strong> button in the header (it opens at <code>/editor/import</code> in a second window; measured on the card machine, window v38, #1910), or double-click the file. It needs nothing installed: the page contains no network calls (read: no <code>fetch</code>, no <code>XMLHttpRequest</code>, no <code>WebSocket</code> in <code>import_editor_v1.html</code>).</p>
+<p>It has four sections, top to bottom:</p>
+<ol>
+<li><strong>Input.</strong> Choose a data file, say how to read it (columns, rows, bytes; headings or not) and see the first lines of the file.</li>
+<li><strong>Actions.</strong> The action library (section 2): pick words, give values, name the labels.</li>
+<li><strong>Steps.</strong> The data entry table: which columns, which action, which result names.</li>
+<li><strong>Output.</strong> The kind (mixture, table or commands), the recipe as JSON, and buttons to download it, copy the shell command (<code>import NAME FOLDER</code>), save or open a whole project, and <strong>Keep in this browser</strong> (it refuses to keep a <em>different</em> recipe under a name that is already kept, the same rule as section 2).</li>
+</ol>
+<p>The page checks the recipe as you build it and tells you in plain words what is missing. Its example recipe is the PXRD one and equals <code>recipes/pxrd_4_21_v1.json</code> except for the <code>about</code> text (tested by <code>test_import_editor_v1.py</code>, 16 checks pass).</p>
+<p>Not done yet: reading the job designer's saved functions (<code>func:NAME</code>) inside the editor, a "send to the shell window" link, and showing the values after every step in the editor itself (the shell's <code>preview</code> does that).</p>
+<hr />
+<h2>5. Two small checking tools</h2>
+<p>Both run on the PC, no card, from the <code>s-core</code> folder.</p>
+<ul>
+<li><code>python3 compare_import_v1.py FILE.npz FOLDER</code> checks that the recipe import gives the same patterns as <code>unmix_import_v1.py</code>, scan by scan. <strong>Measured on all 31 usable PXRD scans: largest difference 0 in positions and 0 in weights (#1917).</strong></li>
+<li><code>python3 scan_distance_v1.py FILE.npz FRAGMENT [FRAGMENT ...]</code> shows how alike scans are (mean absolute difference of the 64 positions), with the smallest, median and largest distance over all pairs for comparison. It shows similarity only, never proof that two scans are a repeat of one sample (#1918).</li>
+</ul>
+<hr />
+<h2>6. What is and is not joined up</h2>
+<ul>
+<li>The import tests are <code>test_import_engine_v1.py</code>, <code>test_import_editor_v1.py</code> and the import checks in <code>test_score_shell_v49_2.py</code>; all pass (#1903, #1904, #1909).</li>
+<li><strong>The recipe import and the blind-unmixing card flow are two separate paths today.</strong> <code>unmix_blind_flow_v4.py --xy FOLDER</code> loads the <code>.xy</code> files with <code>unmix_import_v1.py</code> itself and does not read a saved recipe or its <code>.npz</code>. The patterns are identical (section 5), so nothing is lost, but the two are not yet connected. A version of the flow that reads the <code>.npz</code> from <code>import ... save</code> would join them (not made).</li>
+<li><code>import ... run</code> of a <code>commands</code> recipe has not been tried on the card; the batch form (section 3.2) has been run on the real card machine (#1903).</li>
+<li>The data itself (Alan's son's AT027 scans) is not in the repository; it stays on Alan's machine.</li>
+</ul>
+<hr />
+<h2>7. Where things are</h2>
+<table>
+<thead>
+<tr>
+<th>what</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the engine</td>
+<td><code>import_engine_v1.py</code></td>
+</tr>
+<tr>
+<td>the shell side</td>
+<td><code>import_shell_v2.py</code> (used by <code>score_shell_v49.py</code>)</td>
+</tr>
+<tr>
+<td>saved recipes</td>
+<td><code>recipes/</code></td>
+</tr>
+<tr>
+<td>example batch</td>
+<td><code>batches/import_sum_v1.score</code></td>
+</tr>
+<tr>
+<td>the editor</td>
+<td><code>editor/import_editor_v1.html</code></td>
+</tr>
+<tr>
+<td>the checking tools</td>
+<td><code>compare_import_v1.py</code>, <code>scan_distance_v1.py</code></td>
+</tr>
+<tr>
+<td>ledger entries</td>
+<td>#1896 and #1897 (PXRD import and the blind runs), #1901 (engine), #1903 (shell command), #1904 (editor), #1908 (shell v49, missing-file message), #1916 to #1918 (real-data checks)</td>
+</tr>
+</tbody>
+</table></section><section id="s-unmixing"><p class="what">The big job cut into units: every command and flag, what was measured, how to reuse it. &mdash; <code>s-core/UNMIX_FLOW_GUIDE_v1.md</code></p><h1>The unmixing flow: how it was built, every command and flag, and how to reuse it (v1, 7 Dec 2026)</h1>
+<p>Written for Alan and for anyone who gets an S-Core card and wants to run a big job on it, or build their own. It follows what was built and run in ledger #1871 to #1885. It is a guide, not a design: where a number is measured it says so and gives the ledger entry; where it is an estimate it says that.</p>
+<p><strong>Labels.</strong> <em>Measured</em> = seen on the card or in a tool log (ledger number given). <em>Read</em> = read from the code or a file. <em>Estimate</em> = worked out, not run. If this guide and the code disagree, the code is right: fix the guide and log it.</p>
+<hr />
+<h2>1. What this is, and what it shows</h2>
+<p>A test of the idea in D. Mirauta's PhD thesis (Liverpool, Feb 2025, "Variation Robust Unmixing"): split a mixed signal into known pure signals by finding the mixing proportions that make a transport distance smallest. Here only the <strong>known-basis separation</strong> step is done: given 3 known patterns and M mixtures, find each mixture's three proportions. There is no averaging step and no blind inference (the thesis's other half).</p>
+<p>What the card run <strong>shows</strong>: a real, non-trivial job (800 mixtures of 64 points, the size the thesis used) runs correctly on the S-Core from the JTAG link, with the answers equal to a plain-Python reference, by cutting the work into small units whose state is kept in far RAM and carried on by the card itself.</p>
+<p>What it does <strong>not</strong> show: a speed advantage. One separation pass of 800 mixtures takes 41 s on the card (54.9 s wall); his GPU does the same pass in about 0.1 to 0.15 s and his CPU in about 5 to 6 s (read off his Fig 6.4 by eye, #1885). His "hours" are his whole blind experiment, not one pass; "seconds against hours" is not a like-for-like comparison.</p>
+<h2>2. What you need</h2>
+<ul>
+<li>The Kintex-7 card, powered, JTAG cable; a <strong>build of the <code>hm</code> to <code>ht</code> line</strong> loaded. The newest flow (v7) needs the multiply unit, so the build name must start with <code>hm</code>, <code>hq</code>, <code>hp</code>, <code>hr</code>, <code>hs</code> or <code>ht</code>. The runs here used <code>ht4s8u32n2i1024d8192j128</code>. Flows v1 to v6 do not need the unit (they multiply by shift-and-add).</li>
+<li>Board version 11 or higher (the batch-sequencer design); the program reads it and refuses an older one.</li>
+<li>Python 3 with <code>numpy</code> and <code>scipy</code> (the reference uses scipy), and <code>nix</code> for the card link (<code>nix shell nixpkgs#openocd --command ...</code>).</li>
+<li>To run the tests: <code>iverilog</code> and <code>yosys</code> on the PATH, and <code>pytest</code> and <code>llvmlite</code> for the repository suite. Check before trusting a test run: <code>which iverilog yosys &amp;&amp; python3 -c "import pytest, llvmlite"</code> (without <code>iverilog</code> some suites print SKIP and exit 0, which looks like a pass, #965).</li>
+<li>Run everything from the <code>s-core</code> folder of your checkout (for example <code>~/Imago-Unicell-score/s-core</code>).</li>
+</ul>
+<h3>Reading the build name used here: <code>ht4s8u32n2i1024d8192j128</code></h3>
+<p><code>ht</code> line/level 6 (includes the multiply unit and fusion wider than the block) | <code>4</code> blocks | <code>s8</code> 8 slices a block | <code>u32</code> fusion unit of 32 lanes | <code>n2</code> 2 units a block | <code>i1024</code> code words a block | <code>d8192</code> shared RAM words a block (the default is 256; the suffix appears when it is not) | <code>j128</code> JTAG scan window payload bytes (default 32; the suffix appears when it is not). Read from <code>k7/make_mb_v21.py</code>; the manual's 4.1 explains the first five fields.</p>
+<h2>3. Quick start</h2>
+<p>Always start small, then grow. From <code>s-core</code>:</p>
+<pre><code>nix shell nixpkgs#openocd --command python3 unmix_flow_v7.py --build ht4s8u32n2i1024d8192j128 --M 32 --blocks 4
+nix shell nixpkgs#openocd --command python3 unmix_flow_v7.py --build ht4s8u32n2i1024d8192j128 --M 256 --blocks 4 --data-base auto
+nix shell nixpkgs#openocd --command python3 unmix_flow_v7.py --build ht4s8u32n2i1024d8192j128 --M 800 --blocks 4 --data-base auto
+</code></pre>
+<p>The last line of a good run is <code>RESULT: PASS: every mixture finished and equal to the Python answer</code>. The exit code is 0 on PASS, 1 if a mixture is wrong, unfinished or not reported, 2 if the run could not be planned or started (the reason is printed).</p>
+<p><strong>Offline first (no card).</strong> Everything has a stand-in board; the same driver can be pointed at it by the tests. To check a change without the card: <code>python3 test_unmix_flow_v7.py</code> (about 2 minutes) and <code>python3 test_unmix_pat_v4.py</code> (a few seconds).</p>
+<h3>3.1 Reading the output</h3>
+<pre><code>unmixing test, build ..., board version 12: 800 mixtures, 3 patterns of 64 points, variation medium, units of 32 sweeps, 3 rounds a script, at most 6 passes
+the host's own Python answer for the check: 4.19 s (not part of any run)
+blocks 4: far RAM: scripts from 0x0100 to 0x42f4, data from 0x4300 to 0xdc5a (of 0x10000);  3 groups of 267 mixtures (...), the same scripts for every group
+  group 1 of 3: load 4.83 + run 13.58 (card 13.26 s) + readback 0.36, 1 pass, 56142 words out (439 KB)
+blocks 4: wall 54.92 s = load 12.44 + run 41.49 (card 40.51 s, 50 MHz assumed, 3 passes) + readback 0.99;  link: 133038 words out (1039 KB), 12816 words in (50 KB);  abundance error 1.84 points;  every mixture finished and equal to the Python answer
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>host's own Python answer</code></td>
+<td>the check's reference, computed outside the timing; not part of any run</td>
+</tr>
+<tr>
+<td><code>far RAM: scripts from .. to .., data from .. to ..</code></td>
+<td>where the planner put the scripts and the data in the card's 65,536-word far RAM</td>
+</tr>
+<tr>
+<td><code>N groups of G</code></td>
+<td>the set was too big for one run, so it was cut into equal groups; the last group is filled with copies of the last mixture</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>everything the host writes to the card (reset, scripts, mixtures, start states, sentinels)</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>the card working, as the host sees it (polling included)</td>
+</tr>
+<tr>
+<td><code>card</code></td>
+<td>the card's own clock count of the slowest block, divided by 50 MHz (so it assumes 50 MHz)</td>
+</tr>
+<tr>
+<td><code>readback</code></td>
+<td>reading the saved states and statuses back</td>
+</tr>
+<tr>
+<td><code>wall</code></td>
+<td>load + run + readback (true: the host's check is not inside it, since v5)</td>
+</tr>
+<tr>
+<td><code>words out / in</code></td>
+<td>32-bit words sent to / read from the card (8 bytes a word out, 4 in)</td>
+</tr>
+<tr>
+<td><code>abundance error</code></td>
+<td>the mean absolute error of the three proportions against the truth, in percentage points, over the mixtures of this one dataset (it measures the method, not the card)</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Every flag</h2>
+<p>All seven flows take the same options; the defaults differ and are listed. <code>--build</code> is the only required one.</p>
+<table>
+<thead>
+<tr>
+<th>flag</th>
+<th>meaning</th>
+<th>default (v1 to v5 / v6 / v7)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--build NAME</code></td>
+<td>the build that is loaded; read for the number of blocks, the shared RAM and the link window; v7 refuses a name that does not start <code>hm hq hp hr hs ht</code></td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>--M N</code></td>
+<td>mixtures to unmix</td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>--blocks LIST</code></td>
+<td>blocks to use, as a list; one run per entry (<code>1,2,4</code> runs 1 block, then 2, then 4); each must not exceed the build's blocks</td>
+<td><code>1,2,4</code></td>
+</tr>
+<tr>
+<td><code>--preset low|medium|high</code></td>
+<td>how much each mixture's basis is varied from the known one (the thesis's table 7.1: shift 0.015, 0.025, 0.035 and width factor 0.15, 0.3, 0.5)</td>
+<td><code>medium</code></td>
+</tr>
+<tr>
+<td><code>--cap N</code></td>
+<td>sweeps (cost evaluations) a unit may run, 1 to 255; the planner refuses a unit that would take over 80% of the longest WAIT</td>
+<td>24 / 16 / 32</td>
+</tr>
+<tr>
+<td><code>--rounds N</code></td>
+<td>units a script runs one after another before the host has to run it again</td>
+<td>3 / 6 / 3</td>
+</tr>
+<tr>
+<td><code>--passes N</code></td>
+<td>most times the host runs the same scripts again to finish unfinished mixtures (the states stay in far RAM)</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td>seed of the random dataset; the same seed gives the same data and the same answers</td>
+<td>20261207</td>
+</tr>
+<tr>
+<td><code>--data-base ADDR|auto</code></td>
+<td>where the data area starts in far RAM; <code>0x4000</code> leaves the scripts room from <code>0x0100</code>; <code>auto</code> puts it just above the scripts, which lets the most mixtures into one run. (v3 and later)</td>
+<td><code>0x4000</code></td>
+</tr>
+<tr>
+<td><code>--group-size N</code></td>
+<td>mixtures per run; <code>0</code> = as many as one run holds (found by the planner). The set is cut into equal groups of this size or smaller. (v4 and later)</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>--rewrite-scripts</code></td>
+<td>write the scripts in every pass and the fixed part for every group, as v3 did; use it if scripts turn out not to survive a block reset (they do, #1880). (v4 and later)</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>--text FILE</code></td>
+<td>write the table of results (blocks, wall, load, run, card, readback, passes) to a file</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Two figures to know when choosing <code>--cap</code>: the sequencer's WAIT is a 16-bit count of 1,024-clock ticks, at most 1.34 s at 50 MHz (error 6 if it runs out, found in #1869); the planner allows 0.8 of that, using 135 clocks an interpreter step (about 155 measured for the multiply-unit program, #1883) and the program's steps a sweep.</p>
+<h2>5. The seven flows, and which to use</h2>
+<p>Proven files are never edited; each version is a clone with a higher number.</p>
+<table>
+<thead>
+<tr>
+<th>flow</th>
+<th>program</th>
+<th>added</th>
+<th>use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unmix_flow_v1.py</code> (#1873)</td>
+<td><code>programs/unmix_pat_v2.s</code>, 16 points</td>
+<td>the first card flow: one script a batch, units with state in far RAM</td>
+<td>no; kept</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v2.py</code> (#1874)</td>
+<td>same</td>
+<td>the load time now includes the reset and script write of every pass</td>
+<td>no; kept</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v3.py</code> (#1877)</td>
+<td>same</td>
+<td><code>--data-base ADDR|auto</code>; the real limit of one run (about 589 mixtures at 16 points)</td>
+<td>no; kept</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v4.py</code> (#1879)</td>
+<td>same</td>
+<td>later passes do not rewrite the scripts; <code>--group-size</code>, <code>--rewrite-scripts</code>, groups for sets bigger than one run</td>
+<td>no; kept</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v5.py</code> (#1880)</td>
+<td>same</td>
+<td>the host's own check is no longer inside the timed wall</td>
+<td>the 16-point flow of record</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v6.py</code> (#1881)</td>
+<td><code>programs/unmix_pat_v3.s</code>, 64 points, shift-and-add</td>
+<td>64-point signatures; positions 0..127, weight total 2,048; 8 jobs a batch; units of 16 sweeps</td>
+<td>64 points on a build without the multiply unit</td>
+</tr>
+<tr>
+<td><code>unmix_flow_v7.py</code> (#1882)</td>
+<td><code>programs/unmix_pat_v4.s</code>, 64 points, multiply unit</td>
+<td>every product by the hardware multiply unit; units of 32 sweeps, 3 rounds</td>
+<td><strong>the current flow, on an <code>hm</code>..<code>ht</code> build</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The reference and the data recipe are in <code>unmix_ref_v1.py</code> (section 8). The Python answers of the programs are <code>programs/examples_v12.py</code> (16 points) and <code>programs/examples_v13.py</code> (64 points; v3 and v4 programs share it).</p>
+<h2>6. How it works</h2>
+<h3>6.1 The method, in plain words</h3>
+<p>Each spectrum is cut into points (position, weight). The cost of a guess of the three proportions (counts that add up to 128) is the squared transport distance between the proportion-weighted pile of the three known patterns and the mixture, worked out by one merge sweep over the sorted points. The search starts at one third each and tries moving a step of counts from one pattern to another (six moves); a better move is kept at once; when no move helps, the step is halved (32, 16, 8, 4, 2, 1); at step 0 the mixture is finished. About 54 cost evaluations a mixture on average (up to about 66 seen; sweeps are counted per evaluation).</p>
+<h3>6.2 The integers (the card has no floating point)</h3>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>v1 to v5 (16 points)</th>
+<th>v6, v7 (64 points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>position</td>
+<td>0..255</td>
+<td>0..127</td>
+</tr>
+<tr>
+<td>weight total of each pattern</td>
+<td>512</td>
+<td>2,048</td>
+</tr>
+<tr>
+<td>count total (<code>ASTEP</code>)</td>
+<td>128</td>
+<td>128</td>
+</tr>
+<tr>
+<td>cost bound (must stay below 2^32 = 4.29e9)</td>
+<td>128 x 512 x 255^2 = 4.26e9</td>
+<td>128 x 2,048 x 127^2 = 4.23e9</td>
+</tr>
+</tbody>
+</table>
+<p>Why 2,048 at 64 points: with a total of 512 a 64-point weight averages 8 and rounding it ruins the answer (4.5 points of error against 2.5, offline, #1881). Float would be at most 0.1 to 0.45 points better at 64 points (offline comparison, #1882): the remaining error is the basis variation, not the number format.</p>
+<h3>6.3 The unit and its 14-word state</h3>
+<p>One job is one <strong>unit</strong>: at most <code>cap</code> cost evaluations, then it writes its whole state into its output and ends. The state is 14 words: 3 counts, best cost (0xFFFFFFFF = not evaluated yet), sweeps so far, step (0 = finished), 3 trial counts, improved flag, i, j (next move), the unit's sweep limit, the move to skip (the exact undo of the last accepted move, cleared when the step halves). The first unit is the same as the later ones; the host writes a fresh start state. A finished state costs about 114 steps (116 measured), so rounds after a mixture finishes are almost free.</p>
+<h3>6.4 The script, the rounds, the passes, the groups</h3>
+<ul>
+<li>A <strong>script</strong> (one per batch of up to 8 jobs at 64 points, 16 at 16 points) loads the header, the pattern image and each mixture by copy from far RAM, then <strong>ROUNDS</strong> times: load every state from far RAM, SUBMIT every job, WAIT, SAVE every state back; last it saves the statuses.</li>
+<li>A <strong>pass</strong> is one run of all the scripts. If some mixtures are not finished, the host runs the same scripts again (<code>--passes</code>); the card carries on from the saved states. The scripts survive a block reset and are not rewritten (#1880).</li>
+<li>A <strong>group</strong> is one run's worth of mixtures when the set is too big for far RAM (<code>--group-size</code>, or by the planner). One plan and one set of scripts serve every group; a later group writes only its mixtures, start states and sentinels (#1880).</li>
+<li><strong>Far RAM layout</strong> (words): scripts from <code>0x0100</code>; from <code>data_base</code>: header (8), pattern image (144 at 16 points, 576 at 64), mixtures (32, or 128 each), states (14 each), statuses (2 each), then the code images. One run holds at most about 589 mixtures at 16 points (3 rounds) and 310 at 64 points (v7, 3 rounds, 4 blocks).</li>
+<li><strong>Window per job</strong>: header 8 + pattern + mixture + state 14 + output at least 270 words (the table of squares is built in the output). 468 words at 16 points, 996 at 64 (so 16 and 8 jobs fit in the 8,192-word shared RAM).</li>
+</ul>
+<h3>6.5 The safeguards (why a PASS can be trusted)</h3>
+<ul>
+<li><strong>Sentinels:</strong> each job's status words are set to <code>0xDEAD0000</code> before a pass; a job that did not report leaves them, and the driver refuses it. Statuses are saved last, so a fresh status means the states before it were saved too.</li>
+<li><strong>Kept-memory test:</strong> far RAM and shared RAM keep their contents between runs, so a stand-in test runs a second dataset with the copies disabled and requires the driver to reject it.</li>
+<li><strong>Control test:</strong> the stand-in must be able to fail: units run on a model 5 times slower must time out.</li>
+<li><strong>Equality:</strong> every finished mixture is compared word for word (counts, best cost, sweeps) with the Python one-go answer, not only with the truth.</li>
+</ul>
+<h3>6.6 The multiply unit (v4 program, v7 flow)</h3>
+<p>The <code>ht</code> builds contain the memory-mapped multiply unit (read from <code>make_mb_v21.py</code> and <code>make_manifest_v7.py</code>: the levels are cumulative). To multiply, store operand A at byte <code>0x20000</code>, operand B at <code>0x20004</code>, then load the product from <code>0x20008</code> (the low 32 bits; the high half is at <code>0x2000C</code> on level 2 and above). The program's <code>mul</code> helper is exactly that. On a build without the unit the access traps (cause 2). The Kintex DSP48E1 is a 25 x 18 multiplier with a 48-bit output; the unit builds a 32 x 32 low-word product from 3 of them per block (4 with the high half). Every product here fits in 32 bits (<code>m</code> up to 2^18 times <code>d^2</code> up to 2^14). Measured on the card (#1883): 2.3 times faster than shift-and-add where the interpreter count fell 2.73 times.</p>
+<h2>7. What was measured (card, <code>ht4s8u32n2i1024d8192j128</code>, medium variation, seed 20261207)</h2>
+<table>
+<thead>
+<tr>
+<th>flow</th>
+<th>M</th>
+<th>blocks</th>
+<th>groups</th>
+<th>wall</th>
+<th>card</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v2 (16 pts)</td>
+<td>32</td>
+<td>1 / 2 / 4</td>
+<td>1</td>
+<td>4.14 / 2.68 / 2.37 s</td>
+<td>3.28 / 1.62 / 0.92 s</td>
+<td>#1875</td>
+</tr>
+<tr>
+<td>v2</td>
+<td>128</td>
+<td>4</td>
+<td>1</td>
+<td>5.57 s</td>
+<td>3.32 s</td>
+<td>#1876</td>
+</tr>
+<tr>
+<td>v2</td>
+<td>256</td>
+<td>4</td>
+<td>1</td>
+<td>9.68 s</td>
+<td>6.65 s</td>
+<td>#1876, #1878</td>
+</tr>
+<tr>
+<td>v4 (16 pts)</td>
+<td>512</td>
+<td>4</td>
+<td>1</td>
+<td>21.17 s</td>
+<td>13.14 s</td>
+<td>2 passes, #1880</td>
+</tr>
+<tr>
+<td>v4</td>
+<td>1,000</td>
+<td>4</td>
+<td>2</td>
+<td>40.01 s</td>
+<td>26.13 s</td>
+<td>#1880</td>
+</tr>
+<tr>
+<td>v6 (64 pts)</td>
+<td>32</td>
+<td>4</td>
+<td>1</td>
+<td>5.55 s</td>
+<td>3.86 s</td>
+<td>#1882</td>
+</tr>
+<tr>
+<td>v7 (64 pts, unit)</td>
+<td>32</td>
+<td>4</td>
+<td>1</td>
+<td>3.28 s</td>
+<td>1.68 s</td>
+<td>#1883</td>
+</tr>
+<tr>
+<td>v7</td>
+<td>256</td>
+<td>4</td>
+<td>1</td>
+<td>17.02 s</td>
+<td>12.20 s</td>
+<td>#1884</td>
+</tr>
+<tr>
+<td>v7</td>
+<td>800</td>
+<td>4</td>
+<td>3</td>
+<td>54.92 s</td>
+<td>40.51 s</td>
+<td>#1884; abundance error 1.84 points</td>
+</tr>
+</tbody>
+</table>
+<p>Every mixture of every run finished and equalled the Python answer. Where time goes at 800 mixtures: card 74%, load 23%, readback 2%. Link rates seen: about 83 to 111 KB/s out, about 43 KB/s in.</p>
+<h2>8. The reference and the data</h2>
+<p><code>unmix_ref_v1.py</code> is offline Python (no card): the thesis's data recipe (random Gaussian-mixture patterns, varied mixtures), the cost, a Nelder-Mead and a grid and an integer search, and a least-squares baseline.</p>
+<pre><code>python3 unmix_ref_v1.py --M 32 --nd 64 --preset medium --sets 10
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>flag</th>
+<th>meaning</th>
+<th>default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--K N</code></td>
+<td>number of known patterns</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>--M N</code></td>
+<td>mixtures a dataset</td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>--nd N</code></td>
+<td>points a signature</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>--ngrid N</code></td>
+<td>cells of the grid the densities live on</td>
+<td>256</td>
+</tr>
+<tr>
+<td><code>--peaks N</code></td>
+<td>Gaussian peaks a pattern</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>--preset low|medium|high</code></td>
+<td>variation of the basis</td>
+<td><code>medium</code></td>
+</tr>
+<tr>
+<td><code>--sets N</code></td>
+<td>random datasets to average</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td>first seed</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>It prints the mean absolute error of the proportions (percentage points) for each method. Its integer settings (<code>ProblemInt.POS_MAX</code>, <code>ProblemInt.WTOT</code>) are set by the flows to 255/512 (16 points) or 127/2,048 (64 points); the plain <code>main</code> leaves the class defaults (4,095 and 4,096).</p>
+<h2>9. The tests, and what each one covers</h2>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what</th>
+<th>run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_unmix_pat_v2.py</code></td>
+<td>16-point program on the interpreter: units of 24 sweeps equal the Python unit and the one-go answer; finished state about 114 steps; limits; refusals</td>
+<td><code>python3 test_unmix_pat_v2.py</code></td>
+</tr>
+<tr>
+<td><code>test_unmix_pat_v3.py</code></td>
+<td>64-point shift-and-add program, same checks, units of 12 sweeps</td>
+<td><code>python3 test_unmix_pat_v3.py</code></td>
+</tr>
+<tr>
+<td><code>test_unmix_pat_v4.py</code></td>
+<td>the multiply-unit program: same answers as v3, 2.73 times fewer steps, traps without the unit</td>
+<td><code>python3 test_unmix_pat_v4.py</code></td>
+</tr>
+<tr>
+<td><code>test_unmix_flow_v1.py</code> to <code>_v7.py</code></td>
+<td>each flow on the stand-in board <code>sim_card_v3.JobTimeModel</code> (scripts and jobs on the interpreter, the WAIT limit modelled at 135 clocks a step): plan sizes and refusals, runs on 1, 2 and 4 blocks, continuation passes, the kept-memory and control failure cases, the data area, groups, the drivers' exit codes</td>
+<td><code>python3 test_unmix_flow_v7.py</code> (about 2 minutes)</td>
+</tr>
+<tr>
+<td><code>tests/test_status_files_v1.py</code></td>
+<td><code>current/latest.md</code> must mention the newest ledger entry</td>
+<td><code>python3 tests/test_status_files_v1.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>The repository suite (<code>tests/vm</code>, over 2,000 tests, hours for a full run):
+- <code>python3 tools/quick_check_v2.py --changed</code> runs only the tests that name a file you changed;
+- <code>python3 tools/quick_check_v2.py</code> runs everything except the slow ones; add <code>--full</code> for everything (run it in the background);
+- both refuse to run without <code>iverilog</code> and <code>yosys</code> and fail any suite that prints SKIP;
+- refresh the slow-test list after a long run: <code>python3 -m pytest tests/vm -q -n 2 --log-durations=d.log</code>, then <code>python3 tools/update_slow_tests_v1.py d.log</code>.</p>
+<h2>10. Reusing this for another big job</h2>
+<p>The pattern: a job too big for one WAIT or for the shared RAM becomes many units whose small state lives in far RAM.</p>
+<ol>
+<li><strong>Make the work resumable.</strong> Decide what one unit does (at most <code>cap</code> steps of the real work) and what the whole state is. Keep the state small (here 14 words) and put it in the first words of the output; read it from the end of the input. The first unit must be the same as the later ones (a fresh start state, "not started" encoded in it).</li>
+<li><strong>Write the program</strong> (<code>programs/NAME.s</code>, the rules are in the manual, chapter 8). Two behaviours the registry needs: with fewer input words than a full job and <code>arg 0</code> return status 1 and 0 words (the registry's trial run); refuse a too-small output area with status 2. For products use the multiply unit's window (<code>lui t5,0x20; sw a5,0(t5); sw a6,4(t5); lw a0,8(t5)</code>) if the build has it.</li>
+<li><strong>Write its Python answer</strong> (<code>programs/examples_vNN.py</code>, a function <code>(inputs, arg, out_len) -&gt; words</code>) written from the program's description, not by copying its logic from the assembly; register with <code>progs.register(KIND, path, expect='module:function', out=16, base_dir=..., imem=..., dsh=..., replace=True)</code>.</li>
+<li><strong>Test on the interpreter</strong> (<code>jobiss.reference</code>): a run cut into units must end where the run in one go ends; a finished state must cost almost nothing; refusals; limits. For the multiply unit, set <code>jobiss_v3.UNITS[0] = 3</code> and <code>jobiss.run_class = jobiss_v3.run_class</code> first.</li>
+<li><strong>Copy the newest flow</strong> (<code>unmix_flow_v7.py</code> to your own name and version) and change: <code>KIND</code>, the sizes (<code>NPAT</code>, <code>NMIX</code>, <code>NSTATE</code>), <code>make_problem</code>, <code>expected</code>, <code>check_result</code>, and the two timing constants <code>STEPS_PER_SWEEP</code> and <code>UNIT_FIXED</code> (measure them on the interpreter: steps of one unit).</li>
+<li><strong>Size it.</strong> The planner refuses a unit over 0.8 of the WAIT limit; the window must fit the shared RAM; far RAM holds scripts plus data (<code>capacity()</code> finds the most items one run takes).</li>
+<li><strong>Stand-in test</strong> with <code>sim_card_v3.JobTimeModel</code>, including the kept-memory and the slow-clock control cases, then the card: smallest size first, then grow.</li>
+</ol>
+<h3>Mistakes made on the way (so they are not repeated)</h3>
+<ul>
+<li>Estimates stated as results: "about 1,000 mixtures in one run" was wrong (the limit was about 589; corrected #1877).</li>
+<li>Timing faults: the load figure left out the per-pass reset and script write (#1874); the wall included the host's own check (#1880). Print the parts and check they add up to the wall.</li>
+<li>A first search with no limit reached 179 sweeps; a search that undoes its last move needs the skip rule cleared when the step halves, or the answers change (#1872).</li>
+<li>A worst case over the sequencer's WAIT (about 1.4 s) was only found by counting steps; add a cap and a table of squares first (#1872).</li>
+<li>A 64-point weight total of 512 was too coarse (#1881).</li>
+</ul>
+<h2>11. If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>you see</th>
+<th>meaning</th>
+<th>do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>this program needs a build with the multiply unit ... use unmix_flow_v6.py</code></td>
+<td>the build name does not start <code>hm hq hp hr hs ht</code> (v7 only)</td>
+<td>load an <code>ht</code> build, or run v6</td>
+</tr>
+<tr>
+<td><code>not the batch-sequencer design (board version N)</code></td>
+<td>board version below 11</td>
+<td>load an <code>hk</code> or later build</td>
+</tr>
+<tr>
+<td><code>this build has N blocks; --blocks asks for ...</code></td>
+<td>the list asks for more blocks than the build has</td>
+<td>lower <code>--blocks</code></td>
+</tr>
+<tr>
+<td><code>cannot plan: a unit of .. sweeps ... use --cap N or less</code></td>
+<td>the unit would take over 0.8 of the WAIT limit by the estimate</td>
+<td>use the cap it names or fewer</td>
+</tr>
+<tr>
+<td><code>cannot plan: far RAM is full ...</code></td>
+<td>too many mixtures for one run</td>
+<td><code>--data-base auto</code> or <code>--group-size</code></td>
+</tr>
+<tr>
+<td><code>cannot plan: ... use --data-base auto</code></td>
+<td>the scripts reach into the data area</td>
+<td><code>--data-base auto</code> or fewer mixtures, rounds or blocks</td>
+</tr>
+<tr>
+<td><code>ended with error 6: a WAIT timed out</code></td>
+<td>a unit was longer than the sequencer's WAIT</td>
+<td>lower <code>--cap</code>; if the planner allowed it the clock model is too optimistic: log it</td>
+</tr>
+<tr>
+<td><code>N of M mixtures are not finished</code></td>
+<td>the passes ran out</td>
+<td>raise <code>--passes</code> or <code>--rounds</code></td>
+</tr>
+<tr>
+<td><code>N of M jobs did not report status 1 and 14 words</code></td>
+<td>the job did not finish, or its statuses were not saved</td>
+<td>rerun; a trap may be the cause (shell: <code>trap</code>)</td>
+</tr>
+<tr>
+<td><code>finished mixtures differ from the Python answer</code></td>
+<td>an answer is wrong: treat it as a bug</td>
+<td>keep the output; do not average it away</td>
+</tr>
+<tr>
+<td>exit code 2</td>
+<td>could not plan or start</td>
+<td>read the printed reason</td>
+</tr>
+</tbody>
+</table>
+<h2>12. Not done</h2>
+<p>The thesis's averaging step and blind unmixing; a per-dataset comparison with his GPU beyond the by-eye reading of Fig 6.4; the low and high presets at 800 mixtures; several datasets; inlining the multiply and dropping the table of squares (fewer steps); why the load runs at about 83 KB/s on the longer runs; chapter 3 of the thesis (read only in part); the v5 re-run on the card (v7 carries its timing fix).</p>
+<p>Files: <code>unmix_ref_v1.py</code>, <code>unmix_flow_v1.py</code> to <code>v7.py</code>, <code>programs/unmix_pat.s</code>, <code>programs/unmix_pat_v2.s</code> to <code>_v4.s</code>, <code>programs/examples_v11.py</code> to <code>_v13.py</code>, <code>test_unmix_pat_v1.py</code> to <code>_v4.py</code>, <code>test_unmix_flow_v1.py</code> to <code>_v7.py</code>; the thesis summary is <code>../docs/references/mirauta_2026_robust_blind_unmixing.md</code>. Ledger #1871 to #1885.</p></section><section id="s-commands"><p class="what">The shell&#x27;s own command list, written by `score_shell_v49.py --write-help`. &mdash; <code>s-core/SHELL_v49.md</code></p><h1>The S-Core shell (<code>score_shell_v49.py</code>): commands</h1>
+<p>Start: <code>python3 score_shell_v49.py</code> (plan and check need no card), or with the card: <code>nix shell nixpkgs#openocd --command python3 score_shell_v49.py</code>.
+Type <code>help</code> inside for this list, <code>help COMMAND</code> for one command. Tab completes commands, kinds, settings and file names. With the optional package
+<code>prompt_toolkit</code> the line is coloured as you type (known command green, unknown red, kinds cyan, numbers yellow, options magenta). <code>NO_COLOR=1</code> or <code>--plain</code> turns colour off.
+Several commands on one line are separated by <code>;</code>. A line starting with <code>#</code> is a comment. Files of commands: <code>python3 score_shell_v39.py -f FILE.score</code>.</p>
+<p><em>This file is generated: <code>python3 score_shell_v39.py --write-help</code>. A test checks it matches the shell.</em></p>
+<h2>Jobs</h2>
+<h3><code>add KIND DATA [arg=N] [lw=N|auto] [crit] [from=J] [argfrom=J]</code></h3>
+<p>add a job. DATA is numbers (hex ok) or <code>seq START COUNT STEP</code>. The expected answer is shown at once.
+Examples:  add vsum 1 2 3 4     add vmax seq 5 80 3     add vxor 1 2 3 arg=255
+Kinds: built in vsum vscale vstress; library crc32 vgain vmax vprefix vmin vxor vcount (brought in by themselves); or your own (register).</p>
+<h3><code>many N KIND seq START COUNT STEP [stride=K] [arg=N] [lw=N|auto] [crit]</code></h3>
+<p>add N jobs of one kind at once (a big design in one line): job i has COUNT words starting at START + i*K (K defaults to COUNT, so the data does not repeat). Checked once for all N.
+Example: many 500 vsum seq 1 40 1</p>
+<h3><code>addbig KIND DATA [arg=N] [chunk=N] [lw=N] [crit] [combine=RULE]</code></h3>
+<p>add a job whose data is longer than one job can hold (about 247 words at 256 shared words): the data is cut into pieces, each piece is an ordinary job, and run puts the answers back together and compares them with the answer for the whole data.
+Examples:  addbig vsum seq 1 1000 1     addbig vgain seq 1 500 1 arg=128 chunk=60     addbig mymax seq 5 800 7 combine=max
+For per-word kinds the answers are joined; for totals (sum min max xor or and) the totals of the pieces are totalled again; vprefix carries the running sum across. crc32 and recipes with diff / prefix cannot be split.</p>
+<h3><code>list</code></h3>
+<p>the jobs typed so far, numbered.</p>
+<h3><code>show</code></h3>
+<p>the jobs with the answers they should give (computed on this computer).</p>
+<h3><code>remove N</code></h3>
+<p>delete job number N.</p>
+<h3><code>dup N [TIMES]</code></h3>
+<p>copy job N (once or TIMES times) at the end of the list.</p>
+<h3><code>clear</code></h3>
+<p>delete all jobs (registered programs stay).</p>
+<h3><code>new</code></h3>
+<p>start again: no jobs, no registered programs.</p>
+<h3><code>save FILE.json</code></h3>
+<p>write the jobs as a job file (the same format scblocks.py reads). Checks everything first.</p>
+<h3><code>open FILE.json</code></h3>
+<p>read a job file (checks it) and replace the current jobs.</p>
+<h3><code>loop KIND DATA [arg=N] [lw=N] (rounds=N | until=same) max=N [keep=all|last] [quick] [dry]</code></h3>
+<p>run one job again and again: the whole answer of a round becomes the data of the next. Stops after N rounds, or when a round gives the same answer as the one before; max=N is always needed so it ends. Each round runs on the card and is checked against the expected answer; <code>quick</code> does the link check and the card check in round 1 only. After the loop it says where the time went. <code>dry</code> works the loop out in Python with no card.
+Examples:  loop vgain 1000 77 5 1 arg=128 until=same max=50 dry     loop vgain 4096 1000 256 arg=192 rounds=4 max=10</p>
+<h2>Programs</h2>
+<h3><code>programs</code></h3>
+<p>the kinds you can use: built in, library, yours.</p>
+<h3><code>make NAME STEP... [then ENDING]</code></h3>
+<p>build a NEW job kind from a recipe, no program to write. Steps: add sub xor and or shl shr sra rol ror min max gt lt eq ne mul (each with a number or arg) and not diff prefix. Start (optional): pair OP, so the data is two halves a and b and each step starts from a[i] OP b[i]. Ending (optional): then sum|xor|or|and|min|max.
+Examples:  make bump add 5 xor arg shl 1 then sum     make flip not     make top16 shr 16 then max
+It writes the program and the right answer, checks both on the interpreter, and keeps the kind (programs/made/) for later sessions. A made kind is never changed: use a new name.</p>
+<h3><code>code KIND</code></h3>
+<p>show the program (assembly) of a made, library or registered kind.</p>
+<h3><code>register NAME FILE.s [expect=module:function|iss] [out=N|same] [traps]</code></h3>
+<p>make your own program a kind (see PROGRAMS.md). It is checked at once: assembles, fits, runs on the interpreter, agrees with your Python answer.
+With the word traps the program is MEANT to trap (a test of the card's traps, for example programs/vdevnar.s): it is only checked to assemble and fit, and its expected answer is zeros, so a run that traps shows <code>status 0 n_out 0</code>.</p>
+<h2>Settings</h2>
+<h3><code>settings</code></h3>
+<p>the settings and their values.</p>
+<h3><code>set NAME VALUE</code></h3>
+<p>change a setting: blocks, lw (0..5 | auto | none), order, profile, estimate on|off, fused-split on|off, margin, slices, unit-lw, port, out.
+Example: set lw auto   set profile example_2x8_nu3_v2   set estimate on</p>
+<h2>Builds and card</h2>
+<h3><code>store [FOLDER]</code></h3>
+<p>the folder where your generated Verilog, manifests, bitstreams and timing reports live (kept between sessions). Without a folder: show it. The k7 folder of this checkout is always searched too.</p>
+<h3><code>builds [all]</code></h3>
+<p>the builds known for the card of the CURRENT TARGET (the Kintex card when no target is registered): size, lanes, code words, LUTs (measured, or ~predicted), setup slack, whether it fits that card (recommended = within the 80 % working target, tight = over it, no = does not fit), whether the bitstream is in the store, and what the card showed.  <code>builds all</code> lists the builds of every kind of card, each against its own card.</p>
+<h3><code>target</code></h3>
+<p>the boards known (Kintex card, Tang Nano 20K) with their size and working target; says which have S-Core builds measured.</p>
+<h3><code>fit BLOCKS SLICES ULW UNITS [IMEM]</code></h3>
+<p>what a design size would cost and which boards it fits (no build needed). ULW = log2 of the lanes of a fusion unit (0 = none, 4 = 16 lanes, 5 = 32 lanes).
+Example: fit 8 32 5 1 1024</p>
+<h3><code>pick BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [dsh=WORDS] [jk=BYTES] | pick largest SLICES LANES [...] [dsh=WORDS]</code></h3>
+<p>the Kintex build picker: what a design of that size would take (LUTs, marked measured / scaled / unknown), whether it fits the 80 % working target, which files it uses, and the exact commands that make and build it (nothing is built or loaded).  <code>pick largest</code> gives the most blocks that fit.  <code>dsh=WORDS</code> is the shared RAM per block (a power of two from 32 to 8192; default 256): it sets how big the window of one job can be, adds a block RAM line, and the build is named with a d<WORDS> suffix (ht4s8u32n2i1024d4096).  LEVEL 0 to 6 says which extras the build has (multiply unit, byte loads and stores, misalignment traps, fusion wider than the block; 6 = ht; default 5).</p>
+<h3><code>build BLOCKS SLICES LANES [UNITS [IMEM [LEVEL]]] [dsh=WORDS] [jk=BYTES] [name=YOURS] [note=TEXT] [go] | build NAME [go] | build status NAME | build collect NAME | build label BUILD YOURS | build names</code></h3>
+<p>make a Kintex build with Vivado: without <code>go</code> it makes the build files in a work folder under the store and checks them (nothing started, nothing in the repo); with <code>go</code> it starts Vivado in the background (about 20 to 30 minutes for a small build, one to two hours for a large one, measured; it keeps running if the shell is closed; refused if the design does not fit the 80 % target unless <code>force</code>); <code>name=YOURS</code> / <code>note=TEXT</code> (quote them if they hold spaces) are YOUR words for the build, kept in a row beside its bitstream with the date, the software and Vivado versions and the card part: the build keeps its shape name, and your name works in <code>use</code> and <code>load</code> too; <code>build label BUILD YOURS</code> gives an existing build your name; <code>build names</code> lists the rows; a rebuild of the same shape moves the old build to an archive folder, nothing is overwritten.  <code>status</code> says how far it is; <code>collect</code> also writes the test batches for the build into <store>/tests and prints the <code>batch</code> lines to run; <code>collect</code> copies the bitstream and reports into the store, adds the measured figures to builds_measured_v1.json and says whether it is safe to load.  It never loads a card.  Vivado is found on the path, or by VIVADO_SETTINGS.</p>
+<h3><code>use BUILD</code></h3>
+<p>choose a build: sets blocks, slices, unit-lw and imem to the build's own, and shows its timing.</p>
+<h3><code>load BUILD [confirm]</code></h3>
+<p>load the build's bitstream into the card SRAM (never the flash), then run the first-read test and check the board against the build. Refuses a build whose timing failed; a build whose timing is unknown needs the word confirm. Needs the shell started inside <code>nix shell nixpkgs#openocd</code>.</p>
+<h3><code>release</code></h3>
+<p>close the OpenOCD links that earlier runs of this shell left open (<code>load</code> does it by itself first, so no <code>pkill openocd</code> is needed before a load).</p>
+<h3><code>card [ID | scan [all] | add ID TYPE [serial=S|usb=POS|port=DEV] | remove ID | stamp BUILD]</code></h3>
+<p>read the card: what it reports (blocks counted, slices, code words) and the label the shell wrote there after a load; says whether it is the chosen build. With several cards on the machine: <code>card</code> first lists the registered targets (* = current, found or MISSING on USB), <code>card scan</code> shows what is plugged in and prints a ready <code>card add</code> line for each new adapter (<code>card scan all</code> lists every USB device, to read off an id this project does not know), <code>card add ID TYPE serial=S</code> registers a card (kept in ~/.score_shell.json; with no options it takes the one unregistered adapter of that type), <code>card ID</code> makes it the current target (its own adapter, OpenOCD port and card state; the prompt shows it), <code>card remove ID</code> forgets it. <code>card stamp BUILD</code> writes the label for a build loaded by hand, after checking that the board matches it. With no targets registered everything works as before.</p>
+<h2>Run</h2>
+<h3><code>plan</code></h3>
+<p>what the host would do with these jobs and settings: batches, widths, submit order. No card needed.</p>
+<h3><code>waves</code></h3>
+<p>show how the whole design would be run in waves on the build the settings describe (blocks, imem, dsh, far-words, slices, lw), without touching the card. A design that fits in one run is one wave. <code>run</code> does this by itself when the design does not fit far RAM in one run, or when a job reads the answers of earlier jobs.</p>
+<h3><code>run</code></h3>
+<p>run the jobs on the card; a design too big for one run, or a pipeline (a job with from=J / argfrom=J reads the answers of job J), runs in waves by itself (needs the link; start the shell with <code>nix shell nixpkgs#openocd --command python3 score_shell_v49.py</code>), then compare with the right answers.</p>
+<h3><code>trap [BLOCKS [JOBS]]</code></h3>
+<p>read the trap cause of the jobs from the card (run it right after the run): one line per job that trapped (jobs are numbered inside each block, from 0), with the cause number, what it means and the address. Causes: 1 code region, 2 private data limit or bad device access, 3 shared window, 4 shared access with no window, 5 other core trap, 6 misaligned halfword (lh, lhu, sh), 7 byte or halfword load of the device window. The cause is kept until the job number is used again or the block is reset. Needs the link.</p>
+<h3><code>usage [BLOCKS]</code></h3>
+<p>read from the card which slices the last run held: for each block, the clocks every slice was marked busy since the block was reset (a run resets it) and the dispatcher's own status. A fused task holds 2**lw aligned slices, so after a fused run the size of the group shows as that many slices with a count and the rest at 0. Run it right after the run you want to look at; it only reads.</p>
+<h3><code>batch FILE [continue]</code></h3>
+<p>run a file of shell commands in one go: design the jobs (make, add, open), choose the build (use, load), set options and run, as many times as you like. One command per line or separated by ;, # starts a comment. Stops at the first error unless you add continue; at the end it lists every run (jobs correct, slowest block, lw). A batch file may call another batch (up to 4 deep).</p>
+<h3><code>check RESULT.json</code></h3>
+<p>compare a result file from the card with the right answers (run does this by itself).</p>
+<h3><code>profile [NAME]</code></h3>
+<p>list the card profiles, or show one with its length model.</p>
+<h3><code>pause SECONDS</code></h3>
+<p>wait (0 to 60 seconds): for a batch file, between runs, when the USB link needs a moment.</p>
+<h2>Import</h2>
+<h3><code>import RECIPE SOURCE [preview] [save FILE] [run]</code></h3>
+<p>read a data file or a folder through an import RECIPE (a saved recipe, or its name in recipes/; import_engine_v1.py).
+A recipe whose output is commands gives a listing: <code>save FILE.score</code> writes it as a batch file and <code>run</code> runs it as one. Mixtures and tables are summarised; <code>save FILE.npz</code> keeps them.
+THE OTHER FORM applies a BATCH FILE to one series of numbers:  import BATCH.score DATAFILE (column C | row R | bytes) [headings yes|no] [dry]
+Every {data} in the batch is replaced by the numbers of the series ({n}: how many, {name}: its name); <code>bytes</code> takes the file's bytes as 32-bit words; <code>dry</code> shows the lines and runs nothing.
+Examples:  import pxrd_4_21_v1 pxrd preview     import sums.score readings.csv column 2     import sums.score notes.txt bytes dry</p>
+<h2>Other</h2>
+<h3><code>help [COMMAND]</code></h3>
+<p>this list, or the help for one command.</p>
+<h3><code>version</code></h3>
+<p>show which version of the shell this is.</p>
+<h3><code>quit</code></h3>
+<p>leave (warns once if the jobs are not saved).</p>
+<h2>Settings</h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>default</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blocks</code></td>
+<td><code>1</code></td>
+<td>how many blocks of the card to use</td>
+</tr>
+<tr>
+<td><code>lw</code></td>
+<td><code>none</code></td>
+<td>width for every job: 0..5 (2**lw slices fused), auto, or none (each job keeps its own)</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td><code>auto</code></td>
+<td>submit order inside a batch: auto, kind or width</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td><code>none</code></td>
+<td>card profile (sc_calibrate_v1) for auto width, or none</td>
+</tr>
+<tr>
+<td><code>estimate</code></td>
+<td><code>False</code></td>
+<td>on: choose a width per job from its length (needs profile and lw auto)</td>
+</tr>
+<tr>
+<td><code>margin</code></td>
+<td><code>0.1</code></td>
+<td>the estimate keeps a mix of widths only if it beats the best single width by this much</td>
+</tr>
+<tr>
+<td><code>dsh</code></td>
+<td><code>none</code></td>
+<td>shared RAM words per block of the build: none = ask the card on run (256 for plan); set it to plan for a bigger build</td>
+</tr>
+<tr>
+<td><code>far-words</code></td>
+<td><code>none</code></td>
+<td>far RAM words (65536 on the block-RAM card build): set it to plan for a DDR3 build</td>
+</tr>
+<tr>
+<td><code>slices</code></td>
+<td><code>none</code></td>
+<td>slices per block (only for plan with auto width; a real run asks the board)</td>
+</tr>
+<tr>
+<td><code>loader</code></td>
+<td><code>none</code></td>
+<td>path of the openFPGALoader program; none = the nix one proven on this card, else the one on PATH</td>
+</tr>
+<tr>
+<td><code>imem</code></td>
+<td><code>none</code></td>
+<td>code words per block of the build (the build store sets it with <code>use</code>; none = the planner assumes 128)</td>
+</tr>
+<tr>
+<td><code>fused-split</code></td>
+<td><code>True</code></td>
+<td>on: a batch never holds more fused jobs than the build has fusion units per block (the n of its name), unless an unfused job in it is as costly as the extra fused job; the rest run in later batches. off: all start together as before (v25)</td>
+</tr>
+<tr>
+<td><code>unit-lw</code></td>
+<td><code>none</code></td>
+<td>log2 of the lanes of a fusion unit on the loaded build (3 on the 2x8)</td>
+</tr>
+<tr>
+<td><code>narrow-loads</code></td>
+<td><code>False</code></td>
+<td>on: the card has byte and halfword loads (lb lh lbu lhu); for a card with no build record, e.g. the Tang (ledger #1633). <code>use</code> / <code>load</code> of a build sets it from the build</td>
+</tr>
+<tr>
+<td><code>mul-units</code></td>
+<td><code>0</code></td>
+<td>multiply units per block of the card (0 = none, jobs use the library); for a card with no build record. <code>use</code> / <code>load</code> sets it from the build</td>
+</tr>
+<tr>
+<td><code>linkcheck</code></td>
+<td><code>True</code></td>
+<td>on: before run (and load, card) check the USB adapter and ping the card, and explain link failures in plain words; off: skip the checks</td>
+</tr>
+<tr>
+<td><code>openocd</code></td>
+<td><code>none</code></td>
+<td>path of the openocd program to use (saved for next time); none = your saved path, SCORE_OPENOCD, the nix build proven on this card, then PATH</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td><code>jtag</code></td>
+<td>the link to the card: jtag, or a serial device</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td><code>shell_results.json</code></td>
+<td>where run writes the results</td>
+</tr>
+</tbody>
+</table>
+<h2>A first session</h2>
+<pre><code>add vsum 1 2 3 4
+add vmax seq 5 80 3
+show
+save first.json
+set blocks 1
+plan
+run          # with the card
+</code></pre></section><section id="s-todo"><p class="what">The living to-do list, by section. &mdash; <code>s-core/S_CORE_TODO.md</code></p><h1>S-Core to-do list (living file; edit it, tick items off as they are done)</h1>
+<p>Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1791, 3 Dec 2026. Each tick names the ledger entry that shows it.</p>
+<h2>A. Builds on the card (Alan runs these)</h2>
+<ul>
+<li>[x] Three hj builds run; all met timing (#1526).</li>
+<li>[x] Sizes and slack recorded, manifests filled (#1526).</li>
+<li>[x] hj4s16u16n1i128 on the card, all correct (#1527)</li>
+<li>[x] hj4s16u16n1i1024 on the card, all correct (#1528)</li>
+<li>[x] hj8s32u32n1i1024 basics, one job and eight jobs on 8 blocks correct (#1529)</li>
+<li>[x] hj8s32u32n1i1024 lw 0 to 4 with --unit-lw 5 correct (#1530)</li>
+<li>[x] Cause of the lw 5 failure found and fixed in simulation: sc_sys_v22 (#1531)</li>
+<li>[x] hk4s16u16n1i1024 and hk8s32u32n1i1024 built, timing met (#1532)</li>
+<li>[x] hk8s32u32n1i1024 on the card: lw 0 to 5 correct, 8 jobs at once at lw 5 (#1533)</li>
+<li>[ ] hk4s16u16n1i1024 on the card (optional; same dispatcher as the 8 x 32 one, #1533)</li>
+<li>[x] Whether v16 to v21 fail the shared-store test (#1588): v20 and v21 do at S 32 from 8 lanes, v16 to v19 pass but have the same hazard in the code. [ ] Optional: a store-spacing sweep on v16 to v19</li>
+<li>[x] (partly) A compute-heavy job on the card: vstress, 5 to 16 million clocks, 8 of 8 correct at lw 0 and lw 5 on hk8s32u32n1i1024 (#1554); [ ] crc32 or a longer compute job (the original wish, to show the fetch fix); the vector ladders are too small (#1527)</li>
+<li>[x] A program above 128 code words: wb_heavy7 (127 to 132 words) ran 200 of 200 correct on ht2s8u32n2i1024 (#1716, shell v29); [ ] still not run on hj4s16u16n1i1024 itself (#1528)</li>
+<li>[ ] Make scblocks.py ask the board for the code-store size, as it does for the shared RAM size (new file version; #1528) (first-read test first after load; single job; 16-job set; shared RAM; far RAM; fusion at lw 0..5 for the 32-lane build).</li>
+<li>[ ] Decide whether to card-test a <code>hi</code> (grouped arbiter) bitstream (#1491; parked, whole top unsimulated).</li>
+<li>[x] 16 x 16 and 8 x 32 plain builds on the card (#1496 to #1510); fusion build hh4s16u16n1 on the card (#1512).</li>
+</ul>
+<h2>B. Design changes</h2>
+<ul>
+<li>[x] Cut rule <code>fused-split</code> and slice groups (#1723, answered in #1729): read from the RTL and #1698 / #1712; the limit is min(units, groups of that width); the rule reads only units, which is right wherever groups are at least as many as units and costs 1.4 % (#1712 T2) where they are fewer. No code change. Not checked: mixed widths in one batch.</li>
+<li>[x] Test the level 6 size estimate: ht4s8u32n1i1024 48,409 against 48,948 (-1.1 %, #1726); ht4s8u32n2i1024 57,113 against 56,568 (+1.0 %, #1731). New point: the second unit cost 2,176 LUTs per block at 4 x 8 against 1,905 at 2 x 8, so the line in picker v6 is low there; next picker clone to include it.</li>
+<li>[x] 32-lane fusion unit, generators make_unit v6 to v9, stand-alone gate passes (#1514).</li>
+<li>[x] Dispatcher sc_sys_v19 (32-lane branch) passes the pool test (#1515).</li>
+<li>[x] Bottleneck found: a unit got one instruction per S clocks (#1516).</li>
+<li>[x] Fix 1, unit steals free code-store clocks: sc_sys_v20 (#1517).</li>
+<li>[x] Code store in block RAM, bigger store possible: sc_sys_v21 (#1518).</li>
+<li>[ ] Whole-top simulation of the hj top (v17) (unsimulated; builds and card are the test so far).</li>
+<li>[ ] Check the host and tools at code-store sizes above 128 words (--imem, plan and compile). (partly, #1715: shell v29 registers and makes programs of more than 128 words when <code>set imem</code> is bigger; the card run of such a program is still to do; bigrun_v2 is the first user.)</li>
+<li>[ ] Explain why the card's fusion speedups (hh4s16u16n1) kept rising to lw 4 while the v19 pool simulation flattened (#1516 note; may be job mix).</li>
+<li>[ ] Further fetch ideas if needed after the hj results: fetch buffer, second code-store read port (#1516).</li>
+<li>[ ] Expand the RAM side, STARTED with the shared RAM per block (#1794: make_mb_v19.py DSH argument, simulated at 1,024 and 4,096; tools done in #1795; next: build ht4s8u32n2i1024d4096 (<code>build 4 8 32 2 1024 6 dsh=4096 go</code>), measure LUTs and block RAM, card tests). Far RAM later; DDR3 waits for the PCIe card. Original note: data RAM per block, far RAM addressing (64K words now, 16-bit far addresses), possibly 512K or DDR3 (Alan: "may need to expand the addressing").</li>
+<li>[ ] Reload cases (program larger than the card, results passed back for another stage): scale tests T9, T10.</li>
+<li>[ ] Open questions: why Vivado puts 4 to 6 thousand LUTs in the host bridge (<code>br</code>); why slack falls with size; critical-path reports.</li>
+<li>[ ] Optional: serial status readout to cut <code>br</code> LUTs; narrower far-RAM link.</li>
+</ul>
+<h2>C. Front end and the user's own builds</h2>
+<ul>
+<li>
+<p>[x] First full manual written, s-core/S_CORE_MANUAL_v1.md (#1550); [ ] Alan reads it through and marks what is wrong or missing; [ ] re-run the chapter 4.4 build commands once to confirm them; [ ] S-Core manual generator of its own (html) if wanted; [ ] interpreter / higher-level language side (later, Alan)</p>
+</li>
+<li>
+<p>[x] Large designs in waves: many jobs, huge data set, staged pipeline (#1547, scwaves_v1.py, score_shell_v4.py, scwin_v9.py); [x] <code>batch batches/waves_demo.score</code> on the card (#1548, 300 jobs in 7 waves, 3-stage pipeline, all correct); [x] v11 shows no duplicate line (Alan, #1552); [x] used squares after a run, and cores caught running, seen in the browser (Alan, #1555); [ ] live view at PCIe speed (later, new PC and card); [x] <code>batch batches/compute_heavy.score</code> run on the card (#1554); [x] the card guard (shell v5) caught a wrong design on the card (#1554); [x] shell v5 / window v13 superseded and seen working (v14 to v20 seen, #1559 to #1571); [ ] cores: which slices ran (needs a long job or a slice-used latch on the card); [ ] a design that really exceeds the card (auto-halving on the card); [ ] stage that reads several jobs / feeds a long job; [ ] per-wave timing summary; [ ] Plan panel during waves; [ ] keep earlier waves' answers on disk if a wave fails</p>
+</li>
+<li>
+<p>[x] Batch scripts in shell and window; cores panel as squares (#1541, score_shell_v3.py, scwin_v5.py); [x] batch selector and commands run well in the window (Alan, #1542); [x] v6 flicker fixed (screenshot, #1543); [x] v8 cores panel confirmed in the browser (#1546); [x] <code>batch batches/ladder6_compare.score</code> on the card (4 runs, 8 of 8 each, #1543)</p>
+</li>
+<li>
+<p>[x] Browser window carries the build store: scwin_v3.py, BUILDS panel with use/load (#1538); [x] seen in a real browser by Alan (#1540, screenshot; layout fixed in scwin_v4.py); [x] load from the window on the card works (window loads seen, #1560 to #1567); [x] layout fixed through v20</p>
+</li>
+<li>[x] Manifest writer and board profiles (Kintex, Tang Nano 20K), make_manifest_v1.py, targets_v1.json, make_mb_v12.py (#1522).</li>
+<li>[x] Front end: store folder setting (#1534, score_shell_v2.py)</li>
+<li>[x] Front end lists builds, shows what fits on which board, sets blocks/unit-lw/imem from the build (#1534)</li>
+<li>[x] Front end checks the loaded board (slices, code words) against the build and refuses a failed-timing build (#1534); [x] <code>load</code> tried on the real card (#1536); [x] <code>run</code> through the shell on the card (#1537, two small jobs); [x] eight-job ladder through the shell on the card (#1540, 13.4 times at lw 5); [x] a longer job where the status polls catch cores running (#1554, 110 and 329 ms at lw 0; Alan to say whether the squares showed)</li>
+<li>[x] Label in far RAM and block probe, shell v6 and window v14, fake-card tests (#1556); [x] measured on the card (#1557): low far RAM stores data, probe counts 8, shell load and card ok; [x] reload clears the label, measured (#1558); [x] scwin_v14 seen in the browser (#1559-60: status lines correct, scrolled out of view); [x] scwin_v15 seen in the browser (#1561); [x] <code>card stamp</code> and the wrong-build refusal measured (#1562); [x] blocks guard and stamp refusing a different-size build measured on the card; hj link failure traced to a loose header board (#1563); [x] label found empty once (Alan: he had power-cycled the board, which clears the design and label, #1568); [ ] first-ever <code>card</code> read failed once after the reseat (unexplained); [x] link check built (#1564: shell v7, window v16, link_check_v1.py); [x] <code>link_check_v1.py usb</code> and <code>ping</code> tried on the machine (#1565); [x] shell v7 <code>card</code> with the header board pulled and reseated (#1566); [x] <code>run</code> refused with the header pulled and passing with the link good, measured (#1567); [x] better advice texts and the stale-label wording built (#1568: link_check_v2, shell v9); [x] <code>card</code> shows the openocd line on the card (Alan, #1569); [ ] <code>set openocd PATH</code> itself (the default was used, only fake-tested); [x] <code>set loader</code> tried (session-only, not saved, #1569); [x] settings popout, scwin_v20, found easier by Alan (#1570, #1571); [x] shell idea "close the shell's openocd after each command" dropped (Alan's problem was the PATH choosing another version, #1568); [ ] note: stamp cannot tell hj from hk (same geometry).</li>
+<li>[ ] (awaiting Alan) Decide: extra fields (blocks, unit lanes, units) in the host's 'V' reply (needs a new build) (#1520). The label (#1556) covers existing builds; this is for a hardware-asserted name (also JTAG user code).</li>
+<li>[ ] Add slack, bitstream checksum and git commit to the manifest after a build (#1522).</li>
+<li>[ ] "Design size to Verilog" function for users: size check against board limits, neutral output (Verilog plus file list) for their own toolchain, then load their bitstream (#1519, #1520).</li>
+<li>[ ] Measured sizes still missing for units of 2, 4, 8 lanes (16 and 32 are in); code store cost is in (about 374 LUTs per block at 1,024 words, #1526).</li>
+<li>[x] (withdrawn, #1532) why slack fell with v21: single-build slack at 4 x 16 varies by 3 ns between builds (+0.358 to +3.699), so no cost is shown</li>
+<li>[ ] Get block-RAM counts from the Vivado reports to see whether the code store is in block RAM.</li>
+<li>[ ] Tang Nano 20K: no S-Core pool built for it, so its fit verdict stays "unknown" until one is.</li>
+</ul>
+<h2>D. Scale tests and manual (S-Core only)</h2>
+<ul>
+<li>[ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v3 scripts (#1765); T3 chunk phase passed on all of 0x0000-0xFFFF; T3 and T4 done (#1766 to #1772; the whole-range pass has passed at 6,000 and at 1,000 kHz, cause of the earlier link failures not shown); optional: make the JTAG clock a setting; T1 and T2 done (#1775, #1776); the shell left its openocd running after <code>run</code> so a later <code>load</code> failed: fixed in shell v38 / window v35 (#1785, <code>load</code> closes the links first; confirmed on the card for one run then one load, #1786); T5 and T6 pass on the 4- and 8-block builds (#1778, #1782); T7 soak hour passes on both (#1783, #1784; the earlier 12 % link drops did not come back after a reload, cause not shown); T8 passes on the 8-block build (#1789); T9 passes on the 8-block build (#1791; its vcount threshold is weak); T10 passes on the 8-block build (#1793): scale tests T1 to T10 done.</li>
+<li>[ ] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524).</li>
+<li>[x] (draft written, #1724: <code>S_CORE_MANUAL_v2.md</code>) Bring <code>S_CORE_MANUAL_v1.md</code> up to the current line: it covers the <code>hk</code> line and shell v10 and is behind (chapters 4 builds, 5 loading, 9 window, 10 settings, 14 file map; levels hm to ht, shell v30, the <code>imem</code> check, fused-split). (Alan, 1 Dec #1720)</li>
+<li>[ ] Alan reads <code>S_CORE_MANUAL_v2.md</code> through and marks what is wrong or missing; [ ] re-run the 4.4 build commands once; [ ] look at the window (chapter 9) in a browser; [ ] check cause 7 on the card; [ ] re-run the 439-case instruction test on the newer cores (#1724).</li>
+<li>[ ] Stale texts found while writing the manual (#1724): the shell's help says <code>set lw</code> is 0..4 (5 works since #1696) and <code>pick</code> LEVEL 0 to 5 default 5 (level 6 exists), and its <code>make</code> steps omit <code>mul</code>; <code>builds_measured_v1.json</code> card notes of the ht builds and <code>hs2s24u32n1i1024</code> still say "not yet loaded on a card" and <code>hm4s16u16n1i1024</code> is not in it; <code>HP_BUILD_v1.md</code> says nothing is built or run. New clones / a ledger entry for each, nothing edited silently.</li>
+<li>[ ] Manual chapters: programming (job format, limits per build, fusion widths, running examples), setup for a user's own build, front end use. Tables generated from manifests and build reports.</li>
+<li>[ ] Short lineage note: which ideas came from UniCell and Hex-N and which are new (offered, not yet asked for).</li>
+<li>[ ] Keep the S-Core package self-contained (works without the UniCell or Hex-N files).</li>
+</ul>
+<h2>F. Language and instruction set (from the manual, #1551; ideas to decide, nothing designed)</h2>
+<ul>
+<li>[ ] <strong>Multiply and divide</strong>: the core has none (programs shift and add, as <code>vgain.s</code> does; <code>jobiss.py</code> refuses them). Decide how to add: a software multiply/divide routine in the code library (host side only, no new build), or hardware in the fusion unit (new build). Measure what a shift-add multiply costs per call first.</li>
+<li>[ ] <strong>Byte and halfword loads and stores</strong> (<code>lb lh sb sh</code>): not available, the shared RAM is word-wide; programs for text or packed data must do the shifting themselves. Decide: library helpers, or hardware byte lanes.</li>
+<li>[x] Which RV32I / RV32M / RV32C parts the core runs: the exact list from the RTL, checked by running (#1587, manual 8.5). Still to decide: which parts are WANTED (byte access, divide, high multiply).</li>
+<li>[x] <strong>Docs still naming shell v31</strong> (#1750: names moved to v34 / scwin_v30; content not re-checked) (K7_BUILDS_AND_LOADING_v1.md, the manual, START.md): a pass to say v32 / scwin_v28 (#1740)</li>
+<li>[ ] <strong>USB link drops</strong> (3rd time, #1743: runs of 2 to 4 failed commands then recovery with no action; cause unproven; v33 retries the check and has <code>pause</code>; the rerun with <code>pause 3</code> had 0 failures in 6 runs, #1745; a fair test is the same batch without the pauses, a few times)</li>
+<li>[x] <strong>Compare the CPI of the stored profiles with the 134.5 clocks per step measured (#1743, #1745)</strong> (#1748: agree, crc32 134.4 vs 134.5, plus a per-job fixed cost of 5,000 to 10,000 clocks; next, if wanted: run <code>estimate on</code> against the batches of #1743 and #1745)</li>
+<li>[x] <strong>Job editor v2</strong> (done in #1751; needs a look in a real browser) (Alan's question, #1745: several runs in one batch, a pause-between-runs box, a warning when the jobs will not fit one batch)</li>
+<li>[ ] <strong>Job editor page</strong> (Alan's idea, #1739: <code>editor/job_editor_v1.html</code>, v1 written and checked against the shell; Alan to open it and say what is wrong; its example set ran on the card 6 of 6 (#1741); the unlike-jobs-together demonstration (done: #1743 and #1745, 12 of 12 runs; eight unlike jobs on one block 1.013 x the longest alone, one after another 7.44 x); add the loop; a manual chapter)</li>
+<li>[ ] <strong>Interpreter / higher-level language</strong> (Alan, later; scoped in <code>INTERPRETER_SCOPE_v1.md</code> #1725 and <code>INTERPRETER_SCOPE_v2.md</code> #1736 (Alan: start on kind (i), the loop; one pass is a loop of one; fits the JTAG limits, about 0.6 s a round; #1737: loop questions answered yes, host does the main part and the card the heavy work): three tiers, requirements A to F, six questions for Alan; nothing designed; Alan to answer the questions, then the IR on paper with five worked examples): grow the <code>make</code> recipe language (more steps, conditions, loops over a window), let it write <code>from=</code> pipelines; or a small compiler to the job programs. Decide the scope first; check the Onion archive for prior art.</li>
+<li>[ ] Keep the manual (<code>S_CORE_MANUAL_v1.md</code>) in step: when any item here is done, change chapter 8 (rules) and chapter 11 and log it.</li>
+</ul>
+<h2>G. Math side and the card's DSP blocks (Alan, 27 Nov 2026; ideas to decide, nothing designed)</h2>
+<p>Alan: with new builds coming, look at the maths side, perhaps using the FPGA card's own DSP blocks, noting that different cards have different numbers and kinds of them, so the design must read what the board has.
+- [x] (partly, #1573; facts in DSP_FACTS_v1.md) DSP blocks per card from vendor pages: Tang Nano 20K 48 x 18x18, Arria 10 GX 660 1,687 blocks; [ ] the XC7K480T's own count (family maximum 1,920 seen); [ ] check the figures against Vivado/vendor reports for our parts; [ ] where the one DSP48E1 in every Kintex build comes from (the cores use none).
+- [ ] Prior art to read first (CLAUDE.md rule): UniCell's <code>mul_dsp</code> DSP-wrapper cell (docs/gowin_sizing_1036.md decision of 2026-10-08, DSP preferred on FPGA, logic mul is the fallback), <code>nano/card_fit_v1.py</code> (reads DSP facts per card from its manifest, never silently degrades to logic), <code>nano/dsp_latency_v1.py</code>; search the Onion archive too.
+- [x] Alan chose (#1580): memory-mapped first; 1 unit per block to start (later perhaps 1 per fusion core type, minimum 1 per block); software fall back always; design note MUL_UNIT_DESIGN_v1.md; [x] Onion archive checked (nothing prior; a per-card profile with dsp_blocks exists); [x] access cost measured (#1581): 207 clocks (lw 0), 32 (lw 5); multiply through memory 622 and 95 clocks; [ ] Alan to approve the refinement of MUL_UNIT_DESIGN_v2.md (operand stores answered inside the slice); [x] host side, part 1 (#1582): lib_mul32 (software path), jobio_ext_v1.py, header word 7 = unit count, shell v11 reads manifest field mul_units (0 everywhere today); [x] host side, part 2 (#1584): unit version of lib_mul32 chosen at link time from mul_units (not by reading word 7), interpreter model jobiss_v2, score_store_v2; [x] vmul32l on the card with the unit, hm4s16u16n1i1024, 12 of 12 correct (#1585); [x] software vmul32 on the same hm card (#1586): unit 14.1 times (lw 0) and 12.3 times (lw 4) faster per word; [ ] inline multiply access (3 instructions instead of 7) if the per-multiply cost matters; [ ] hm8s32u32n1i1024 build result and card run; [x] RTL sc_sys_v23 (MULU) with the device window, per-slice operand registers and a DSP unit per block, simulated (#1584); [ ] Vivado build of hm4s16u16n1i1024 and hm8s32u32n1i1024 (MUL_UNIT_BUILD_v1.md), timing, card tests; [ ] Alan to approve or reverse the in-slice refinement (built in); [ ] open: mulh in the first unit, divide, which cards first; [x] the one DSP48E1 in every build is the constant multiply in blk_rd_v2.v (#1589); XC7K480T has 1,920 DSP48E1 (web); [ ] can nextpnr-xilinx (open flow) place the pipelined DSP48E1 multiplier: Vivado built it fine, the open flow was not tried
+- [ ] Decide the shape (original wording): (a) software shift-add multiply in the code library (no new build; measure its cost per call first, item in F); (b) one shared DSP-backed multiply unit per block or per pool, reached through the fusion unit, multi-cycle result with a ready flag so the latency can differ per card; (c) per-card parameter: number of multiplier units generated from the board profile (<code>targets_v1.json</code> gets a <code>dsp</code> entry), zero units means the software routine is used.
+- [ ] Decide what the host does when a card has no DSP or too few: refuse, or fall back to the software multiply and say so (no silent change, as in nano).
+- [ ] Decide the instruction side: RV32M mul/mulh/mulhu and divide (DSP does not divide), plus fixed-point and multiply-accumulate for the maths jobs (dot product, filters, vgain at scale).
+- [x] (partly, #1573) Measured on the host reference core: 8-bit shift-add multiply 57 instructions, about 135 to 150 clocks per instruction at lw 0 (older build); [x] measured on the hk card (#1575): 139 clocks per instruction at lw 0, 9 at lw 5; 8-bit multiply 0.16 ms (lw 0), 0.011 ms (lw 5); [x] 32-bit multiply worked out on the reference core: 224 instructions (#1576); [x] 32-bit shift-add multiply measured on the card (#1577): 30,900 clocks at lw 0, 2,010 at lw 5; [ ] lw 1 to 4 if wanted; [ ] how many multiplies the present jobs make (only vgain and one made kind use them).
+- Alan's rule for this work (15:14): always keep a fall back (the software multiply stays whatever hardware is added).</p>
+<h2>H. Fused blocks: fusing the blocks themselves (Alan, 29 Nov #1678, asked again 30 Nov #1713; an idea to examine, nothing decided, nothing designed)</h2>
+<p>Alan's point: inside one block the widest fused group is limited by the slices of the block (a 2 x 8 build cannot fuse more than 8 slices; 16 of 24 on a 2 x 24), so a build of 2 x 8 could become one 1 x 16 if the BLOCKS were fused as well as the slices.  This is the next step from yesterday's work (the unit wider than its block, level 6, done).
+- What is known today (measured or read from the RTL, so it may be relied on): (a) a fused group takes code, registers and data only through its LEADER slice; the other slices of the group are only marked busy (read, #1689; the card agrees: usage shows the whole group busy for the same clocks, and the same job at lw 4 took 4,886 clocks on an 8-slice block and 4,889 on a 24-slice block, #1693 and #1685: the speed follows the lanes of the UNIT, not the slices held); (b) one fusion unit serves one fused group at a time and lives inside one block; the widest unit in the repo is 32 lanes (uc_unity32); (c) each block has its own code store, shared data RAM (256 words in the builds so far, so a job's data window is about 247 words) and dispatcher; the blocks share only the far RAM and its arbiter; (d) fusion across blocks was planned as step F5 of FUSION_PLAN.md (a link between the last slice of one block and the first of the next, a joint dispatcher, a command saying which blocks are fused), never built.
+- What follows from that, as a reading (not a result): holding more SLICES for a group, from the same block or from another, adds no speed by itself, because the extra slices do no work.  So "fused blocks" only pays if it gives something the single unit cannot: (1) MORE LANES than 32 for one job (two units chained, or a wider unit, e.g. 64 lanes, which does not exist: the carry path and the unit's size would be the question, and the card showed the step from 16 to 32 lanes already gives less, vmulhu lw 4 4,886 against lw 5 3,566 clocks); (2) a BIGGER JOB than one block holds (data window and code store of two blocks acting as one; today <code>addbig</code> cuts such data into pieces on the host); (3) a simpler picture for the user (one job asks for the whole build).  Which of the three Alan wants decides the work; (1) is a hardware design, (2) mostly dispatcher and host, (3) host only.
+- First step if taken up (reading only, no card, no Vivado): read sc_block_v11, the far RAM arbiter, uc_unity32 and the dispatcher for what a joint group of two blocks would need (a shared leader, a way for one block's unit to reach the other block's shared RAM, the host's <code>O</code> block select), and report which of (1), (2), (3) is cheap.  The picker side follows only after a design exists: what a build can do would then depend on the total slices, not the slices per block.
+- Measured on the way (30 Nov): a second unit per block works (n2 builds ht2s24u32n2 and ht2s8u32n2, #1709 and #1712): 4 fused groups at once on 2 blocks; the number of fused groups at once is blocks x units per block, so more units per block is the cheap way to more fused work at the same time; it does not give wider fusion for one job.</p>
+<h2>E. Standing rules</h2>
+<ul>
+<li>Never write the card's flash; SRAM load only. Never load a bitstream whose timing failed.</li>
+<li>Ledger is append-only; new versions are new files; no secrets in files.</li>
+<li>Later, once the design is stable (Alan, #1612): build picker in the shell (choose card, then blocks and slices from its capacity, write build files and manifest, user starts the build); needs at least two cards in targets_v1.json with a measured S-Core build.</li>
+<li>Alan (#1613): the Tang Nano 20K is the target to test the SMALLER builds with the build picker. Known: fpga/build_tang.sh (open flow: yosys synth_gowin, nextpnr-himbaechel-gowin, gowin_pack) already builds older single-set pools (pool 1 to 9, v5 to v12) for it; the newer dispatchers (sc_sys_v22 to v29), multiply unit and fused units have never been tried for it, and nothing in its fit verdict is measured.</li>
+<li>Tang estimates exist (#1614, tang_synth_estimates_v1.json): synthesis only. Next for the Tang: a top for the current dispatcher (build_tang.sh knows pools up to v12), then place and route and a timing figure.</li>
+<li>Trap cause on the Kintex card (#1616): no shell command reads it (host_sc.py cmd_E is the UART-board path); needed to SEE causes 6 and 7 on hardware. Control for #1616: run hs8_traps.score on hr8s32 (vmis must finish there).</li>
+<li>Cause 7 on the card (#1621): option and program are written (register ... traps, programs/vdevnar.s); hs8_cause7 and the hr control DONE on the card (#1622, #1623).</li>
+<li>host_sc.py CAUSES stops at 5; card_trap_v1.py has 6 and 7 (host_sc.py not changed).</li>
+<li>Build picker: scope written (PICKER_SCOPE_v1.md, #1624); seven decisions for Alan open; Tang top for the current dispatcher is the long pole.</li>
+<li>Several cards on one machine (#1625): target registry, <code>card</code> list, <code>card ID</code>; stage 0 of the picker scope.</li>
+<li>Several cards (#1626): v15 written; to check on Alan's machine: <code>card scan</code> with the real cable, OpenOCD <code>adapter serial</code>, openFPGALoader <code>--ftdi-serial</code>, two adapters at once; the Tang adapter's USB id (<code>card scan all</code>).</li>
+<li>Separate project, not started (Alan, #1626): the MAN FILE DATABASE, all card specs in one file for S-Core, UniCell, Hex-N and later projects (Arria 10 cards owned, no PC yet).</li>
+<li>
+<h1>1628: which Tang port (if00 / if01) is JTAG and which UART; two adapters at once; <code>card (id)</code> switching between two real targets.</h1>
+</li>
+<li>
+<h1>1630: Tang card answers V (done); run aligned jobs and traps on it; hold violations (44, -0.12 ns) unresolved; a UART host link for Tang targets in the shell; MULU levels and 3 slices on the Tang; code store back into block RAM if a single-port form is found.</h1>
+</li>
+<li>
+<h1>1631: try <code>card add tang tang_nano_20k port=&lt;by-id if01&gt;</code>, <code>card</code>, <code>trap</code>, a first batch on the Tang; <code>load</code> of a Tang .fs through the shell (catalogue entry).</h1>
+</li>
+<li>
+<h1>1633: run batches/tang_s2_test.score on the Tang; build the Tang at MULU 3 (byte stores, misalignment traps) and see if it fits; one unidentified FAILED 1 in a full test_score_shell_v15 run (not reproduced).</h1>
+</li>
+<li>
+<h1>1636: Tang multiply from hand-instantiated MULT18X18 (4 x 18x18 + adds), same three register stages as sc_sys_v29; then MULU 3 on the Tang (byte stores, traps).</h1>
+</li>
+<li>
+<h1>1637: run batches/tang_s2_fusion.score on the Tang (fusion at lw 1).</h1>
+</li>
+<li>
+<h1>1642-#1646: Kintex picker stages 1 to 3 written (recipe + size estimate + <code>pick</code>, shell v18; <code>build</code> runner, shell v19, tested with a FAKE Vivado only): first real run done (#1651: reproduces the earlier build exactly); next a larger build and the Gowin side; Tang multiplier from MULT18X18 (#1636); try <code>load</code> of a Kintex build through a registered k7 target in v17.</h1>
+</li>
+<li>A 2-lane fusion unit cannot be built (no uc_unit*2 files; #1642); the size estimate has no figure for 4 and 8 lanes (never measured).</li>
+<li>
+<h1>1654: score_store_v4 fallback letters r and s (builds with no manifest in the store are taken to have no byte loads): needs a score_store_v5 clone; <code>build tests NAME</code> in the shell (score_testgen_v1.py is run from a terminal until then); run the hs4s8 batches on the card.</h1>
+</li>
+<li>
+<h1>1659 to #1670: names table (own name beside the file), fitted estimate (score_pick_v2, shell v20), five small shapes built and tested on the card; open: a fit for 32-lane units (hs2s16u32n1i1024 predicted 43,673 in #1670, build started 20:58, result not yet known), a small build at another level (the level term is still v1's), <code>build tests NAME</code> in the shell, the trap cause code, score_store_v5 (fallback letters r and s), the picker report's '2.5 %' bound wrongly shown for 32-lane shapes (#1670), Gowin-side <code>build</code>, the MAN-file database project.</h1>
+</li>
+<li>
+<h1>1672 to #1673: first small 32-lane build measured (39,181 vs 43,673 predicted); score_pick_v3 / shell v21 add the unit-width term; next: build <code>3 8 32 1 1024 5</code> (predicted 36,904, written before) as the blind test of the width term; still open: small build at another level, <code>build tests NAME</code>, trap cause code, score_store_v5, Gowin-side build, MAN-file database.</h1>
+</li>
+<li>
+<h1>1675 to #1678: 3 x 8 x 32 measured 37,622 (predicted 36,904, -1.9 %); 5 x 8 x 32 predicted 61,547 (#1677), build started 22:04, result not yet known; then 2 x 24 x 32 (about 53,296 by the picker today; no prediction logged yet) to vary the slice count.</h1>
+</li>
+<li>IDEA (Alan, 29 Nov, #1678; not decided, not checked against the RTL): fuse BLOCKS together. Today fusion is inside one block, so its widest width is the smaller of the block's slices and the unit's lanes, and a 32-lane unit in an 8-slice block cannot be used past 8 wide. If blocks could be fused, a 2 x 24 or 8 x 32 build could act as one very wide processing system, each part held by a block that can already fuse; it could change many of the picker's parameters (what a build can do would depend on the total slices, not the slices per block). First step if taken up: read the block and dispatcher code and report what would have to change (separate code stores, dispatch, each block's own fusion unit are the likely obstacles; a guess from the tests only).</li>
+<li>Smaller version of the same point: <code>pick</code> could say when a unit is wider than a block can use ("32 lanes, 8 slices per block: the widest fusion is 8; the other 24 lanes cannot be used"). A picker version change plus a test; no size figure changes. Planned after the 5 x 8 x 32 result is back.</li>
+<li>
+<h1>1679: 5 x 8 x 32 measured 62,936 (predicted 61,547, -2.2 %). Next: 2 x 24 x 32 (picker 53,304; log the prediction before the build); fix the stale '7 to 11 %' sentence in <code>pick_report</code> and add the unit-wider-than-block warning in a new picker version; look into the first <code>load</code> after collect failing with 'unable to claim usb device' (twice now, not diagnosed).</h1>
+</li>
+<li>
+<h1>1681: for the fuse-blocks idea above: FUSION_PLAN.md step F5 already plans it (slice-to-slice link across blocks), but the built design (sc_sys_v29) keeps the carry inside a per-block fusion UNIT; first question to settle: is the dispatcher's reservation of 2^lw slices needed for correctness, or only bookkeeping (then a wide unit in a small block could run wider than its slice count)? Read next: uc_unity32.v, the host width check, far_arb, the block scheduler.</h1>
+</li>
+<li>DONE (dispatcher sc_sys_v30, level 6 <code>ht</code>, passed in simulation #1690 and on the card #1693 to #1712; see section H for what is left): FIRST EXPERIMENT for the fuse-wider-than-the-block idea (agreed with Alan 29 Nov 22:59, to start next morning; simulation only, no Vivado): clone the dispatcher (sc_sys_v30) so a task that asks for lw wider than the block's slices reserves the whole block and binds the fusion unit at its full width min(lw, ULW); run the existing fused tests at 8 slices per block with a 32-lane unit. Pass: the 'widest fusion = slices per block' limit was bookkeeping. Fail: the failure shows what the reservation protects (RAM, shared store, far_arb). Read first: uc_unity32.v, the host's width check, far_arb, the block scheduler. Caveat: the earlier 32-lane faults (#1530, #1531) showed only on the card, so a simulation pass is not enough alone.</li>
+<li>Also pending: the 2 x 24 x 32 build (predicted 53,304, #1680) was running at 22:48; when done: collect, load, the two batches, commit builds_measured_v1.json.</li>
+<li>
+<h1>1683: hs2s24u32 loaded but cannot run jobs: <code>scblocks.py</code> line 58 (<code>resolve_auto</code>) refuses a slice count that is not a power of two. Next: a clone of scblocks (and whatever imports it) without that check, then run the aligned batch on the card to see whether 24 slices works in hardware (widest fusion would be lw 4); this is also the host side of the 'fusion wider than the block' experiment.</h1>
+</li>
+<li>
+<h1>1685: hs2s24u32 runs on the card (shell v22): 13 runs 0 errors, widest fusion lw 4; the 'first question' of #1681 (is the power-of-two / reservation rule hardware or software) is answered for the host check (software); still open: the dispatcher's reservation of 2^lw slices (simulation experiment above), other non-power-of-two counts (12, 20, 48), why lw 0 and lw 3 are 1.5 to 4.5 % slower at 24 slices than at 8, the trap cause.</h1>
+</li>
+<li>
+<h1>1686: try <code>usage</code> on the card after a fused run on hs2s24u32n1i1024 (run at lw 4, then <code>usage 1</code>; expect 16 slices with a count and 8 at 0 if the group of 16 is held at the start of the block); if T/U do not answer through the multi-block bridge, that is the finding.</h1>
+</li>
+<li>
+<h1>1689 to #1691 (30 Nov): <code>sc_sys_v30</code> reserves min(lw, floor(log2 S)) slices, so a 32-lane unit can run in an 8-slice block; build level 6 <code>ht</code> has block, top, stage, manifest, generator, picker v4, build v2, scblocks_v3 and shell v24. Next: build <code>ht1s8u32n1i1024</code> (small; log a size prediction first: the picker has none for level 6), load it, run lw 4 and 5 on the card, read <code>usage 1</code>. Open: the card has never run level 6; earlier 32-lane faults (#1530, #1531) showed only on the card. Still to do: a command to retire builds from the store and picker (move to an archive folder, never delete).</h1>
+</li>
+<li>
+<h1>1693: ht2s8u32n1i1024 ran on the card (lw 0 to 5 correct in an 8-slice block). Next: a level 6 build with 16 or 24 slices; several queued jobs at lw 5 and mixed widths on the card; read the trap cause on the fused trap runs; the shell could count the traps batch's expected non-finishing runs as expected, not as errors (its header already says so).</h1>
+</li>
+<li>
+<p>[x] Check which of the 15 records in <code>builds_measured_v1.json</code> that say 'not yet loaded on a card' have since run on a card (#1761: all 15 had; records corrected)</p>
+</li>
+<li>
+<p>[x] Run <code>loop</code> on the real card (#1756: 11 of 11 rounds match; wall-clock time still to measure; start with <code>loop vgain 1000 77 5 1 arg=128 until=same max=50</code> on ht4s8u32n2i1024: 11 rounds, about 0.6 s each plus the link checks); measure the time per round and whether the USB link drops (#1755)</p>
+</li>
+<li>[ ] Loop: threshold stop, several jobs per round, combining the answer with fixed data, reuse of far RAM between rounds (all unbuilt, #1755)</li>
+<li>[x] <code>loop</code>: (printing and wording done in #1757; measured in #1758: 1.35 s a round) was: measure a loop on the card for the per-round time (#1756)</li>
+<li>[x] Find where the 1.35 s of a loop round goes (#1760: checks 0.45 s, scblocks 0.9 s)</li>
+<li>[ ] <code>loop</code>: the <code>time:</code> line says each round includes the checks even under <code>quick</code> (fix wording); split scblocks (build / load / run / read) to see what the 0.9 s is; look at the one-time ~2 s of the first loop in a session (#1760)</li>
+</ul></section></main><script>
+function show(id){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+id)});
+ document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.id===id)});
+ try{history.replaceState(null,'','#'+id)}catch(e){} window.scrollTo(0,0)}
+document.querySelectorAll('nav a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.id)})});
+show((location.hash||'#overview').slice(1).toLowerCase() || 'overview');
+</script></body></html>

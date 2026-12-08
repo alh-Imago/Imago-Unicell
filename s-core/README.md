@@ -2,7 +2,7 @@
 
 A prototype of a **modular, interrupt-free RISC core whose datapath width is a dial.** One RV32I program runs unchanged at 1, 2, 4, 8, 16 or 32 bits per cycle: fusing slices changes the speed, never the answer. It is separate from the UniCell cell grid. Branch: `S-Core_go`.
 
-*Last brought up to date: 1 Dec 2026, ledger #1725.* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
+*Last brought up to date: 8 Dec 2026, ledger #1919 (the 'What to read' table, the quick start, the file and test lines; the older rows of 'The current files' and the paragraphs above them date from 1 Dec and were not re-checked).* Live state is in [`../current/latest.md`](../current/latest.md) (newest entries first) and the to-do list in [`S_CORE_TODO.md`](S_CORE_TODO.md). This file says where things are; the ledger (`../points/`) says what was measured. Labels used here: **measured** = seen on the card or in a tool log (ledger number given); **read** = read from the code; anything else is a plan.
 
 ## The idea
 
@@ -50,9 +50,9 @@ Sizes, slack and what is on the card for every build: `builds_measured_v1.json`,
 
 ```
 git pull
-nix shell nixpkgs#openocd --command python3 score_shell_v33.py      # the shell (no card needed to plan)
+nix shell nixpkgs#openocd --command python3 score_shell_v49.py      # the shell (no card needed to plan); for a build whose name ends in j128 put SCORE_JTAG_K=128 in front, or type `use BUILD` first
 ```
-Inside the shell (`help` lists everything; the generated list is `SHELL_v33.md`):
+Inside the shell (`help` lists everything; the generated list is `SHELL_v49.md`):
 
 | you want | type |
 |---|---|
@@ -65,7 +65,7 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v33.md`)
 | run a file of commands | `batch batches/ht24n2_units.score` |
 | a long test run | `batch window_run_medium_v3.score` (100 jobs) or `window_run_big_v3.score` (500 jobs) |
 | your own program | `register NAME FILE.s expect=... out=...`, or `make NAME STEP... then sum` (see `PROGRAMS.md`) |
-| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v29.py` and it opens http://localhost:8766 |
+| the browser window | `nix shell nixpkgs#openocd --command python3 scwin_v38.py` and it opens http://localhost:8766 |
 
 ## What to read
 
@@ -73,9 +73,11 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v33.md`)
 |---|---|---|
 | `../current/latest.md` | live state, newest first | current |
 | `S_CORE_TODO.md` | what is done and what is open, by section A to H | current (ledger #1719) |
-| `SHELL_v33.md` | every shell command, generated from the shell itself | current |
+| `SHELL_v49.md` | every shell command, generated from the shell itself | current |
 | `K7_BUILDS_AND_LOADING_v1.md` | building and loading a Kintex build | current |
-| `S_CORE_MANUAL_v3.md` | the user manual (draft v3, 7 Dec): v2 plus 6.6 (the unmixing flow), the `d` and `j` build suffixes and two new limits | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked) |
+| `S_CORE_MANUAL_v4.md` | the user manual (draft v4, 8 Dec): v3 plus the import (6.7), shell v49 and window v38, the build `ht4s8u32n2i1024d8192j128` and its scale tests, the `j128` window, and the USB adapter drops (13) | current draft, **not yet read through by Alan** (chapter 15 says what is unchecked) |
+| `IMPORT_GUIDE_v1.md` | the import: recipes, the shell command `import`, the Import editor, the checking tools, what is and is not joined up (8 Dec) | current, not yet read through by Alan |
+| `S_CORE_MANUAL_v3.md` | the user manual (draft v3, 7 Dec): v2 plus 6.6 (the unmixing flow), the `d` and `j` build suffixes and two new limits | kept; replaced by v4 |
 | `UNMIX_FLOW_GUIDE_v1.md` | the unmixing flow: what it shows, every command and flag of `unmix_flow_v1.py` to `v7.py` and `unmix_ref_v1.py`, how it works, what was measured, the tests, failure messages, and how to reuse it for another big job (7 Dec, #1886) | current |
 | `S_CORE_MANUAL_v2.md` | the user manual (draft v2, 1 Dec; builds hk to ht, shell v31, window v27) | kept; replaced by v3; `S_CORE_MANUAL_v1.md` (27 Nov, `hk` line and shell v10) is kept as it was |
 | `INTERPRETER_SCOPE_v1.md` | scope of an interpreter / higher-level language system and what PCIe changes (1 Dec, #1725) | kept; replaced by v2 |
@@ -100,8 +102,8 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 | files | what |
 |---|---|
-| `score_shell_v33.py`, `SHELL_v33.md`, `test_score_shell_v33.py` | the shell: build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
-| `scwin_v29.py`, `test_scwin_v29.py` | the browser window on the shell: builds panel, live cores, jobs with MATCH, batch plan, settings menu |
+| `score_shell_v49.py`, `SHELL_v49.md`, `test_score_shell_v49_2.py` | the shell (v49 adds the `import` command, the wrong-window hint and keeps a `SCORE_JTAG_K` you set; the older rows of this table, from `score_pick_v6.py` down, were written for shell v33 and have not been re-checked): build picker and builder, loader, jobs, planner, runs, `usage` (per-slice busy clocks read from the card) |
+| `scwin_v38.py`, `test_scwin_v38.py` | the browser window on the shell (with an Import editor button): builds panel, live cores, jobs with MATCH, batch plan, settings menu |
 | `score_pick_v6.py`, `score_build_v4.py`, `score_store_v4.py`, `score_names_v1.py`, `score_targets_v1.py`, `score_testgen_v2.py` (tested by `test_score_testgen_v5.py`) | picker (legal sizes, LUT estimate with trust labels), `build` / `build collect`, the build store, names, board limits, test batches written from a build |
 | `scblocks_v7.py`, `jobcomp_v5.py`, `scbatch_v3.py`, `scwaves_v1.py` | the host planner: jobs to blocks by cost, batches, the cut rule (`fused-split`), code store size from `imem`, waves for designs larger than the card |
 | `jobmaker_v3.py`, `jobio.py`, `jobiss.py`, `progs.py`, `programs/` | made kinds, the job convention, the reference interpreter (traps like the board), the program registry |
@@ -111,7 +113,7 @@ Files are cloned and numbered, never edited once proven; the newest version of e
 
 ## Tests
 
-From `s-core/`: `python3 test_score_shell_v33.py`, `test_scwin_v29.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
+From `s-core/`: `python3 test_score_shell_v49_2.py`, `test_scwin_v38.py`, `test_import_engine_v1.py`, `test_import_editor_v1.py`, `test_score_waves_v4.py`, `test_jobmaker_v5.py`, `test_bigrun_v3.py`. From the repository root: `python3 tools/quick_check_v2.py --changed` runs the tests that name a file you changed. Simulations need `iverilog` and `yosys`; without `iverilog` the suites print SKIP and exit 0, which is not a pass (#965). Check with `which iverilog yosys`.
 
 ## Limits (read from the RTL, checked by running; see manual 8.5 and ledger #1587)
 

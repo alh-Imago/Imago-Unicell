@@ -1,6 +1,6 @@
 # S-Core to-do list (living file; edit it, tick items off as they are done)
 
-Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1791, 3 Dec 2026. Each tick names the ledger entry that shows it.
+Kept for Alan, who may not come back to a thread for a week or more. The ledger (points/) says what happened and is append-only; this file says what is still to do. Last updated: ledger #1920, 8 Dec 2026 (section I added; the older sections were not re-read). Each tick names the ledger entry that shows it.
 
 ## A. Builds on the card (Alan runs these)
 - [x] Three hj builds run; all met timing (#1526).
@@ -61,7 +61,7 @@ Kept for Alan, who may not come back to a thread for a week or more. The ledger 
 
 ## D. Scale tests and manual (S-Core only)
 - [ ] Scale tests T1 to T10 (USAGE_MANUAL_AND_SCALE_TESTS_PLAN_v1.md). T3 and T4: v3 scripts (#1765); T3 chunk phase passed on all of 0x0000-0xFFFF; T3 and T4 done (#1766 to #1772; the whole-range pass has passed at 6,000 and at 1,000 kHz, cause of the earlier link failures not shown); optional: make the JTAG clock a setting; T1 and T2 done (#1775, #1776); the shell left its openocd running after `run` so a later `load` failed: fixed in shell v38 / window v35 (#1785, `load` closes the links first; confirmed on the card for one run then one load, #1786); T5 and T6 pass on the 4- and 8-block builds (#1778, #1782); T7 soak hour passes on both (#1783, #1784; the earlier 12 % link drops did not come back after a reload, cause not shown); T8 passes on the 8-block build (#1789); T9 passes on the 8-block build (#1791; its vcount threshold is weak); T10 passes on the 8-block build (#1793): scale tests T1 to T10 done.
-- [ ] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524).
+- [x] Write a NEW manual generator for S-Core_go; do not reuse or edit docs/build_manual.py (UniCell's) (#1524): `build_score_manual_v1.py` makes `score_manual_v1.html` from the S-Core documents (#1920; tested by `test_build_score_manual_v1.py`; Alan has not looked at the page).
 - [x] (draft written, #1724: `S_CORE_MANUAL_v2.md`) Bring `S_CORE_MANUAL_v1.md` up to the current line: it covers the `hk` line and shell v10 and is behind (chapters 4 builds, 5 loading, 9 window, 10 settings, 14 file map; levels hm to ht, shell v30, the `imem` check, fused-split). (Alan, 1 Dec #1720)
 - [ ] Alan reads `S_CORE_MANUAL_v2.md` through and marks what is wrong or missing; [ ] re-run the 4.4 build commands once; [ ] look at the window (chapter 9) in a browser; [ ] check cause 7 on the card; [ ] re-run the 439-case instruction test on the newer cores (#1724).
 - [ ] Stale texts found while writing the manual (#1724): the shell's help says `set lw` is 0..4 (5 works since #1696) and `pick` LEVEL 0 to 5 default 5 (level 6 exists), and its `make` steps omit `mul`; `builds_measured_v1.json` card notes of the ht builds and `hs2s24u32n1i1024` still say "not yet loaded on a card" and `hm4s16u16n1i1024` is not in it; `HP_BUILD_v1.md` says nothing is built or run. New clones / a ledger entry for each, nothing edited silently.
@@ -98,6 +98,19 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - What follows from that, as a reading (not a result): holding more SLICES for a group, from the same block or from another, adds no speed by itself, because the extra slices do no work.  So "fused blocks" only pays if it gives something the single unit cannot: (1) MORE LANES than 32 for one job (two units chained, or a wider unit, e.g. 64 lanes, which does not exist: the carry path and the unit's size would be the question, and the card showed the step from 16 to 32 lanes already gives less, vmulhu lw 4 4,886 against lw 5 3,566 clocks); (2) a BIGGER JOB than one block holds (data window and code store of two blocks acting as one; today `addbig` cuts such data into pieces on the host); (3) a simpler picture for the user (one job asks for the whole build).  Which of the three Alan wants decides the work; (1) is a hardware design, (2) mostly dispatcher and host, (3) host only.
 - First step if taken up (reading only, no card, no Vivado): read sc_block_v11, the far RAM arbiter, uc_unity32 and the dispatcher for what a joint group of two blocks would need (a shared leader, a way for one block's unit to reach the other block's shared RAM, the host's `O` block select), and report which of (1), (2), (3) is cheap.  The picker side follows only after a design exists: what a build can do would then depend on the total slices, not the slices per block.
 - Measured on the way (30 Nov): a second unit per block works (n2 builds ht2s24u32n2 and ht2s8u32n2, #1709 and #1712): 4 fused groups at once on 2 blocks; the number of fused groups at once is blocks x units per block, so more units per block is the cheap way to more fused work at the same time; it does not give wider fusion for one job.
+
+## I. 7 to 8 Dec 2026 (#1892 to #1920)
+- [x] The import: engine (#1901), shell command `import` (#1903), Import editor page (#1904), real PXRD data checked, recipe import identical to `unmix_import_v1` on all 31 scans (#1916, #1917), guide `IMPORT_GUIDE_v1.md`.
+- [x] Scale tests on `ht4s8u32n2i1024d8192j128`: T3, T8, T9, T10 pass, T7 10 minutes clean (#1905 to #1907); T7 one hour: no wrong answer, 5 runs lost to the USB adapter dropping (#1912 to #1915).
+- [x] Shell v49 and window v38: the wrong-window hint, `SCORE_JTAG_K` kept, clearer `lw=auto` with waves text, `import` names a missing file, Import editor button (#1908 to #1910); tried on the card for `card` and the window opening.
+- [x] Mistral review items closed out with statuses (#1907).
+- [ ] **The USB adapter drops** (#1913 to #1915): Alan to try another lead, another port, another computer, one at a time, 30 to 60 minutes each with the card idle; then repeat the hour. Alan's overheating idea is not tested.
+- [ ] Import editor: read the job designer's saved functions (`func:NAME`), a "send to the shell window" link, per-step values in the preview.
+- [ ] Join the recipe import to the unmixing flow (a flow that reads the saved `.npz`); `import ... run` of a commands recipe on the card.
+- [ ] `scblocks_v9.py` standalone imem default (Mistral item 4, a one-line fix in a new version); resolve `lw=auto` before waves (only if wanted).
+- [ ] Alan's son: is `AT027-48_2_...` a repeat of sample 47 or sample 48 (#1900, #1919)?
+- [ ] Alan reads `S_CORE_MANUAL_v4.md`, `IMPORT_GUIDE_v1.md` and the new manual page through.
+- [ ] Two cards: splitting a job over two cards waits for the new PC and the two identical Arria 10 cards (#1911).
 
 ## E. Standing rules
 - Never write the card's flash; SRAM load only. Never load a bitstream whose timing failed.
