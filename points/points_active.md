@@ -1240,4 +1240,14 @@ Alan asked (8 Dec) for an overarching revisit of all the designs in the reposito
 
 Scope, honestly: git facts were measured; every design's own claims are taken from its documents (labelled *stated*) and hardware results were not re-run; the Hex-N branch was read only through its README and file lists. One new row (S-Core) added to `docs/STATUS_MAP.md`. Open for Alan, decided nowhere: whether main should receive S-Core_go, whether Hex-N should be brought up to date, whether to write a short lineage note. Not edited: `docs/build_manual.py` and `docs/manual.html` (standing note #1524); the map is not in the manual yet.
 
-Next entry: #1925.
+## #1925 -- 8 Dec 2026 -- Branch links in the README, lineage in the design map, Hex-N brought up to date
+
+Alan asked (8 Dec): link and mention every branch with its brief and the design map in the root README header; update the Hex-N branch; write how each design led to the others.
+
+Done on `S-Core_go`: `README.md` has a new "One repository, four branches" table (links, one-line briefs, start-here pages, the map); `docs/DESIGN_MAP_v1.md` has a new section 6a on how each design led to the others, with what is documented and what is Alan's account labelled, and the Hex-N row updated; `docs/manual.html` regenerated with `docs/build_manual.py` (not edited, note #1524).
+
+Done on `Hex-N` (commit 8f76d47b): `main` merged in (it was 374 commits behind; now 0). Four conflicts: `.gitignore` (both kept), `tools/README.md` (front panel v2 with the Hex-N tab, workbench v7), `README.md` (main's rewritten page plus the branch table), `docs/manual.html` (regenerated, 10 sections). Hex-N's own tests were run on the merged tree: the first 147 of the 208 hexn test files' tests passed, 1 skipped, and one failed (`test_hexn_tier7_cmd_v1.py::test_slow_ddr_and_full_lines`, a 12 against 14 count) when run in sequence; it passes alone in both the merged and the untouched Hex-N tree, and a full-sequence run on each showed a failure at the same position, so it looks order-dependent and not caused by the merge, but I did not identify which test it interacts with and I did not finish the full run (about 90 minutes; stopped). Not shown: the rest of the Hex-N tests after the first 147 on the merged tree.
+
+Not done: `main` itself is unchanged (it still has the old README and no branch table); `kintex-timing-repeat-kit` is unchanged.
+
+Next entry: #1926.

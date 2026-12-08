@@ -8,6 +8,21 @@ You are welcome to look around. This page gives the idea, the design features th
 
 ---
 
+## One repository, four branches
+
+This repository holds more than one design. Each lives on its own branch; [**the design map**](https://github.com/alh-Imago/Imago-Unicell/blob/S-Core_go/docs/DESIGN_MAP_v1.md) (`docs/DESIGN_MAP_v1.md`) describes all of them, how they relate and how each led to the others.
+
+| branch | what it is, in a line | start here |
+|---|---|---|
+| [`main`](https://github.com/alh-Imago/Imago-Unicell/tree/main) | **UniCell**: a computer built as a field of small cells, where the wiring is the program. Tang Nano 20K and Kintex-7 shown on hardware. Last change 29 Oct 2026. | this page |
+| [`S-Core_go`](https://github.com/alh-Imago/Imago-Unicell/tree/S-Core_go) | Everything in `main`, plus **S-Core**: one RISC-V program at any width, run by fusing 1-bit slices; shell, browser window and import on a Kintex-7 card over JTAG. The branch work is done on now. | [`s-core/README.md`](https://github.com/alh-Imago/Imago-Unicell/blob/S-Core_go/s-core/README.md) |
+| [`Hex-N`](https://github.com/alh-Imago/Imago-Unicell/tree/Hex-N) | **Hex-N**: pattern recognition built from counting and adding, taught on the PC and run on an FPGA (spoken digits on the Kintex card, 936 of 1,079 right). A separate project that shares roots with UniCell; not meant to be merged into `main`. | [`docs/hex-n/README.md`](https://github.com/alh-Imago/Imago-Unicell/blob/Hex-N/docs/hex-n/README.md) |
+| [`kintex-timing-repeat-kit`](https://github.com/alh-Imago/Imago-Unicell/tree/kintex-timing-repeat-kit) | A small kit for repeating timing runs on the Kintex card over JTAG. Prepared, not run on the card. | its commit message |
+
+How they connect, briefly: UniCell is the root. Hex-N keeps its root idea (small cells wired to neighbours) and changes what a cell is and how it is programmed (trained, not written). S-Core is a different idea (a conventional instruction set made adaptable) that keeps UniCell's way of working and its cards. The detail, and what is documented against what is only Alan's account, is in section 6a of the design map.
+
+---
+
 ## The idea
 
 **Topology is computation.** There is no CPU, no instruction fetch, no decode stage, no program counter and no shared bus. A program is a *wiring*: which of a small set of fixed hardware cores sits where, joined to its physical neighbours. Values arrive, a cell does its one job, and the result moves on to the next cell, one hop at a time. In the sub family every cell takes exactly one tick, so a design's timing is known in advance; in the flex family the handshake absorbs the differences.

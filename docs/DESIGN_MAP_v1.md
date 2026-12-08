@@ -16,7 +16,7 @@ Written because the repository has grown wide: four branches, several hardware l
 |---|---|---|---|---|
 | `main` | 2,771 | 17 Apr to 29 Oct 2026 | the base; nothing added since 29 Oct | the UniCell line up to ledger #1337 |
 | `S-Core_go` | 3,499 | 17 Apr to 8 Dec 2026 | forked from the tip of `main` (`e63366d9`); 728 commits ahead, 0 behind | everything in `main` plus the S-Core line (the S-Core README was added 12 Nov); **the branch the work has been done on since 29 Oct** |
-| `Hex-N` | 3,407 | 17 Apr to 20 Nov 2026 | forked from `main` on 8 Oct 2026 (`98336cbd`, "Ledger: Hex-N cell v1"); 1,010 ahead, 374 behind `main` | a separate project that shares lineage and some ideas with UniCell; its own README says it is not meant to be merged into `main` |
+| `Hex-N` | 3,407 at 8 Dec before the update; 3,782 after | 17 Apr to 20 Nov 2026 (the update adds 8 Dec) | forked from `main` on 8 Oct 2026 (`98336cbd`, "Ledger: Hex-N cell v1"); was 1,010 ahead and 374 behind `main`; since #1925 it contains all of `main` and is 1,011 ahead | a separate project that shares lineage and some ideas with UniCell; its own README says it is not meant to be merged into `main` |
 | `kintex-timing-repeat-kit` | 2,772 | to 17 Nov 2026 | 1 commit ahead of `main` | a small kit for repeating Kintex timing runs over JTAG, "prepared, not run on the card" (its commit message) |
 
 Tags: `v1.2` (25 Apr 2026, "Claudette v1.2 -- edge separation and bridge handshake") and `composer-v2.0` (5 May 2026), the earliest named points. The project's first commit is 17 Apr 2026.
@@ -131,6 +131,28 @@ The first and largest line. Stated in the root `README.md`: there is no CPU, no 
 
 ---
 
+## 6a. How each design led to the others
+
+Only what the documents or Alan's own statements support is written here. Where the record is silent it says so.
+
+**UniCell leads to Hex-N** (documented).
+- Hex-N forked from `main` on 8 Oct 2026, the commit "Ledger: Hex-N cell v1" (measured).
+- Its design document (20 Oct, section 1) says it "shares its roots" with UniCell: topology is computation, cells wired point to point with their neighbours, no central processor, and building from small proven pieces. It differs in the cell (six faces with lanes, summing, against a register file and NOR gates), in the program (a pattern of settings that is *trained*, against a wiring that is *written*) and in timing (two-phase windows, against clocked dataflow).
+- It began on the Tang Nano 20K, the card the UniCell flex and sub cells already ran on, and its Verilog lives in the shared `sub/verilog/` folder (the Kintex base picture lists `sub/verilog/hexn_frame_v7.v`). Later it reached the Kintex card over JTAG, which UniCell had reached in Oct 2026 (#1264 to #1318). The order in time is measured; whether Hex-N's Kintex work reused UniCell's is not stated in what I read.
+
+**UniCell leads to S-Core** (partly documented, partly Alan's account).
+- Alan introduced S-Core as a new CPU style *separate from the UniCell cell grid*: one RISC-V instruction set, 1-bit slices that fuse into wider cores, no interrupts. The S-Core README says the same ("separate from the UniCell cell grid"). It is not a development of the cell design.
+- What it took over from UniCell is working practice and kit: the numbered, append-only ledger; "clone and increment, never edit"; the MAN file as the record of what each card is (S-Core's picker and shell refer to it); the Tang Nano 20K as the first target and then the Kintex card with the open flow over JTAG; and archiving the superseded versions in an archive folder with Onion files, not deleting them.
+- Alan's own statement of the difference (1 Dec 2026, #1746): UniCell is adapted by *programming*, but does not adapt itself; S-Core adapts the work to the hardware at run time, with the host and the dispatcher working together, and its shape is a build-time parameter. That is the one point he gives as part of what S-Core *is*.
+
+**Hex-N and S-Core** (not recorded as one leading to the other).
+- I found no document saying a Hex-N result shaped the S-Core design, or the reverse. What they share is the card (Kintex-7, over JTAG), the habits above, and the same limit: both are waiting for a PC with PCIe, and Alan expects every design (UniCell, Hex-N and S-Core) to need redoing for it.
+- One planned link, not started: a MAN-style card database serving UniCell, Hex-N and S-Core alike (#1923 and earlier).
+
+**Reading the three together.** UniCell is the root: an idea (computation as wiring), a toolchain (ICM, compilers, VM held to the RTL, Walker, Workbench) and a way of working. Hex-N keeps the root idea and changes what a cell is and how it is programmed (training). S-Core keeps the way of working and the cards and changes the idea: a conventional instruction set made adaptable, in place of a wiring. If this reading is wrong or too neat, Alan is the one to correct it; the facts above it are sourced, the framing is mine.
+
+---
+
 ## 7. Hardware, as the documents state it
 
 | card | used by | state (stated) |
@@ -159,5 +181,5 @@ The first and largest line. Stated in the root `README.md`: there is no CPU, no 
 - Every design's own claims are *stated* here, taken from its documents. I re-measured only the git facts in section 1.1. The hardware results are not re-run.
 - `STATUS_MAP.md` is from 9 and 20 Oct 2026; UniCell states after that are as the later ledger and the root README (24 Oct) say, which I have not compared line by line.
 - The `Hex-N` branch was read only through its README and file lists; it is 374 commits behind `main`, so some of `main`'s later changes are not on it.
-- Open for Alan: whether `main` should receive `S-Core_go` (it is now 728 commits ahead); whether `Hex-N` should be brought up to date or left as is; whether the lineage note S-Core to UniCell and Hex-N should be written. This page decides none of them.
+- Decided by Alan on 8 Dec: update `Hex-N` (done, #1925: merged `main` into it) and write the lineage (section 6a). Still open: whether `main` should receive `S-Core_go` (728 commits ahead).
 - Not read: the full contents of `sub/README.md` (85 KB), `tools/README.md` (39 KB) and the archived full-cell documents beyond their headings.
