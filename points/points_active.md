@@ -1254,4 +1254,8 @@ Not done: `main` itself is unchanged (it still has the old README and no branch 
 
 The design map and the README branch table named four branches because the local checkout listed those. `git ls-remote` shows eight: the four already listed plus `claude/cross-tile-router`, `claude/ecstatic-galileo-gch2bo`, `flexsub-assembler-step1` (old working branches, nothing of their own that `main` lacks, measured with `git rev-list`) and `gh-pages` (the web site, 11 own commits). Both files now say so. Fixed in `docs/DESIGN_MAP_v1.md` and `README.md`; manual regenerated.
 
-Next entry: #1927.
+## #1927 -- 8 Dec 2026 -- The README branch table put on every branch, including main
+
+Alan said yes (8 Dec) to putting the README on `Hex-N` and `main` as well. The same README (branch table with links and briefs, the eight-branch note, the design-map link; the `main` row says UniCell work last changed 29 Oct and only this page was updated since) and a regenerated `docs/manual.html` were committed on `Hex-N` and on `main`. `main` has had no other change; `S-Core_go` is not merged into it. The design map itself stays on `S-Core_go` and the README links to it there.
+
+Next entry: #1928.
