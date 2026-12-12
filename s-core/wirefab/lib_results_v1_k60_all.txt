@@ -1,0 +1,10 @@
+recurring shapes, library grown online; 40 x 40 one layer, 60 circuits asked per run, 3 seeds, search up to 40 dry runs; model only
+shapes M  method | loaded (of asked) | dry runs per circuit | first third -> last third | library first try succeeded
+1         search |  66 of 180 (36.7%) |   26.9               |  10.2 ->  38.0             | -
+1         lib    |  71 of 174 (40.8%) |   24.9               |   8.8 ->  38.3             | 39 of 84
+5         search |  58 of 180 (32.2%) |   28.2               |  17.2 ->  35.2             | -
+5         lib    |  54 of 180 (30.0%) |   28.8               |  13.7 ->  37.5             | 28 of 108
+20        search |  61 of 180 (33.9%) |   28.3               |  14.6 ->  37.1             | -
+20        lib    |  56 of 178 (31.5%) |   28.9               |  14.7 ->  37.7             | 20 of 94
+new       search |  59 of 180 (32.8%) |   28.4               |  12.4 ->  37.4             | -
+new       lib    |  57 of 179 (31.8%) |   28.9               |  15.3 ->  36.8             | 19 of 100

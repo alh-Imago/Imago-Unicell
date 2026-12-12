@@ -163,3 +163,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Chunker with back-tracking (ledger #1956)
 
 `sweep_exp_v2.py`, results `sweep_results_v2_*.txt`. Model only.
+
+## Library grown from its own successes (ledger #1957)
+
+`lib_exp_v1.py`, results `lib_results_v1_*.txt`. Model only.
