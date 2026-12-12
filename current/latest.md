@@ -1,4 +1,6 @@
-# Current State (as of 2026-12-12, ledger #1937). The active line is the Tang Nano 20K with the sub (v4s) and flex (v4sa) cell families, the Flex-Sub assembler (ICM -> Verilog), FlexGrid (the VM's flex mirror), second output ports and the target-agnostic ICM flags; the most recent thread (8-9 Oct) is the small unit (Tang Nano 20K + ESP32 + SD): CORDIC, relay and a 4-input reduction tree proven live on the board with real sensors, direct sensor mode and the HW-262 shield proven with no ESP32 in the path (addenda 6-42). The thread before it is floating point built from cells (#982-#1009: the fp adder is complete in all five rounding modes with subnormals, inf, nan and overflow; the fp16 multiplier and the fp16/bf16 comparator are built too; fp32 multiply and compare next). Newest entries first below. (The header line that stood here until #991 read "as of 2026-09-28, THE BOARD HAS ARRIVED"; that entry is #886, further down.)
+# Current State (as of 2026-12-12, ledger #1938). The active line is the Tang Nano 20K with the sub (v4s) and flex (v4sa) cell families, the Flex-Sub assembler (ICM -> Verilog), FlexGrid (the VM's flex mirror), second output ports and the target-agnostic ICM flags; the most recent thread (8-9 Oct) is the small unit (Tang Nano 20K + ESP32 + SD): CORDIC, relay and a 4-input reduction tree proven live on the board with real sensors, direct sensor mode and the HW-262 shield proven with no ESP32 in the path (addenda 6-42). The thread before it is floating point built from cells (#982-#1009: the fp adder is complete in all five rounding modes with subnormals, inf, nan and overflow; the fp16 multiplier and the fp16/bf16 comparator are built too; fp32 multiply and compare next). Newest entries first below. (The header line that stood here until #991 read "as of 2026-09-28, THE BOARD HAS ARRIVED"; that entry is #886, further down.)
+
+**#1938 (12 Dec): BRAM script table works on the Tang** (LUT-RAM build): `ramtest` OK, `selftest -n 50 --shuffle` 50 of 50 OK with a different header order each run, setup 67 / data 45 clocks as simulated. The block-RAM build failed as the repo's narrow-shape finding predicted (address bit 0 lost).
 
 **#1937 (12 Dec): likely cause of the BRAM-design card failure found in the repo's own block-RAM probe results** (narrow single-port block-RAM shapes read wrong on the Tang; 256 x 8 maps to the 9-bit shape). `--design bram` now builds LUT RAM (7347/20736 LUT4, Fmax 123.8 MHz); block RAM is `--design bram_blk`. Not yet run on a card.
 
@@ -551,7 +553,9 @@
 
 **#1429 (19 Nov) -- Third card test prepared, not run: `made_demo3_v1.score` (new `make` steps, pairs, three long jobs through `addbig`; 8 batches).**
 
-**#1428 (19 Nov) -- `make` gets min/max/compare/rotate/sra/mul/diff/prefix and `pair OP` (jobmaker_v2, v1 kept, identical code for v1 recipes); `addbig` splits long data into pieces and combines the answers (bigjobs_v1); all checked on the interpreter against Python, NOT on the card.**\n\n**#1427 (19 Nov) -- Limits before the larger build: the host now reads the shared RAM size from the card (it assumed 256), shell settings dsh / far-words, a warning for jobs too long (max 247 data words at 256); operands and long-job splitting not built yet.**
+**#1428 (19 Nov) -- `make` gets min/max/compare/rotate/sra/mul/diff/prefix and `pair OP` (jobmaker_v2, v1 kept, identical code for v1 recipes); `addbig` splits long data into pieces and combines the answers (bigjobs_v1); all checked on the interpreter against Python, NOT on the card.**
+
+**#1427 (19 Nov) -- Limits before the larger build: the host now reads the shared RAM size from the card (it assumed 256), shell settings dsh / far-words, a warning for jobs too long (max 247 data words at 256); operands and long-job splitting not built yet.**
 
 **#1426 (19 Nov) -- Card: `made_demo2_v1.score` twice, 12 of 12 correct both times (44,406 and 44,396 clocks): big constants, shifts by arg, all endings, widths 0-3 give identical answers; add/sub/and/or with arg not yet covered; corrects #1425 (28 checks, not 25).**
 
@@ -607,7 +611,9 @@
 
 **#1400 (19 Nov) -- Card: sc_calibrate_v1 `run --quick` works on the real card (16 runs); fit names the right best width for N=3,5,6,7 it never ran; repeat runs agree within 5-6 clocks.**
 
-**#1399 (19 Nov) -- Card: predictions N=3,5,6,7 right on best width (lw3,lw3,lw2,lw0); lw0/2/3 within 2.2%; lw1 over-predicted 48-97% (3 units fuse 3 jobs at once, N=4..8 unexplained); calibration profile now prefers measured values; 68-run profile saved.**\n\n**#1398 (19 Nov) -- Card setup program sc_calibrate_v1.py: width sweep + model fit + per-card profile (profiles/), example from the real 52 runs; 12 tests pass; card runner untested on hardware; planner not wired yet.**
+**#1399 (19 Nov) -- Card: predictions N=3,5,6,7 right on best width (lw3,lw3,lw2,lw0); lw0/2/3 within 2.2%; lw1 over-predicted 48-97% (3 units fuse 3 jobs at once, N=4..8 unexplained); calibration profile now prefers measured values; 68-run profile saved.**
+
+**#1398 (19 Nov) -- Card setup program sc_calibrate_v1.py: width sweep + model fit + per-card profile (profiles/), example from the real 52 runs; 12 tests pass; card runner untested on hardware; planner not wired yet.**
 
 **#1397 (19 Nov) -- Card width curve (52 runs, crc32): best width follows slices/jobs (N=1 lw3, 2 lw2, 4 lw2, 8 lw0), NOT job length (8-80 words); single-job speed-up 1.92/3.57/6.2x at every length; simple model fits (max err 5.1%); predictions N=3,5,6,7 logged before test.**
 

@@ -1336,4 +1336,12 @@ Done: `build_tang.sh --design bram` now builds the LUT-RAM version (build folder
 
 Not done: card test of the LUT-RAM build; a block RAM in the 32-bit shape (would need byte read-modify-write).
 
-Next entry: #1938.
+## #1938 -- 12 Dec 2026 -- BRAM script table works on the Tang Nano 20K; the block-RAM failure confirmed as the repo's narrow-shape bug
+
+Alan's runs (12 Dec, 20:07 to 20:19), all from his pastes. (1) Block-RAM build (`--design bram` before #1937: 7095/20736 LUT4, 1 BSRAM): `ramtest` failed on all three patterns, 127 of 255 bytes wrong each time, every wrong byte equal to the byte before it; one-byte reads of addresses 0..15 all returned the byte of address 0 (55): address bit 0 was not reaching the memory. That is the fault `bram_char_top` found for the narrow shapes (#1937). (2) LUT-RAM build (`--design bram`, commit 175cbaa: 7347/20736 LUT4, 2385 flip-flops, 32 RAM16SDP4, 0 BSRAM, Fmax 123.8 MHz): `ramtest` OK on count up, count down and 55/AA, one-byte reads OK; `selftest -n 50 --shuffle`: **50 of 50 runs OK**, random words, all four XOR/adder pairs, a different header order each run (the launch order is data in the RAM), every run status 011 (setup ok, data ok, no cell left locked) and every run setup 67 / data 45 clocks as in simulation.
+
+This closes the loop on #1935 to #1937: the script table and UART host protocol work on the card with the RAM in LUTs. Scope: one layout, 12 x 8, one seed, 27 MHz, SRAM load; the host tool talked to the real device for the first time here. Block RAM stays unusable at this width on this chip with this toolchain.
+
+Not done: a block RAM in the 32-bit shape; results above 50 runs; anything on the Kintex or PCIe.
+
+Next entry: #1939.
