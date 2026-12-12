@@ -1,0 +1,14 @@
+pre-loader flow, 40 x 40 single-layer grid, circuits (A+B)^C arrive one by one, I/O pinned, 3 seeds; model only
+method   K    | circuits loaded (of asked) | streamed correct | dry runs per circuit | wall s per circuit | cells locked
+hand     30   |   36 of   90 ( 40.0%)       |   36              |   0.5                |  0.00               | 0
+random   30   |   27 of   90 ( 30.0%)       |   27              |   0.6                |  0.00               | 0
+search   30   |   55 of   90 ( 61.1%)       |   55              |  17.6                |  0.03               | 0
+library  30   |   50 of   90 ( 55.6%)       |   50              |  20.5                |  0.03               | 0
+hand     60   |   51 of  180 ( 28.3%)       |   51              |   0.5                |  0.00               | 0
+random   60   |   43 of  180 ( 23.9%)       |   43              |   0.6                |  0.00               | 0
+search   60   |   74 of  180 ( 41.1%)       |   74              |  25.0                |  0.02               | 0
+library  60   |   58 of  180 ( 32.2%)       |   58              |  29.1                |  0.02               | 0
+hand     90   |   58 of  270 ( 21.5%)       |   58              |   0.6                |  0.00               | 0
+random   90   |   48 of  270 ( 17.8%)       |   48              |   0.6                |  0.00               | 0
+search   90   |   77 of  270 ( 28.5%)       |   77              |  29.7                |  0.02               | 0
+library  90   |   61 of  270 ( 22.6%)       |   61              |  32.5                |  0.02               | 0

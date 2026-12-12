@@ -1,0 +1,4 @@
+pre-loader flow, 40 x 40 single-layer grid, circuits (A+B)^C arrive one by one, I/O pinned, 3 seeds, up to 300 dry runs per circuit; model only
+method   K    | circuits loaded (of asked) | streamed correct | dry runs per circuit | wall s per circuit | cells locked
+search   30   |   59 of   90 ( 65.6%)       |   59              | 108.3                |  0.16               | 0
+search   60   |   71 of  180 ( 39.4%)       |   71              | 185.8                |  0.16               | 0

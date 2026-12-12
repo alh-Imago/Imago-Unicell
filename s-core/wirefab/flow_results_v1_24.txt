@@ -1,0 +1,6 @@
+pre-loader flow, 24 x 24 single-layer grid, circuits (A+B)^C arrive one by one, I/O pinned, 2 seeds; model only
+method   K    | circuits loaded (of asked) | streamed correct | dry runs per circuit | wall s per circuit | cells locked
+hand     8    |    7 of   16 ( 43.8%)       |    7              |   0.7                |  0.00               | 0
+random   8    |    6 of   16 ( 37.5%)       |    6              |   0.6                |  0.00               | 0
+search   8    |   12 of   16 ( 75.0%)       |   12              |  14.5                |  0.02               | 0
+library  8    |   12 of   16 ( 75.0%)       |   12              |  13.9                |  0.02               | 0

@@ -151,3 +151,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Real two-layer cell, work cell, sizes and Kintex projection (ledger #1953)
 
 `rtl/wf_cell2_v1.v`, `rtl/wf_work_v1.v` (with `wf_cell_v4.v`, `wf_func_v4.v`); `rtl/tb_cross2_v1.v` (two paths through one cell) and `rtl/tb_grid2_v1.v` (grid of the new cells), results `rtl/rtl_results_v3.txt`; sizes `rtl/cell_sizes_v2.sh`, `rtl/xilinx_sizes_v1.sh`, results `rtl/cell_sizes_v2_results.txt`; equal-area model run `ratio_exp_v7.py`. Two-layer routing cell 193 LUT4 (62 for one layer), work cell 237 / 353. Projection for the XC7K480T is a best guess; see the ledger entry.
+
+## Pre-loader flow on a large grid (ledger #1954)
+
+`flow_exp_v1.py` loads many circuits one after another on a 40 to 63 wide grid with pinned I/O, comparing hand, random, search and library choice of the compute cells and header order; results `flow_results_v1_*.txt`. Model only.
