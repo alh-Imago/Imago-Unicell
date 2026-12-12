@@ -1296,4 +1296,12 @@ Alan built `tang/build_tang.sh` on his machine (same numbers as here: 6763/20736
 
 Scope: the paste starts mid-run (about 15 lines seen), so the earlier lines and the LEDs were not reported; LED 4 (cell left locked or marked) not reported. One fabric layout, one grid size (12 x 8), one place-and-route seed, 27 MHz clock, SRAM load. Nothing about timing margin beyond nextpnr's Fmax figure.
 
-Next entry: #1933.
+## #1933 -- 12 Dec 2026 -- wirefab chain test S = (A op1 B) op2 C (simulated, placed and routed, not yet on a card)
+
+Alan (12 Dec, after the #1932 hardware run; LED report: busy a short flash, last-OK steady on, failed off, leak off, mode LED pulsing at the run rate and heartbeat at its own slower rate, all as designed) asked for a more complex design and chose the longer chain.
+
+Done in `s-core/wirefab/tang/`: `wf_fabric_v3.v` (3 sources, 2 compute cells, sink), `wf_loader_v3.v` (five headers, sequence value hi), `wf_top_chain.v`, `tb_top_chain.v`, cst, and `build_tang.sh --design chain`. No cell or node file changed. Measured: simulation 8 of 8 runs OK across the four XOR/adder pairs, setup 67 clocks, data 45; deliberately corrupting one branch of the expected value makes exactly the matching runs report FL (check can fail). Place and route: 6884/20736 LUT4, 2249 flip-flops, Fmax 107 MHz at a 27 MHz target, one seed.
+
+Not done: running on a card; layouts other than the one used; any path that has to route around another.
+
+Next entry: #1934.
