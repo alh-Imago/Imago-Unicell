@@ -1,0 +1,9 @@
+random placements: 1500 scored; orders routed per placement (of 120): best 120, median 42, worst 0; placements with all 120: 153; with none: 263
+after 600 hill-climb moves from the best random: 120 of 120 orders, fewest wire cells in a good order 5
+best placement: A=4,4 B=5,5 C=7,3 F1=6,3 F2=8,1 S=9,0
+top random 1: 120 orders, wires  8  A=5,5 B=0,3 C=7,2 F1=5,3 F2=6,1 S=7,0
+top random 2: 120 orders, wires  9  A=6,3 B=4,4 C=0,2 F1=2,4 F2=3,1 S=5,1
+top random 3: 120 orders, wires  9  A=3,7 B=0,7 C=9,3 F1=2,6 F2=5,4 S=6,6
+top random 4: 120 orders, wires 10  A=7,3 B=6,6 C=3,7 F1=6,3 F2=2,6 S=1,5
+top random 5: 120 orders, wires 11  A=7,0 B=5,6 C=4,7 F1=6,3 F2=3,6 S=1,6
+for reference: layout 0 routes 120 orders (fewest wires 11); layout 1 routes 74 (fewest wires 27)

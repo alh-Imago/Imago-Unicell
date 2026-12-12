@@ -1,0 +1,18 @@
+library 400 stored solutions, 300 new placements (random, each routable in at least one order)
+stored best order works on the new placement: nearest stored solution 54.7%; random stored solution 56.7%; always order 01234 54.7%
+overlap of good-order sets (Jaccard): nearest 0.37, random 0.34
+by matched features of 15 (n, % where the nearest solution's order works):
+   3 matched: n=  2  100.0%
+   4 matched: n= 25   48.0%
+   5 matched: n= 75   48.0%
+   6 matched: n= 97   56.7%
+   7 matched: n= 65   55.4%
+   8 matched: n= 28   64.3%
+   9 matched: n=  7   57.1%
+  11 matched: n=  1  100.0%
+near-match test: one node of a stored solution moved 1 hex step(s), 150 trials, library of 400
+nearest stored solution is the original: 100.0%; its best order works on the moved placement: 90.7% (random stored solution 48.7%, always 01234 48.0%)
+good-order overlap (Jaccard): nearest 0.80, random 0.33; mean features matched 13.0 of 15
+near-match test: one node of a stored solution moved 2 hex step(s), 150 trials, library of 400
+nearest stored solution is the original: 99.3%; its best order works on the moved placement: 89.3% (random stored solution 45.3%, always 01234 43.3%)
+good-order overlap (Jaccard): nearest 0.82, random 0.32; mean features matched 13.1 of 15
