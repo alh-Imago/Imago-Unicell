@@ -17,7 +17,12 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
   always @(posedge clk) if (!por_done) por <= por + 1'b1;
 
   // ---- single-port RAM (block RAM: synchronous read) ----
-  (* ram_style = "block" *) reg [7:0] mem [0:255]; reg [7:0] rdata;
+`ifdef WF_BLOCK_RAM
+  (* ram_style = "block" *) reg [7:0] mem [0:255];
+`else
+  reg [7:0] mem [0:255];
+`endif
+  reg [7:0] rdata;
   reg [7:0] addr_h, wd_h, n_h; reg we_h;
   reg [7:0] addr_e, wd_e; reg we_e; reg eng_busy;
   wire [7:0] ra = eng_busy ? addr_e : addr_h;
@@ -50,7 +55,7 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
 
   // ---- run engine: copy RAM into the registers, run, write the results back ----
   localparam E_IDLE = 0, E_ING = 1, E_RUN = 2, E_EGR = 3, E_DONE = 4;
-  reg [2:0] es = E_IDLE; reg [5:0] ia = 6'd0; reg [1:0] ph = 2'd0; reg [3:0] ek = 4'd0;
+  reg [2:0] es = E_IDLE; reg [5:0] ia = 6'd0; reg [2:0] ph = 3'd0; reg [3:0] ek = 4'd0;
   reg eng_go = 1'b0, eng_done = 1'b0, started = 1'b0;
   reg [N-1:0] res_w; reg [7:0] res_st; reg [15:0] res_ts, res_td;
   reg ok_last = 1'b0, bad_last = 1'b0, leak_last = 1'b0;
@@ -73,8 +78,8 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
 
   // ---- host command state machine (same always block as the engine, so tx_req has one driver) ----
   localparam H_CMD = 0, H_WA = 1, H_WN = 2, H_WD = 3, H_WW = 4, H_RA = 5, H_RN = 6, H_R1 = 7, H_R2 = 8,
-             H_RS = 9, H_RW = 10, H_ACK = 11, H_GO = 12, H_GW = 13, H_G2 = 14, H_TXW = 15;
-  reg [3:0] hs = H_CMD;
+             H_RS = 9, H_RW = 10, H_ACK = 11, H_GO = 12, H_GW = 13, H_G2 = 14, H_TXW = 15, H_R3 = 16, H_R4 = 17;
+  reg [4:0] hs = H_CMD;
   reg [23:0] act = 24'd0;
   always @(posedge clk) begin
     send <= 1'b0; we_h <= 1'b0; we_e <= 1'b0; run_go <= 1'b0; eng_done <= 1'b0; eng_go <= 1'b0;
@@ -83,11 +88,13 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
     if (tx_req && !tx_busy && !send) begin tx_d <= tx_byte; send <= 1'b1; tx_req <= 1'b0; end
     // engine
     case (es)
-      E_IDLE: begin eng_busy <= 1'b0; if (eng_go) begin eng_busy <= 1'b1; es <= E_ING; ia <= 6'd0; ph <= 2'd0; end end
+      E_IDLE: begin eng_busy <= 1'b0; if (eng_go) begin eng_busy <= 1'b1; es <= E_ING; ia <= 6'd0; ph <= 3'd0; end end
       E_ING: begin
         case (ph)
-          2'd0: begin addr_e <= {2'b00, ia}; ph <= 2'd1; end
-          2'd1: ph <= 2'd2;
+          3'd0: begin addr_e <= {2'b00, ia}; ph <= 3'd1; end
+          3'd1: ph <= 3'd2;
+          3'd2: ph <= 3'd3;      // extra wait states: the block RAM may answer later than the simulation model
+          3'd3: ph <= 3'd4;
           default: begin
             if (ia < 6'd16) scr[3*ia +: 3] <= rdata[2:0];
             else case (ia)
@@ -100,7 +107,7 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
               6'd51: word_c[31:24] <= rdata; 6'd52: word_c[32] <= rdata[0];
               default: ;
             endcase
-            ph <= 2'd0;
+            ph <= 3'd0;
             if (ia == 6'd52) begin es <= E_RUN; started <= 1'b0; end else ia <= ia + 1'b1;
           end
         endcase
@@ -110,12 +117,12 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
         else if (fin) begin
           res_w <= word_s; res_st <= {5'd0, leak_any, data_ok, setup_ok}; res_ts <= t_setup; res_td <= t_data;
           ok_last <= setup_ok & data_ok; bad_last <= ~(setup_ok & data_ok); leak_last <= leak_any;
-          es <= E_EGR; ek <= 4'd0; ph <= 2'd0;
+          es <= E_EGR; ek <= 4'd0; ph <= 3'd0;
         end
       end
       E_EGR: begin
-        if (ph == 2'd0) begin addr_e <= eaddr; wd_e <= edata; we_e <= 1'b1; ph <= 2'd1; end
-        else begin if (ek == 4'd9) es <= E_DONE; else ek <= ek + 1'b1; ph <= 2'd0; end
+        if (ph == 3'd0) begin addr_e <= eaddr; wd_e <= edata; we_e <= 1'b1; ph <= 3'd1; end
+        else begin if (ek == 4'd9) es <= E_DONE; else ek <= ek + 1'b1; ph <= 3'd0; end
       end
       E_DONE: begin eng_done <= 1'b1; es <= E_IDLE; end
       default: es <= E_IDLE;
@@ -134,7 +141,9 @@ module wf_top_bram #(parameter W = 12, H = 8, N = 33, CLKDIV = 234)
       H_RA: if (rx_valid) begin addr_h <= rx_data; hs <= H_RN; end
       H_RN: if (rx_valid) begin n_h <= rx_data; hs <= (rx_data == 8'd0) ? H_CMD : H_R1; end
       H_R1: hs <= H_R2;
-      H_R2: hs <= H_RS;
+      H_R2: hs <= H_R3;
+      H_R3: hs <= H_R4;
+      H_R4: hs <= H_RS;
       H_RS: begin tx_byte <= rdata; tx_req <= 1'b1; hs <= H_RW; end
       H_RW: if (tx_free) begin addr_h <= addr_h + 1'b1; n_h <= n_h - 1'b1; hs <= (n_h == 8'd1) ? H_CMD : H_R1; end
       H_ACK: begin tx_byte <= "."; tx_req <= 1'b1; hs <= H_TXW; end

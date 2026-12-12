@@ -25,6 +25,14 @@ class Dev:
         termios.tcsetattr(self.fd, termios.TCSANOW, a)
         self.timeout = timeout
         termios.tcflush(self.fd, termios.TCIOFLUSH)
+        self.drain()
+    def drain(self, quiet=0.4):
+        """Throw away anything the board is still sending (text from a design that was running before)."""
+        n = 0; last = time.time()
+        while time.time() - last < quiet:
+            b = os.read(self.fd, 256)
+            if b: n += len(b); last = time.time()
+        return n
     def send(self, data):
         os.write(self.fd, bytes(data))
     def recv(self, n):
@@ -35,7 +43,9 @@ class Dev:
             raise RuntimeError("no answer: got %d of %d bytes (%r); is the wf_top_bram bitstream loaded, and is this the right port?" % (len(out), n, out))
         return out
     def ping(self):
-        self.send(b"P"); return self.recv(1) == b"P"
+        self.drain(0.2); self.send(b"P")
+        try: return self.recv(1) == b"P"
+        except RuntimeError: return False
     def write(self, addr, data):
         for i in range(0, len(data), 255):                  # chunks of up to 255 bytes
             c = bytes(data[i:i + 255]); self.send(b"W" + bytes([addr + i, len(c)]) + c)
@@ -72,11 +82,25 @@ def main():
     r.add_argument("--op1", choices=TT, default="add"); r.add_argument("--op2", choices=TT, default="xor")
     r.add_argument("--order", default="0,1,2,3,4", help="header launch order, e.g. 3,1,0,2,4 (0 A->F1.a, 1 B->F1.b, 2 F1->F2.a, 3 C->F2.b, 4 F2->S)")
     s = sub.add_parser("selftest"); s.add_argument("-n", type=int, default=20); s.add_argument("--shuffle", action="store_true"); s.add_argument("--seed", type=int)
+    sub.add_parser("ramtest", help="write and read back patterns in the RAM (no fabric involved)")
     d = sub.add_parser("read"); d.add_argument("addr", type=lambda s: int(s, 0)); d.add_argument("n", type=lambda s: int(s, 0))
     x = p.parse_args()
     dev = Dev(x.port)
     if x.cmd == "ping":
-        print("pong" if dev.ping() else "no pong"); return 0 if dev.ping() else 1
+        ok = dev.ping(); print("pong" if ok else "no pong"); return 0 if ok else 1
+    if x.cmd == "ramtest":
+        if not dev.ping(): print("no pong: nothing answering on", x.port); return 1
+        bad = 0
+        for name, pat in (("count up", bytes(range(255))), ("count down", bytes(255 - i for i in range(255))), ("55/AA", bytes([0x55, 0xAA] * 127) + b"\x55")):
+            dev.write(0, pat); back = dev.read(0, 255)
+            diff = [i for i in range(255) if back[i] != pat[i]]
+            dup = sum(1 for i in diff if i > 0 and back[i] == back[i - 1])
+            print("%-10s %s" % (name, "OK" if not diff else "%d of 255 bytes wrong (first at %d: wrote %02X read %02X); %d of them equal the byte before" % (len(diff), diff[0], pat[diff[0]], back[diff[0]], dup)))
+            bad += bool(diff)
+        one = bytes(dev.read(i, 1)[0] for i in range(16)); want = pat[:16]     # pat = last pattern written (55/AA)
+        print("one-byte reads of 0..15: %s  %s" % ("OK" if one == want else "WRONG", " ".join("%02X" % v for v in one)))
+        bad += one != want
+        return 1 if bad else 0
     if x.cmd == "read":
         print(" ".join("%02X" % v for v in dev.read(x.addr, x.n))); return 0
     if x.cmd == "run":

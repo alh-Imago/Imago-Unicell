@@ -32,7 +32,7 @@ module tb;
   task putw(input [7:0] a, input [32:0] w); begin
     dbuf[0] = w[7:0]; dbuf[1] = w[15:8]; dbuf[2] = w[23:16]; dbuf[3] = w[31:24]; dbuf[4] = {7'd0, w[32]}; wr(a, 5); end endtask
 
-  integer run, errs = 0, seed = 11, nrun = 0;
+  integer run, errs = 0, seed = 11, nrun = 0, j;
   reg [32:0] a, bb, c, r1, ex, got; reg [1:0] mode; reg [2:0] ord [0:4]; reg [7:0] st; reg [15:0] ts, td;
   task one(input integer oi); begin
     a = {1'b0, $random(seed)}; bb = {1'b0, $random(seed)}; c = {1'b0, $random(seed)}; mode = run[1:0];
@@ -64,6 +64,11 @@ module tb;
     else begin $display("FAIL invalid entry accepted, status %b", rxb[1][2:0]); errs = errs + 1; end
     // a good run again afterwards
     run = 3; one(0);
+    // RAM readback over the UART: 16 bytes in one command, then byte by byte
+    for (j = 0; j < 16; j = j + 1) dbuf[j] = 8'hA0 + j * 7; wr(8'h60, 16); rd(8'h60, 16);
+    for (j = 0; j < 16; j = j + 1) if (rxb[j] !== ((8'hA0 + j * 7) & 8'hFF)) begin $display("FAIL ram stream byte %0d: %h", j, rxb[j]); errs = errs + 1; end
+    for (j = 0; j < 16; j = j + 1) begin rd(8'h60 + j, 1); if (rxb[0] !== ((8'hA0 + j * 7) & 8'hFF)) begin $display("FAIL ram single byte %0d: %h", j, rxb[0]); errs = errs + 1; end end
+    $display("ram readback checked");
     $display("errors: %0d", errs); $finish;
   end
   initial begin #900000000; $display("TB TIMEOUT"); $finish; end

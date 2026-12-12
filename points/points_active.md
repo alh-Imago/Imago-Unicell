@@ -1320,4 +1320,12 @@ Measured: simulation 9 of 9 runs correct with four different header orders (incl
 
 Not done: running on a card (nothing here measured on hardware, host tool never talked to the real device); a gate-level or BSRAM-primitive simulation (the RTL simulation does not model the primitive); PCIe front end; script entries beyond five header kinds (the fabric still has the fixed five nodes).
 
-Next entry: #1936.
+## #1936 -- 12 Dec 2026 -- first card test of the BRAM design (#1935) failed; diagnostics and a second RAM build added
+
+Result (Alan's paste, 12 Dec 16:06): `wf_top_bram.fs` loaded; `ping` reported no pong, the first write in `run` was not acknowledged, then all 50 `selftest` runs failed: status 101 (setup ok, data not ok, a cell left locked), sink word 0, setup/data counts read back as 9696 or 9191 and B9B9. A data-phase timeout gives 3001 = 0x0BB9, so the low byte (B9) was correct and the high byte repeated it. The #1935 simulation (RTL) did not show this; the cause is not known. I could not simulate the synthesized netlist (iverilog crashes on the vendor cell models) or reach the card.
+
+Done: (1) `wf_host.py` drains stale serial bytes at start and retries the ping, new `ramtest` command (writes and reads back patterns with no fabric involved, reports whether wrong bytes repeat the byte before); (2) extra RAM read wait states in the run engine and the host read path (simulation unchanged: 10 of 10 pass, RAM readback over the UART checked, both RAM styles); (3) `build_tang.sh --design bram_lut` builds the same design with the RAM in LUTs instead of block RAM. Place and route: block RAM 7095/20736 LUT4, 1 BSRAM, Fmax 124.5 MHz; LUT RAM 7347/20736 LUT4, 32 RAM16SDP4, Fmax 123.8 MHz, one seed each. A mistake of mine on the way: the new testbench loop reused the UART monitor's loop variable and a 32-bit constant compared against 8-bit data; both were testbench bugs, fixed, not design bugs.
+
+Not done / unknown: why the card failed (two hypotheses written in the README, neither tested); none of the new builds has run on a card.
+
+Next entry: #1937.
