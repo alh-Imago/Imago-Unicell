@@ -1358,4 +1358,10 @@ My mistake on the way: the first sweep put all circuits in one setup group, so o
 
 Not done: the remaining failures not examined; crossing paths; the RTL compute cell (still fixed faces 3 and 4); nothing on a card.
 
-Next entry: #1941.
+## #1941 -- 12 Dec 2026 -- any-face operands in the RTL (simulated, placed and routed, not yet on a card)
+
+Following #1940 (model): the real compute cell. New, all clones with v2/v3 left as proven: `rtl/wf_func_v3.v` (operand ports bound to the face the header's wave arrives on), `tang/wf_fabric_v4.v`, `tang/wf_top_bram_v2.v` (parameter LAYOUT), `tb_top_bram_v2.v`, `wf_top_bram_v2.cst`, `build_tang.sh --design bram2 --layout 0|1`. Simulation, both layouts, 4 header orders each, UART driven: 10 of 10 correct per layout; layout 0 (the card's layout) keeps setup 67 / data 45; layout 1 (sources on other sides of the compute cells, sink in the far west, impossible with fixed faces) setup 101 to 127 / data 60 to 71. Place and route: 7500 and 7482 of 20736 LUT4, 2397 and 2395 flip-flops, Fmax 136.7 and 128.6 MHz, one seed each; about +150 LUT4 over the fixed-face build (7347). The fixed-face LUT-RAM build (`--design bram`) stays as it was.
+
+Not done: a card run; layouts beyond the two; an assumption not checked in RTL beyond these runs is that two operand headers cannot arrive on the same face (the cell next to the compute cell is locked by the first path, so the model and the RTL both block it).
+
+Next entry: #1942.

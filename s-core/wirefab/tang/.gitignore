@@ -2,3 +2,5 @@ build/
 build_chain/
 build_bram/
 build_bram_blk/
+build_bram2_l0/
+build_bram2_l1/
