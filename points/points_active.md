@@ -1531,4 +1531,13 @@ NOTED FOR LATER (Alan, 12 Dec): a two-layer mutable cell (any cell becomes wire,
 
 Limits: model only; random pins; XOR trees only; 12 seeds per cell; one program alone on the grid.
 
-Next entry: #1956.
+## #1956 -- 12 Dec 2026 -- chunker with back-tracking (model); done while Alan slept, unattended
+
+Alan: start with the chunker back-tracking, then move on through the next steps (library of recurring chunks, many large programs); he will read the results in the morning.
+
+1. `sweep_exp_v2.py` (same programs, pins and rules as #1955): `bt-k` takes k compute cells at a time; if a chunk finds no route in 8 dry runs the previous chunk is TAKEN OUT (paths released, cells freed) and placed anew, then the failed chunk is retried; depth first, whole-program budget 200 dry runs; `-short` = headers inside a chunk shortest first; compared with `whole-short` (all at once) at the same 200-run budget and with the old `chunk-2` (20 dry runs per chunk, no way back). 12 seeds per cell; all loaded programs streamed correct (`sweep_results_v2_near1.txt`, `sweep_results_v2_rand2.txt`).
+2. Results, programs loaded of 12. One layer, nearest-source pairing: n=16 whole-short 12, chunk-2 9, bt-2 11, bt-2-short 10, bt-4 8, bt-4-short 12; n=32 whole-short 2, chunk-2 4, bt-2 6, bt-2-short 4, bt-4 6, bt-4-short 6; n=64 whole-short 0, chunk-2 0, bt-2 0, bt-2-short 2, bt-4 2, bt-4-short 0. Two layers, random pairing: n=32 whole-short 12, chunk-2 10, bt-2 11, bt-2-short 11, bt-4 11, bt-4-short 11; n=64 whole-short 12, chunk-2 6, bt-2 11, bt-2-short 9, bt-4 10, bt-4-short 11.
+3. Reading. Back-tracking helps where the one-layer chunker was stuck: at 32 nodes 4 of 12 becomes 6 of 12 (bt-2, bt-4, bt-4-short) against 2 of 12 for whole-program search at the same budget; at 64 nodes on one layer it still loads at most 2 of 12. On two layers back-tracking lifts chunking from 6 to 9-11 of 12 at 64 nodes but whole-program search with 200 dry runs (12 of 12, and only 31 dry runs on average) is as good or better, so with crossing available the chunker is not needed at these sizes in this model. A take-out is cheap (about 2 per program at 32 nodes on one layer rises to 11 for bt-2). Variation between methods of 1 to 2 programs out of 12 is within noise; do not read a ranking among the bt variants. The earlier "whole-program search fails at 32 nodes" (#1955, 40 dry runs) was partly the budget: with 200 dry runs two layers reach 12 of 12 at 64 nodes and one layer 17 % at 32.
+4. Not done: a chunker that chooses WHICH chunk to redo (here always the previous one), chunk boundaries along the real tree rather than creation order, pins chosen by the program.
+
+Next entry: #1957.

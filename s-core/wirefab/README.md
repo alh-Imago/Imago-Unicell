@@ -159,3 +159,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Program size sweep (ledger #1955)
 
 `sweep_exp_v1.py`, results `sweep_results_v1_*.txt`. Future point noted by Alan: a two-layer mutable cell (see ledger #1955). Model only.
+
+## Chunker with back-tracking (ledger #1956)
+
+`sweep_exp_v2.py`, results `sweep_results_v2_*.txt`. Model only.

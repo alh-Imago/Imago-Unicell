@@ -1,0 +1,5 @@
+backtracking chunker: XOR tree, pins within radius 3*sqrt(n), 63 x 63, 1 layer(s), pairing near, one program alone, 2 seeds, whole-program / backtracking budget 200 dry runs, chunk-k (no way back) 20 per chunk; model only
+method       nodes | programs loaded | streamed correct | dry runs | chunk take-outs | wall s
+bt-2         16    |  2 of  2 (100%) |  2              |    5.5   |    0.0          |   0.0
+chunk-2      16    |  2 of  2 (100%) |  2              |    5.5   |    0.0          |   0.0
+whole-short  16    |  2 of  2 (100%) |  2              |   10.5   |    0.0          |   0.0
