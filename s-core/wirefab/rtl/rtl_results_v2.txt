@@ -1,0 +1,14 @@
+# v2: XOR (mode 0) and 33-bit serial adder (mode 1), loader launches one header at a time, 5 data seeds
+RESULT v2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT v2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT v2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=01602a62c expect=01602a62c leaked_cells=0
+RESULT v2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=128bd3650 expect=128bd3650 leaked_cells=0
+RESULT v2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0c5069d8a expect=0c5069d8a leaked_cells=0
+RESULT v2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=11697622c expect=11697622c leaked_cells=0
+RESULT v2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0800d8900 expect=0800d8900 leaked_cells=0
+RESULT v2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=104718a08 expect=104718a08 leaked_cells=0
+RESULT v2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0cd0bab9a expect=0cd0bab9a leaked_cells=0
+RESULT v2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0f24bb3e4 expect=0f24bb3e4 leaked_cells=0
+# backpressure: sink accepts every other clock
+RESULT v2 mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT v2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0

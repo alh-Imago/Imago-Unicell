@@ -1,0 +1,14 @@
+# tang/ results (12 Dec 2026). Sim: iverilog tb_top_tang.v (UART divider 8, pause 400); P&R: ./build_tang.sh (yosys 0.33, yowasp nextpnr-himbaechel, apycula), seed 1, W=12 H=8
+# One P&R seed only; not loaded on a card.
+UART: WF X OK s0033 d002C n00
+UART: WF A OK s0033 d002C n01
+UART: WF X OK s0033 d002C n02
+UART: WF A OK s0033 d002C n03
+UART: WF X OK s0033 d002C n04
+UART: WF A OK s0033 d002C n05
+TB done: 6 lines
+
+top=wf_top_tang W=12 H=8 seed=1 built=2026-12-12T14:54:46Z
+yosys cells: LUT1 10, LUT2 1536, LUT3 1647, LUT4 2764; DFF 38, DFFE 174, DFFR 284, DFFRE 1631, DFFSE 44
+nextpnr: LUT4 6668/20736, ALU 502/15552, DFF 2171/15552, BSRAM 0/46, IOB 8/384
+Fmax clk: 149.59 MHz (target 27, PASS)

@@ -1278,4 +1278,12 @@ Measured (iverilog, yosys 0.33): XOR and a 33-bit serial adder pass bit-exact wi
 
 Not done: place and route, timing, any card; comparison with an S-Core slice; retry and multi-loader schemes; the timing/phase cell. Tests in `tests/vm` not run (nothing there touched); manual not regenerated (no doc in `docs/build_manual.py` edited).
 
-Next entry: #1930.
+## #1930 -- 12 Dec 2026 -- wirefab v2: leaner cell with loader-owned arbitration, hardware loader, Tang Nano 20K self-test (place and route done, not yet run on a card)
+
+Alan (12 Dec) said header arbitration is the loader's job (one loader, one header in flight), asked how that works over JTAG (RAM with a sequencing value?), and asked for the place-and-route and card-test commands.
+
+Done on `S-Core_go`, `s-core/wirefab/rtl/*_v2*` and `s-core/wirefab/tang/`. Cells lose id, hop budget and clear-flood; the loader drives global `halt` and `clr_all` and arms the destination. Measured: simulation 12 of 12 runs bit-exact, setup 47 clocks (v1 77), data 45 (v1 63), nothing left locked; synthesis wire cell 62 LUT4 + 19 FF (v1 135 + 9 ALU + 29 FF), compute cell 48 LUT4 + 38 FF. Tang top (fabric + hardware loader FSM + UART line + LEDs) simulated 6 of 6 OK (setup 51, data 44); place and route with the repo flow: 6668/20736 LUT4, 2171 FF, Fmax 149.6 MHz at a 27 MHz target, one seed. JTAG answer written up in the README as a proposal (script table with sequence values and source data in BRAM, on-chip loader walks it, host reads results): not built.
+
+Not done: running on a card (nothing measured on hardware), the BRAM script table, a registered distribution tree for `halt`/`clr_all`, timing/phase cell, retry or multi-loader schemes. `build_tang.sh` was only run once here; `rtl/run_synth.py` was edited to take a file list and not re-run after the edit (v2 numbers come from `run_synth_v2.py`). Tests in `tests/vm` not run; manual not regenerated.
+
+Next entry: #1931.

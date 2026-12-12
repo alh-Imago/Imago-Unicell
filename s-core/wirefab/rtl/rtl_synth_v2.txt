@@ -1,0 +1,7 @@
+# Yosys 0.33 (git sha1 2584903a060)
+# v2 (one header at a time, no ids, global halt and clr_all): synthesis only, no place and route
+# compare with rtl_synth_v1.txt (v1: wf_cell 135 Gowin LUTs + 9 ALU, 29 FF; wf_func 52 LUTs, 39 FF)
+wf_cell_v2  Gowin 4-LUT  : LUTs=62  flip-flops=19  other={}
+wf_cell_v2  Xilinx 6-LUT : LUTs=64  flip-flops=19  other={'BUFG': 1, 'IBUF': 40, 'OBUF': 36}
+wf_func_v2  Gowin 4-LUT  : LUTs=48  flip-flops=38  other={}
+wf_func_v2  Xilinx 6-LUT : LUTs=40  flip-flops=38  other={'BUFG': 1, 'IBUF': 61, 'OBUF': 40}

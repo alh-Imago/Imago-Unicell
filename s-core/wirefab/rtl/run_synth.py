@@ -6,9 +6,9 @@ Xilinx 7-series (Kintex-7, 6-input LUTs). Counts are from yosys 'stat' after syn
 import os, re, subprocess, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-def count(top, flow, params):
+def count(top, flow, params, files='wf_cell.v wf_nodes.v'):
     cp = ''.join(f' chparam -set {k} {v} {top};' for k, v in params.items())
-    cmd = f"read_verilog -sv -I. wf_cell.v wf_nodes.v;{cp} {flow} -top {top}; tee -o /tmp/wf_s.txt stat"
+    cmd = f"read_verilog -sv -I. {files};{cp} {flow} -top {top}; tee -o /tmp/wf_s.txt stat"
     r = subprocess.run(['yosys', '-q', '-p', cmd], capture_output=True, text=True)
     if r.returncode:
         return 'yosys error: ' + r.stderr[-200:]

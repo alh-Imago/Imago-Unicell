@@ -1,0 +1,142 @@
+// tb_wirefab_v2.v - v2 testbench: hex grid of wf_cell_v2, sources A,B, compute cell F, sink S.
+// The LOADER (bottom) is the only thing that starts a header, so two headers can never
+// collide. Per header it: arms the destination port, launches the source, waits for the
+// destination to answer, raises halt (wave stops), waits for the lock, pulses clr_all.
+//   MODE 0: S = A xor B     MODE 1: S = A + B (serial adder)     STALL 1: sink takes every other clock
+`timescale 1ns/1ps
+`include "wf_ports_v2.vh"
+module tb;
+  parameter W = 12, H = 8, N = 33, MODE = 0, STALL = 0, SEED = 1;
+  localparam NC = W * H;
+  localparam AQ = 1, AR = 2, BQ = 1, BR = 5, FQ = 6, FR = 3, SQ = 10, SR = 3;
+
+  reg clk = 0, rst = 1;
+  always #5 clk = ~clk;
+
+  reg go_a = 0, go_b = 0, go_f = 0, start = 0, cfg_we = 0, ab_a = 0, ab_b = 0, ab_f = 0;
+  reg arm_fa = 0, arm_fb = 0, arm_s = 0, halt = 0, clr_all = 0;
+  reg [N-1:0] word_a, word_b;
+  reg [7:0] cfg_tto, cfg_ttn;
+  wire lk_a, fl_a, dn_a, lk_b, fl_b, dn_b, lk_f, fl_f, got_fa, got_fb, hdr_s, dn_s;
+  wire [N-1:0] word_s;
+  wire [NC-1:0] leak;
+
+  genvar q, r, f;
+  generate
+  for (r = 0; r < H; r = r + 1) begin: gr
+    for (q = 0; q < W; q = q + 1) begin: gq
+      localparam C = r * W + q;
+      wire [5:0] o_wv, o_bt, o_dv, o_dd, o_dt, o_rdy;
+      wire [5:0] i_wv, i_bt, i_dv, i_dd, i_dt, i_rdy;
+      for (f = 0; f < 6; f = f + 1) begin: gf
+        localparam integer DQ = (f==0) ? 1 : (f==1) ? 1 : (f==2) ? 0 : (f==3) ? -1 : (f==4) ? -1 : 0;
+        localparam integer DR = (f==0) ? 0 : (f==1) ? -1 : (f==2) ? -1 : (f==3) ? 0 : (f==4) ? 1 : 1;
+        localparam integer NQ = q + DQ, NR = r + DR, OF = (f + 3) % 6;
+        if (NQ >= 0 && NQ < W && NR >= 0 && NR < H) begin: nb
+          assign i_wv[f]  = gr[NR].gq[NQ].o_wv[OF];   assign i_bt[f]  = gr[NR].gq[NQ].o_bt[OF];
+          assign i_dv[f]  = gr[NR].gq[NQ].o_dv[OF];   assign i_dd[f]  = gr[NR].gq[NQ].o_dd[OF];
+          assign i_dt[f]  = gr[NR].gq[NQ].o_dt[OF];   assign i_rdy[f] = gr[NR].gq[NQ].o_rdy[OF];
+        end else begin: nn
+          assign i_wv[f] = 1'b0; assign i_bt[f] = 1'b0; assign i_dv[f] = 1'b0;
+          assign i_dd[f] = 1'b0; assign i_dt[f] = 1'b0; assign i_rdy[f] = 1'b0;
+        end
+      end
+`define CONN2 \
+        .clk(clk), .rst(rst), .halt(halt), .clr_all(clr_all), \
+        .wv_i(i_wv), .bt_i(i_bt), .dv_i(i_dv), .dd_i(i_dd), .dt_i(i_dt), .rdy_i(i_rdy), \
+        .wv_o(o_wv), .bt_o(o_bt), .dv_o(o_dv), .dd_o(o_dd), .dt_o(o_dt), .rdy_o(o_rdy)
+      if (q == AQ && r == AR) begin: na
+        wf_src_v2 #(.N(N)) u (`CONN2, .go(go_a), .start(start), .abort(ab_a), .word(word_a),
+                 .locked(lk_a), .failed(fl_a), .done(dn_a));
+        assign leak[C] = 1'b0;
+      end else if (q == BQ && r == BR) begin: nbn
+        wf_src_v2 #(.N(N)) u (`CONN2, .go(go_b), .start(start), .abort(ab_b), .word(word_b),
+                 .locked(lk_b), .failed(fl_b), .done(dn_b));
+        assign leak[C] = 1'b0;
+      end else if (q == FQ && r == FR) begin: nf
+        wf_func_v2 #(.PA(3), .PB(4)) u (`CONN2, .go(go_f), .abort(ab_f), .arm_a(arm_fa), .arm_b(arm_fb),
+                 .cfg_we(cfg_we), .cfg_tto(cfg_tto), .cfg_ttn(cfg_ttn),
+                 .got_a(got_fa), .got_b(got_fb), .locked(lk_f), .failed(fl_f));
+        assign leak[C] = 1'b0;
+      end else if (q == SQ && r == SR) begin: ns
+        wf_sink_v2 #(.PF(3), .N(N), .STALL(STALL)) u (`CONN2, .arm(arm_s), .hdr(hdr_s), .word(word_s), .done(dn_s));
+        assign leak[C] = 1'b0;
+      end else begin: wc
+        wf_cell_v2 u (`CONN2);
+        assign leak[C] = u.mk_v | u.lk | u.m_v | u.s_v;
+      end
+    end
+  end
+  endgenerate
+
+  // ---------------- the loader ----------------
+  localparam LIM = 200;                       // loader's header time-out (clocks)
+  integer cyc = 0, t_first = 0, t_locked = 0, t_done = 0, errs = 0, n, hdr_cyc0, h_ok;
+  integer seed_a, seed_b;
+  always @(posedge clk) cyc <= cyc + 1;
+  reg [N-1:0] expect_w;
+
+  // One header: sel 0 = A -> F.a, 1 = B -> F.b, 2 = F -> S
+  task header(input integer sel);
+    reg got, lkd;
+    begin
+      h_ok = 0;
+      if (sel == 0) arm_fa = 1; else if (sel == 1) arm_fb = 1; else arm_s = 1;
+      @(posedge clk); #1;
+      if (sel == 0) go_a = 1; else if (sel == 1) go_b = 1; else go_f = 1;
+      @(posedge clk); #1; go_a = 0; go_b = 0; go_f = 0;
+      n = 0; got = 0;
+      while (!got && n < LIM) begin
+        @(posedge clk); #1 n = n + 1;
+        got = (sel == 0) ? got_fa : (sel == 1) ? got_fb : hdr_s;
+      end
+      halt = 1;                               // the wave stops where it is
+      n = 0; lkd = 0;
+      while (!lkd && n < LIM) begin
+        @(posedge clk); #1 n = n + 1;
+        lkd = (sel == 0) ? lk_a : (sel == 1) ? lk_b : lk_f;
+      end
+      if (!lkd) begin
+        if (sel == 0) ab_a = 1; else if (sel == 1) ab_b = 1; else ab_f = 1;
+        @(posedge clk); #1 ab_a = 0; ab_b = 0; ab_f = 0;
+      end
+      h_ok = lkd;
+      @(posedge clk); #1 clr_all = 1;        // every wave mark removed in one clock
+      @(posedge clk); #1 clr_all = 0; halt = 0;
+      arm_fa = 0; arm_fb = 0; arm_s = 0;
+      repeat (2) @(posedge clk);
+    end
+  endtask
+
+  initial begin
+    seed_a = SEED * 7919 + 13; seed_b = SEED * 104729 + 71;
+    word_a = {$random(seed_a), $random(seed_a)}; word_b = {$random(seed_b), $random(seed_b)};
+    word_a[N-1] = 1'b0; word_b[N-1] = 1'b0;
+    expect_w = (MODE == 0) ? (word_a ^ word_b) : (word_a + word_b);
+    cfg_tto = (MODE == 0) ? 8'h3C : 8'h96;
+    cfg_ttn = (MODE == 0) ? 8'h00 : 8'hE8;
+    repeat (4) @(posedge clk);
+    #1 rst = 0;
+    #1 cfg_we = 1; @(posedge clk); #1 cfg_we = 0;
+    t_first = cyc;
+    header(0); if (!h_ok) errs = errs + 1;
+    header(1); if (!h_ok) errs = errs + 1;
+    header(2); if (!h_ok) errs = errs + 1;
+    t_locked = cyc;
+    if (errs) begin
+      $display("RESULT v2 mode=%0d stall=%0d : SETUP FAILED", MODE, STALL); $finish;
+    end
+    #1 start = 1; @(posedge clk); #1 start = 0;
+    n = 0; while (!dn_s && n < 2000) begin @(posedge clk); n = n + 1; end
+    t_done = cyc;
+    repeat (60) @(posedge clk);
+    if (!dn_s)               errs = errs + 1;
+    if (word_s !== expect_w) errs = errs + 1;
+    if (|leak)               errs = errs + 1;
+    $display("RESULT v2 mode=%0d stall=%0d : %s  setup=%0d cyc  data=%0d cyc  sink=%h expect=%h leaked_cells=%0d",
+             MODE, STALL, errs == 0 ? "PASS" : "FAIL", t_locked - t_first, t_done - t_locked,
+             word_s, expect_w, $countones(leak));
+    $finish;
+  end
+  initial begin #2000000; $display("RESULT v2 TIMEOUT"); $finish; end
+endmodule
