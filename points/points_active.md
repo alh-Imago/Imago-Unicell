@@ -1258,4 +1258,14 @@ The design map and the README branch table named four branches because the local
 
 Alan said yes (8 Dec) to putting the README on `Hex-N` and `main` as well. The same README (branch table with links and briefs, the eight-branch note, the design-map link; the `main` row says UniCell work last changed 29 Oct and only this page was updated since) and a regenerated `docs/manual.html` were committed on `Hex-N` and on `main`. `main` has had no other change; `S-Core_go` is not merged into it. The design map itself stays on `S-Core_go` and the README links to it there.
 
-Next entry: #1928.
+## #1928 -- 12 Dec 2026 -- wirefab: a wire-by-data cell fabric, first model (offshoot of S-Core)
+
+Alan (12 Dec) proposed a fabric of identical 1-bit cells (S-Core style) where the wiring is found by the fabric itself: a scout wave finds a route, a backtrace locks it, the last bit through releases it; cell state is a small truth table; a timing/phase-locked cell type was the second half of the idea (not modelled). He asked for it saved under the S-Core system, in its own path, and for a demonstration of what a slice of compute can do.
+
+Done on `S-Core_go`, new folder `s-core/wirefab/` (README there): a Python model only, no Verilog, no hardware. `wirefab_v1.py` (wires only) and `wirefab_v2.py` (adds compute cells, node ports, a group setup barrier and rollback), experiments, five quick tests (pass), and `slice_demo_v2.py`. Measured in the model: setup about 2 x distance ticks, then 1 bit per tick; every request bit-exact with no leaked state, including with a half-stalled sink (20/20 runs). A serial-adder cell added 8 to 1024-bit numbers correctly with the same 21 wire cells; an adder, xor and running-OR chain checked A+B==C correctly both ways. Contention is in setup, not wire capacity: peak locked cells 5 to 11 % of the grid, yet first-try success with simultaneous requests fell from 22 % (8 requests) to 6 % (32) for global pairs; spacing the requests out helps.
+
+Faults found and kept: (1) my first model let a finished request move another request's bits (fixed, cells now act only while locked to their own path); (2) paths built one after another deadlocked at 10-tick spacing (hold-and-wait); the model now has a group barrier and a rollback after 6 failed attempts. That rollback is a rule I added, not a measured hardware result.
+
+Not done: the timing/phase cell, any Verilog (so no LUT count), a check that it fits any card. Not compared with any other approach. Tests in `tests/vm` were not run (nothing in them was touched); the manual was not regenerated (no doc in `docs/build_manual.py` was edited).
+
+Next entry: #1929.

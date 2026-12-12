@@ -1,0 +1,21 @@
+Slice of compute: a 20 x 12 patch of hex cells (240 cells)
+
+1. One XOR cell, 32-bit words: A xor B correct.
+   cell config: output table 00111100
+   used: 21 wire cells + 1 compute cell; wires found and locked in 56 ticks; answer complete 104 ticks after the first request (3 placement attempts for 3 paths).
+
+2. One serial-adder cell, any width. Config: sum table 01101001, carry table 00010111 (16 bits).
+     bits  wires  setup  1st bit     done ticks/bit streaming
+        8     21     56       73       81         1.00
+       32     21     56       73      105         1.00
+      128     21     56       73      201         1.00
+      256     21     56       73      329         1.00
+     1024     21     56       73     1097         1.00
+   Every sum checked against Python's integer addition. The adder cell and wires are the
+   same at every width; only the stream is longer. Width is not a build parameter.
+
+3. Is A + B == C ?  Three compute cells (adder, xor, running-OR) chained, 32-bit words.
+   case A+B==C    flag=0 (correct). used 23 wire cells + 3 compute cells, 6 paths; setup 108 ticks, answer at tick 161; 6 placement attempts for 6 paths.
+   case A+B!=C    flag=1 (correct). used 23 wire cells + 3 compute cells, 6 paths; setup 108 ticks, answer at tick 161; 6 placement attempts for 6 paths.
+   Circuit assembled by the fabric from six requests, no netlist placed by hand beyond the
+   positions of the compute cells and pins.
