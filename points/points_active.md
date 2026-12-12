@@ -1310,4 +1310,14 @@ Alan built and loaded `wf_top_chain.fs` (same numbers as here: 6884/20736 LUT4, 
 
 Scope: one layout, 12 x 8 grid, one seed, 27 MHz, SRAM load; no failures seen in the pasted lines, which are few.
 
-Next entry: #1935.
+## #1935 -- 12 Dec 2026 -- wirefab BRAM script table, UART host protocol and host tool (simulated, placed and routed, not yet on a card)
+
+Alan (12 Dec) asked for the block-RAM script table to make loading and returning results easier; he said the chain test had run for about 10 minutes, but the tail he meant to paste did not arrive, so that run is not recorded here.
+
+Done in `s-core/wirefab/tang/`: `wf_loader_v4.v` (clone of v3; header order from a 16-entry script, 7 ends it, 5 and 6 fail setup), `wf_uart_rx.v`, `wf_top_bram.v` (256-byte RAM, command state machine, run engine copying RAM to registers and writing results back), `wf_top_bram.cst` (adds UART_RX on pin 70, pull-up), `tb_top_bram.v`, `wf_host.py`, `build_tang.sh --design bram`. The fabric and cells are unchanged. Protocol and RAM map are in the header of `wf_top_bram.v` and the README.
+
+Measured: simulation 9 of 9 runs correct with four different header orders (including reversed), setup 67 and data 45 clocks in each; invalid script entry reported; corrupting the expected value makes every run fail. After a failed setup the status shows a cell left locked (bit 2), as the earlier headers were not undone; the next run resets the fabric. Place and route: 7056/20736 LUT4, 2375 flip-flops, 1/46 BSRAM, Fmax 127.8 MHz, one seed; yosys needed `(* ram_style = "block" *)` to use BSRAM, else it built 32 LUT-RAM cells. Host tool tested against a Python mock of the protocol only.
+
+Not done: running on a card (nothing here measured on hardware, host tool never talked to the real device); a gate-level or BSRAM-primitive simulation (the RTL simulation does not model the primitive); PCIe front end; script entries beyond five header kinds (the fabric still has the fixed five nodes).
+
+Next entry: #1936.

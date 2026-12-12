@@ -1,7 +1,7 @@
 #!/bin/bash
 # build_tang.sh - synthesise, place and route the wirefab self-test for the Tang Nano 20K with the
 # same open flow as s-core/fpga/build_tang_v2.sh (yosys synth_gowin -nowidelut -> nextpnr-himbaechel
-# -> gowin_pack). Usage: ./build_tang.sh [--out DIR] [--cols W] [--rows H] [--seed N] [--design tang|chain] [--synth-only] [--allow-timing-fail]
+# -> gowin_pack). Usage: ./build_tang.sh [--out DIR] [--cols W] [--rows H] [--seed N] [--design tang|chain|bram] [--synth-only] [--allow-timing-fail]
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); RTL=$HERE/../rtl
 DESIGN=tang; OUT=$HERE/build; W=12; H=8; SEED=1; ONLY=0; PNR_EXTRA=""
@@ -13,7 +13,8 @@ DEVICE="GW2AR-LV18QN88C8/I7"
 case "$DESIGN" in
   tang)  TOP=wf_top_tang;  SRCS="$HERE/wf_top_tang.v $HERE/wf_loader_v2.v $HERE/wf_fabric_v2.v $HERE/wf_uart_tx.v $RTL/wf_cell_v3.v $RTL/wf_nodes_v2.v";;
   chain) TOP=wf_top_chain; SRCS="$HERE/wf_top_chain.v $HERE/wf_loader_v3.v $HERE/wf_fabric_v3.v $HERE/wf_uart_tx.v $RTL/wf_cell_v3.v $RTL/wf_nodes_v2.v"; [ "$OUT" = "$HERE/build" ] && OUT=$HERE/build_chain;;
-  *) echo "unknown design $DESIGN (tang or chain)"; exit 1;;
+  bram)  TOP=wf_top_bram;  SRCS="$HERE/wf_top_bram.v $HERE/wf_loader_v4.v $HERE/wf_fabric_v3.v $HERE/wf_uart_tx.v $HERE/wf_uart_rx.v $RTL/wf_cell_v3.v $RTL/wf_nodes_v2.v"; [ "$OUT" = "$HERE/build" ] && OUT=$HERE/build_bram;;
+  *) echo "unknown design $DESIGN (tang, chain or bram)"; exit 1;;
 esac
 mkdir -p "$OUT"; cd "$OUT"
 printf "top=%s W=%s H=%s seed=%s built=%s\n" $TOP $W $H $SEED "$(date -u +%FT%TZ)" | tee build_info.txt
