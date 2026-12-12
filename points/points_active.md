@@ -1364,4 +1364,12 @@ Following #1940 (model): the real compute cell. New, all clones with v2/v3 left 
 
 Not done: a card run; layouts beyond the two; an assumption not checked in RTL beyond these runs is that two operand headers cannot arrive on the same face (the cell next to the compute cell is locked by the first path, so the model and the RTL both block it).
 
-Next entry: #1942.
+## #1942 -- 12 Dec 2026 -- any-face build, layout 0, on the card (layout 1 not yet run)
+
+Alan built and loaded `--design bram2 --layout 0` (`wf_top_bram_v2`, 7500 of 20736 LUT4, 2397 flip-flops, 32 RAM16SDP4, 0 block RAM, Fmax 136.7 MHz, matching #1941) on his Tang Nano 20K and ran `wf_host.py selftest -n 50 --shuffle`: 50 runs, 0 failed, every run status 011, setup 67 and data 45 clocks, with a different header order and xor/add mix each run. This is identical to the fixed-face LUT-RAM build in #1938, so on the card the any-face cell gives the same results and timing in the hardware layout. Reported by Alan from his terminal paste; the tool's own OK check, not a second measurement.
+
+Origin note (Alan, same day): the hex grid and six-face geometry of this fabric come from the Hex-N system; only the layout idea is shared, the cells and the loader are new.
+
+Not done: layout 1 on the card (the real test of any-face operands: sources on other sides, sink in the far west, expected setup about 101 to 127, data about 60 to 71); the 10-minute chain run tail from earlier was never received and is not recorded.
+
+Next entry: #1943.
