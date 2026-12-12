@@ -1386,4 +1386,14 @@ Not a hardware or cell fault as far as shown: layout 0 is unchanged (50 of 50). 
 
 Not done: confirming the walls by a second method (for example the Python model with this layout and these orders); which orders are safe (26 tested of 120); a loader retry or a different order chosen by the host; reading the lock map back over the UART.
 
-Next entry: #1944.
+## #1944 -- 12 Dec 2026 -- pre-loader step 1: which header orders work, per layout (simulation, matches the card)
+
+Following #1943. New: `tang/find_orders_v1.py` (runs all 120 header orders through the RTL simulation of `wf_top_bram_v2` over its UART, writes the passing orders to `tang/orders/good_layout<L>.txt`), `tb_top_bram_v2_all.v` (the 120-order testbench it builds), and `wf_host.py selftest --shuffle --layout 0|1` (draws only orders from the good list; without `--layout` it shuffles over all 120 as before).
+
+Result, simulation: layout 0 passes all 120 orders; layout 1 passes 74 and fails 46. Check against the card: all 44 distinct order results Alan's layout-1 run showed (26 passing, 18 failing) agree with the simulation, with the same clock counts. Layout 0 on the card had 50 of 50 OK over random orders, consistent with 120 of 120.
+
+Scope: exact for the RTL as simulated with those operand words and ops; the failures seen did not depend on ops or data (same order, same result across ops on the card), but the sweep ran one op/data set per order. Only header orders that are permutations of the five headers were tried (no repeated or omitted headers). The Python model has not been compared with these 120 results yet. The new `--layout` host option has not been run on a card; the order lists come from simulation.
+
+Not done: model against the 120-order table; a loader retry; placement search (choosing positions as well as order); the homogeneous mutable cell (Alan is thinking on it).
+
+Next entry: #1945.

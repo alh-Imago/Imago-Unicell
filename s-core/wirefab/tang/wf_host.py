@@ -81,7 +81,7 @@ def main():
     for n in "abc": r.add_argument("--" + n, type=lambda s: int(s, 0), default=0)
     r.add_argument("--op1", choices=TT, default="add"); r.add_argument("--op2", choices=TT, default="xor")
     r.add_argument("--order", default="0,1,2,3,4", help="header launch order, e.g. 3,1,0,2,4 (0 A->F1.a, 1 B->F1.b, 2 F1->F2.a, 3 C->F2.b, 4 F2->S)")
-    s = sub.add_parser("selftest"); s.add_argument("-n", type=int, default=20); s.add_argument("--shuffle", action="store_true"); s.add_argument("--seed", type=int)
+    s = sub.add_parser("selftest"); s.add_argument("-n", type=int, default=20); s.add_argument("--shuffle", action="store_true"); s.add_argument("--layout", type=int, choices=(0, 1), help="with --shuffle: draw only orders known to work for this layout (orders/good_layout<L>.txt)"); s.add_argument("--seed", type=int)
     sub.add_parser("ramtest", help="write and read back patterns in the RAM (no fabric involved)")
     d = sub.add_parser("read"); d.add_argument("addr", type=lambda s: int(s, 0)); d.add_argument("n", type=lambda s: int(s, 0))
     x = p.parse_args()
@@ -112,9 +112,17 @@ def main():
         return 0 if got == ex and st & 3 == 3 else 1
     if x.cmd == "selftest":
         rnd = random.Random(x.seed); bad = 0
+        good = []
+        if x.layout is not None:
+            gf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orders", "good_layout%d.txt" % x.layout)
+            good = open(gf).read().split()
+            if not good: sys.exit("no orders in " + gf)
+            print("layout %d: drawing from %d known-good header orders" % (x.layout, len(good)))
         for i in range(x.n):
             a, b, c = (rnd.getrandbits(32) for _ in range(3)); op1, op2 = rnd.choice(list(TT)), rnd.choice(list(TT))
-            order = list(range(5));  rnd.shuffle(order) if x.shuffle else None
+            order = list(range(5))
+            if x.shuffle and x.layout is not None: order = [int(ch) for ch in rnd.choice(good)]
+            elif x.shuffle: rnd.shuffle(order)
             st, got, ts, td = do_run(dev, a, b, c, op1, op2, order); ex = expected(a, b, c, op1, op2)
             ok = got == ex and st & 3 == 3 and not st & 4; bad += not ok
             print("%3d %s order %s ops %s/%s status %s s%d d%d %s" % (i, "OK  " if ok else "FAIL", "".join(map(str, order)), op1, op2, format(st, "03b"), ts, td, "" if ok else "got %#x expected %#x" % (got, ex)))
