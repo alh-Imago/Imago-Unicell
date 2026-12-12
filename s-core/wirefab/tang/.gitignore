@@ -1,4 +1,4 @@
 build/
 build_chain/
 build_bram/
-build_bram_lut/
+build_bram_blk/

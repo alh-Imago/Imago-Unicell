@@ -1328,4 +1328,12 @@ Done: (1) `wf_host.py` drains stale serial bytes at start and retries the ping, 
 
 Not done / unknown: why the card failed (two hypotheses written in the README, neither tested); none of the new builds has run on a card.
 
-Next entry: #1937.
+## #1937 -- 12 Dec 2026 -- cause of the #1936 card failure found in the repo: narrow block-RAM shapes are wrong on the Tang; default build moved to LUT RAM
+
+Alan (12 Dec, evening) remembered that an earlier design in the repo used block RAM. `s-core/latest.md` (block-RAM probe, boards results 1 to 3, `fpga/bram_char_top.v`) already records the measurement: on the Tang Nano 20K with this toolchain only the 32-bit-wide single-port block-RAM shape is correct; 1, 4, 9, 16 and 18 bit shapes read wrong in a plain write-all/read-all test with no other logic (pattern of address bits not reaching the memory; cause unknown there too); LUT RAM passes. The wirefab RAM is 256 x 8 and was mapped to the 9-bit shape (checked in the netlist: SPX9, BIT_WIDTH 9). That matches the card result of #1936 (every second byte read back as the byte before). Stated as the likely cause: I have not run the LUT-RAM build on the card.
+
+Done: `build_tang.sh --design bram` now builds the LUT-RAM version (build folder `build_bram/`, re-run here: 7347/20736 LUT4, 2385 flip-flops, 32 RAM16SDP4, Fmax 123.8 MHz, one seed), `--design bram_blk` the block-RAM version (known to fail on the Tang); `bram_lut` no longer exists. README section added. Nothing else changed in the design. I should have searched the repo for earlier block-RAM work before choosing the RAM style in #1935; the ledger notes were there.
+
+Not done: card test of the LUT-RAM build; a block RAM in the 32-bit shape (would need byte read-modify-write).
+
+Next entry: #1938.
