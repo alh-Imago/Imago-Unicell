@@ -155,3 +155,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Pre-loader flow on a large grid (ledger #1954)
 
 `flow_exp_v1.py` loads many circuits one after another on a 40 to 63 wide grid with pinned I/O, comparing hand, random, search and library choice of the compute cells and header order; results `flow_results_v1_*.txt`. Model only.
+
+## Program size sweep (ledger #1955)
+
+`sweep_exp_v1.py`, results `sweep_results_v1_*.txt`. Future point noted by Alan: a two-layer mutable cell (see ledger #1955). Model only.
