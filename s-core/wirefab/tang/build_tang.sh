@@ -13,14 +13,17 @@ TOP=wf_top_tang; DEVICE="GW2AR-LV18QN88C8/I7"
 SRCS="$HERE/$TOP.v $HERE/wf_loader_v2.v $HERE/wf_fabric_v2.v $HERE/wf_uart_tx.v $RTL/wf_cell_v3.v $RTL/wf_nodes_v2.v"
 mkdir -p "$OUT"; cd "$OUT"
 printf "top=%s W=%s H=%s seed=%s built=%s\n" $TOP $W $H $SEED "$(date -u +%FT%TZ)" | tee build_info.txt
-YS=$(command -v yosys || command -v yowasp-yosys)
+YS=$(command -v yosys || command -v yowasp-yosys || true)
+[ -n "$YS" ] || { echo "MISSING: yosys (sudo apt install yosys)"; exit 1; }
 echo "== 1/3 yosys synth_gowin -nowidelut =="
 $YS -q -l synth.log -p "read_verilog -sv -I$RTL $SRCS ; chparam -set W $W -set H $H $TOP ; hierarchy -top $TOP ; synth_gowin -nowidelut -top $TOP -json $TOP.json"
 grep -E "^ +(LUT1|LUT2|LUT3|LUT4|ALU|DFF|DFFE|DFFR|DFFRE|DFFC|DFFCE|DFFS|DFFSE|DFFP|DFFPE|DFFN|RAM16SDP4|SDPB|MULT18X18)( |$)" synth.log | tail -n 20 || true
 [ "$ONLY" = 1 ] && exit 0
 echo "== 2/3 nextpnr-himbaechel-gowin place and route (27 MHz) =="
 cp "$HERE/$TOP.cst" "$TOP.cst"
-PNR=$(command -v nextpnr-himbaechel || command -v nextpnr-himbaechel-gowin || command -v yowasp-nextpnr-himbaechel-gowin)
+PNR=$(command -v nextpnr-himbaechel || command -v nextpnr-himbaechel-gowin || command -v yowasp-nextpnr-himbaechel-gowin || true)
+[ -n "$PNR" ] || { echo "MISSING: nextpnr for Gowin. Install: pip install --break-system-packages yowasp-nextpnr-himbaechel-gowin apycula   (apycula gives gowin_pack)"; exit 1; }
+command -v gowin_pack >/dev/null || { echo "MISSING: gowin_pack (pip install --break-system-packages apycula)"; exit 1; }
 $PNR --device "$DEVICE" --vopt family=GW2A-18C --vopt cst="$TOP.cst" --seed $SEED $PNR_EXTRA --json "$TOP.json" --write "${TOP}_routed.json" --report "${TOP}_report.json" --freq 27 2>&1 | tee pnr.log | tail -n 15
 echo "== 3/3 gowin_pack =="
 gowin_pack -d "$DEVICE" -o "$TOP.fs" -s "$TOP.cst" "${TOP}_routed.json"
