@@ -1290,4 +1290,10 @@ Not done: running on a card (nothing measured on hardware), the BRAM script tabl
 
 Alan's first build log showed yosys warnings "used but has no driver" for cell wires (368 in my own log too, which I had not read). Cause: `wf_fabric_v2.v` read each cell's `mk_v`/`lk`/`m_v`/`s_v` by hierarchical reference; iverilog allows that, yosys does not, so the leak flag (LED4, `leak_any`) was undriven in the bitstream. Simulation was unaffected, which is why it passed. Fix: new `rtl/wf_cell_v3.v` (clone of `wf_cell_v2.v` plus a `leak` output pin; v2 unchanged), fabric and `build_tang.sh` use it. Re-measured: whole-top simulation 6 of 6 OK, yosys no-driver warnings 0. Alan's run also showed no `.fs` produced on his machine (openFPGALoader could not open it) and a LiteX console on the serial port, i.e. the old design in flash; cause not yet known, needs his full step-2 log.
 
-Next entry: #1932.
+## #1932 -- 12 Dec 2026 -- wirefab on the Tang Nano 20K: first hardware result
+
+Alan built `tang/build_tang.sh` on his machine (same numbers as here: 6763/20736 LUT4, 2172 flip-flops, Fmax 148.2 MHz at the 27 MHz target; his first attempts failed only because nextpnr and gowin_pack were not installed and the script exited silently, fixed to name the missing tool) and loaded `wf_top_tang.fs` with openFPGALoader (SRAM). Serial output at 115200 (Alan's paste, run numbers 0x0D to 0x1B, still running): every line `WF X OK s0033 d002C` or `WF A OK s0033 d002C`, alternating XOR and 33-bit serial adder on new pseudo-random words each run, no FL or SF line in the paste. Setup 51 clocks and data 44 clocks, identical to the simulation, every run.
+
+Scope: the paste starts mid-run (about 15 lines seen), so the earlier lines and the LEDs were not reported; LED 4 (cell left locked or marked) not reported. One fabric layout, one grid size (12 x 8), one place-and-route seed, 27 MHz clock, SRAM load. Nothing about timing margin beyond nextpnr's Fmax figure.
+
+Next entry: #1933.
