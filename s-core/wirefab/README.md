@@ -131,3 +131,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Placement by joins, no coordinates (ledger #1948)
 
 `join_place_v1.py` places the five-header chain with no coordinates: each part goes on the first free cell its join's wave reaches, at least k steps from its partner. Model only. A random order routes 82/78/68% of the time for k=1/2/3 (random coordinates: 45%); some order works for 100% of random starts (coordinates: 86%); 5 to 13 wire cells per circuit. One circuit on an empty 12 x 8 grid; failures not examined; no loadable-role cell exists in the RTL.
+
+## Crossing in the model (ledger #1949)
+
+`wirefab_v5.py` (`Fabric(..., layers=2)`): a cell can hold two paths on disjoint faces. One fixed circuit at random coordinates: a random order routes 96% instead of 47%; layout 1 works for all 120 orders instead of 74. Several circuits on one grid improve less, and a single layer on twice the cells did better than two layers in the runs (`cross_results_v1.txt`, section D) provided a layer costs about a cell (not measured). Model only, nothing in the RTL.

@@ -29,7 +29,7 @@ def model_ok(layout, order, seed, gap=300):
     return not any(r.state == 'gaveup' for r in fab.reqs) and all(r.t_locked is not None for r in fab.reqs)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--layout", type=int, default=1); ap.add_argument("--seeds", type=int, default=5); ap.add_argument("--model", default="v4", choices=("v3", "v4"))
+    ap = argparse.ArgumentParser(); ap.add_argument("--layout", type=int, default=1); ap.add_argument("--seeds", type=int, default=5); ap.add_argument("--model", default="v4", choices=("v3", "v4", "v5"))
     x = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
     good = set(open(os.path.join(here, "tang", "orders", "good_layout%d.txt" % x.layout)).read().split())
     agree = 0; rows = []; unstable = 0

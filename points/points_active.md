@@ -1436,4 +1436,18 @@ Limits, all real: one circuit on an otherwise empty grid (the easy case; with se
 
 Not done: several circuits at once; examining the failures; a smarter rule for parts with no partner yet; a loadable-role cell in the RTL (Alan is thinking on it); the stitching experiment between stored chunks.
 
-Next entry: #1949.
+## #1949 -- 12 Dec 2026 -- crossing in the model: a cell that holds two paths (wirefab_v5, layers=2)
+
+Alan asked whether a cell that can both route and compute on separate layers would relieve path contention, and agreed to measure before any hardware. New (clones; v3/v4 untouched): `wirefab_v5.py` (Fabric option `layers`: 1 = exactly v4; 2 = every cell has a second "shadow" copy, so a cell can hold two paths on DISJOINT faces; the scout wave may enter a cell whose other layer is locked through a face that path does not use and leave by faces it does not use; per-layer lock, registers, back-pointers), `test_wirefab_v5.py` (v4's 5 tests, pass), `test_wirefab_v5_cross.py` (3 tests, pass: two crossing paths both carry the right bits; a forced single-gap crossing fails with one layer and works with two; random traffic with two layers keeps bits intact and the grid clean), `cross_exp_v1.py`, `cross_results_v1.txt`. Regression: with layers=1 the model agrees with the RTL simulation on 120 of 120 orders in both layouts (`compare_model_v2.py --model v5`).
+
+Results, model only, same random placements and seeds for one layer and two:
+A. Chain of five joins at random coordinates (300 placements, 12 x 8, all 120 orders): a random order routes 47.2% (one layer) against 95.7% (two layers); placements where all 120 orders work 49 against 282 of 300; placements where no order works 45 against 12; median orders routed 52 against 120. Hardware layouts: layout 0 120 and 120; layout 1 74 and 120 (the walls that made 46 orders fail are gone).
+B. Placement by joins (#1948): small change, 80.5/79.0/68.2% to 81.8/81.7/73.4% for k=1/2/3 (some order works in 100% of starts either way); placing by joins already keeps paths from walling each other.
+C. Several circuits on one grid (random placement, one setup group per circuit, 12 seeds, circuits all correct): 12 x 8, window radius 4: k=2 5 to 8, k=3 0 to 5, k=4 0 to 1 of 12; anywhere in the grid k=3 3 to 5, k=4 0 to 2; 24 x 16: k=4 7 to 10 (radius 4), 7 to 9 (anywhere); k=8 anywhere stays 0 of 12 with either.
+D. Is a second layer better than more cells? Two layers on 12 x 8 against one layer on 17 x 12 (about twice the cells), same circuits: k=2 radius 4 8 against 8 of 12; k=3 5 against 7; k=4 1 against 6; anywhere k=2 9 against 11, k=3 5 against 10, k=4 2 against 4. So for one fixed circuit a crossing removes most of the order dependence, but for several circuits crowding on a grid the same area spent on extra single-layer cells does better in these runs, IF the second layer costs about as much as the cells it replaces. That cost is a guess (not measured; a wire cell is about 62 LUT4, #1927).
+
+Assumptions the model makes that hardware would have to meet: the two paths in a cell keep separate data buffers and do not stall each other; only their faces must differ (a compute cell uses three of six faces, leaving three for a through path); the scout wave and its clear flood keep per-layer marks. None of it is in the RTL; no RTL, no card; the failure reasons for the remaining cases (C, k=8 anywhere) were not examined.
+
+Not done: the RTL cost of a second layer; a crossing only in some cells or a small crossing-only cell; the same tests with the loadable-role cell (Alan is thinking on it); reasons for the remaining failures.
+
+Next entry: #1950.
