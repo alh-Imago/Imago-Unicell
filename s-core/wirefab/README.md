@@ -119,3 +119,7 @@ Two corrections on the way: the first sweep used one setup group for all circuit
 ## Pre-loader, step 1: which header orders work (ledger #1944)
 
 Header paths cannot cross, so for a given layout some launch orders wall a target off (layout 1: 46 of 120, #1943). `tang/find_orders_v1.py --layout 0|1` runs all 120 orders through the RTL simulation and writes the passing ones to `tang/orders/good_layout<L>.txt`. Result: layout 0 passes 120, layout 1 passes 74; all 44 distinct results from the card agree. On the card: `python3 wf_host.py selftest -n 50 --shuffle --layout 1` draws only good orders (expected 50 of 50; not yet run). Not done: model comparison, loader retry, placement search.
+
+## Pre-loader, step 2: the model predicts the RTL, saved solutions (ledger #1946)
+
+`wirefab_v4.py` (v3 plus the RTL's lowest-face tie-break) and the sink's fixed face (face 3) make the model agree with the RTL simulation on all 120 header orders in both layouts (`compare_model_v2.py`; `model_vs_rtl_v4_layout<L>.txt`). `preload_v1.py --layout 0|1` saves `solutions/chain3_layout<L>.json` (good orders, RTL clocks, fastest good order: layout 0 `01234`, layout 1 `12034`); `--pos A=7,6 B=5,0 C=10,6 F1=5,3 F2=8,3 S=1,3 --name X` does it for another layout using the model only (not RTL-checked). Not done: more layouts against the RTL, placement search, loader retry.

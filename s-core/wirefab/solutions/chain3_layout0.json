@@ -1,0 +1,878 @@
+{
+ "name": "chain3_layout0",
+ "grid": "12x8",
+ "positions": {
+  "A": [
+   1,
+   2
+  ],
+  "B": [
+   1,
+   5
+  ],
+  "C": [
+   5,
+   6
+  ],
+  "F1": [
+   4,
+   3
+  ],
+  "F2": [
+   7,
+   3
+  ],
+  "S": [
+   10,
+   3
+  ]
+ },
+ "headers": "0 A>F1.a 1 B>F1.b 2 F1>F2.a 3 C>F2.b 4 F2>S",
+ "good_orders": [
+  "01234",
+  "01243",
+  "01324",
+  "01342",
+  "01423",
+  "01432",
+  "02134",
+  "02143",
+  "02314",
+  "02341",
+  "02413",
+  "02431",
+  "03124",
+  "03142",
+  "03214",
+  "03241",
+  "03412",
+  "03421",
+  "04123",
+  "04132",
+  "04213",
+  "04231",
+  "04312",
+  "04321",
+  "10234",
+  "10243",
+  "10324",
+  "10342",
+  "10423",
+  "10432",
+  "12034",
+  "12043",
+  "12304",
+  "12340",
+  "12403",
+  "12430",
+  "13024",
+  "13042",
+  "13204",
+  "13240",
+  "13402",
+  "13420",
+  "14023",
+  "14032",
+  "14203",
+  "14230",
+  "14302",
+  "14320",
+  "20134",
+  "20143",
+  "20314",
+  "20341",
+  "20413",
+  "20431",
+  "21034",
+  "21043",
+  "21304",
+  "21340",
+  "21403",
+  "21430",
+  "23014",
+  "23041",
+  "23104",
+  "23140",
+  "23401",
+  "23410",
+  "24013",
+  "24031",
+  "24103",
+  "24130",
+  "24301",
+  "24310",
+  "30124",
+  "30142",
+  "30214",
+  "30241",
+  "30412",
+  "30421",
+  "31024",
+  "31042",
+  "31204",
+  "31240",
+  "31402",
+  "31420",
+  "32014",
+  "32041",
+  "32104",
+  "32140",
+  "32401",
+  "32410",
+  "34012",
+  "34021",
+  "34102",
+  "34120",
+  "34201",
+  "34210",
+  "40123",
+  "40132",
+  "40213",
+  "40231",
+  "40312",
+  "40321",
+  "41023",
+  "41032",
+  "41203",
+  "41230",
+  "41302",
+  "41320",
+  "42013",
+  "42031",
+  "42103",
+  "42130",
+  "42301",
+  "42310",
+  "43012",
+  "43021",
+  "43102",
+  "43120",
+  "43201",
+  "43210"
+ ],
+ "n_good": 120,
+ "rtl_checked": true,
+ "fastest_good_order": "01234",
+ "orders": {
+  "01234": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "01243": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "01324": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "01342": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "01423": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "01432": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02134": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02143": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02314": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02341": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02413": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "02431": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03124": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03142": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03214": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03241": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03412": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "03421": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04123": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04132": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04213": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04231": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04312": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "04321": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10234": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10243": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10324": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10342": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10423": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "10432": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12034": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12043": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12304": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12340": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12403": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "12430": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13024": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13042": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13204": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13240": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13402": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "13420": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14023": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14032": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14203": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14230": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14302": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "14320": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20134": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20143": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20314": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20341": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20413": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "20431": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21034": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21043": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21304": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21340": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21403": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "21430": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23014": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23041": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23104": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23140": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23401": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "23410": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24013": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24031": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24103": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24130": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24301": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "24310": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30124": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30142": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30214": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30241": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30412": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "30421": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31024": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31042": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31204": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31240": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31402": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "31420": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32014": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32041": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32104": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32140": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32401": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "32410": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34012": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34021": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34102": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34120": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34201": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "34210": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40123": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40132": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40213": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40231": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40312": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "40321": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41023": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41032": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41203": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41230": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41302": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "41320": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42013": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42031": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42103": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42130": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42301": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "42310": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43012": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43021": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43102": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43120": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43201": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  },
+  "43210": {
+   "model_ok": true,
+   "rtl_ok": true,
+   "setup": 67,
+   "data": 45
+  }
+ }
+}

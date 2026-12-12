@@ -1402,4 +1402,14 @@ Alan ran `python3 wf_host.py selftest -n 50 --shuffle --layout 1` on the layout-
 
 Not done: the other 42 good orders on the card; the Python model against the 120-order table; loader retry; placement search.
 
-Next entry: #1946.
+## #1946 -- 12 Dec 2026 -- pre-loader step 2: the model predicts the RTL's good header orders (120 of 120, both layouts); saved solutions
+
+Following #1944/#1945. New: `wirefab_v4.py` (clone of v3; one change: when several frontier cells reach a new cell on the same tick, it takes the wave from its lowest-numbered face, the RTL's priority encode; v3 took the first frontier cell processed), `test_wirefab_v4.py` (v3's 5 tests, pass), `compare_model_v1.py` / `compare_model_v2.py` (model against the RTL's 120-order lists), `preload_v1.py`, `solutions/` (`chain3_layout0.json`, `chain3_layout1.json`, `rtl_clocks_layout<L>.txt`), `model_vs_rtl_v3_layout*.txt` and `model_vs_rtl_v4_layout*.txt`.
+
+Result: the model (v4, one try per header, no rollback, headers launched one at a time) agrees with the RTL simulation on 120 of 120 orders in both layouts (layout 0: all 120 route; layout 1: 74 route, 46 do not). The comparison went in three steps, each a measured number: v3 with the sink treated as any-face agreed on 76 of 120 for layout 1 (4 orders the model called bad that the RTL passes, 40 the other way); v4 tie-break alone 82; v4 plus the sink's fixed face 120. Layout 0 was 120 of 120 at every step. The sink fix was my omission: #1941 made the compute cell take any face but `wf_sink_v2` still accepts only on face 3 (PF=3), so in layout 1 the last path must end at the cell west of S; found by printing the RTL lock map for header 4 alone. With the sink fix and the old tie-break (v3) layout 1 agrees on 114 of 120, so the tie-break matters for 6 orders. Seeds: 3 per order, no order gave different results on different seeds (the tie-break is deterministic).
+
+Saved solutions: `preload_v1.py --layout 0|1` writes `solutions/chain3_layout<L>.json` (node positions, per order: model result, RTL result, RTL setup and data clocks, fastest good order: layout 0 `01234` at 67/45 clocks, layout 1 `12034` at 99/59). `preload_v1.py --pos A=q,r ... --name X` does the same for any layout by the model alone; such a result is NOT checked against the RTL (one custom layout was run to see that the path works, not kept). The RTL top has only the two layouts built in (parameter LAYOUT), so the model cannot yet be checked on others without a new top.
+
+Not done: the model on layouts other than these two against the RTL; one test circuit only (the five-header chain); placement search (choosing positions); a loader retry; the mutable cell. The ratio runs of #1939/#1940 used v3; they were not rerun with v4 and the sink fix (they used model-side sinks without a fixed face).
+
+Next entry: #1947.
