@@ -1304,4 +1304,10 @@ Done in `s-core/wirefab/tang/`: `wf_fabric_v3.v` (3 sources, 2 compute cells, si
 
 Not done: running on a card; layouts other than the one used; any path that has to route around another.
 
-Next entry: #1934.
+## #1934 -- 12 Dec 2026 -- wirefab chain test on the Tang Nano 20K: first hardware result
+
+Alan built and loaded `wf_top_chain.fs` (same numbers as here: 6884/20736 LUT4, 2249 flip-flops, Fmax 107 MHz). His serial capture shows the previous design (`WF X/A OK s0033 d002C`, runs 0x4F to 0x6D) still printing during the load, one line cut off mid-print when the FPGA was reconfigured, then the chain design: `WF XX OK`, `WF AX OK`, `WF XA OK`, `WF AA OK`, each `s0043 d002D`, runs n00 to n03, matching the simulation (setup 67, data 45). Only those four lines were pasted, so one pass through the four op pairs is what was seen on hardware; LEDs not reported for this design.
+
+Scope: one layout, 12 x 8 grid, one seed, 27 MHz, SRAM load; no failures seen in the pasted lines, which are few.
+
+Next entry: #1935.
