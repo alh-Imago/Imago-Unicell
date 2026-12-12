@@ -1350,4 +1350,12 @@ Alan asked (12 Dec) about the best ratio of wiring to compute. Two experiments i
 
 Not done: a denser template (shared sources, packed compute cells), different loader pacing, circuits that reuse compute cells, any measurement on hardware or at card sizes; the ratio question itself is only partly answered.
 
-Next entry: #1940.
+## #1940 -- 12 Dec 2026 -- operands from any face (model) and the density sweep redone
+
+Alan (12 Dec): allow the extra faces first, then measure density, otherwise it has to be done twice. Done in the Python model: `wirefab_v3.py` (clone of v2; compute-cell operand ports accept any face; v2 unchanged), `test_wirefab_v3.py` 5 passed, `ratio_exp_v3.py`, `ratio_results_v3b.txt`. Result (random placement, 12 seeds a row): single circuits now mostly correct (the fixed-face self-blocking of #1939 is gone); on 24 x 16, 1, 2, 4, 8 circuits placed within radius 4: 12, 11, 8, 4 of 12 correct; 12 x 8: 9, 4, 0, 0 for 1 to 4. Wires per circuit 24 to 35 with local placement (vs 11 hand-placed), locked wires reach 45 to 70 % of the grid where success falls off, compute only 2 to 4 %: in this model routing space limits, not compute; placement quality matters as much as grid size.
+
+My mistake on the way: the first sweep put all circuits in one setup group, so one blocked path rolled every circuit back and success looked like it collapsed at 2 circuits; checked on three cases, with one group per circuit 10, 9, 8 of 12 against 2, 0, 1; the sweep was rerun. Also the #1939 numbers (11 wires per circuit, no interference, linear setup growth) used one global group and the fixed-face layout; they stand for that layout, not as a density limit.
+
+Not done: the remaining failures not examined; crossing paths; the RTL compute cell (still fixed faces 3 and 4); nothing on a card.
+
+Next entry: #1941.
