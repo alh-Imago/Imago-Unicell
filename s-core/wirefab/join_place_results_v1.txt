@@ -1,0 +1,14 @@
+placement by joins (no coordinates), 12 x 8 grid, five-header chain, model with the RTL's rules; 30 random starts per setting, all 120 orders each
+-- sink on face 3 (as the RTL)
+  k=1: a join order succeeds 82.3% of the time (mean 98.8 of 120 orders per start); some order works for 100% of starts
+  k=2: a join order succeeds 78.5% of the time (mean 94.2 of 120 orders per start); some order works for 100% of starts
+  k=3: a join order succeeds 67.9% of the time (mean 81.5 of 120 orders per start); some order works for 100% of starts
+-- sink on any face (hypothetical mutable cell)
+  k=1: a join order succeeds 86.4% of the time (mean 103.7 of 120 orders per start); some order works for 100% of starts
+  k=2: a join order succeeds 82.6% of the time (mean 99.2 of 120 orders per start); some order works for 100% of starts
+  k=3: a join order succeeds 71.9% of the time (mean 86.3 of 120 orders per start); some order works for 100% of starts
+-- baseline, random coordinates (400 placements): a random order succeeds 45.0% of the time; some order works for 86% of placements
+-- wire cells locked (sink on face 3)
+k=1: wire cells locked per successful circuit: mean 4.8, median 4, max 26 (n=2953)
+k=2: wire cells locked per successful circuit: mean 7.8, median 7, max 41 (n=2811)
+k=3: wire cells locked per successful circuit: mean 13.2, median 12, max 37 (n=2380)

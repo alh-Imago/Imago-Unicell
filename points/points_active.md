@@ -1424,4 +1424,16 @@ Following #1946. New: `wirefab/place_search_v1.py` (superseded) and `place_searc
 
 Not done: setup/data clocks for the new placements; the lookup tried on other circuit shapes; features that capture the wall-off effect (a topology-aware key); a library from real card runs; the lookup used to start the placement search; homogeneous mutable cell (Alan thinking).
 
-Next entry: #1948.
+## #1948 -- 12 Dec 2026 -- placement by joins (no coordinates) in the model; Onion searched
+
+Alan's idea (from the stitching discussion): a program is taken line by line, each line split into known functions and variables, and placement is relative, "joined at position 1", not coordinates, with the route as the mutable part; this strengthens his three-roles-in-one-cell design (wire, compute, source/sink loaded by data). Onion searched first: the Onion repo (alh-Imago/Onion) is a compression and metadata-search tool with nothing on placement or routing; in this repo's ledger and notes the placement and place-and-route hits were all conventional FPGA flow (and an `IDEAS.md` line contrasting a standing substrate with a compile-to-FPGA step); the 28 `.onion` archives under `archeology/onion/` were not opened. Not an exhaustive prior-art search.
+
+New: `s-core/wirefab/join_place_v1.py`, `join_place_results_v1.txt`. Model only (wirefab_v4, the RTL's rules, validated on fixed-role placements in #1946/#1947); the RTL has no loadable roles, so there is no RTL check and none is possible yet. Method: the five joins of the chain in a given order, no coordinates; a part not yet on the grid goes on the first free cell the join's wave reaches that is at least k hex steps from its partner (locked cells are not free; the sink's west cell must be free); a line whose two parts are both new starts its first part on a random free cell; touching parts need no wire cells; success = all five joins route, in the model, on an empty 12 x 8 grid.
+
+Results (30 random starts x all 120 orders per setting; sink on face 3 as in the RTL): k=1 a given order succeeds 82.3% (some order works for 100% of starts); k=2 78.5% (100%); k=3 67.9% (100%). Sink on any face (hypothetical): 86.4 / 82.6 / 71.9%, some order 100%. Baseline, random coordinates (400 placements): a random order succeeds 45.0%, some order works for 86% of placements. Wire cells locked per successful circuit: k=1 mean 4.8 (max 26), k=2 7.8 (max 41), k=3 13.2 (max 37); for comparison layout 0 uses 11 and layout 1 27. So placing by joins routes more often than random coordinates and uses few wire cells, with k trading room for success.
+
+Limits, all real: one circuit on an otherwise empty grid (the easy case; with several circuits, tight packing at k=1 leaves little room around the parts and the density question of #1939/#1940 is not answered by this); a part that has no partner yet is put on a random free cell, which is the likely cause of the failures but the failures were not examined; the placement rule (nearest free cell, lowest-face tie-break, minimum distance k) is my choice, not a hardware rule; the sink's fixed face is the RTL's, a mutable sink would need its own design; no RTL, no card. 
+
+Not done: several circuits at once; examining the failures; a smarter rule for parts with no partner yet; a loadable-role cell in the RTL (Alan is thinking on it); the stitching experiment between stored chunks.
+
+Next entry: #1949.

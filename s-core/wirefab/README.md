@@ -127,3 +127,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Pre-loader, step 3: placement search, RTL check on any placement, contextual lookup (ledger #1947)
 
 `place_search_v2.py` scores placements by how many of the 120 header orders the model routes (touching nodes need no wires); best found `A=3,5 B=5,4 C=6,3 F1=4,4 F2=5,3 S=6,2` uses 1 wire cell and passes all 120 orders in the RTL simulation (`tang/find_orders_v2.py --pos ...` runs the sweep for any placement through `wf_top_bram_v3.v`, LAYOUT 2). `solution_library_v1.py build|query|near|eval` is an Aether-style contextual lookup over stored solved placements (`web_score` from alh-Imago/Aether): it finds the closest stored solution, a coverage figure, and the features that differ. Measured: a moved stored solution is found 100% and its order works 91% (random 49%); on unrelated placements it gives no gain (55% vs 57%). Model-made library; not run on a card.
+
+## Placement by joins, no coordinates (ledger #1948)
+
+`join_place_v1.py` places the five-header chain with no coordinates: each part goes on the first free cell its join's wave reaches, at least k steps from its partner. Model only. A random order routes 82/78/68% of the time for k=1/2/3 (random coordinates: 45%); some order works for 100% of random starts (coordinates: 86%); 5 to 13 wire cells per circuit. One circuit on an empty 12 x 8 grid; failures not examined; no loadable-role cell exists in the RTL.
