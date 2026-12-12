@@ -1,0 +1,24 @@
+grid 12x8 = 96 cells; circuit = (A+B)^C: 3 sources, 2 compute cells, 1 sink, 5 paths; 16-bit words; 12 seeds per row
+  k    L |      ok  compute% | wires/ck wire%grid wires/cmp     setup attempts
+placement: random roles inside the window
+  1  all |     2/12      2.1% |     29.5     30.7%      14.8      1562     21.1
+  2  all |    0/12      4.2% | no successful run
+placement: oriented (sources west, compute middle, sink east)
+  1    5 |     1/12      2.1% |     16.0     16.7%       8.0        88      1.0
+  2    5 |    0/12      4.2% | no successful run
+  3    5 |    0/12      6.2% | no successful run
+  4    5 |    0/12      8.3% | no successful run
+  6    5 |    0/12     12.5% | no successful run
+  8    5 |    0/12     16.7% | no successful run
+  1    8 |     1/12      2.1% |     20.0     20.8%      10.0        90      1.0
+  2    8 |    0/12      4.2% | no successful run
+  3    8 |    0/12      6.2% | no successful run
+  4    8 |    0/12      8.3% | no successful run
+  6    8 |    0/12     12.5% | no successful run
+  8    8 |    0/12     16.7% | no successful run
+  1  all |    0/12      2.1% | no successful run
+  2  all |    0/12      4.2% | no successful run
+  3  all |    0/12      6.2% | no successful run
+  4  all |    0/12      8.3% | no successful run
+  6  all |    0/12     12.5% | no successful run
+  8  all |    0/12     16.7% | no successful run

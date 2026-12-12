@@ -1344,4 +1344,10 @@ This closes the loop on #1935 to #1937: the script table and UART host protocol 
 
 Not done: a block RAM in the 32-bit shape; results above 50 runs; anything on the Kintex or PCIe.
 
-Next entry: #1939.
+## #1939 -- 12 Dec 2026 -- wires versus compute in the Python model (first answer, narrow)
+
+Alan asked (12 Dec) about the best ratio of wiring to compute. Two experiments in `s-core/wirefab/` (model only, nothing on a card): `ratio_exp_v1.py` placed the (A+B)^C circuit at random in windows and mostly failed; checked one failing case, the cause is port geometry (operand a on face 3, b on face 4: a path to a runs through b's port cell and the circuit blocks itself), not wire count, and my attempt to constrain placement mostly made the generator give up, so `ratio_results_v1.txt` is not a fabric result and is kept only as a record. `ratio_exp_v2.py` tiles the layout that ran on the Tang: **11 wire cells per circuit (5.5 per compute cell), all runs correct first attempt, at spacings down to 10 x 4 and up to 8 circuits (compute cells 2 to 4 % of the grid, locked wires plus nodes up to about 22 %); setup time grows linearly with the number of circuits (86, 186, 386, 786 ticks for 1, 2, 4, 8)**, so at these densities the one-at-a-time loader limits before path conflicts do. No interference found yet, so the point where a higher compute share starts to hurt is not located. The model's stagger of 20 ticks per path is my parameter; the card needs 67 clocks for 5 headers (about 13 per header), so tick counts are not clocks.
+
+Not done: a denser template (shared sources, packed compute cells), different loader pacing, circuits that reuse compute cells, any measurement on hardware or at card sizes; the ratio question itself is only partly answered.
+
+Next entry: #1940.
