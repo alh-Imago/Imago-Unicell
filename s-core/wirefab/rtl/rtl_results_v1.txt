@@ -1,0 +1,18 @@
+# XOR (mode 0) and 33-bit serial adder (mode 1), headers launched one at a time by the loader, 5 data seeds
+RESULT mode=0 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mode=1 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mode=0 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=01602a62c expect=01602a62c leaked_cells=0
+RESULT mode=1 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=128bd3650 expect=128bd3650 leaked_cells=0
+RESULT mode=0 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=0c5069d8a expect=0c5069d8a leaked_cells=0
+RESULT mode=1 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=11697622c expect=11697622c leaked_cells=0
+RESULT mode=0 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=0800d8900 expect=0800d8900 leaked_cells=0
+RESULT mode=1 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=104718a08 expect=104718a08 leaked_cells=0
+RESULT mode=0 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=0cd0bab9a expect=0cd0bab9a leaked_cells=0
+RESULT mode=1 serial=1 stall=0 : PASS  setup=77 cyc  data=63 cyc  sink=0f24bb3e4 expect=0f24bb3e4 leaked_cells=0
+# backpressure: sink accepts every other clock
+RESULT mode=0 serial=1 stall=1 : PASS  setup=77 cyc  data=96 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mode=1 serial=1 stall=1 : PASS  setup=77 cyc  data=96 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+# no scheduling: all three headers launched in the same clock
+RESULT mode=1 serial=0 stall=0 : SETUP FAILED (locked a=0 b=0 f=1, failed a=1 b=1 f=0)
+RESULT mode=1 serial=0 stall=0 : SETUP FAILED (locked a=0 b=0 f=1, failed a=1 b=1 f=0)
+RESULT mode=1 serial=0 stall=0 : SETUP FAILED (locked a=0 b=0 f=1, failed a=1 b=1 f=0)

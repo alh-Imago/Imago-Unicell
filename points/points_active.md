@@ -1268,4 +1268,14 @@ Faults found and kept: (1) my first model let a finished request move another re
 
 Not done: the timing/phase cell, any Verilog (so no LUT count), a check that it fits any card. Not compared with any other approach. Tests in `tests/vm` were not run (nothing in them was touched); the manual was not regenerated (no doc in `docs/build_manual.py` was edited).
 
-Next entry: #1929.
+## #1929 -- 12 Dec 2026 -- wirefab: first Verilog (wire cell, compute cell, hex-grid testbench with a scheduling loader)
+
+Alan (12 Dec) asked for the Verilog first (one wire cell, one compute cell for a real LUT count) and said the loader could act as a partial scheduler, timing the loads and letting the initial header path be established.
+
+Done on `S-Core_go`, folder `s-core/wirefab/rtl/`: `wf_cell.v` (wire cell), `wf_nodes.v` (compute cell `wf_func`, source, sink), `tb_wirefab.v` (hex grid plus loader), `run_sim.sh`, `run_synth.py`, `rtl_results_v1.txt`, `rtl_synth_v1.txt`; README section "Verilog". Design choices made while building it: a hop budget (TTL) carried by the scout wave so it does not flood the whole fabric, set by the loader; the header time-out moved out of the nodes into the loader (one shared timer, an `abort` pin); full-rate data through a skid-buffered stage in every cell.
+
+Measured (iverilog, yosys 0.33): XOR and a 33-bit serial adder pass bit-exact with 5 data sets each and with a sink accepting every other clock, no cell left locked or marked (12 x 8 grid, setup 77 clocks, data 63). With all three headers launched in the same clock the setup failed in 3 of 3 runs, so the loader pacing is needed (one arrangement only, no retry built). Synthesis only: wire cell 135 Gowin 4-input LUTs plus 9 carry-chain cells and 29 flip-flops (116 Xilinx 6-input LUTs); compute cell 52 Gowin LUTs and 39 flip-flops (42 Xilinx). That is larger than the Python model's planning figure of about 22 flip-flops and a few LUTs; the id and budget logic account for about 50 of the wire cell's LUTs (measured by narrowing them), the rest not broken down.
+
+Not done: place and route, timing, any card; comparison with an S-Core slice; retry and multi-loader schemes; the timing/phase cell. Tests in `tests/vm` not run (nothing there touched); manual not regenerated (no doc in `docs/build_manual.py` edited).
+
+Next entry: #1930.

@@ -1,0 +1,16 @@
+# Yosys 0.33 (git sha1 2584903a060)
+# synthesis only (yosys stat): no place and route, no timing. wf_cell = wire cell, wf_func = compute cell
+# (wf_src / wf_sink are loader-side test pins and are not counted)
+wf_cell  Gowin 4-LUT   : LUTs=135  flip-flops=29  other={'ALU': 9}
+wf_cell  Xilinx 6-LUT  : LUTs=116  flip-flops=29  other={'BUFG': 1, 'CARRY4': 2, 'IBUF': 122, 'INV': 4, 'OBUF': 120}
+wf_func  Gowin 4-LUT   : LUTs=52  flip-flops=39  other={}
+wf_func  Xilinx 6-LUT  : LUTs=42  flip-flops=39  other={'BUFG': 1, 'IBUF': 146, 'OBUF': 122}
+# ablation on the wire cell: what the request-id and hop-budget logic cost (IDW = id bits, TW = hop-budget bits)
+wf_cell  IDW=4 TW=5 Gowin   : LUTs=134  flip-flops=29  other={'ALU': 9}
+wf_cell  IDW=4 TW=5 Xilinx  : LUTs=115  flip-flops=29  other={'BUFG': 1, 'CARRY4': 2, 'IBUF': 122, 'INV': 4, 'OBUF': 120}
+wf_cell  IDW=3 TW=4 Gowin   : LUTs=120  flip-flops=27  other={'ALU': 7}
+wf_cell  IDW=3 TW=4 Xilinx  : LUTs=106  flip-flops=27  other={'BUFG': 1, 'CARRY4': 1, 'IBUF': 104, 'INV': 3, 'OBUF': 102}
+wf_cell  IDW=2 TW=4 Gowin   : LUTs=113  flip-flops=26  other={'ALU': 7}
+wf_cell  IDW=2 TW=4 Xilinx  : LUTs=98  flip-flops=26  other={'BUFG': 1, 'CARRY4': 1, 'IBUF': 92, 'INV': 3, 'OBUF': 90}
+wf_cell  IDW=1 TW=1 Gowin   : LUTs=86  flip-flops=21  other={}
+wf_cell  IDW=1 TW=1 Xilinx  : LUTs=78  flip-flops=21  other={'BUFG': 1, 'IBUF': 62, 'OBUF': 60}

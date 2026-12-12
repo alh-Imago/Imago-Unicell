@@ -2,7 +2,7 @@
 
 Working name. An idea from Alan (12 Dec 2026): a field of identical **1-bit cells** (S-Core style) in which the wiring is itself found by the fabric, with no central router and no addresses. A request sends a **scout wave** outward; the first arrival claims each cell; a **backtrace** locks the winning path; data then streams bit by bit; the **last bit (tail) releases the path** as it passes. Compute cells hold a tiny **truth table**, so a few cells plus the wires the fabric finds between them make a working circuit.
 
-Status: **a Python model only** (cycle-level, no Verilog, no hardware). Everything below is **measured in the model** (`results_v2.txt`, `demo_results_v2.txt`) unless marked *plan*. Whether it would fit and run on the Tang Nano 20K or the Kintex is not known. Branch: `S-Core_go`. Ledger: #1928.
+Status: a **Python model** (cycle-level; ledger #1928) and a first **Verilog version in `rtl/`** (ledger #1929) simulated with iverilog and synthesized with yosys. Nothing has been placed and routed, timed or run on a card, so whether it fits and runs on the Tang Nano 20K or the Kintex is not known. Everything below is **measured** (in the model or in the simulation and synthesis logs named) unless marked *plan*. Branch: `S-Core_go`.
 
 The second half of the original idea, a phase-locked / timing-based cell (information in timing, not words on buses), is **not modelled yet** (*plan*).
 
@@ -15,8 +15,11 @@ The second half of the original idea, a phase-locked / timing-based cell (inform
 | `run_experiments_v2.py`, `results_v2.txt` | the same experiments on v2 (endpoints are now nodes, paths are wire cells only) |
 | `slice_demo_v2.py`, `demo_results_v2.txt`, `slice_demo_v2.png` | what a small slice of compute can do (below) |
 | `test_wirefab_v2.py` | quick checks: `python3 -m pytest s-core/wirefab/test_wirefab_v2.py -q` |
+| `rtl/` | the Verilog: `wf_cell.v` (wire cell), `wf_nodes.v` (compute cell, source, sink), `tb_wirefab.v` (hex grid plus loader), `run_sim.sh`, `run_synth.py`, `rtl_results_v1.txt`, `rtl_synth_v1.txt` |
 
 ## The cell (modelled)
+*(The Python model's flip-flop estimate below was a plan figure; the Verilog is bigger, see "Verilog" below.)*
+
 Wire cell: lock owner, in-face, out-face, back-pointer, 1 data bit and valid, one wave-mark slot (about 22 flip-flops). Compute cell: an 8-bit output table and an 8-bit next-state table over (a, b, state), one state bit (reset when the tail goes through), input ports on fixed faces. Example: the serial adder is sum table `01101001` and carry table `00010111`, 16 bits of configuration; XOR is `00111100`.
 
 ## A slice of compute (20 x 12 cells, 240 cells)
@@ -46,3 +49,24 @@ Every answer is checked against Python integer arithmetic.
 
 ## Ideas to test next (*plan*)
 Expanding-ring or destination-biased scouts, two mark slots per cell, cancel a scout once another path completes through it; a timing-based (phase) cell as a second cell type; Verilog for one wire cell and one compute cell to get a real LUT count.
+
+## Verilog (`rtl/`, ledger #1929)
+**What was built.** `wf_cell` is the wire cell: no configuration pins, everything is set by the tokens that pass through it. A scout wave marks it with a request id and the face it came from (lowest face wins a tie) and is passed on with its hop budget (TTL) reduced by one; the backtrace pulse locks it (in-face, out-face) and goes on to its parent; data then moves through one skid-buffered stage per cell, one bit per clock with no combinational ready chain; the tail bit unlocks it; a clear pulse with the matching id removes the mark. `wf_func` is the compute cell: two input ports on fixed faces that each answer the wave carrying their id, two 8-bit truth tables written by `cfg_we` (output and next-state over {a, b, state}), one state bit that resets after the tail, and an output header launched on `go`. `wf_src` and `wf_sink` are the test pins.
+
+**The loader as partial scheduler (Alan, 12 Dec).** The loader in `tb_wirefab.v` launches one request header at a time, waits until it is locked and the clear flood has removed its marks, and only then launches the next. It sets each wave's hop budget, owns the header time-out (one shared timer; a node floods a clear and reports `failed` when the loader pulses `abort`), and starts the data only once every path of the circuit is locked. This is why the budget and the time-out are not in the cells.
+
+**Simulated (iverilog, 12 x 8 cells, 33-bit words, `rtl_results_v1.txt`).**
+- XOR and the serial adder: PASS with 5 different data sets each, answers bit-exact, no cell left locked or marked. Setup 77 clocks for three headers, then 63 clocks for 33 bits.
+- Sink accepting only every other clock: PASS (data phase 96 clocks), still bit-exact.
+- **Without the loader's scheduling** (all three headers launched in the same clock): setup failed in all 3 runs, with the two input headers timing out. Only this one arrangement was tried, and no retry was implemented.
+
+**Synthesized (yosys 0.33, synthesis only, `rtl_synth_v1.txt`).**
+
+| cell | Gowin 4-input LUTs (Tang Nano 20K family) | Xilinx 6-input LUTs (Kintex-7) | flip-flops |
+|---|---|---|---|
+| wire cell `wf_cell` (4-bit id, 5-bit budget) | 135, plus 9 carry-chain (ALU) cells | 116 | 29 |
+| compute cell `wf_func` | 52 | 42 | 39 |
+
+The wire cell is much bigger than the Python model's estimate (about 22 flip-flops and "a few" LUTs). Measured by shrinking the id and budget widths: with a 1-bit id and 1-bit budget it is 86 LUTs and 21 flip-flops, so the id and budget logic cost about 50 LUTs; the other 86 or so I did not break down further (the six-face selection of data, ready, wave and backtrace signals is the obvious place, but that is a guess, not measured). One run-to-run difference of 1 LUT was seen for the same settings. Pads, clock buffers and the timeout timer are not counted; the cell count is not a fit or timing result.
+
+**Not done / open.** No place and route, no timing, nothing on a card. No comparison with an S-Core slice. Only one circuit layout and one grid size were simulated. Wave-collision handling beyond "the loader goes one at a time" (retry, several loaders, the cell choosing by request age) is not designed. The timing/phase cell is still not modelled.
