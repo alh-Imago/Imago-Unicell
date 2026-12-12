@@ -1,0 +1,8 @@
+several circuits (A+B)^C on one grid, circuits all correct out of 12 seeds; sink on any face; model only
+row                                          | k=1 L=4   | k=2 L=4   | k=3 L=4   | k=4 L=4   | k=1 L=all | k=2 L=all | k=3 L=all | k=4 L=all
+lattice, work cell 1 layer, through (#1951)  | 12/12     | 10/12     |  7/12     |  4/12     | 12/12     | 12/12     |  8/12     |  5/12    
+lattice, work cell 2 layers, through         | 12/12     | 10/12     |  7/12     |  4/12     | 12/12     | 12/12     |  8/12     |  6/12    
+lattice, work cell 2 layers, through + DROP  | 12/12     | 10/12     |  7/12     |  4/12     | 12/12     | 12/12     |  8/12     |  6/12    
+12x8 two layers, compute anywhere, through   | 11/12     |  9/12     |  6/12     |  3/12     | 10/12     |  9/12     |  8/12     |  4/12    
+12x8 two layers, compute anywhere, through + DROP | 11/12     |  9/12     |  6/12     |  3/12     | 10/12     |  9/12     |  8/12     |  4/12    
+(* = at least one seed found no room for the placement)

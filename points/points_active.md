@@ -1480,4 +1480,12 @@ Limits: model only, no RTL; the cell sizes of the new cell kinds are sums, not s
 
 Not done: synthesise a real two-layer routing cell and a work cell in Verilog; the homogeneous 3-in-1 cell in RTL; the role-loading header.
 
-Next entry: #1952.
+## #1952 -- 12 Dec 2026 -- compute result dropped onto the second layer (model): no measurable gain; layer tracking
+
+Alan: a compute cell not carrying a path in tandem -- let it pass its result down to the other layer so it can put out at any face; and: we must know which layer data is on, but once a path is established it stays until clear/end.
+
+1. Model (`wirefab_v8.py`, clone of v7, `drop=True`; tests `test_wirefab_v8.py`, `test_wirefab_v8_cross.py`, 11 pass): a two-layer compute cell takes operands on layer 1 (only operand-arrival faces restrict layer 1) and its result departs on layer 2 (only result faces restrict layer 2). No unit test targets the same-face case itself (my first attempt was geometrically meaningless and was removed); the check is random traffic: bits intact, grid clean.
+2. Results, identical with and without drop: single circuit (`cross_exp_v4.py`, `cross_results_v4.txt`, 200 placements x 120 orders): lattice with work cells of two layers 88.1% (sources anywhere) and 90.2% (edge), same with drop, same for two layers everywhere. Several circuits (`ratio_exp_v6.py`, `ratio_results_v6.txt`, out of 12): drop changes nothing in any cell of the table. What helped was the second layer in the work cell (k=4 L=all 5 to 6 of 12), not the drop. Reason, from the numbers only: with two layers the through-path rule already let a through path use faces the compute cell leaves free, and failures in these runs are not caused by compute-cell faces. Not examined further.
+3. Layer tracking: in the model each locked path cell belongs to one layer from lock until the tail bit. In the RTL a two-layer cell would hold one lock record per layer (in face, out face); because paths in one cell use disjoint faces (the model's rule) the face alone says which layer a bit belongs to, so no layer tag is needed on the data wires. Only if two layers could share a face (separate lanes per layer) would a tag or double wires be needed. The scout and backtrace do need to know the layer (a mark per layer). Not in RTL.
+
+Model only. Next entry: #1953.

@@ -143,3 +143,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Through-path in a compute cell, cell sizes, lattice against plain cells (ledger #1951)
 
 `wirefab_v7.py` (`through=True`): a compute cell can carry one path through its cell. Works, but adds nothing for one circuit in the lattice and helps only crowded grids. `cell_sizes_v1.sh`: wire cell 62 LUT4, any-face compute cell 98; lower bounds 124 (two-layer routing cell), 160 (work cell), 222 (3-in-1); 12 x 8 lattice about 13,056 LUT4 for cells. `ratio_exp_v5.py`: the same area of plain cells (17 x 12) beats the lattice when circuits are packed tightly; the lattice is better when sparse. Model only; new cell kinds not synthesised.
+
+## Result dropped onto the second layer (ledger #1952)
+
+`wirefab_v8.py` (`drop=True`), `cross_exp_v4.py`, `ratio_exp_v6.py`: no measurable change against v7 through-paths; model only.
