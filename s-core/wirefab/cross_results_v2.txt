@@ -1,0 +1,13 @@
+Hex-N lattice in the model: 12 x 8, 32 work cells (one in three), chain of five joins, 200 random placements x 120 header orders per row
+group 1: sources and sink anywhere, compute cells anywhere (as #1949) -- reference
+   one layer everywhere                                       random order routes  43.5% | all 120 work for  34 of 200 | none works for 36 | some order works  82% | median  45/120
+   two layers everywhere                                      random order routes  94.6% | all 120 work for 187 of 200 | none works for 10 | some order works  95% | median 120/120
+group 2: compute cells on work cells only, sources and sink anywhere ('any cell, any layer')
+   one layer everywhere (control)                             random order routes  44.9% | all 120 work for  28 of 200 | none works for 30 | some order works  85% | median  55/120
+   Hex-N lattice: routing cells two layers, work cells one    random order routes  88.1% | all 120 work for 162 of 200 | none works for 19 | some order works  90% | median 120/120
+   two layers everywhere                                      random order routes  90.1% | all 120 work for 178 of 200 | none works for 19 | some order works  90% | median 120/120
+group 3: compute cells on work cells only, sources and sink on the outer ring only ('memory at the edge')
+   one layer everywhere (control)                             random order routes  23.8% | all 120 work for  23 of 200 | none works for 104 | some order works  48% | median   0/120
+   Hex-N lattice: routing cells two layers, work cells one    random order routes  87.9% | all 120 work for 161 of 200 | none works for 17 | some order works  92% | median 120/120
+   two layers everywhere                                      random order routes  91.5% | all 120 work for 182 of 200 | none works for 17 | some order works  92% | median 120/120
+share of cells with a second path layer: one layer 0%, Hex-N lattice 67%, two layers 100%

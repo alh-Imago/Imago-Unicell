@@ -135,3 +135,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Crossing in the model (ledger #1949)
 
 `wirefab_v5.py` (`Fabric(..., layers=2)`): a cell can hold two paths on disjoint faces. One fixed circuit at random coordinates: a random order routes 96% instead of 47%; layout 1 works for all 120 orders instead of 74. Several circuits on one grid improve less, and a single layer on twice the cells did better than two layers in the runs (`cross_results_v1.txt`, section D) provided a layer costs about a cell (not measured). Model only, nothing in the RTL.
+
+## The Hex-N lattice in the model (ledger #1950)
+
+`wirefab_v6.py` (`cell_layers`): compute cells only on the work cells (one cell in three, the Hex-N 3-colouring), two-layer routing cells between them. Compared with one layer and two layers everywhere on 200 random placements x 120 orders (`cross_results_v2.txt`): lattice 88% of orders route, one layer 45%, two layers everywhere 90%; with sources and sink only on the outer ring: 88% against 24% for one layer. Model only, no RTL, cell costs not measured.

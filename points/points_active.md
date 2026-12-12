@@ -1450,4 +1450,18 @@ Assumptions the model makes that hardware would have to meet: the two paths in a
 
 Not done: the RTL cost of a second layer; a crossing only in some cells or a small crossing-only cell; the same tests with the loadable-role cell (Alan is thinking on it); reasons for the remaining failures.
 
-Next entry: #1950.
+## #1950 -- 12 Dec 2026 -- the Hex-N lattice in the model: compute on one cell in three, two-layer routing cells between them
+
+Alan proposed borrowing from Hex-N: compute/path cells next to path/path cells, memory moved to the edge, and a start point at any cell and any layer. Read first (Hex-N branch, `docs/hex-n/HEXN_HEX_GRID_SCOPING_v1.md`): its hex-grid scoping already 3-colours the grid so one cell in three is a work cell whose six neighbours are all routing cells, and every routing cell touches 3 work and 3 routing cells (its "done" list marks this tested in `tools/hexn_hexgeom_v1.py`; I did not run Hex-N's code). I rebuilt the colouring as (q - r) mod 3 == 0 on this grid and checked it against that rule: 32 work cells of 96, no interior cell breaks it.
+
+New (clones, v5 untouched): `wirefab_v6.py` (`Fabric(..., cell_layers=[...])`: each cell has 1 or 2 path layers; with all equal it is v5), `test_wirefab_v6.py` and `test_wirefab_v6_cross.py` (the 8 tests of v5, pass), `cross_exp_v2.py`, `cross_results_v2.txt`. Setup of the chain of five joins on 12 x 8, 200 random placements x 120 header orders per row, rows paired on the same placements; the RTL's rules (sink on face 3, touching nodes need no wires). Model only; nothing in the RTL.
+
+Results (a random order routes / all 120 orders work for / no order works for, of 200 placements):
+- Reference, compute and I/O anywhere: one layer 43.5% / 34 / 36; two layers everywhere 94.6% / 187 / 10 (as #1949).
+- Compute on work cells only, sources and sink anywhere: one layer (control) 44.9% / 28 / 30; Hex-N lattice (routing cells two layers, work cells one) 88.1% / 162 / 19; two layers everywhere 90.1% / 178 / 19.
+- Compute on work cells only, sources and sink on the outer ring only: one layer (control) 23.8% / 23 / 104; Hex-N lattice 87.9% / 161 / 17; two layers everywhere 91.5% / 182 / 17.
+So the lattice gives almost all of the gain of two layers everywhere (88 against 90, 88 against 92) with a second layer in 67% of the cells instead of 100%; and with memory on the edge a single layer fails badly (half the placements have no working order) while the lattice does not.
+
+Not modelled or not known: a work cell passing a path while it computes (here a compute cell blocks its cell, a work cell without compute carries one path); the remaining failures (17 to 19 of 200 placements with no working order; not examined, the sink's fixed face 3 and its free west cell are one candidate); circuits that use more compute cells than the work cells allow nearby; several circuits at once on the lattice; the hardware cost of either cell kind (a routing cell with two layers, a work cell) which was not synthesised; the homogeneous three-roles-in-one cell versus two fixed kinds of cell (the lattice has fixed kinds; a homogeneous cell would carry the compute hardware in all cells).
+
+Next entry: #1951.
