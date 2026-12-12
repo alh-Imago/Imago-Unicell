@@ -1286,4 +1286,8 @@ Done on `S-Core_go`, `s-core/wirefab/rtl/*_v2*` and `s-core/wirefab/tang/`. Cell
 
 Not done: running on a card (nothing measured on hardware), the BRAM script table, a registered distribution tree for `halt`/`clr_all`, timing/phase cell, retry or multi-loader schemes. `build_tang.sh` was only run once here; `rtl/run_synth.py` was edited to take a file list and not re-run after the edit (v2 numbers come from `run_synth_v2.py`). Tests in `tests/vm` not run; manual not regenerated.
 
-Next entry: #1931.
+## #1931 -- 12 Dec 2026 -- correction to #1930: leak LED was undriven in the Tang build
+
+Alan's first build log showed yosys warnings "used but has no driver" for cell wires (368 in my own log too, which I had not read). Cause: `wf_fabric_v2.v` read each cell's `mk_v`/`lk`/`m_v`/`s_v` by hierarchical reference; iverilog allows that, yosys does not, so the leak flag (LED4, `leak_any`) was undriven in the bitstream. Simulation was unaffected, which is why it passed. Fix: new `rtl/wf_cell_v3.v` (clone of `wf_cell_v2.v` plus a `leak` output pin; v2 unchanged), fabric and `build_tang.sh` use it. Re-measured: whole-top simulation 6 of 6 OK, yosys no-driver warnings 0. Alan's run also showed no `.fs` produced on his machine (openFPGALoader could not open it) and a LiteX console on the serial port, i.e. the old design in flash; cause not yet known, needs his full step-2 log.
+
+Next entry: #1932.

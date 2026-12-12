@@ -10,7 +10,7 @@ while [ $# -gt 0 ]; do case "$1" in
   --synth-only) ONLY=1; shift;; --allow-timing-fail) PNR_EXTRA=--timing-allow-fail; shift;;
   -h|--help) sed -n '2,4p' "$0"; exit 0;; *) echo "unknown option $1"; exit 1;; esac; done
 TOP=wf_top_tang; DEVICE="GW2AR-LV18QN88C8/I7"
-SRCS="$HERE/$TOP.v $HERE/wf_loader_v2.v $HERE/wf_fabric_v2.v $HERE/wf_uart_tx.v $RTL/wf_cell_v2.v $RTL/wf_nodes_v2.v"
+SRCS="$HERE/$TOP.v $HERE/wf_loader_v2.v $HERE/wf_fabric_v2.v $HERE/wf_uart_tx.v $RTL/wf_cell_v3.v $RTL/wf_nodes_v2.v"
 mkdir -p "$OUT"; cd "$OUT"
 printf "top=%s W=%s H=%s seed=%s built=%s\n" $TOP $W $H $SEED "$(date -u +%FT%TZ)" | tee build_info.txt
 YS=$(command -v yosys || command -v yowasp-yosys)

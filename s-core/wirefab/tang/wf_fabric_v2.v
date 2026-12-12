@@ -56,8 +56,7 @@ module wf_fabric_v2 #(parameter W = 12, H = 8, N = 33, STALL = 0,
         wf_sink_v2 #(.PF(3), .N(N), .STALL(STALL)) u (`CONN2, .arm(arm_s), .hdr(hdr_s), .word(word_s), .done(dn_s));
         assign leak[C] = 1'b0;
       end else begin: wc
-        wf_cell_v2 u (`CONN2);
-        assign leak[C] = u.mk_v | u.lk | u.m_v | u.s_v;
+        wf_cell_v3 u (`CONN2, .leak(leak[C]));
       end
     end
   end
