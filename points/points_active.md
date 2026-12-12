@@ -1396,4 +1396,10 @@ Scope: exact for the RTL as simulated with those operand words and ops; the fail
 
 Not done: model against the 120-order table; a loader retry; placement search (choosing positions as well as order); the homogeneous mutable cell (Alan is thinking on it).
 
-Next entry: #1945.
+## #1945 -- 12 Dec 2026 -- pre-loader step 1 on the card: layout 1 with known-good orders, 50 of 50
+
+Alan ran `python3 wf_host.py selftest -n 50 --shuffle --layout 1` on the layout-1 build already loaded (`bram2 --layout 1`, #1943): 50 runs, 0 failed, every run status 011, setup 99 to 131 and data 59 to 73 clocks, random xor/add mixes. The runs drew 32 distinct header orders out of the 74 known-good ones (the other 42 were not drawn). Against #1943 (same build, random orders: 21 of 50 failed), restricting to the simulation's good orders removed all the failures seen. This also confirms in hardware the simulation's pass list for the orders drawn; the 46 failing orders were not re-run on the card in this session beyond the 18 distinct ones seen in #1943.
+
+Not done: the other 42 good orders on the card; the Python model against the 120-order table; loader retry; placement search.
+
+Next entry: #1946.
