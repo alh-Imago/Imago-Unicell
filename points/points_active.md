@@ -1372,4 +1372,18 @@ Origin note (Alan, same day): the hex grid and six-face geometry of this fabric 
 
 Not done: layout 1 on the card (the real test of any-face operands: sources on other sides, sink in the far west, expected setup about 101 to 127, data about 60 to 71); the 10-minute chain run tail from earlier was never received and is not recorded.
 
-Next entry: #1943.
+## #1943 -- 12 Dec 2026 -- any-face build, layout 1, on the card: 21 of 50 runs fail; reproduced in simulation
+
+Alan built and loaded `--design bram2 --layout 1` (7482 LUT4, Fmax 128.6 MHz, as #1941) and ran `selftest -n 50 --shuffle`: 29 OK (setup 99 to 131, data 59 to 73 clocks, status 011) and 21 FAIL (status 100, result 0, setup 271 to 320 clocks). The same header order always gave the same outcome on the card (30421 failed twice, 24103 twice, 04213 twice; 43201, 20431, 31204 passed every time), so the outcome depends on the order, not on noise.
+
+Why #1941 passed: its testbench used 4 header orders out of 120. All 4 happened to be ones that work. That was too few; stated as "10 of 10" it overstated the evidence.
+
+Reproduction (scratch testbenches, now kept: `tb_top_bram_v2_orders.v` runs 26 of the card's orders, `tb_top_bram_v2_map.v` prints the locked-cell map when the loader aborts a header): in simulation of layout 1, the 18 failing orders tried all fail and the 8 passing orders all pass, with the same setup clock counts as on the card (for example 04123: s293, 30421: s296, 30412: s320). So the simulation is a faithful reproduction here.
+
+What the map shows (3 failing orders): the loader gives up on one header (index 2, F1 to F2.a, or index 1, B to F1.b) after its 200-clock timeout; at that moment the paths locked earlier form a continuous wall across the grid, and the target is cut off from the source. Read from the maps by eye; not yet proven by a second method. In this layout the sink is west of F1 and F2 is east of it in the same row, so the F2 to S path and the A to F1 path can wall off F1 or F2, depending on which is locked first.
+
+Not a hardware or cell fault as far as shown: layout 0 is unchanged (50 of 50). The RTL loader tries each header once and aborts the whole setup on a failure; the Python model retries (rollback after failed attempts), so this is the same blocking the model's density runs showed (#1940), now seen in hardware.
+
+Not done: confirming the walls by a second method (for example the Python model with this layout and these orders); which orders are safe (26 tested of 120); a loader retry or a different order chosen by the host; reading the lock map back over the UART.
+
+Next entry: #1944.
