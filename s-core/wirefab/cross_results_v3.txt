@@ -1,0 +1,11 @@
+Hex-N lattice with a through-path in compute cells (wirefab_v7): 12 x 8, 200 random placements x 120 header orders per row; same placements as cross_results_v2.txt (groups 2 and 3)
+group 2: compute on work cells only, sources and sink anywhere
+   Hex-N lattice, compute cells block their cell (as #1950)   random order routes  88.1% | all 120 work for 162 of 200 | none works for 19 | some order works  90% | median 120/120
+   Hex-N lattice, a compute cell also carries one path through random order routes  86.5% | all 120 work for 159 of 200 | none works for 19 | some order works  90% | median 120/120
+   one layer everywhere, a compute cell carries one path through random order routes  51.5% | all 120 work for  44 of 200 | none works for 28 | some order works  86% | median  60/120
+   two layers everywhere, a compute cell carries one path through random order routes  88.1% | all 120 work for 167 of 200 | none works for 19 | some order works  90% | median 120/120
+group 3: compute on work cells only, sources and sink on the outer ring only
+   Hex-N lattice, compute cells block their cell (as #1950)   random order routes  87.9% | all 120 work for 161 of 200 | none works for 17 | some order works  92% | median 120/120
+   Hex-N lattice, a compute cell also carries one path through random order routes  86.7% | all 120 work for 155 of 200 | none works for 17 | some order works  92% | median 120/120
+   one layer everywhere, a compute cell carries one path through random order routes  32.1% | all 120 work for  27 of 200 | none works for 69 | some order works  66% | median  23/120
+   two layers everywhere, a compute cell carries one path through random order routes  90.2% | all 120 work for 173 of 200 | none works for 17 | some order works  92% | median 120/120

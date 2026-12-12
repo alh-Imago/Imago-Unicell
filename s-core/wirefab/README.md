@@ -139,3 +139,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## The Hex-N lattice in the model (ledger #1950)
 
 `wirefab_v6.py` (`cell_layers`): compute cells only on the work cells (one cell in three, the Hex-N 3-colouring), two-layer routing cells between them. Compared with one layer and two layers everywhere on 200 random placements x 120 orders (`cross_results_v2.txt`): lattice 88% of orders route, one layer 45%, two layers everywhere 90%; with sources and sink only on the outer ring: 88% against 24% for one layer. Model only, no RTL, cell costs not measured.
+
+## Through-path in a compute cell, cell sizes, lattice against plain cells (ledger #1951)
+
+`wirefab_v7.py` (`through=True`): a compute cell can carry one path through its cell. Works, but adds nothing for one circuit in the lattice and helps only crowded grids. `cell_sizes_v1.sh`: wire cell 62 LUT4, any-face compute cell 98; lower bounds 124 (two-layer routing cell), 160 (work cell), 222 (3-in-1); 12 x 8 lattice about 13,056 LUT4 for cells. `ratio_exp_v5.py`: the same area of plain cells (17 x 12) beats the lattice when circuits are packed tightly; the lattice is better when sparse. Model only; new cell kinds not synthesised.
