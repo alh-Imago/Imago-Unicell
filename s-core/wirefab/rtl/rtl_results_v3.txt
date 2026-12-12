@@ -1,0 +1,5 @@
+RESULT cross2 : PASS  locked1=1 locked2=1  sink1=a5c3f1(a5c3f1) sink2=0f1e2d(0f1e2d) both_layers_locked=1
+LAYERS=1: RESULT grid2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+LAYERS=1: RESULT grid2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+LAYERS=2: RESULT grid2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+LAYERS=2: RESULT grid2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0

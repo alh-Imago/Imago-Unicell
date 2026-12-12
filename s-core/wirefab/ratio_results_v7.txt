@@ -1,0 +1,4 @@
+several circuits (A+B)^C, circuits all correct out of 12 seeds; sink on any face; model only
+row                                          | k=1 L=4   | k=2 L=4   | k=3 L=4   | k=4 L=4   | k=1 L=all | k=2 L=all | k=3 L=all | k=4 L=all
+12x8 Hex-N lattice, compute cell blocks (98 LUT4 work cell) | 12/12     | 10/12     |  5/12     |  0/12     | 12/12     | 12/12     |  8/12     |  2/12    
+18x14 one layer (same LUT4 as the lattice)   | 11/12     | 10/12     |  6/12     |  5/12     | 12/12     | 12/12     | 11/12     |  7/12    

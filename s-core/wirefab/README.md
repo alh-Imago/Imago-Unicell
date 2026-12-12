@@ -147,3 +147,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Result dropped onto the second layer (ledger #1952)
 
 `wirefab_v8.py` (`drop=True`), `cross_exp_v4.py`, `ratio_exp_v6.py`: no measurable change against v7 through-paths; model only.
+
+## Real two-layer cell, work cell, sizes and Kintex projection (ledger #1953)
+
+`rtl/wf_cell2_v1.v`, `rtl/wf_work_v1.v` (with `wf_cell_v4.v`, `wf_func_v4.v`); `rtl/tb_cross2_v1.v` (two paths through one cell) and `rtl/tb_grid2_v1.v` (grid of the new cells), results `rtl/rtl_results_v3.txt`; sizes `rtl/cell_sizes_v2.sh`, `rtl/xilinx_sizes_v1.sh`, results `rtl/cell_sizes_v2_results.txt`; equal-area model run `ratio_exp_v7.py`. Two-layer routing cell 193 LUT4 (62 for one layer), work cell 237 / 353. Projection for the XC7K480T is a best guess; see the ledger entry.

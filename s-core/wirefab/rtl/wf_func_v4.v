@@ -1,0 +1,64 @@
+// wf_func_v4.v - clone of wf_func_v3 plus usedf (faces its operand ports and result are bound to) and srcbusy (it is launching a header), for the work cell (ledger #1953). Logic unchanged.
+// (was wf_func_v3.v - clone of wf_func_v2 (wf_nodes_v2.v, unchanged): the two operand ports are not tied to faces 3 and 4 any more;
+// each binds to the face the header's wave arrives on (arm_a / arm_b), so a source can sit on any side of the compute cell.
+`include "wf_ports_v2.vh"
+module wf_func_v4 #(parameter UNARY = 0)
+  (`WF2_PORTS, input go, input abort, input arm_a, input arm_b,
+   input cfg_we, input [7:0] cfg_tto, input [7:0] cfg_ttn,
+   output got_a, output got_b, output reg locked, output reg failed, output [5:0] usedf, output srcbusy);
+  reg [7:0] tto, ttn;
+  reg [2:0] pa, pb;                                   // v3: the face each operand arrived on (bound when its header locks)
+  reg wany; reg [2:0] wfc; integer j;
+  always @* begin wany = 1'b0; wfc = 3'd0;
+    for (j = 5; j >= 0; j = j - 1) if (wv_i[j]) begin wany = 1'b1; wfc = j[2:0]; end end
+  reg ha, hb, bpa, bpb;
+  reg a_v, a_d, a_t, b_v, b_d, b_t, o_v, o_d, o_t, s;
+  reg [1:0] os; localparam OI = 0, OW = 1, OL = 2;
+  reg wl; reg [2:0] outf;
+  reg bany; reg [2:0] bf; integer k;
+  always @* begin bany = 1'b0; bf = 3'd0;
+    for (k = 5; k >= 0; k = k - 1) if (bt_i[k]) begin bany = 1'b1; bf = k[2:0]; end end
+  assign got_a = ha; assign got_b = hb;
+  assign usedf = (ha ? (6'b000001 << pa) : 6'd0) | (hb & ~UNARY ? (6'b000001 << pb) : 6'd0) | (locked ? (6'b000001 << outf) : 6'd0);
+  assign srcbusy = go | wl | (os == OW);
+
+  wire o_give = o_v & (os == OL) & rdy_i[outf];
+  wire fire   = a_v & (UNARY | b_v) & (~o_v | o_give);
+  wire rdy_a  = ha & (~a_v | fire);
+  wire rdy_b  = hb & (~b_v | fire);
+  wire take_a = dv_i[pa] & rdy_a;
+  wire take_b = dv_i[pb] & rdy_b;
+  wire [2:0] ix = {a_d, (UNARY ? 1'b0 : b_d), s};
+
+  assign wv_o = {6{wl}};
+  assign bt_o = (bpa ? (6'b000001 << pa) : 6'd0) | (bpb ? (6'b000001 << pb) : 6'd0);
+  assign dv_o = (o_v & (os == OL)) ? (6'b000001 << outf) : 6'd0;
+  assign dd_o = {6{o_d}}; assign dt_o = {6{o_t}};
+  assign rdy_o = (rdy_a ? (6'b000001 << pa) : 6'd0) | (rdy_b ? (6'b000001 << pb) : 6'd0);
+
+  always @(posedge clk) begin
+    wl <= 1'b0; bpa <= 1'b0; bpb <= 1'b0;
+    if (rst) begin
+      pa <= 3'd0; pb <= 3'd0; ha <= 1'b0; hb <= 1'b0; a_v <= 1'b0; b_v <= 1'b0; o_v <= 1'b0; s <= 1'b0; os <= OI;
+      locked <= 1'b0; failed <= 1'b0; tto <= 8'd0; ttn <= 8'd0; outf <= 3'd0;
+      a_d <= 1'b0; a_t <= 1'b0; b_d <= 1'b0; b_t <= 1'b0; o_d <= 1'b0; o_t <= 1'b0;
+    end else begin
+      if (cfg_we) begin tto <= cfg_tto; ttn <= cfg_ttn; end
+      if (!ha && arm_a && wany) begin ha <= 1'b1; pa <= wfc; bpa <= 1'b1; end
+      if (!UNARY && !hb && arm_b && wany) begin hb <= 1'b1; pb <= wfc; bpb <= 1'b1; end
+      if (fire) begin
+        o_v <= 1'b1; o_d <= tto[ix]; o_t <= a_t; s <= a_t ? 1'b0 : ttn[ix]; a_v <= 1'b0; b_v <= 1'b0;
+      end else if (o_give) o_v <= 1'b0;
+      if (take_a) begin a_v <= 1'b1; a_d <= dd_i[pa]; a_t <= dt_i[pa]; end
+      if (take_b) begin b_v <= 1'b1; b_d <= dd_i[pb]; b_t <= dt_i[pb]; end
+      case (os)
+        OI: if (go) begin wl <= 1'b1; os <= OW; failed <= 1'b0; end
+        OW: begin
+          if (bany) begin outf <= bf; locked <= 1'b1; os <= OL; end
+          else if (abort) begin failed <= 1'b1; os <= OI; end
+        end
+        default: ;
+      endcase
+    end
+  end
+endmodule

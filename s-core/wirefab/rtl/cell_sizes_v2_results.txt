@@ -1,0 +1,10 @@
+# Gowin LUT4 (cell_sizes_v2.sh); wf_work_v1 here has LAYERS=2 (the one-layer variant: 237 LUT4, 63 FF)
+wf_cell_v3       62 LUT4   19 FF
+wf_func_v3       98 LUT4   44 FF
+wf_cell2_v1     193 LUT4   38 FF
+wf_work_v1      353 LUT4   82 FF
+# Xilinx xc7 (xilinx_sizes_v1.sh)
+wf_cell_v3: 59 LUT (all sizes) | FF 19
+wf_func_v3: 74 LUT (all sizes) | FF 44
+wf_cell2_v1: 143 LUT (all sizes) | FF 38
+wf_work_v1: 261 LUT (all sizes) | FF 82
