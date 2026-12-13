@@ -175,3 +175,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Work cell run with a through path (ledger #1959)
 
 `rtl/tb_work1_v1.v`, `rtl/rtl_results_v4.txt`. Passes; 237 LUT4.
+
+## Any-face sink and the single-layer mutable cell (ledger #1960)
+
+`rtl/wf_nodes_v3.v`, `rtl/wf_mut_v1.v`, tests `rtl/tb_sinkface_v1.v`, `rtl/tb_mut_grid_v1.v`, results `rtl/rtl_results_v5.txt`. 446 LUT4 per cell.

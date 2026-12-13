@@ -1,0 +1,19 @@
+# any-face sink (wf_sink_v3): source and sink on every pair of different faces of one wire cell:      30 PASS 
+# control, fixed-face sink wf_sink_v2 with PF=3, source opposite:
+RESULT sinkface src=3 sink=0  : PASS
+RESULT sinkface src=4 sink=1  : FAIL
+RESULT sinkface src=5 sink=2  : FAIL
+RESULT sinkface src=0 sink=3  : FAIL
+RESULT sinkface src=1 sink=4  : FAIL
+RESULT sinkface src=2 sink=5  : FAIL
+# grid of 96 identical wf_mut_v1 cells, chain A,B -> F -> S (tb_mut_grid_v1.v)
+RESULT mutgrid mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+# other placements (mode 0)
+A(7,6) B(5,0) F(5,3) S(1,3): RESULT mutgrid mode=0 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=
+A(3,1) B(9,6) F(6,4) S(0,7): RESULT mutgrid mode=0 stall=0 : PASS  setup=51 cyc  data=47 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=
+A(10,1) B(2,6) F(5,3) S(11,7): RESULT mutgrid mode=0 stall=0 : PASS  setup=53 cyc  data=50 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=
+A(6,0) B(6,7) F(6,3) S(6,6): RESULT mutgrid mode=0 stall=0 : PASS  setup=39 cyc  data=43 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=
+# sizes (yosys, before place and route): gowin wf_mut_v1 N=32 446 LUT4 / 144 FF; xilinx xc7 324 LUT / 144 FF; parts gowin: wire 62, wf_func_v4 116, wf_src_v3 66, wf_sink_v3 147, sharing logic about 55 by subtraction
