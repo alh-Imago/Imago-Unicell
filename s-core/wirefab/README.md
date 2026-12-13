@@ -183,3 +183,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Port-form I/O, two-bank cell, two cores (ledger #1961)
 
 `rtl/wf_nodes_v4.v`, `rtl/wf_mut_v2.v`, `rtl/wf_ports12_v1.vh`, `rtl/wf_mut2_v1.v`, `rtl/wf_mut2_v2.v`; tests `tb_mut_grid_v2.v`, `tb_mut2_grid_v1.v`, `tb_mut2_flower_v1.v`, `tb_mut2_two_v1.v`, `tb_mut2_two_v2.v`; results `rtl/rtl_results_v6.txt`. Cell sizes 310 / 527 / 772 LUT4.
+
+## Separate banks and two cores in the model; designs at equal LUT (ledger #1962)
+
+`wirefab_v9.py`, `test_wirefab_v9.py`, `many_exp_v2.py`, results `many_results_v2_*.txt` (use `s10p1` / `io_s10p1` for the one-plane rows).
