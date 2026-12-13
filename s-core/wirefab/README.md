@@ -199,3 +199,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## I/O on the perimeter ring (ledger #1965)
 
 `many_exp_v5.py`, `many_results_v5*.txt` (model).
+
+## Varying the I/O per program (ledger #1966)
+
+`many_exp_v6.py`, `many_results_v6_*.txt` (model).

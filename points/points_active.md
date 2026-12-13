@@ -1641,4 +1641,21 @@ Alan: put the I/O on the perimeter ring; it means more routing, hopefully the ex
 4. Limits: I/O pins confined to the ring by the model's pins rule only; the arc width of 20 cells is a guess; programs are 16 nodes with nine I/O each, which is I/O-heavy (a ring suits programs with more compute per I/O); not run on larger programs, deeper trees or the adder; yosys cost estimates; model only.
 5. Not done: programs with fewer I/O per compute cell (for example four inputs, a deep tree), a ring plus a few interior I/O cells, an arc-shaped bank layout with the compute lattice denser near the ring.
 
-Next entry: #1966.
+## #1966 -- 13 Dec 2026 -- varying the I/O needed per program (model)
+
+Alan: vary the number of required I/O in the designs. Question behind it: a ring (or any I/O-poor layout) should suit programs with few I/O and a lot of compute; where do the layouts cross over?
+
+1. Method (`many_exp_v6.py`, model v9 with the vertical link, costs of #1964): programs of nsrc sources (an XOR tree of nsrc-1 compute cells) plus `depth` unary relay compute cells in a chain between the tree and the sink, so I/O = nsrc + 1 and compute = nsrc - 1 + depth; the relay cells are placed in steps from the tree root towards the sink; every loaded program streams and the sink is checked (all correct). Four program types: 9 I/O / 7 compute (the old one), 5 / 3, 5 / 11, 5 / 23. Four layouts at 238,880 Xilinx LUT: R1/1 ring I/O (31 x 31, 196 compute cells, 120 ring I/O cells), H1/4 Alan's layout with I/O in every path cell (26 x 26, 169 compute, 507 I/O), H1/7q sparse I/O (31 x 31, 138 compute, 219 I/O), B1/3 combined cell on a 1 in 3 lattice (29 x 29, 281 compute and I/O cells). 40 programs asked per run, 6 seeds (240 asked per cell of the table); results `many_results_v6_n*_*.txt`.
+2. Results: programs loaded of 240 (share), then compute cells loaded per run out of the layout's compute cells:
+
+   | program (I/O / compute) | ring R1/1 | I/O in every path cell H1/4 | sparse I/O H1/7q | combined B1/3 |
+   |---|---|---|---|---|
+   | 9 / 7 | 43 (18 %), 50 of 196 | 49 (20 %), 57 of 169 | 59 (25 %), 69 of 138 | 63 (26 %), 74 of 281 |
+   | 5 / 3 | 71 (30 %), 36 of 196 | 101 (42 %), 50 of 169 | 125 (52 %), 62 of 138 | 129 (54 %), 64 of 281 |
+   | 5 / 11 | 63 (26 %), 116 of 196 | 64 (27 %), 117 of 169 | 61 (25 %), 112 of 138 | 87 (36 %), 160 of 281 |
+   | 5 / 23 | 40 (17 %), 153 of 196 | 34 (14 %), 130 of 169 | 30 (12 %), 115 of 138 | 50 (21 %), 192 of 281 |
+3. Reading (model, these programs, one run of 6 seeds per cell): (i) as the compute per I/O rises the ring and the I/O-in-every-cell layouts lose less relative to the sparse-I/O layout, and the ring overtakes both of the other I/O-in-path layouts in compute loaded for the deepest programs (153 against 130 and 115 of compute cells per run); but that comparison is confounded, because the layouts do not have the same number of compute cells (196, 169, 138), and the deepest case is limited by compute supply (the three layouts end 77 to 83 % full of compute cells), not by I/O. (ii) The combined cell on a 1 in 3 lattice, which has the most compute cells (281), is the best or equal best at every program type and is the only one not compute-limited in the deepest case (68 % full). (iii) For compute-light programs (5 / 3) the sparse-I/O layout and the combined cell are far ahead of the ring (52 and 54 % against 30 %): that case is I/O-and-routing limited. (iv) So the best compute density depends on the compute-per-I/O ratio of the programs: sparse compute wins for I/O-heavy programs, denser compute for compute-heavy ones. No layout wins everywhere; a fixed lattice is a bet on the program mix.
+4. Limits: only XOR trees with a relay chain; the chain is a poor stand-in for real deep circuits (no fan-out, no feedback, no wide mixing); relay cells use the same cell as any compute cell, no cheaper unary cell priced; layouts not equalised on compute count (separate follow-up needed: ring plus a denser lattice); results are model only and yosys estimates.
+5. Not done: compare layouts with the same compute-cell count, ring with a denser lattice, programs with fan-out and reuse (adders, wider mixing), larger programs, a mixed workload.
+
+Next entry: #1967.
