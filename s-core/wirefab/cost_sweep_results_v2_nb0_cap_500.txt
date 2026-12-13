@@ -1,0 +1,5 @@
+## combined cell cost 500 Xilinx LUT (wire two-bank 174)
+cap  8 src/0 relay  B1    21x21 cells  441 combined  441  LUT 220500  programs per run   7.0 (of 40 asked)
+cap  8 src/0 relay  B1/3  29x29 cells  841 combined  281  LUT 237722  programs per run  13.0 (of 40 asked)
+cap  4 src/8 relay  B1    21x21 cells  441 combined  441  LUT 220500  programs per run  11.5 (of 40 asked)
+cap  4 src/8 relay  B1/3  29x29 cells  841 combined  281  LUT 237722  programs per run  16.0 (of 40 asked)

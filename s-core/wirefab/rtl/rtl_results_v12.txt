@@ -1,0 +1,357 @@
+# ledger #1977: wf_mut2_v5 (NB=0 is wf_mut2_v4; NB=1 nodes on bank A only). Scripts: run_nb_v1.sh, run_nb_grid_v1.py, nb_sizes_v1.sh
+## existing tests on v5, NB=0 (must equal v4) and NB=1 (before the bank-B wave was suppressed, i.e. the first NB=1 version)
+NB=0 tb_mut2_two_v3 PASS; tb_mut2_two_v4 PASS; tb_mut2_split_v2 PASS (setup 47, data 45); tb_mut2_via_v1 PASS; tb_mult4_v2 PASS (256 products, setup 55)
+NB=1 (first version) tb_mut2_two_v3 PASS; tb_mut2_two_v4 SETUP FAILED (expected: it puts core 2 on bank B); tb_mut2_split_v2 PASS; tb_mut2_via_v1 PASS; tb_mult4_v2 PASS (setup 57)
+## final NB=1 (node waves on bank A only): multiplier tests
+NB=1 tb_mult4_v2: RESULT tb_mult4_v2 stall=0 : PASS  products=256 errors=0  setup=57 cyc  data=14 cyc (last) 
+NB=1 tb_mult4_two: RESULT tb_mult4_two stall=0 : PASS  products=444 errors=0  setup=59 cyc  data=14 cyc (last) 
+NB=1 tb_mult8_two: RESULT tb_mult8_two stall=0 : PASS  products=444 errors=0  setup=125 cyc  data=30 cyc (last) 
+
+## 40 random placements per layout, chain A,B -> F(6,3) -> S, 12x8 grid, mode 1 (add), stall 0: first run, NB=0 and the first NB=1 version
+split NB=0 A(10,3) B(3,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(10,3) B(3,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,7) B(10,3) S(5,0): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(8,7) B(10,3) S(5,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(11,3) B(8,0) S(7,3): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=35 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(11,3) B(8,0) S(7,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,3) B(5,4) S(8,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(5,4) S(8,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(9,4) B(11,7) S(4,2): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(9,4) B(11,7) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(7,0) B(3,4) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,0) B(3,4) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(2,6) B(2,3) S(6,7): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(2,6) B(2,3) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(1,2) B(10,6) S(0,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=59 cyc  data=50 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(1,2) B(10,6) S(0,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=59 cyc  data=50 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(6,5) B(7,3) S(10,5): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=35 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(6,5) B(7,3) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,3) B(11,4) S(8,7): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(8,3) B(11,4) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(7,5) B(11,1) S(1,5): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(7,5) B(11,1) S(1,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(9,5) B(3,7) S(4,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(9,5) B(3,7) S(4,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(11,0) B(10,5) S(11,3): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(11,0) B(10,5) S(11,3): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=0 A(8,7) B(0,7) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,7) B(0,7) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(6,1) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,1) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(4,0) B(10,2) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,0) B(10,2) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(2,4) B(6,5) S(5,6): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=35 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(2,4) B(6,5) S(5,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(0,4) B(9,1) S(9,4): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=43 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(0,4) B(9,1) S(9,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,0) B(6,7) S(6,4): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=33 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(8,0) B(6,7) S(6,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(2,4) B(9,2) S(8,3): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=35 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(2,4) B(9,2) S(8,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(6,2) B(8,3) S(11,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,2) B(8,3) S(11,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(7,5) B(6,5) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,5) B(6,5) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(5,4) B(6,4) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,4) B(6,4) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,0) B(7,2) S(5,1): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=31 cyc  data=39 cyc  sink=0eff9f7de expect=13ae31074 leaked_cel
+split NB=1 A(8,0) B(7,2) S(5,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(0,1) B(6,5) S(1,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,1) B(6,5) S(1,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(6,4) B(6,1) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,4) B(6,1) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(8,3) B(0,1) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(0,1) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(7,2) B(11,6) S(2,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,2) B(11,6) S(2,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(3,2) B(9,5) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(3,2) B(9,5) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(10,5) B(6,1) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(10,5) B(6,1) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(2,6) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,6) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(11,1) B(2,3) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,1) B(2,3) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(0,1) B(2,1) S(1,0): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=1 A(0,1) B(2,1) S(1,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=63 cyc  data=52 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(2,3) B(2,7) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,3) B(2,7) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(5,3) B(5,4) S(5,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,3) B(5,4) S(5,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(0,4) B(11,0) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,4) B(11,0) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(5,0) B(11,1) S(3,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,0) B(11,1) S(3,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(3,4) B(3,1) S(5,1): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=39 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(3,4) B(3,1) S(5,1): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+split NB=0 A(4,5) B(5,3) S(11,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,5) B(5,3) S(11,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=0 A(7,2) B(8,6) S(11,4): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=41 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+split NB=1 A(7,2) B(8,6) S(11,4): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=0 A(2,2) B(11,7) S(8,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=53 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,2) B(11,7) S(8,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=53 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(4,2) B(5,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,2) B(5,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(7,0) B(7,2) S(0,5): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=37 cyc  data=42 cyc  sink=0eff9f7de expect=13ae31074 leaked_cel
+univ  NB=1 A(7,0) B(7,2) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(0,2) B(4,0) S(5,6): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(0,2) B(4,0) S(5,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(8,0) B(4,2) S(6,2): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=31 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(8,0) B(4,2) S(6,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(11,4) B(5,4) S(6,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,4) B(5,4) S(6,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(4,4) B(5,5) S(7,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=27 cyc  data=38 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,4) B(5,5) S(7,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=27 cyc  data=38 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(3,7) B(9,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=35 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(3,7) B(9,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(0,4) B(10,5) S(7,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,4) B(10,5) S(7,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(0,6) B(6,1) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,6) B(6,1) S(0,5): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=0 A(8,2) B(4,5) S(10,3): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=33 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(8,2) B(4,5) S(10,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(9,0) B(5,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(5,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(10,7) B(3,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=51 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,7) B(3,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=51 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(5,7) B(9,5) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,7) B(9,5) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(10,2) B(0,4) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,2) B(0,4) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(7,6) B(11,7) S(9,3): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(7,6) B(11,7) S(9,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=51 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(1,6) B(1,7) S(3,7): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(1,6) B(1,7) S(3,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(11,5) B(11,7) S(2,3): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(11,5) B(11,7) S(2,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=57 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(3,4) B(5,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=31 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(3,4) B(5,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=31 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(6,1) B(1,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=37 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(6,1) B(1,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(5,6) B(10,1) S(10,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,6) B(10,1) S(10,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(9,0) B(3,5) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(3,5) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(0,2) B(5,6) S(4,0): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=47 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(0,2) B(5,6) S(4,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(7,4) B(8,5) S(10,2): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(7,4) B(8,5) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(10,3) B(0,7) S(9,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,3) B(0,7) S(9,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(6,1) B(7,0) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(6,1) B(7,0) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(11,1) B(9,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(11,1) B(9,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(10,7) B(10,5) S(4,4): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(10,7) B(10,5) S(4,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(1,2) B(2,5) S(5,2): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=41 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(1,2) B(2,5) S(5,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(9,2) B(8,4) S(5,3): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(9,2) B(8,4) S(5,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=31 cyc  data=39 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(2,6) B(2,2) S(7,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,6) B(2,2) S(7,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(2,5) B(11,6) S(4,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,5) B(11,6) S(4,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(9,2) B(3,1) S(6,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,2) B(3,1) S(6,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(8,4) B(0,5) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,4) B(0,5) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(5,7) B(9,0) S(9,1): RESULT mut2split2 mode=1 stall=0 : FAIL  setup=37 cyc  data=2001 cyc  sink=000000000 expect=13ae31074 leaked_c
+univ  NB=1 A(5,7) B(9,0) S(9,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(8,1) B(2,0) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,1) B(2,0) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(10,6) B(9,4) S(0,1): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(10,6) B(9,4) S(0,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=55 cyc  data=50 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(8,6) B(1,0) S(4,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,6) B(1,0) S(4,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(11,5) B(4,2) S(10,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,5) B(4,2) S(10,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=0 A(7,5) B(9,6) S(10,2): RESULT mut2split2 mode=1 stall=0 : SETUP FAILED
+univ  NB=1 A(7,5) B(9,6) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+SUMMARY (layout, NB, outcome): count
+('split', 0, 'FAIL-DATA') 9
+('split', 0, 'NO-SETUP') 7
+('split', 0, 'PASS') 24
+('split', 1, 'NO-SETUP') 3
+('split', 1, 'PASS') 37
+('univ', 0, 'FAIL-DATA') 8
+('univ', 0, 'NO-SETUP') 10
+('univ', 0, 'PASS') 22
+('univ', 1, 'NO-SETUP') 1
+('univ', 1, 'PASS') 39
+
+## same placements, final NB=1, stall 0
+split NB=1 A(10,3) B(3,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,7) B(10,3) S(5,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,3) B(8,0) S(7,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(5,4) S(8,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(9,4) B(11,7) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,0) B(3,4) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,6) B(2,3) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(1,2) B(10,6) S(0,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=59 cyc  data=50 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,5) B(7,3) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(11,4) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,5) B(11,1) S(1,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(9,5) B(3,7) S(4,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,0) B(10,5) S(11,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=55 cyc  data=49 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,7) B(0,7) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,1) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,0) B(10,2) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,4) B(6,5) S(5,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,4) B(9,1) S(9,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,0) B(6,7) S(6,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,4) B(9,2) S(8,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,2) B(8,3) S(11,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,5) B(6,5) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,4) B(6,4) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,0) B(7,2) S(5,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,1) B(6,5) S(1,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,4) B(6,1) S(9,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(0,1) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,2) B(11,6) S(2,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(3,2) B(9,5) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(10,5) B(6,1) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,6) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,1) B(2,3) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,1) B(2,1) S(1,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=63 cyc  data=52 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,3) B(2,7) S(1,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,3) B(5,4) S(5,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=29 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,4) B(11,0) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,0) B(11,1) S(3,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(3,4) B(3,1) S(5,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,5) B(5,3) S(11,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,2) B(8,6) S(11,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,2) B(11,7) S(8,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=53 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,2) B(5,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,0) B(7,2) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,2) B(4,0) S(5,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,0) B(4,2) S(6,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=33 cyc  data=40 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,4) B(5,4) S(6,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,4) B(5,5) S(7,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=27 cyc  data=38 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(3,7) B(9,1) S(4,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,4) B(10,5) S(7,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,6) B(6,1) S(0,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,2) B(4,5) S(10,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(5,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,7) B(3,7) S(11,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=51 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,7) B(9,5) S(4,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,2) B(0,4) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,6) B(11,7) S(9,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=51 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(1,6) B(1,7) S(3,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,5) B(11,7) S(2,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=57 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(3,4) B(5,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=31 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(6,1) B(1,6) S(6,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,6) B(10,1) S(10,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(3,5) S(6,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,2) B(5,6) S(4,0): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,4) B(8,5) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,3) B(0,7) S(9,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(6,1) B(7,0) S(10,5): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,1) B(9,4) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=43 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,7) B(10,5) S(4,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(1,2) B(2,5) S(5,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,2) B(8,4) S(5,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=31 cyc  data=39 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,6) B(2,2) S(7,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=39 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,5) B(11,6) S(4,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=47 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,2) B(3,1) S(6,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=35 cyc  data=41 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,4) B(0,5) S(4,6): RESULT mut2split2 mode=1 stall=0 : PASS  setup=41 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,7) B(9,0) S(9,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=37 cyc  data=42 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,1) B(2,0) S(8,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=48 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,6) B(9,4) S(0,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=55 cyc  data=50 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,6) B(1,0) S(4,4): RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,5) B(4,2) S(10,1): RESULT mut2split2 mode=1 stall=0 : PASS  setup=45 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,5) B(9,6) S(10,2): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+SUMMARY (layout, NB, outcome): count
+('split', 1, 'PASS') 40
+('univ', 1, 'PASS') 40
+
+## same placements, final NB=1, stall 1
+split NB=1 A(10,3) B(3,1) S(4,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,7) B(10,3) S(5,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,3) B(8,0) S(7,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(5,4) S(8,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=29 cyc  data=72 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(9,4) B(11,7) S(4,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,0) B(3,4) S(10,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,6) B(2,3) S(6,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(1,2) B(10,6) S(0,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=59 cyc  data=82 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,5) B(7,3) S(10,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(11,4) S(8,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,5) B(11,1) S(1,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(9,5) B(3,7) S(4,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,0) B(10,5) S(11,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=55 cyc  data=82 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,7) B(0,7) S(6,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,1) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,0) B(10,2) S(1,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,4) B(6,5) S(5,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,4) B(9,1) S(9,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,0) B(6,7) S(6,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,4) B(9,2) S(8,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,2) B(8,3) S(11,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,5) B(6,5) S(0,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,4) B(6,4) S(9,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,0) B(7,2) S(5,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=33 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,1) B(6,5) S(1,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(6,4) B(6,1) S(9,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(8,3) B(0,1) S(10,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,2) B(11,6) S(2,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(3,2) B(9,5) S(4,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(10,5) B(6,1) S(8,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,6) B(7,5) S(11,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(11,1) B(2,3) S(0,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,1) B(2,1) S(1,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=63 cyc  data=84 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(2,3) B(2,7) S(1,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,3) B(5,4) S(5,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=29 cyc  data=72 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(0,4) B(11,0) S(4,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(5,0) B(11,1) S(3,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(3,4) B(3,1) S(5,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(4,5) B(5,3) S(11,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=33 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+split NB=1 A(7,2) B(8,6) S(11,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,2) B(11,7) S(8,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=53 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,2) B(5,7) S(11,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,0) B(7,2) S(0,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,2) B(4,0) S(5,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,0) B(4,2) S(6,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=33 cyc  data=72 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,4) B(5,4) S(6,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(4,4) B(5,5) S(7,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=27 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(3,7) B(9,1) S(4,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,4) B(10,5) S(7,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,6) B(6,1) S(0,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,2) B(4,5) S(10,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(5,6) S(6,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,7) B(3,7) S(11,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=51 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,7) B(9,5) S(4,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,2) B(0,4) S(0,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,6) B(11,7) S(9,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=51 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(1,6) B(1,7) S(3,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,5) B(11,7) S(2,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=57 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(3,4) B(5,4) S(4,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=31 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(6,1) B(1,6) S(6,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,6) B(10,1) S(10,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,0) B(3,5) S(6,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(0,2) B(5,6) S(4,0): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,4) B(8,5) S(10,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,3) B(0,7) S(9,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(6,1) B(7,0) S(10,5): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,1) B(9,4) S(4,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,7) B(10,5) S(4,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(1,2) B(2,5) S(5,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,2) B(8,4) S(5,3): RESULT mut2split2 mode=1 stall=1 : PASS  setup=31 cyc  data=72 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,6) B(2,2) S(7,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=39 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(2,5) B(11,6) S(4,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=49 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(9,2) B(3,1) S(6,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=35 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,4) B(0,5) S(4,6): RESULT mut2split2 mode=1 stall=1 : PASS  setup=41 cyc  data=76 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(5,7) B(9,0) S(9,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=37 cyc  data=74 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,1) B(2,0) S(8,7): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=80 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(10,6) B(9,4) S(0,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=55 cyc  data=82 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(8,6) B(1,0) S(4,4): RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(11,5) B(4,2) S(10,1): RESULT mut2split2 mode=1 stall=1 : PASS  setup=45 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+univ  NB=1 A(7,5) B(9,6) S(10,2): RESULT mut2split2 mode=1 stall=1 : PASS  setup=43 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cel
+SUMMARY (layout, NB, outcome): count
+('split', 1, 'PASS') 40
+('univ', 1, 'PASS') 40
+
+## notes (from separate inline runs of the same placements, not scripted in the repo)
+- the original wf_mut2_v4.v with the original tb_mut2_split_v2.v reproduces the NB=0 failures (A(8,7) B(10,3) S(5,0): SETUP FAILED; A(11,3) B(8,0) S(7,3): FAIL, leaked cells 6).
+- the one-plane cell (wf_mut_v2, tb_mut_grid_v2.v) on the 40 'univ' placements: 40 of 40 PASS (v4 two-bank: 22 PASS).
+- the v4 failures: header 1 (B -> F.b, the second header) does not lock in 7 (split) and 10 (univ) cases; all three lock but the data is wrong (sink 0, leaked cells) in 9 (split) and 8 (univ).
+- the same 33 placements fail with VIA=0 as well (v4 with the vertical link off), so the vertical link is not the cause. Cause not found.

@@ -1,0 +1,9 @@
+## combined cell cost 354 Xilinx LUT (wire two-bank 174)
+cap  8 src/0 relay  B1    25x25 cells  625 combined  625  LUT 221250  programs per run   7.8 (of 80 asked)
+cap  8 src/0 relay  B1/3  31x31 cells  961 combined  321  LUT 224874  programs per run  11.8 (of 80 asked)
+cap  4 src/8 relay  B1    25x25 cells  625 combined  625  LUT 221250  programs per run  12.8 (of 80 asked)
+cap  4 src/8 relay  B1/3  31x31 cells  961 combined  321  LUT 224874  programs per run  16.2 (of 80 asked)
+tol  8 src/0 relay  B1    T1 R=3: 61.0 | T2 load share(programs): 25%(2): 92.0 | 50%(4): 51.0 | 75%(6): 11.0 | 100%(8): 2.0
+tol  8 src/0 relay  B1/3  T1 R=3: 99.0 | T2 load share(programs): 25%(3): 93.0 | 50%(6): 66.0 | 75%(9): 24.0 | 100%(12): 2.0
+tol  4 src/8 relay  B1    T1 R=3: 92.0 | T2 load share(programs): 25%(3): 91.0 | 50%(6): 71.0 | 75%(10): 17.0 | 100%(13): 2.0
+tol  4 src/8 relay  B1/3  T1 R=3: 100.0 | T2 load share(programs): 25%(4): 100.0 | 50%(8): 89.0 | 75%(12): 67.0 | 100%(16): 10.0

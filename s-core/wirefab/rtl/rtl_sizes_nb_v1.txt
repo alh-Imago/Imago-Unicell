@@ -1,0 +1,10 @@
+NB=0 one cluster: core 1 | source | sink, one role at a time Xilinx  501 LUT  105 FF | Gowin  538 LUT4  105 FF
+NB=0 core 2 + source/sink role at once            Xilinx  562 LUT  111 FF | Gowin  636 LUT4  111 FF
+NB=0 compute-only cell                            Xilinx  403 LUT   88 FF | Gowin  467 LUT4   88 FF
+NB=0 source/sink-only cell                        Xilinx  334 LUT   61 FF | Gowin  421 LUT4   61 FF
+NB=0 plain two-bank wire cell                     Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF
+NB=1 one cluster: core 1 | source | sink, one role at a time Xilinx  354 LUT   99 FF | Gowin  416 LUT4   99 FF
+NB=1 core 2 + source/sink role at once            Xilinx  377 LUT   99 FF | Gowin  435 LUT4   99 FF
+NB=1 compute-only cell                            Xilinx  280 LUT   82 FF | Gowin  340 LUT4   82 FF
+NB=1 source/sink-only cell                        Xilinx  252 LUT   55 FF | Gowin  288 LUT4   55 FF
+NB=1 plain two-bank wire cell                     Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF

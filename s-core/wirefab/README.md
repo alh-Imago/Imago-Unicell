@@ -239,3 +239,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Cheaper combined cell, every site against 1-in-3 (ledger #1976)
 
 `cost_sweep_v1.py`, `cost_sweep_results_v1_*.txt` (model).
+
+## Smallest combined cell, nodes on one layer; fault in wf_mut2_v4 (ledger #1977)
+
+`rtl/wf_mut2_v5.v`, `rtl/run_nb_v1.sh`, `rtl/run_nb_grid_v1.py`, `rtl/nb_sizes_v1.sh`, `rtl/rtl_results_v12.txt`, `rtl/rtl_sizes_nb_v1.txt`; model `wirefab_v11.py`, `test_wirefab_v11.py`, `many_exp_v11.py`, `cost_sweep_v2.py`, `placement_tol_v2.py`, `cost_sweep_results_v2_*.txt`.

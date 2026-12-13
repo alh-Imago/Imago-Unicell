@@ -92,3 +92,29 @@ Alan: run the cheaper combined cell against the 1-in-3 layout. Both layouts use 
 **Reading.** The 1-in-3 layout still wins or ties on capacity at every price except the cheapest on the deep program: at 330 the two tie (19.2 / 19.0) and at 250 every site is ahead (23.5 / 21.5, 4 src + relay), while on the 8-source program 1-in-3 stays ahead even at 250 (16.5 / 13.8). The gap closes steadily as the cell gets cheaper. On tolerance 1-in-3 is as good or better at every price tested, including 250. Honest limits: every-site wins only where the program is deep and the cell is about 250 or less; no cheaper cell exists yet; 4 runs per capacity figure so differences of one program are inside the noise; at 100 % load most figures are near 0 for both; tolerance at 250/330 was not run at 400 or 500 (500 is in #1975).
 
 Next entry: #1977.
+
+
+---
+
+## #1977 -- 13 Dec 2026 -- HOW SMALL CAN THE COMBINED CELL BE MADE: NODES ON ONE LAYER (354 LUT), AND A FAULT FOUND IN THE TWO-LAYER CELL (wf_mut2_v4) ON RANDOM PLACEMENTS
+
+Alan: see how small the combined cell can be made. Four results, one of them a correction.
+
+**1. Where the 500 goes (yosys, flattened, Xilinx LUT).** The cell the model prices at 500 is C1=1, C2=0, IO=1, VIA=1 of `wf_mut2_v4` (core 1, source and sink in one cluster, ONE role at a time; matches the model, which holds one node per cell). The 562 I quoted earlier in this session is a different cell (core 2 + I/O working AT THE SAME TIME), used for the 10-cell multiplier; the model does not use it. Parts of the 500: two path layers 174, compute core 97, source 29, sink 36, glue 164 (bank latch, steering of the node's signals to either layer, valid masks, face masks). Taking out single pieces of glue saves 20-30 each (data/tail valid masks 28, face masks 19, input steering 28); there is no single big item.
+
+**2. Smallest change found: attach the nodes to ONE layer (bank A) only.** `rtl/wf_mut2_v5.v` = wf_mut2_v4 plus parameter NB; NB=0 is v4 (regression: tb_mut2_two_v3/_v4, tb_mut2_split_v2, tb_mut2_via_v1, tb_mult4_v2 all PASS as v4). NB=1: no bank latch, nodes see only bank A waves and backtraces, a node's wave goes out on bank A only; bank B is a through layer and a path reaches a node on bank B by changing layer (vertical link) in an earlier cell. Sizes (Xilinx LUT / Gowin LUT4, `rtl_sizes_nb_v1.txt`): one-role cell 354 / 416 (v4: 501 / 538), compute-only 280 / 340, I/O-only 252 / 288, core + I/O at once 377 / 435 (v4: 562 / 636), plain wire 174 / 177 (unchanged). 354 is within about 18 LUT of the sum of its parts (174 + 97 + 29 + 36 = 336), so the glue is nearly gone; going lower needs the parts themselves smaller. Not tried.
+
+**3. RTL fault found in wf_mut2_v4 (the proven two-layer cell).** New sweep `rtl/run_nb_grid_v1.py`: chain A,B -> F -> S on the 12x8 grid of two-layer cells, 40 random pin placements per layout (split lattice, and every cell core + I/O), seeded. wf_mut2_v4 (NB=0): split 24 PASS / 16 not (9 locked all paths but delivered no data, leaked cells; 7 failed to lock), every-cell 22 PASS / 18 not (8 no-data, 10 no-lock). The one-plane cell on the same 40 every-cell placements: 40 of 40 PASS. The failures are always in header 1 (the second path) or in the data after all locked. They are the same with the vertical link off (VIA=0), so not the link; cause NOT found. The earlier RTL checks of the two-layer cell (#1961-#1964, #1973) used a handful of placements, which is why this was not seen. The 8x8 and 4x4 multipliers are unaffected (all connections touch). Final NB=1 (wave on bank B suppressed): 40 of 40 and 40 of 40, also with stall 1 (80 of 80 and 80 of 80); an earlier NB=1 version that still sent a node's wave out on bank B failed 3 and 1 of 40 (dead-end marks), fixed. `tb_mult4_v2`, `tb_mult4_two`, `tb_mult8_two` PASS on NB=1 (8x8: 444 products, setup 125 clocks against 119). `tb_mut2_two_v4` fails on NB=1 by design (it puts core 2 on bank B). Two-layer results in earlier entries that depended on random placement should be read with this in mind; the model has always assumed the cell routes.
+
+**4. Model with nodes on bank A only** (`wirefab_v11.py`, `test_wirefab_v11.py` 3/3 PASS, including all 40 RTL placements routed; `many_exp_v11.py`, `cost_sweep_v2.py`, `placement_tol_v2.py`; results `cost_sweep_results_v2_nb1_*.txt`). Equal LUT budget, cost 354 / wire 174, 4 runs of 80 asked:
+
+| layout | 8 src + 7 compute | 4 src + 11 compute |
+|---|---|---|
+| every site (25x25) | 7.8 | 12.8 |
+| 1-in-3 (31x31) | 11.8 | 16.2 |
+
+For comparison the v4 cell at 500 in the same layout gave 12.5 and 15.8 (#1975/#1976): the same programs fit, with a 29 % smaller combined cell. Cheaper still, at assumed 300 and 280: 1-in-3 holds 13.0 / 18.8 against every-site 8.8 / 16.2 (300) and 10.5 / 17.0 (280); every-site does not catch up. Tolerance (100 fabrics, 1-in-3 at 354): pins within 3 cells 99 / 100 %; with the fabric loaded to 50 % of its capacity another program routes 66 % (8 src) and 89 % (4 src + relay) of the time, against 94.5 / 99.5 for v4 at 500 in #1975/#1976: the bank restriction costs placement tolerance in the model. The model gives v4 credit for a cell that fails about 40 % of the RTL placements, so the two are not a like-for-like comparison.
+
+**Scope and flaws.** Synthesis counts are before place and route. The cause of the v4 failures is not found; whether a small fix repairs v4 (and keeps its model tolerance) is open. The RTL sweep is one program shape (chain of 3), 3 headers, MODE 1; stall 0/1 for NB=1 only. The model comparison uses assumed prices 300 and 280 (no such cell exists). The 8x8 test ran for NB=1 only; the 4x4 for both. `cost_sweep_results_v2_nb0_cap_500.txt` is a smoke run (K=40, 2 seeds), kept as the regression of many_exp_v11 against many_exp_v10 (7.0 / 13.0 / 11.5 / 16.0 programs against 6.5 / 12.5 / 11.8 / 15.8).
+
+Next entry: #1978.
