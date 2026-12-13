@@ -187,3 +187,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Separate banks and two cores in the model; designs at equal LUT (ledger #1962)
 
 `wirefab_v9.py`, `test_wirefab_v9.py`, `many_exp_v2.py`, results `many_results_v2_*.txt` (use `s10p1` / `io_s10p1` for the one-plane rows).
+
+## Split layout: compute cells and I/O wire cells (ledger #1963)
+
+`rtl/wf_mut2_v3.v`, `rtl/tb_mut2_split_v1.v`, `rtl/rtl_results_v7.txt`, `many_exp_v3.py`, `many_results_v3_*.txt`.

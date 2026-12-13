@@ -1,0 +1,25 @@
+# ledger #1963: wf_mut2_v3 (roles switchable at build time) - sizes (yosys, before place and route) and tests
+## sizes: C1 / C2 = compute core 1 / 2, IO = source + sink port role
+C1=0 C2=0 IO=0  gowin 155 LUT4 / 38 FF   xilinx 139 LUT / 38 FF
+C1=0 C2=0 IO=1  gowin 395 LUT4 / 61 FF   xilinx 314 LUT / 61 FF
+C1=1 C2=0 IO=0  gowin 450 LUT4 / 88 FF   xilinx 375 LUT / 88 FF
+C1=1 C2=1 IO=0  gowin 657 LUT4 / 138 FF   xilinx 578 LUT / 138 FF
+C1=1 C2=0 IO=1  gowin 527 LUT4 / 105 FF   xilinx 485 LUT / 105 FF
+C1=1 C2=1 IO=1  gowin 776 LUT4 / 155 FF   xilinx 699 LUT / 155 FF
+## regression with the default roles (all on): both cores + through path, tb_mut2_two_v1 / _v2 (3 orders each)
+RESULT two order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+## split layout grid (tb_mut2_split_v1.v): compute cells where (q-r)%3==0, I/O wire cells elsewhere; xor / add, stall 0/1, default placement
+RESULT mut2split mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2split mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2split mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mut2split mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## other placements (add mode): A B F S
+A(7,6) B(5,0) F(6,3) S(1,3): RESULT mut2split mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cell
+A(3,1) B(8,6) F(6,3) S(0,7): RESULT mut2split mode=1 stall=0 : PASS  setup=49 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cell
+A(11,1) B(2,6) F(3,3) S(11,7): RESULT mut2split mode=1 stall=0 : PASS  setup=63 cyc  data=55 cyc  sink=13ae31074 expect=13ae31074 leaked_cell
+(a first try with A at (10,1) was a wrong placement: that cell is on the compute lattice and has no source role; the case is not a design failure)

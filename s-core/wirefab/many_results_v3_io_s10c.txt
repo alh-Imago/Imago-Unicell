@@ -1,0 +1,6 @@
+16-node programs, 30 asked per run, 10 seeds, 100 dry runs per program, budget 238880 Xilinx LUT; model only
+design | grid  | cells | compute | I/O  | LUT used | programs loaded (of asked) | per run min-max | streamed correct | dry/prog | wall s/run
+B1/3   | 30x30 |   900 |   300   |   300 |   228900 |  98 of 300 ( 32.7%)        |  9-12 |  98              |   70.6   |      1
+B1/4   | 32x32 |  1024 |   256   |   256 |   230912 | 103 of 300 ( 34.3%)        |  9-12 | 103              |   69.5   |      1
+B1/7   | 35x35 |  1225 |   175   |   175 |   230825 | 121 of 300 ( 40.3%)        | 10-13 | 121              |   63.6   |      1
+B2/7   | 33x33 |  1089 |   156   |   156 |   238491 | 110 of 300 ( 36.7%)        |  9-12 | 110              |   67.9   |      2
