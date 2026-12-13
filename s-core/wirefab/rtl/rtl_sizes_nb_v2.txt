@@ -1,0 +1,20 @@
+NB=0 NOSELF=0 one cluster: core 1 | source | sink, one role at a time Xilinx  500 LUT  105 FF | Gowin  538 LUT4  105 FF
+NB=0 NOSELF=0 core 2 + source/sink at once                      Xilinx  558 LUT  111 FF | Gowin  636 LUT4  111 FF
+NB=0 NOSELF=0 compute-only cell                                 Xilinx  402 LUT   88 FF | Gowin  468 LUT4   88 FF
+NB=0 NOSELF=0 source/sink-only cell                             Xilinx  335 LUT   61 FF | Gowin  420 LUT4   61 FF
+NB=0 NOSELF=0 plain two-bank wire cell                          Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF
+NB=1 NOSELF=0 one cluster: core 1 | source | sink, one role at a time Xilinx  351 LUT   99 FF | Gowin  416 LUT4   99 FF
+NB=1 NOSELF=0 core 2 + source/sink at once                      Xilinx  376 LUT   99 FF | Gowin  434 LUT4   99 FF
+NB=1 NOSELF=0 compute-only cell                                 Xilinx  280 LUT   82 FF | Gowin  340 LUT4   82 FF
+NB=1 NOSELF=0 source/sink-only cell                             Xilinx  252 LUT   55 FF | Gowin  288 LUT4   55 FF
+NB=1 NOSELF=0 plain two-bank wire cell                          Xilinx  172 LUT   38 FF | Gowin  175 LUT4   38 FF
+NB=0 NOSELF=1 one cluster: core 1 | source | sink, one role at a time Xilinx  500 LUT  105 FF | Gowin  550 LUT4  105 FF
+NB=0 NOSELF=1 core 2 + source/sink at once                      Xilinx  596 LUT  111 FF | Gowin  668 LUT4  111 FF
+NB=0 NOSELF=1 compute-only cell                                 Xilinx  422 LUT   88 FF | Gowin  470 LUT4   88 FF
+NB=0 NOSELF=1 source/sink-only cell                             Xilinx  334 LUT   61 FF | Gowin  423 LUT4   61 FF
+NB=0 NOSELF=1 plain two-bank wire cell                          Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF
+NB=1 NOSELF=1 one cluster: core 1 | source | sink, one role at a time Xilinx  348 LUT   99 FF | Gowin  420 LUT4   99 FF
+NB=1 NOSELF=1 core 2 + source/sink at once                      Xilinx  370 LUT   99 FF | Gowin  426 LUT4   99 FF
+NB=1 NOSELF=1 compute-only cell                                 Xilinx  305 LUT   82 FF | Gowin  345 LUT4   82 FF
+NB=1 NOSELF=1 source/sink-only cell                             Xilinx  254 LUT   55 FF | Gowin  282 LUT4   55 FF
+NB=1 NOSELF=1 plain two-bank wire cell                          Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF

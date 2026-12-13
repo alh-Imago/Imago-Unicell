@@ -1,0 +1,5 @@
+grid 21x21 = 441 cells, 60 programs asked, 4 runs
+cell                       | 8 src + 7 compute | 4 src + 11 compute
+one plane                  |   2.5             |   4.2
+two layers + link          |   6.5             |  11.8
+two layers, nodes on A     |   5.2             |   8.5

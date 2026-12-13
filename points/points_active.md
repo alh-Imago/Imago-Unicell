@@ -118,3 +118,25 @@ For comparison the v4 cell at 500 in the same layout gave 12.5 and 15.8 (#1975/#
 **Scope and flaws.** Synthesis counts are before place and route. The cause of the v4 failures is not found; whether a small fix repairs v4 (and keeps its model tolerance) is open. The RTL sweep is one program shape (chain of 3), 3 headers, MODE 1; stall 0/1 for NB=1 only. The model comparison uses assumed prices 300 and 280 (no such cell exists). The 8x8 test ran for NB=1 only; the 4x4 for both. `cost_sweep_results_v2_nb0_cap_500.txt` is a smoke run (K=40, 2 seeds), kept as the regression of many_exp_v11 against many_exp_v10 (7.0 / 13.0 / 11.5 / 16.0 programs against 6.5 / 12.5 / 11.8 / 15.8).
 
 Next entry: #1978.
+
+
+---
+
+## #1978 -- 13 Dec 2026 -- CAUSE OF THE TWO-LAYER CELL FAULT FOUND AND FIXED (wf_mut2_v6); A SECOND LAYER DOES CARRY MORE PROGRAMS
+
+Alan asked why the two-layer cell would route worse than the single layer, and whether the search itself could be biased. Corrects the open point of #1977 ("cause not found").
+
+**Cause.** The rule "one node uses each face NUMBER once" (in the model since #1961: `_dst_ok`, the held-face test at the source) was not enforced for the node of `wf_mut2_v4`, only for the path planes. Two ways it broke, both traced on a failing placement:
+1. WAVE OUT. A compute cell's result header sent its search wave out on all six faces on both layers, including a face it already held as an operand. The wave left on the other layer of that face, the answer came back there, but the cell's layer latch for that face was already fixed to the operand's layer, so it steered the result onto the operand's layer: the path locked, the sink received nothing (leaked cells). Traced: F had operand a on face 2 and result on face 2.
+2. WAVE IN. A wave reaching the other layer of a face the node already holds was offered to the node as its second operand, which then bound the same face number (traced: operand b on face 0, the face of operand a); the header then failed to lock.
+So: not a bias of the search toward a layer (ties still go to layer A, as before), but the node answering on, and sending on, a face it should have excluded; an exclusion the model always applied and the RTL did not. NB=1 (nodes on bank A only) had hidden most of it because the held face's other layer was never offered to the node.
+
+**Fix.** `rtl/wf_mut2_v6.v` = wf_mut2_v5 plus parameter NOSELF (default 1): a node's wave does not leave through a face it holds, and waves on a held face are not offered to the node (each cluster separately: cluster 1 and core 2). NOSELF=0 is v5/v4. Cost: one-role cell unchanged at 500 Xilinx LUT (538 -> 550 Gowin LUT4); core 2 + I/O 558 -> 596; with NB=1 348 / 420 (`rtl_sizes_nb_v2.txt`).
+
+**Tests** (`rtl/rtl_results_v13.txt`, `run_grid_v2.py`, `run_v6_v1.sh`). Chain A,B -> F -> S on the 12x8 grid, 40 random placements for each of two layouts, three seeds (1977, 2024 with XOR and back-pressure, 31337): v6 NB=0 240 of 240 PASS (v4: 46 of 80 on seed 1977); v6 NB=1 240 of 240. The existing tests on v6 NB=0 all PASS with the same clock counts as v4 (tb_mut2_two_v3 and _v4, split_v2, via_v1, mult4, 8x8: 444 products, setup 119, data 30). One sweep result I had to discard: two sweeps run at the same time shared a build directory (NO RESULT lines); re-run alone. The first half of the fix (wave out only) left 7 and 10 of 40 failing to lock, which is how the second mechanism was found.
+
+**Does a second layer carry more?** Yes, in the model (`layers_same_cells_v1.py`, 21x21 = 441 cells, 60 programs asked, 4 runs, same placer, touching allowed): programs loaded, 8 src + 7 compute / 4 src + 11 compute: one plane 2.5 / 4.2; two layers with the vertical link 6.5 / 11.8 (2.6 and 2.8 times); two layers, nodes on bank A only 5.2 / 8.5. So the second layer is worth about 2.6-2.8 times the programs on the same cells, and putting the nodes on one layer gives back about 20-28 % of that. The earlier RTL fault was the cell, not the idea.
+
+**What stands, what changes.** The model has always assumed a cell that routes; v6 is that cell, so the model comparisons of #1962-#1976 stand (1-in-3 ahead of every site at equal LUT down to a combined cell of about 250). #1977's statement that the model "gives credit to a cell that fails 40 %" is now repaired in the RTL. The RTL sweep covers one program shape (a chain of three headers) in one grid; crowded multi-program loading in RTL is not tested. Per-cell cost: v6 NB=0 500 (as before), v6 NB=1 348. The choice between them is now a pure trade-off: 30 % fewer LUT per combined cell against 20-28 % fewer programs on the same cells, and lower placement tolerance (#1977).
+
+Next entry: #1979.
