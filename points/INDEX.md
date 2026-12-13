@@ -20,7 +20,7 @@ the documentation branch's #991-#998 had merged. **A seventh, found when part 12
 used (recorded in #1003 and #1006); part 12 is where both it and #990 sit. All are left exactly as they are in the
 real historical record. (The older sealed parts' headers say "of 7" because
 they predate parts 7-11; sealed parts are never edited, so they still do. Part 11 says "of 12" and
-part 12 says "of 13", part 13 says "of 14", part 14 says "of 15", and part 15 says "of 16", and part 16 says "of 17", each counting the open file.)
+part 12 says "of 13", part 13 says "of 14", part 14 says "of 15", and part 15 says "of 16", and part 16 says "of 17", and part 17 says "of 18", each counting the open file.)
 
 ## Naming convention
 
@@ -51,7 +51,8 @@ final range and a fresh, empty `points_active.md` starts.
 | 14 | [`points_14_1236-1415.md`](points_14_1236-1415.md) | see header | #1236-#1415 |
 | 15 | [`points_15_1416-1582.md`](points_15_1416-1582.md) | see header | #1416-#1582 |
 | 16 | [`points_16_1583-1796.md`](points_16_1583-1796.md) | see header | #1583-#1796 |
-| active | [`points_active.md`](points_active.md) | 1+ (growing) | #1797 onward |
+| 17 | [`points_17_1797-1973.md`](points_17_1797-1973.md) | see header | #1797-#1973 |
+| active | [`points_active.md`](points_active.md) | 1+ (growing) | #1974 onward |
 
 ## Finding a specific entry
 
@@ -66,8 +67,8 @@ adjacent part first if a grep misses, given the real anomalies above.
 ## Session catch-up
 
 Start with `current/latest.md`, then `points/points_active.md` (the open tail, fresh
-since #1797) AND the end of the most recent sealed part (part 16, `points_16_1583-1796.md`,
-which holds the real recent work up to #1796, e.g. `tail -c 70000 points/points_16_1583-1796.md`).
+since #1974) AND the end of the most recent sealed part (part 17, `points_17_1797-1973.md`,
+which holds the real recent work up to #1973, e.g. `tail -c 70000 points/points_17_1797-1973.md`).
 Older parts are historical background, read as needed.
 
 ## Status: what's done, pending, or just a thought direction
