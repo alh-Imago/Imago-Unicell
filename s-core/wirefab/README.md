@@ -231,3 +231,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## 8 x 8 multiplier on five cell models (ledger #1973)
 
 `rtl/gen_mult_v2.py`, `rtl/tb_mult8_*.v`, `rtl/run_mult8_v1.sh`, `rtl/rtl_results_v11.txt`, `rtl/mult_sizes_v2.sh`, `rtl/rtl_sizes_mult_v2.txt`.
+
+## Placement tolerance, B1 against B1/3 (ledger #1975)
+
+`placement_tol_v1.py`, `placement_tol_results_v1_n8d0.txt`, `placement_tol_results_v1_n4d8.txt` (model).

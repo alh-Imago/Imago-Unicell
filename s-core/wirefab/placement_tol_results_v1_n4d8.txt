@@ -1,0 +1,9 @@
+placement tolerance, 4 sources + 8 unary relay cells per program, 200 trials per cell of the table, equal budget 238880 Xilinx LUT, touching allowed, vertical link, model only
+T1 pin spread (empty fabric): success %% of one program
+layout | R=3  | R=4  | R=8  | R=12 | R=20
+B1     |  97.5 |  99.5 | 100.0 | 100.0 | 100.0
+B1/3   | 100.0 | 100.0 | 100.0 | 100.0 | 100.0
+T2 load (R=12): success %% of one more program after loading to a share of the layout's own capacity (programs preloaded in brackets)
+layout |   0% |  25% |  50% |  75% | 100% | 125%
+B1     | 100.0 (0) |  99.5 (3) |  93.0 (6) |  62.0 (8) |   4.0 (11) |   1.0 (14)
+B1/3   | 100.0 (0) | 100.0 (4) |  99.5 (8) |  99.0 (11) |  32.5 (15) |   0.0 (19)
