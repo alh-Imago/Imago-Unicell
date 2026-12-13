@@ -211,3 +211,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Why the universal cell failed (ledger #1968)
 
 `many_exp_v7.py`, `diag_adjacent_v1.py`, `many_results_v6_sep_*.txt` (model). Corrects #1967.
+
+## Better placer (ledger #1969)
+
+`many_exp_v8.py`, `many_results_v6_pl2_*.txt` (model).

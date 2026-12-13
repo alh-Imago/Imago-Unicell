@@ -1695,4 +1695,23 @@ Alan: with 441 cells available the universal grid should have sailed through; in
 6. What still limits it (diagnostic, depth 20, 6 programs asked, one seed): 20 placed attempts, 5 routed, 15 failed in routing, and 86 attempts failed before routing because the placer found no free non-touching cell within 5 cells of the step target. So most remaining failures on the universal grid are the placement heuristic (radius 5, steps towards the sink), not shown to be a limit of the cells; only 35 programs x 23 compute cells / 6 runs is about 134 of 441 compute cells in use per run, about 30 %, so the grid is not full. A better placer (longer search, spacing the chain) could move the universal figure; not tried. All the other layouts use the same placer, so the comparison is fair in that sense but all numbers are placer-dependent.
 7. Not done: a better placer (wider search, search for a route first and place the chain along it), a 1-in-2 lattice with no touching capable cells, a cheaper universal cell.
 
-Next entry: #1969.
+## #1969 -- 13 Dec 2026 -- a better placer: the universal cell is limited by routing congestion, not placement (model)
+
+Alan: try a better placer to see how much of the universal cell's shortfall is the placer (follow-up to #1968).
+
+1. Placer (`many_exp_v8.py`, clone of v7): the search radius widens (5, 9, 14 cells) when no free cell is found, and the relay cells of the chain are spaced at least 2 cells apart on the way to the sink (v7 steps were often under 1 cell). Routing, costs, layouts, programs and seeds as #1966/#1968 (k=40, 6 seeds, 240 asked). Results `many_results_v6_pl2_n*_*.txt` (prefix kept from v6, tag `_pl2_`). (A first version of v8 dropped the line that returns failure when no cell is found; fixed before any result was kept.)
+2. Placement now almost never fails: diagnostic on B1 at depth 20 (6 programs asked, one seed) 163 attempts placed, 5 routed, 158 failed in routing; in v7 86 of 106 failed at placement. So the remaining failures of the universal grid are in routing.
+3. Results, programs loaded of 240 (v7 figures of #1968 in brackets):
+
+   | program (I/O / compute) | universal B1 | B1/3 | H1/4 | H1/7q | ring R1/1 |
+   |---|---|---|---|---|---|
+   | 9 / 7 | 36 (15.0 %) [15.0] | 63 (26.2 %) [26.2] | 48 (20.0 %) [20.0] | 57 (23.8 %) [23.8] | 43 (17.9 %) [17.9] |
+   | 5 / 3 | 70 (29.2 %) [30.4] | 130 (54.2 %) [53.8] | 97 (40.4 %) [39.2] | 121 (50.4 %) [50.0] | 71 (29.6 %) [29.6] |
+   | 5 / 11 | 50 (20.8 %) [22.1] | 85 (35.4 %) [36.2] | 59 (24.6 %) [25.0] | 65 (27.1 %) [24.6] | 62 (25.8 %) [26.2] |
+   | 5 / 23 | 30 (12.5 %) [14.6] | 54 (22.5 %) [20.8] | 34 (14.2 %) [13.8] | 30 (12.5 %) [12.5] | 42 (17.5 %) [16.7] |
+
+4. Reading (model): the better placer changes no ranking and no figure by more than about 2.5 points, in both directions (universal 12.5 against 14.6 at 5/23 is in that range; 6 seeds per cell, so differences of 1 to 2 points are not established). So the shortfall of the universal cell is not the placer. With the placer out of the way it fills up: one run at depth 20 (seed 1, 40 asked) loaded 5 programs on B1 and left 421 of 882 cell-layers locked (48 %); B1/3 loaded 9 with 662 of 1682 locked (39 %); H1/7q loaded 5 with 482 of 1922 (25 %). At depth 8: B1 8 programs, 378 of 882 (43 %); B1/3 15, 725 of 1682 (43 %); H1/7q 10, 674 of 1922 (35 %). Each program locks about 47 to 84 cell-layers on B1 and about the same on B1/3. So the programs need roughly the same number of cells wherever they are, and the grid with more cells (B1/3: 841 cells, against 441 for B1) holds more of them. It is the cell count and the routing paths, not the number of compute-capable cells, that limits: a program with a 23-cell chain needs about as many path cells as compute cells, and on the universal grid every path cell is a 500-LUT cell used as a plain wire (174 LUT elsewhere).
+5. Limits: one diagnostic seed for the lock figures; programs are XOR trees with relay chains; a fuller or smarter router, a rip-up-and-retry or a path-first placer could move all layouts; the cell-layer lock count says how full the grid is, not that routing is the only cause of stopping.
+6. Not done: smarter routing (rip-up and retry), universal cell with a cheaper path mode (a wire-only mode that uses less than the full cell, which in hardware is not possible without a cheaper cell), repeat with larger K and more seeds to narrow the 1 to 2 point differences.
+
+Next entry: #1970.
