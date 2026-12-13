@@ -1,0 +1,7 @@
+# ledger #1972: serial-parallel multiplier S = X * Y, 4 x 4 bit, all 256 products per run (reset, tables, seven headers, data), every connection between touching cells
+RESULT tb_mult4_v1 stall=0 : PASS  products=256 errors=0  setup=55 cyc  data=14 cyc (last)
+RESULT tb_mult4_v1 stall=1 : PASS  products=256 errors=0  setup=55 cyc  data=22 cyc (last)
+RESULT tb_mult4_v2 stall=0 : PASS  products=256 errors=0  setup=55 cyc  data=14 cyc (last)
+RESULT tb_mult4_v2 stall=1 : PASS  products=256 errors=0  setup=55 cyc  data=22 cyc (last)
+# negative control: expected value + 1 in the check, products 0..2, must FAIL
+RESULT tb_mult4_v2 stall=0 : FAIL  products=9 errors=9  setup=55 cyc  data=14 cyc (last)

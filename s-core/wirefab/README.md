@@ -223,3 +223,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Touching cells hand over directly (ledger #1971)
 
 `rtl/tb_mut_touch_v1.v`, `rtl/run_touch_v1.sh`, `rtl/rtl_results_v9.txt` (24 of 24 PASS); model `wirefab_v10.py`, `test_wirefab_v10.py`, `many_exp_v10.py`, `many_results_v6_touch_*.txt`.
+
+## 4 x 4 multiplier from touching cells (ledger #1972)
+
+`rtl/gen_mult4_v1.py`, `rtl/tb_mult4_v1.v`, `rtl/tb_mult4_v2.v`, `rtl/run_mult4_v1.sh`, `rtl/rtl_results_v10.txt`, `rtl/mult_sizes_v1.sh`, `rtl/rtl_sizes_mult_v1.txt`.
