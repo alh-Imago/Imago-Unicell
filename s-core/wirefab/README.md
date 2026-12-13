@@ -203,3 +203,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Varying the I/O per program (ledger #1966)
 
 `many_exp_v6.py`, `many_results_v6_*.txt` (model).
+
+## Universal cell on varied-I/O programs (ledger #1967)
+
+`many_results_v6_n*_B1.txt`, `many_results_v6_n*_B12.txt` (model).

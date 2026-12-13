@@ -1658,4 +1658,20 @@ Alan: vary the number of required I/O in the designs. Question behind it: a ring
 4. Limits: only XOR trees with a relay chain; the chain is a poor stand-in for real deep circuits (no fan-out, no feedback, no wide mixing); relay cells use the same cell as any compute cell, no cheaper unary cell priced; layouts not equalised on compute count (separate follow-up needed: ring plus a denser lattice); results are model only and yosys estimates.
 5. Not done: compare layouts with the same compute-cell count, ring with a denser lattice, programs with fan-out and reuse (adders, wider mixing), larger programs, a mixed workload.
 
-Next entry: #1967.
+## #1967 -- 13 Dec 2026 -- universal cell everywhere on the varied-I/O programs (model)
+
+Alan: the mutable two-layer cell covering compute, paths and I/O is the most expensive but covers everything; see what it brings on the varied-I/O programs of #1966.
+
+1. Method: as #1966 (`many_exp_v6.py`, via costs, k=40, 6 seeds, 240 asked per cell). New layouts: B1 = every cell the one-core combined cell (500 LUT with the vertical link; 21 x 21 = 441 cells, 220,500 LUT) and B1/2 = a lattice of 1 in 2 (26 x 26 = 676 cells, 227,812 LUT; by that LUT total 338 cells are combined cells and 338 plain wire cells). Results `many_results_v6_n*_B1.txt`, `many_results_v6_n*_B12.txt`.
+2. Results, programs loaded of 240, with #1966 rows repeated:
+
+   | program (I/O / compute) | universal B1 (441 cells) | B1/2 | B1/3 | sparse H1/7q |
+   |---|---|---|---|---|
+   | 9 / 7 | 30 (12.5 %) | 48 (20.0 %) | 63 (26.2 %) | 59 (24.6 %) |
+   | 5 / 3 | 71 (29.6 %) | 99 (41.2 %) | 129 (53.8 %) | 125 (52.1 %) |
+   | 5 / 11 | 12 (5.0 %) | 16 (6.7 %) | 87 (36.2 %) | 61 (25.4 %) |
+   | 5 / 23 | 0 | 0 | 50 (20.8 %) | 30 (12.5 %) |
+3. Reading (model): the universal cell does not win on any of the four program types; it is the worst of the layouts tried at 9/7, 5/3, 5/11 and 5/23. The expected advantage on compute-heavy programs (about 440 compute-capable cells against 281 for B1/3) did not appear: it gets worse as programs get longer (12 of 240, then 0). Denser capable cells (B1/2) did better than B1 but worse than B1/3. The pattern says routing needs cells that are only wire (cheap, no compute) and the supply of those falls as the capable cells get denser. That is a reading, not shown: the zero at depth 20 means all 100 placement attempts per program failed, and I have not diagnosed why (a limit of the model's rules for through paths, touching nodes and one use of each face number per node may contribute), so the compute-heavy end of the universal result should not be treated as a measured property of the hardware until diagnosed.
+4. Not done: diagnose the zero at depth 20 (placement vs routing failure), universal cell with two-bank wire-only cells mixed in a different ratio, B2 universal, cheaper universal cell.
+
+Next entry: #1968.
