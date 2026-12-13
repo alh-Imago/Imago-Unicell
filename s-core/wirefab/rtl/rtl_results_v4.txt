@@ -1,0 +1,5 @@
+RESULT work1 layers=1 order=0 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+RESULT work1 layers=1 order=1 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+RESULT work1 layers=2 order=0 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+RESULT work1 layers=2 order=1 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+sizes: gowin work cell LAYERS=1 237 LUT4 / 63 FF (compute cell wf_func_v4 116, wire cell 62, face sharing logic 64 at the top; wf_func_v3 was 98, the +18 is the used-face outputs); xilinx xc7 LAYERS=1 177 LUT / 63 FF
