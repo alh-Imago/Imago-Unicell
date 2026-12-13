@@ -1,0 +1,4 @@
+many 16-node programs on one 41 x 41 grid, 2 layer(s), 30 asked per run, 3 seeds, 100 dry runs per program; model only
+method       | programs loaded (of asked) | streamed correct | dry runs per program | cells locked (virtual) | wall s per run
+whole-short  |  57 of  90 (63.3%)        |  57              |   46.7               |   1227                 |      1
+bt-4-short   |  49 of  90 (54.4%)        |  49              |   11.0               |   1061                 |      0

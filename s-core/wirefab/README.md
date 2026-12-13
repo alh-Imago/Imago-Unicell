@@ -167,3 +167,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Library grown from its own successes (ledger #1957)
 
 `lib_exp_v1.py`, results `lib_results_v1_*.txt`. Model only.
+
+## Many 16-node programs on one grid (ledger #1958)
+
+`many_exp_v1.py`, results `many_results_v1_*.txt`. Model only.
