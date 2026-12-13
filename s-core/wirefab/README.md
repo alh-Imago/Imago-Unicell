@@ -195,3 +195,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Vertical link between the layers; the tie-fighter layout (ledger #1964)
 
 `rtl/wf_cell_v5.v`, `rtl/wf_mut2_v4.v`, `rtl/tb_mut2_via_v1.v`, `rtl/rtl_results_v8.txt`, model `via` in `wirefab_v9.py`, `many_exp_v4.py`, `many_results_v4_*.txt`.
+
+## I/O on the perimeter ring (ledger #1965)
+
+`many_exp_v5.py`, `many_results_v5*.txt` (model).
