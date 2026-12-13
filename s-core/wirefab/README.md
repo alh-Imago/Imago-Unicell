@@ -179,3 +179,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Any-face sink and the single-layer mutable cell (ledger #1960)
 
 `rtl/wf_nodes_v3.v`, `rtl/wf_mut_v1.v`, tests `rtl/tb_sinkface_v1.v`, `rtl/tb_mut_grid_v1.v`, results `rtl/rtl_results_v5.txt`. 446 LUT4 per cell.
+
+## Port-form I/O, two-bank cell, two cores (ledger #1961)
+
+`rtl/wf_nodes_v4.v`, `rtl/wf_mut_v2.v`, `rtl/wf_ports12_v1.vh`, `rtl/wf_mut2_v1.v`, `rtl/wf_mut2_v2.v`; tests `tb_mut_grid_v2.v`, `tb_mut2_grid_v1.v`, `tb_mut2_flower_v1.v`, `tb_mut2_two_v1.v`, `tb_mut2_two_v2.v`; results `rtl/rtl_results_v6.txt`. Cell sizes 310 / 527 / 772 LUT4.

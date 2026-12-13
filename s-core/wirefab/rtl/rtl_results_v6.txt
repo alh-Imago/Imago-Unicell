@@ -1,0 +1,30 @@
+# results of the port-form and two-bank cells (ledger #1961); every line is one simulation run
+## port-form I/O cell wf_mut_v2, grid of 96 identical cells (tb_mut_grid_v2.v), modes xor/add x sink stall 0/1
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## two-bank cell wf_mut2_v1 (12 ports), grid of 96 identical cells (tb_mut2_grid_v1.v)
+RESULT mut2grid mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2grid mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2grid mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mut2grid mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## two-bank two-core cell wf_mut2_v2, same grid test with core 2 idle (regression)
+RESULT mut2grid mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2grid mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## same face numbers on the other bank: compute on bank A faces 3,4,0 + a through path in on face 3 / out face 0 of bank B (tb_mut2_flower_v1.v)
+RESULT flower order=0 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+RESULT flower order=1 : PASS  sinkF=554dab expect=554dab  sink3=c3a5e1 expect=c3a5e1  leak=0
+## both cores of wf_mut2_v2 computing at once + a through path (tb_mut2_two_v1.v: all six faces of bank A; tb_mut2_two_v2.v: core 2 on bank B with the same face numbers)
+RESULT two order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+## sizes, yosys before place and route: gowin synth_gowin -nowidelut (LUT4/FF), xilinx synth_xilinx xc7 (LUT6/FF)
+wf_mut_v1 (word registers N=32, 1 core)        446 LUT4 / 144 FF     xilinx 324 / 144
+wf_srcp_v1 36 LUT4 / 11 FF   wf_sinkp_v1 41 LUT4 / 6 FF  (word-register versions: 66 and 147)
+wf_mut_v2  gowin 310 LUT4 / 80 FF   xilinx 265 LUT / 80 FF
+wf_mut2_v1  gowin 527 LUT4 / 105 FF   xilinx 476 LUT / 105 FF
+wf_mut2_v2  gowin 772 LUT4 / 155 FF   xilinx 697 LUT / 155 FF
