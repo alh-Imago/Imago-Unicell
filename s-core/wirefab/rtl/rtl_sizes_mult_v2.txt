@@ -1,0 +1,11 @@
+one plane, any one role (wf_mut_v2)                  Xilinx  265 LUT   80 FF | Gowin  310 LUT4   80 FF
+two banks VIA=1: core 2 + source/sink role           Xilinx  562 LUT  111 FF | Gowin  636 LUT4  111 FF
+two banks VIA=1: core 2 only                         Xilinx  397 LUT   88 FF | Gowin  466 LUT4   88 FF
+two banks VIA=1: core 1 only (split layout compute cell) Xilinx  403 LUT   88 FF | Gowin  467 LUT4   88 FF
+two banks VIA=1: source/sink role only               Xilinx  334 LUT   61 FF | Gowin  421 LUT4   61 FF
+two banks VIA=1: plain wire cell                     Xilinx  174 LUT   38 FF | Gowin  177 LUT4   38 FF
+two banks VIA=0: core 2 + source/sink role           Xilinx  535 LUT  111 FF | Gowin  626 LUT4  111 FF
+two banks VIA=0: core 2 only                         Xilinx  368 LUT   88 FF | Gowin  448 LUT4   88 FF
+two banks VIA=0: core 1 only (split layout compute cell) Xilinx  375 LUT   88 FF | Gowin  451 LUT4   88 FF
+two banks VIA=0: source/sink role only               Xilinx  313 LUT   61 FF | Gowin  393 LUT4   61 FF
+two banks VIA=0: plain wire cell                     Xilinx  139 LUT   38 FF | Gowin  155 LUT4   38 FF

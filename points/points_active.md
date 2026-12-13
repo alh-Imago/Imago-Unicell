@@ -1773,4 +1773,25 @@ Alan: make a two layer 4 x 4 cell and test that (the multiplication use of the d
 5. Reading: a multiplier is an array of the same cells with the carry in the cell and the partial sum handed on directly, and it works in the RTL as it stands (no second output needed, because the shifted multiplier words come from separate source ports; a cell passing the multiplier bit on to its neighbour would need a second output and was not needed here). Whether this is the carry-over Alan meant is unconfirmed.
 6. Not done: a wider multiplier (8 x 8: 7 cores, 8 sources, one sink), a cheaper two-bank cell (core only 397 vs plain wire 174), the RAM side with offset ports, signed numbers, a two-bank test of the direct hand-over on both banks in a crowded grid, multiplication in the model's program set.
 
-Next entry: #1973.
+## #1973 -- 13 Dec 2026 -- 8 x 8 bit multiplier on five cell models (RTL, simulation; sizes by yosys)
+
+Alan: try the 8 x 8 (a good size; not sure it fits the Tang), and since the touching-cell multiplier passes, try the other cell models on it and see if they pass. My reading of "other models": the other cell designs and layouts built earlier (#1960 to #1964), run on the same multiplier.
+
+1. Generator (`rtl/gen_mult_v2.py`, clone of `gen_mult4_v1.py` which stays unchanged): n x n bit serial-parallel multiplier, n-1 cores, n sources, one sink, 2n-1 headers, 2n-bit streams, same design as #1972 (core 0: a = X gated by y0, b = X<<1 gated by y1; core k: a = core k-1, b = X<<(k+1) gated by y(k+1)). Cell models: `one` one plane, wf_mut_v2, one role per cell; `two` two banks, wf_mut2_v4 with the vertical link, a cell is a core (slot 2) plus a source or sink at once, cores on a zigzag strip so consecutive cores touch and a source is hosted by a cell two cores away (a small search places them; extras only if needed); `twonov` the same without the vertical link (VIA=0); `split` two banks with VIA=1 and separate cells: compute-only cells (core 1) and source/sink-only cells, i.e. the compute cell wrapped by I/O wire cells (Alan's layout of #1963/#1964); `split0` the same without the vertical link. Every connection is between touching cells.
+2. Bug found on the way (mine): the first generated 4 x 4 test hung because the random-product loop used the loop variable `i` that the task `one` also uses (tasks share their variables); fixed (`ri`), the hung process was stopped. The 4 x 4 with the generator passes in `one` and `two` (164 products each).
+3. RTL results (`rtl/rtl_results_v11.txt`, iverilog; 144 special-value pairs plus 300 random pairs per run, sink stall 0; stall 1 with 100 random pairs for `one` and `two`): 5 of 5 cell models PASS, 0 errors in 444 products each; `one` and `two` also PASS with the sink stalling (244 products each). Setup 119 clocks (15 headers, one at a time), data 30 clocks for the 16 product bits (46 with stall). Total 2,664 products, 0 errors. Not tested: all 65,536 products (about 5 minutes per 444), a negative control at 8 x 8 (the 4 x 4 control of #1972 uses the same check), other cell models not in the list (the one-plane word-register cell wf_mut_v1, the two-core universal cell as two cores in one cell).
+4. Layout cells and sizes (yosys, before place and route, `rtl/mult_sizes_v2.sh` -> `rtl/rtl_sizes_mult_v2.txt`; Xilinx LUT / Gowin LUT4, sum over the cells of the layout):
+
+   | model | cells | Xilinx LUT | Gowin LUT4 | share of the Tang Nano 20K's 20,736 LUT4 |
+   |---|---|---|---|---|
+   | one plane | 16 | 4,240 | 4,960 | 23.9 % |
+   | two banks, core + I/O in a cell | 10 | 4,771 | 5,545 | 26.7 % |
+   | two banks, no vertical link | 10 | 4,517 | 5,383 | 26.0 % |
+   | split, compute-only + I/O-only cells | 16 | 5,827 | 7,058 | 34.0 % |
+   | split, no vertical link | 16 | 5,442 | 6,694 | 32.3 % |
+
+   Cell sizes used (Xilinx / Gowin): one plane 265 / 310; two banks VIA=1: core + I/O 562 / 636, core only (slot 2) 397 / 466, compute-only (slot 1) 403 / 467, I/O only 334 / 421, plain wire cell 174 / 177; VIA=0: 535 / 626, 368 / 448, 375 / 451, 313 / 393, 139 / 155. The two-bank combined layout has 10 cells (6 core + I/O, 1 core only, 3 I/O only) against 16, 38 percent fewer, for 12 percent more LUTs than the one-plane layout.
+5. Reading: an 8 x 8 multiplier of this form is 4,960 to 7,058 Gowin LUT4 of cells depending on the cell model, about a quarter to a third of the Tang Nano 20K (the cells only: the RAM side, loader and configuration of the card, which are not counted here, come on top; the card has not been built for this). The one-plane cell gives the fewest LUTs; the two-bank combined cell the fewest cells; the split layout the most LUTs because compute-only and I/O-only cells are separate cells. The vertical link costs about 3 to 5 percent here and is not used by this multiplier (all connections touch). All five models work, so the multiplier is not a discriminator between them; it needs no crossings. Fit on the card is by cell size arithmetic only (no place and route, no build).
+6. Not done: place and route on the Tang, a build, 8 x 8 on the Python model's lattices (how many multipliers each layout fits at equal LUT), a multiplier needing crossings, signed numbers, the RAM side with offset source ports, per-core table loading by the real loader, wider (16 x 16) multipliers.
+
+Next entry: #1974.
