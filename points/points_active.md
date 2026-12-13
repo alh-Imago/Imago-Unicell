@@ -59,3 +59,36 @@ Alan's question (after #1974): does the combined two-bank cell, though dearer, b
 - The "flexibility" tested is pin and load tolerance. Not tested: designs that need both layers to cross, or RAM-like I/O at fixed card pins.
 
 Next entry: #1976.
+
+
+---
+
+## #1976 -- 13 Dec 2026 -- CHEAPER COMBINED CELL: EVERY SITE (B1) AGAINST 1-IN-3 (B1/3), EQUAL LUT
+
+Alan: run the cheaper combined cell against the 1-in-3 layout. Both layouts use the same cell at each price; wire-only two-bank cell 174 Xilinx LUT; budget 238,880. The cheaper cells (400, 330, 250) are NOT designed, they are assumed prices (the break-even range of #1970 is 250-330; measured cell is 500). Model only: `cost_sweep_v1.py` on `many_exp_v10` (touching, vertical link, same placer), results `cost_sweep_results_v1_cap_500.txt`, `_cap_400.txt`, `_tol_250.txt`, `_tol_330.txt`. Capacity: 80 asked per run, 4 runs. Tolerance: 100 fabrics per figure.
+
+**Capacity, programs loaded per run (every site B1 / 1-in-3 B1/3):**
+
+| combined cell cost | grid B1 / B1/3 | 8 src + 7 compute | 4 src + 11 compute |
+|---|---|---|---|
+| 500 (measured) | 21x21 / 29x29 | 6.5 / 12.5 | 11.8 / 15.8 |
+| 400 | 24x24 / 30x30 | 9.0 / 13.8 | 14.5 / 16.5 |
+| 330 | 26x26 / 32x32 | 9.8 / 15.2 | 19.2 / 19.0 |
+| 250 | 30x30 / 34x34 | 13.8 / 16.5 | 23.5 / 21.5 |
+
+**Tolerance (success % of one more program, R=12; load share of own capacity, programs in brackets):**
+
+| cost | program | layout | R=3 pins | 50 % | 75 % |
+|---|---|---|---|---|---|
+| 330 | 8 src | B1 | 89 | 88 (5) | 62 (7) |
+| 330 | 8 src | B1/3 | 100 | 96 (8) | 63 (11) |
+| 330 | 4 src + relay | B1 | 99 | 88 (10) | 40 (14) |
+| 330 | 4 src + relay | B1/3 | 100 | 98 (10) | 96 (14) |
+| 250 | 8 src | B1 | 93 | 88 (7) | 49 (10) |
+| 250 | 8 src | B1/3 | 100 | 98 (8) | 76 (12) |
+| 250 | 4 src + relay | B1 | 99 | 90 (12) | 40 (18) |
+| 250 | 4 src + relay | B1/3 | 100 | 100 (11) | 96 (16) |
+
+**Reading.** The 1-in-3 layout still wins or ties on capacity at every price except the cheapest on the deep program: at 330 the two tie (19.2 / 19.0) and at 250 every site is ahead (23.5 / 21.5, 4 src + relay), while on the 8-source program 1-in-3 stays ahead even at 250 (16.5 / 13.8). The gap closes steadily as the cell gets cheaper. On tolerance 1-in-3 is as good or better at every price tested, including 250. Honest limits: every-site wins only where the program is deep and the cell is about 250 or less; no cheaper cell exists yet; 4 runs per capacity figure so differences of one program are inside the noise; at 100 % load most figures are near 0 for both; tolerance at 250/330 was not run at 400 or 500 (500 is in #1975).
+
+Next entry: #1977.

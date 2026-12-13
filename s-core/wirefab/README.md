@@ -235,3 +235,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Placement tolerance, B1 against B1/3 (ledger #1975)
 
 `placement_tol_v1.py`, `placement_tol_results_v1_n8d0.txt`, `placement_tol_results_v1_n4d8.txt` (model).
+
+## Cheaper combined cell, every site against 1-in-3 (ledger #1976)
+
+`cost_sweep_v1.py`, `cost_sweep_results_v1_*.txt` (model).
