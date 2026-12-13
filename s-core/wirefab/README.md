@@ -191,3 +191,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Split layout: compute cells and I/O wire cells (ledger #1963)
 
 `rtl/wf_mut2_v3.v`, `rtl/tb_mut2_split_v1.v`, `rtl/rtl_results_v7.txt`, `many_exp_v3.py`, `many_results_v3_*.txt`.
+
+## Vertical link between the layers; the tie-fighter layout (ledger #1964)
+
+`rtl/wf_cell_v5.v`, `rtl/wf_mut2_v4.v`, `rtl/tb_mut2_via_v1.v`, `rtl/rtl_results_v8.txt`, model `via` in `wirefab_v9.py`, `many_exp_v4.py`, `many_results_v4_*.txt`.

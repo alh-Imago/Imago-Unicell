@@ -8,16 +8,17 @@ that ONE node uses each face NUMBER once, so a node cannot take two ports on the
 that face. Compute cells (FuncNode) may carry through paths on the (face, bank) pairs their node does not hold (v7, tested in RTL). Sources and sinks are not through
 cells (not tested in RTL).
 two_cores=True: a cell may hold TWO FuncNodes (wf_mut2_v2); then r.sn / r.dn (the node objects of a request) tell them apart, since a cell no longer names a node.
+via=True (ledger #1964): every cell, of any kind, also has a VERTICAL link between its two planes, so a wave and a path can change bank inside a cell (the link is port 6 of each plane cell in the RTL, wf_cell_v5); it uses no face.
 banks=False and two_cores=False behave as wirefab_v8 (layers parameter as before)."""
 from wirefab_v8 import *            # noqa: F401,F403  (Grid, Node, SourceNode, SinkNode, FuncNode, Req, Fabric, opp, DIRS ...)
 from wirefab_v8 import Fabric as Fabric8, FuncNode, opp
 
 
 class Fabric(Fabric8):
-    def __init__(self, W=24, H=24, seed=0, banks=False, two_cores=False, **kw):
+    def __init__(self, W=24, H=24, seed=0, banks=False, two_cores=False, via=False, **kw):
         if banks: kw['layers'] = 2
         super().__init__(W, H, seed=seed, **kw)
-        self.banks, self.two_cores = banks, two_cores
+        self.banks, self.two_cores, self.via = banks, two_cores, via and banks
         self.cell_nodes = {}
         self.reqs_at = {}
         if banks:
@@ -86,6 +87,7 @@ class Fabric(Fabric8):
             if n >= 0:
                 if both: out += [n, n + self.N]
                 else: out.append(n + (v // self.N) * self.N)
+        if self.via and not both: out.append(v % self.N + (1 - v // self.N) * self.N)
         return out
 
     def _start_clear(self, r):
@@ -125,6 +127,12 @@ class Fabric(Fabric8):
                     entry = opp(f)
                     if entry in self._used_bank(n, L): continue
                     cand.setdefault(w, []).append((entry, v))
+        if self.via:
+            for v in r.frontier:
+                if v == r.src: continue
+                c = v % N; w = c + (1 - v // N) * N
+                if (self.is_node[c] and c not in self.through) or self.mark_id[w] != -1 or self.lock[w] != -1: continue
+                cand.setdefault(w, []).append((6, v))
         new = []
         for w, lst in cand.items():
             e, v = min(lst)
@@ -136,6 +144,17 @@ class Fabric(Fabric8):
             r.state = 'back'; r.cur, r.child_face = v, f; r.rev = []
         elif (self.detect == 'quiet' and not new) or t - r.t_begin >= self.timeout:
             self._fail(r, t)
+
+    def _back(self, r, t):
+        c = r.cur
+        self.lock[c] = r.id; self.nlock += 1
+        self.in_face[c] = self.mark_face[c]; self.out_face[c] = r.child_face
+        r.rev.append(c)
+        f = self.mark_face[c]; p = self.mark_prev[c]
+        if p == r.src:
+            r.path = r.rev[::-1]; r.state = 'ready'; r.t_locked = t; self._start_clear(r)
+        else:
+            r.child_face = 6 if f == 6 else opp(f); r.cur = p
 
     def _stream(self, r, t):
         p, reg, lock = r.path, self.reg, self.lock

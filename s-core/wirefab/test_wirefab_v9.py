@@ -50,6 +50,15 @@ def t_two_cores():
     try: f.add_node(FuncNode(c, xor_f, 'F3')); assert False
     except AssertionError as e: assert 'busy' in str(e)
     f.remove_node(f2); assert f.cell_nodes[c] == [f1]; f.remove_node(f1); assert c not in f.cell_nodes and not f.is_node[c]
+def t_via_hop():
+    # a corridor one cell wide in each plane is blocked in plane 0 at one cell and in plane 1 two cells on: only with the vertical link can a path get through
+    def corridor(via):
+        f = Fabric(9, 1, seed=1, detect='quiet', max_attempts=2, banks=True, via=via)       # one row: every cell has only faces 0 and 3 as neighbours
+        f.lock[4] = 99; f.nlock += 1; f.lock[6 + f.N] = 99; f.nlock += 1                     # block plane 0 at cell 4 and plane 1 at cell 6
+        a = f.add_node(SourceNode(f.g.cell(0, 0), [1, 0, 1, 1, 0], 'a')); k = f.add_node(SinkNode(f.g.cell(8, 0), 'k'))
+        r = f.add_edge(a, k, 'a'); f.run(max_ticks=600); return r, k
+    r, k = corridor(False); assert r.state == 'gaveup', r.state
+    r, k = corridor(True); assert r.state == 'done' and k.recv == [1, 0, 1, 1, 0], (r.state, k.recv)
 if __name__ == '__main__':
     for nme, fn in list(globals().items()):
         if nme.startswith('t_'): fn(); print('ok', nme)

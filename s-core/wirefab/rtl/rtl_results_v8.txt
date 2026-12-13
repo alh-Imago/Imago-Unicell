@@ -1,0 +1,29 @@
+# ledger #1964: cells with a VERTICAL link between the two layers on every cell (wf_mut2_v4, VIA=1)
+## forced bank hop: source only on bank A face 3, sink only on bank B face 0 (tb_mut2_via_v1.v); VIA=0 must fail to lock
+RESULT via via=1 : PASS  sink=c3a5e1 expect=c3a5e1 leak=0
+RESULT via via=0 : NO LOCK (sink answered=0)
+## regression, VIA=1: both cores + through path (tb_mut2_two_v3 / _v4), 3 header orders each
+RESULT two order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT two order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=0 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=1 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+RESULT twoB order=2 : PASS  sinkF=554dab/554dab  sink3=c3a5e1/c3a5e1  sink2=5a74ed/5a74ed  leak=0
+## split layout grid with VIA cells (tb_mut2_split_v2.v): xor/add x stall 0/1, then three other placements (add)
+RESULT mut2split2 mode=0 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2split2 mode=0 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mut2split2 mode=1 stall=0 : PASS  setup=47 cyc  data=45 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mut2split2 mode=1 stall=1 : PASS  setup=47 cyc  data=78 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+A(7,6) B(5,0) F(6,3) S(1,3): RESULT mut2split2 mode=1 stall=0 : PASS  setup=43 cyc  data=44 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+A(3,1) B(8,6) F(6,3) S(0,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=49 cyc  data=46 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+A(11,1) B(2,6) F(3,3) S(11,7): RESULT mut2split2 mode=1 stall=0 : PASS  setup=63 cyc  data=55 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## sizes, VIA on / off (yosys): C1 C2 IO VIA
+C1=0 C2=0 IO=0 VIA=1  gowin 177 LUT4 / 38 FF   xilinx 174 LUT / 38 FF
+C1=0 C2=0 IO=0 VIA=0  gowin 155 LUT4 / 38 FF   xilinx 139 LUT / 38 FF
+C1=0 C2=0 IO=1 VIA=1  gowin 422 LUT4 / 61 FF   xilinx 335 LUT / 61 FF
+C1=0 C2=0 IO=1 VIA=0  gowin 393 LUT4 / 61 FF   xilinx 313 LUT / 61 FF
+C1=1 C2=0 IO=0 VIA=1  gowin 467 LUT4 / 88 FF   xilinx 403 LUT / 88 FF
+C1=1 C2=0 IO=0 VIA=0  gowin 450 LUT4 / 88 FF   xilinx 375 LUT / 88 FF
+C1=1 C2=0 IO=1 VIA=1  gowin 538 LUT4 / 105 FF   xilinx 500 LUT / 105 FF
+C1=1 C2=1 IO=0 VIA=1  gowin 684 LUT4 / 138 FF   xilinx 603 LUT / 138 FF
+C1=1 C2=1 IO=1 VIA=1  gowin 783 LUT4 / 155 FF   xilinx 717 LUT / 155 FF
