@@ -207,3 +207,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Universal cell on varied-I/O programs (ledger #1967)
 
 `many_results_v6_n*_B1.txt`, `many_results_v6_n*_B12.txt` (model).
+
+## Why the universal cell failed (ledger #1968)
+
+`many_exp_v7.py`, `diag_adjacent_v1.py`, `many_results_v6_sep_*.txt` (model). Corrects #1967.

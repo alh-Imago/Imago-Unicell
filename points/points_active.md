@@ -1674,4 +1674,25 @@ Alan: the mutable two-layer cell covering compute, paths and I/O is the most exp
 3. Reading (model): the universal cell does not win on any of the four program types; it is the worst of the layouts tried at 9/7, 5/3, 5/11 and 5/23. The expected advantage on compute-heavy programs (about 440 compute-capable cells against 281 for B1/3) did not appear: it gets worse as programs get longer (12 of 240, then 0). Denser capable cells (B1/2) did better than B1 but worse than B1/3. The pattern says routing needs cells that are only wire (cheap, no compute) and the supply of those falls as the capable cells get denser. That is a reading, not shown: the zero at depth 20 means all 100 placement attempts per program failed, and I have not diagnosed why (a limit of the model's rules for through paths, touching nodes and one use of each face number per node may contribute), so the compute-heavy end of the universal result should not be treated as a measured property of the hardware until diagnosed.
 4. Not done: diagnose the zero at depth 20 (placement vs routing failure), universal cell with two-bank wire-only cells mixed in a different ratio, B2 universal, cheaper universal cell.
 
-Next entry: #1968.
+## #1968 -- 13 Dec 2026 -- why the universal cell failed (placement fault, not capacity); CORRECTS #1967 (model)
+
+Alan: with 441 cells available the universal grid should have sailed through; investigate. He was right to doubt it.
+
+1. Diagnosis (`diag_adjacent_v1.py`, counts the reason for every failed attempt): on the all-universal grid (B1) at depth 8 and depth 20, all 600 of 600 attempts failed for one reason: the placer put two connected nodes in touching cells, and the model refuses a direct hand-over between touching nodes (`attempt9`: such edges are skipped). Not one attempt reached routing. On B1/3 it never arises, because no two cells of the 1-in-3 lattice touch (checked: six of six programs routed at depth 8 and at depth 20). So the 0 and 5.0 % of #1967 for B1 were a placement fault in my script, not a capacity or routing limit of the hardware or the fabric model.
+2. Second error in #1967: the design called B1/2 is not what I described. `cap_of` has no rule for a 1-in-2 lattice and returns True for every cell, so B1/2 was all-universal cells on a 26 x 26 grid priced as a half-and-half mix (337 LUT average). Its rows (48, 99, 16, 0) are invalid and superseded; the statement about 338 combined cells in #1967 item 1 is wrong. Not re-run (no 1-in-2 lattice defined that avoids touching cells).
+3. Fix: `many_exp_v7.py` (clone of v6): a compute cell is never placed in a cell that touches a node already placed for the same program. Result files keep the v6 prefix, tag `_sep_`: `many_results_v6_sep_n*_B1B13.txt`, `many_results_v6_sep_n*_H14H17qR11.txt`. Same settings as #1966 (k=40, 6 seeds, 240 asked).
+4. Results with separation, programs loaded of 240:
+
+   | program (I/O / compute) | universal B1 | B1/3 | H1/4 | H1/7q | ring R1/1 |
+   |---|---|---|---|---|---|
+   | 9 / 7 | 36 (15.0 %) | 63 (26.2 %) | 48 (20.0 %) | 57 (23.8 %) | 43 (17.9 %) |
+   | 5 / 3 | 73 (30.4 %) | 129 (53.8 %) | 94 (39.2 %) | 120 (50.0 %) | 71 (29.6 %) |
+   | 5 / 11 | 53 (22.1 %) | 87 (36.2 %) | 60 (25.0 %) | 59 (24.6 %) | 63 (26.2 %) |
+   | 5 / 23 | 35 (14.6 %) | 50 (20.8 %) | 33 (13.8 %) | 30 (12.5 %) | 40 (16.7 %) |
+
+   B1/3 and the ring are unchanged from #1966; H1/4 and H1/7q moved by up to 3 points (e.g. H1/4 5/3 42.1 to 39.2 %, H1/7q 5/3 52.1 to 50.0 %) because separation also applies to them. The #1966 table's H1/4 and H1/7q numbers are thereby superseded by these.
+5. Reading (model): the universal cell is no longer a failure. On the deepest programs (5 / 23) it loads 14.6 %, ahead of the two I/O-in-path layouts H1/4 (13.8) and H1/7q (12.5) and behind the ring (16.7) and B1/3 (20.8). It still loses to B1/3 at every program type, and loses to the sparse-I/O layout on I/O-heavy programs. So Alan's expectation was partly right: more compute-capable cells does help the compute-heavy programs, but it does not make the universal grid the best.
+6. What still limits it (diagnostic, depth 20, 6 programs asked, one seed): 20 placed attempts, 5 routed, 15 failed in routing, and 86 attempts failed before routing because the placer found no free non-touching cell within 5 cells of the step target. So most remaining failures on the universal grid are the placement heuristic (radius 5, steps towards the sink), not shown to be a limit of the cells; only 35 programs x 23 compute cells / 6 runs is about 134 of 441 compute cells in use per run, about 30 %, so the grid is not full. A better placer (longer search, spacing the chain) could move the universal figure; not tried. All the other layouts use the same placer, so the comparison is fair in that sense but all numbers are placer-dependent.
+7. Not done: a better placer (wider search, search for a route first and place the chain along it), a 1-in-2 lattice with no touching capable cells, a cheaper universal cell.
+
+Next entry: #1969.

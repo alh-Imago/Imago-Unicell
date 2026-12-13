@@ -1,0 +1,4 @@
+4 sources + 0 unary relay cells (I/O 5, compute 3) per program, 40 asked per run, 6 seeds, 100 dry runs per program, budget 238880 Xilinx LUT; model only
+design | grid  | cells | compute | I/O  | LUT used | programs loaded (of asked) | per run min-max | streamed correct | dry/prog | wall s/run
+B1     | 21x21 |   441 |   441   |   441 |   220500 |  73 of 240 ( 30.4%)        | 11-15 |  73              |   70.2   |      3
+B1/3   | 29x29 |   841 |   281   |   281 |   237722 | 129 of 240 ( 53.8%)        | 20-23 | 129              |   33.8   |      3
