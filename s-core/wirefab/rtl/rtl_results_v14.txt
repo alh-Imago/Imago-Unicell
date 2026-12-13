@@ -1,0 +1,49 @@
+# Crowded multi-program RTL runs (ledger #1979), 14x10 grid, 12 programs asked, MODE 1 (add), STALL 0, seeds 1-12 unless noted
+## v6 NB=0 (/tmp/m2_two0.log)
+seed 1 two NB=0: loaded=7 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 7 loaded: loaded=7 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 2 two NB=0: loaded=6 of 12 first_fail_header=2 bad_streams=0; failure GENUINE under the strict search (no route if every node-held face is closed on both layers) ; clean re-run of the 6 loaded: loaded=6 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 3 two NB=0: loaded=5 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 4 two NB=0: loaded=5 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 5 two NB=0: loaded=4 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 4 loaded: loaded=4 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 6 two NB=0: loaded=4 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 4 loaded: loaded=4 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 7 two NB=0: loaded=3 of 12 first_fail_header=3 bad_streams=0; failure GENUINE under the strict search (no route if every node-held face is closed on both layers) ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 8 two NB=0: loaded=5 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 9 two NB=0: loaded=8 of 12 first_fail_header=1 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 8 loaded: loaded=8 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 10 two NB=0: loaded=3 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 11 two NB=0: loaded=0 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; no programs loaded
+seed 12 two NB=0: loaded=5 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+## v6 NB=1 (/tmp/m2_two1.log; seeds 5 and 7 re-run with the corrected check):
+seed 1 two NB=1: loaded=4 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 4 loaded: loaded=4 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 2 two NB=1: loaded=3 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 3 two NB=1: loaded=5 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 4 two NB=1: loaded=3 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 5 two NB=1: loaded=2 of 12 first_fail_header=3 bad_streams=0; failure UNEXPLAINED (first check, see note) (a route exists even with node-held faces closed) ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 6 two NB=1: loaded=2 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 7 two NB=1: loaded=2 of 12 first_fail_header=3 bad_streams=0; failure UNEXPLAINED (first check, see note) (a route exists even with node-held faces closed) ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 8 two NB=1: loaded=2 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 9 two NB=1: loaded=5 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 10 two NB=1: loaded=2 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 11 two NB=1: loaded=0 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; no programs loaded
+seed 12 two NB=1: loaded=3 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+## one-plane wf_mut_v2
+seed 1 one NB=0: loaded=2 of 12 first_fail_header=3 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 2 one NB=0: loaded=3 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 3 one NB=0: loaded=2 of 12 first_fail_header=3 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 4 one NB=0: loaded=3 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 3 loaded: loaded=3 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 5 one NB=0: loaded=1 of 12 first_fail_header=1 bad_streams=0; ; clean re-run of the 1 loaded: loaded=1 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 6 one NB=0: loaded=2 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 7 one NB=0: loaded=1 of 12 first_fail_header=3 bad_streams=0; ; clean re-run of the 1 loaded: loaded=1 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 8 one NB=0: loaded=2 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 9 one NB=0: loaded=2 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 10 one NB=0: loaded=1 of 12 first_fail_header=2 bad_streams=0; ; clean re-run of the 1 loaded: loaded=1 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 11 one NB=0: loaded=0 of 12 first_fail_header=3 bad_streams=0; ; no programs loaded
+seed 12 one NB=0: loaded=2 of 12 first_fail_header=1 bad_streams=0; ; clean re-run of the 2 loaded: loaded=2 first_fail_header=0 bad_streams=0 leaked_cells=0
+## v6 NB=0 MODE 0 (xor) STALL 1, seeds 1-6
+seed 1 two NB=0: loaded=7 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 7 loaded: loaded=7 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 2 two NB=0: loaded=6 of 12 first_fail_header=2 bad_streams=0; failure GENUINE under the strict search (no route if every node-held face is closed on both layers) ; clean re-run of the 6 loaded: loaded=6 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 3 two NB=0: loaded=5 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 4 two NB=0: loaded=5 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 5 loaded: loaded=5 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 5 two NB=0: loaded=4 of 12 first_fail_header=3 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 4 loaded: loaded=4 first_fail_header=0 bad_streams=0 leaked_cells=0
+seed 6 two NB=0: loaded=4 of 12 first_fail_header=2 bad_streams=0; failure GENUINE (no route even by the generous search) ; clean re-run of the 4 loaded: loaded=4 first_fail_header=0 bad_streams=0 leaked_cells=0
+
+## NOTE seeds 5 and 7 of NB=1: the first check called them UNEXPLAINED because its touching shortcut (F touches S) ignored that the sink cell's bank A was locked by another program's through path. With the check corrected (sink cell must have a free bank) both read: failure GENUINE (no route even by the generous search), loaded 2 each. Loaded counts are unchanged by the check.

@@ -139,4 +139,22 @@ So: not a bias of the search toward a layer (ties still go to layer A, as before
 
 **What stands, what changes.** The model has always assumed a cell that routes; v6 is that cell, so the model comparisons of #1962-#1976 stand (1-in-3 ahead of every site at equal LUT down to a combined cell of about 250). #1977's statement that the model "gives credit to a cell that fails 40 %" is now repaired in the RTL. The RTL sweep covers one program shape (a chain of three headers) in one grid; crowded multi-program loading in RTL is not tested. Per-cell cost: v6 NB=0 500 (as before), v6 NB=1 348. The choice between them is now a pure trade-off: 30 % fewer LUT per combined cell against 20-28 % fewer programs on the same cells, and lower placement tolerance (#1977).
 
-Next entry: #1979.
+---
+
+## #1979 -- 13 Dec 2026 -- CROWDED MULTI-PROGRAM LOADING IN THE REAL CELL (RTL): WORKS, NO LEAKS, NO WRONG ANSWERS; THE SECOND LAYER LOADS 2.6x MORE
+
+Alan approved the test left open in #1978: many programs loaded one after another into one grid of real cells, then all run at once.
+
+**Test** (`rtl/gen_multi_v1.py`, `rtl/run_multi_v2.py`, `rtl/rtl_results_v14.txt`). 14x10 grid (140 cells), every cell the same combined cell. 12 programs asked per seed (A,B -> F -> S, random non-overlapping nodes), headers loaded one at a time in order until the first that does not lock; then every loaded program streams 33 bits at the same time and the sink words are checked; then a clean re-run with exactly the loaded programs checks that every lock releases. Seeds 1-12, add mode.
+
+**Results (programs loaded of 12 asked, per seed).** v6 NB=0 (nodes on either layer): 7,6,5,5,4,4,3,5,8,3,0,5 = mean 4.6. v6 NB=1 (nodes on layer A only): 4,3,5,3,2,2,2,2,5,2,0,3 = mean 2.8. One-plane cell (wf_mut_v2): 2,3,2,3,1,2,1,2,2,1,0,2 = mean 1.75. Two layers with the vertical link load 2.6x (NB=0) and 1.6x (NB=1) the programs of the one-plane cell on the same 140 cells, in line with the model of #1978 (2.6-2.8x).
+- Wrong answers: 0 in every run (bad_streams=0, all loaded programs, all three cells).
+- Leaks: 0 in every clean re-run (leaked_cells=0): the locks of loaded programs all release. (The first run of a seed shows leftover locks of the program that failed to load; that is expected and is not the leak test.)
+- A 6-seed run with XOR and back-pressure on NB=0 gave the same loaded counts and 0 wrong answers.
+- Every failure to load was checked for blockage: in the lock state at the failure, a search over both layers with node faces ignored (generous) finds no route in 10 of 12 NB=0 cases and 10 of 12 NB=1 cases; the other 2+2 are "no route when every face held by a node is closed" (NB=0 seeds 2, 7) or, for NB=1 seeds 5 and 7, a sink touching its source whose layer-A cell was held by another program's path. My first check wrongly called those two UNEXPLAINED (its touching shortcut did not look at the sink cell's lock); corrected, both are genuine. Checked by hand: seed 7, F(9,0), S(8,1) touching, S layer A locked; same placement with NB=0 loads all 3 programs.
+
+**What this says.** The real cell loads many programs in a crowd and runs them correctly; failures are routing failures that a search of the actual lock state confirms, not cell faults. NB=1 (the 348 cell) pays in crowded loading: a node cell can be walled in on layer A by someone else's path (the second layer cannot rescue it because nodes only live on A), which is the 40 % fewer programs against 30 % fewer LUT of #1977/#1978, now seen in RTL.
+
+**Scope and flaws.** One grid size (14x10), one program shape (4-node chain), loading order fixed, no retry or re-placement after a failure (the model retries; `multi_model_v1.py` does, and its loaded counts do not match the RTL seed for seed, because loading policy and tie-breaks differ: do NOT read the two as the same measurement). 12 seeds, so the means carry roughly +-1 program. Synthesis sizes are unchanged from #1978 (pre place-and-route). The one-plane run has no blockage check.
+
+Next entry: #1980.

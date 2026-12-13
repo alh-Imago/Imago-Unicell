@@ -247,3 +247,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Cause of the two-layer cell fault, fixed (ledger #1978)
 
 `rtl/wf_mut2_v6.v`, `rtl/run_v6_v1.sh`, `rtl/run_grid_v2.py`, `rtl/nb_sizes_v2.sh`, `rtl/rtl_results_v13.txt`, `rtl/rtl_sizes_nb_v2.txt`; model `layers_same_cells_v1.py`, `layers_same_cells_results_v1.txt`.
+
+## Crowded multi-program loading in the real cell (ledger #1979)
+
+`rtl/gen_multi_v1.py`, `rtl/run_multi_v2.py`, `rtl/rtl_results_v14.txt`, `multi_model_v1.py`. 14x10 grid of identical cells, 12 programs asked, loaded in order, all run at once. Mean programs loaded: v6 NB=0 4.6, v6 NB=1 2.8, one-plane 1.75; 0 wrong answers, 0 leaked locks; failures confirmed as genuine blockages. The model counts do not match the RTL seed for seed (different loading policy).
