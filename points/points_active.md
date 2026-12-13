@@ -1714,4 +1714,32 @@ Alan: try a better placer to see how much of the universal cell's shortfall is t
 5. Limits: one diagnostic seed for the lock figures; programs are XOR trees with relay chains; a fuller or smarter router, a rip-up-and-retry or a path-first placer could move all layouts; the cell-layer lock count says how full the grid is, not that routing is the only cause of stopping.
 6. Not done: smarter routing (rip-up and retry), universal cell with a cheaper path mode (a wire-only mode that uses less than the full cell, which in hardware is not possible without a cheaper cell), repeat with larger K and more seeds to narrow the 1 to 2 point differences.
 
-Next entry: #1970.
+## #1970 -- 13 Dec 2026 -- break-even cost of a universal cell; a simple placement optimiser (model)
+
+Alan: (a) price what a slimmed-down universal cell would have to cost to match the 1-in-3 mix; (b) would an optimisation routine, which removes part of the path overhead of a self-routing system, be worth looking at.
+
+1. Break-even (`breakeven_v1.py`, many_exp_v8 placer, k=40, 6 seeds, model): the universal grid (every cell the same, wire cost 174 elsewhere unchanged) at lower per-cell cost. Programs loaded of 240, with B1/3 (500/174 mix, v8 figures of #1969) as the reference:
+
+   | program (I/O / compute) | B1/3 | universal at 400 LUT | at 350 | at 300 | at 250 | at 200 | break-even about |
+   |---|---|---|---|---|---|---|---|
+   | 9 / 7 | 26.2 % | 20.8 (24x24) | - | 28.8 (28x28) | 29.2 (30x30) | - | 330 |
+   | 5 / 3 | 54.2 % | 35.0 | 43.8 | 49.6 | 53.8 (30x30) | 65.8 (34x34) | 250 |
+   | 5 / 11 | 35.4 % | 25.4 | 32.1 | 37.9 | - | - | 325 |
+   | 5 / 23 | 22.5 % | 17.1 | - | 23.8 | 24.6 | - | 315 |
+
+   The break-evens are linear interpolations between the runs; the points within 2 to 3 of each other are not separated by 6 seeds.
+2. What that means in LUTs (yosys, Xilinx, with the vertical link, from #1964): plain two-bank wire cell 174; compute cell with one core and no I/O 403 (core about 229 over the wire cell); wire cell with I/O 335 (I/O role about 161 over the wire cell); combined core plus I/O 500 (the parts add up to 564, so sharing saves about 64). A universal cell at 315 to 330 LUT is 170 to 185 below the measured 500: more than the whole I/O role, or about 75 to 80 percent of the cost of the core. At 250 (the 5/3 break-even) it is only 76 above the plain wire cell. So it is not a trimming job on this cell; it would need a different design.
+3. Optimiser test (`many_exp_v9.py`, clone of v8; results `many_results_v6_opt_n*_*.txt`): per program up to 8 candidate placements are generated and the one with the smallest total edge length is routed first (next best if it fails). This is an offline step in the loader, the fabric still forms every path itself. Programs loaded of 240 against v8 (without optimiser) in brackets:
+
+   | program (I/O / compute) | universal B1 | B1/3 | H1/7q | ring R1/1 |
+   |---|---|---|---|---|
+   | 9 / 7 | 15.0 [15.0] | 29.2 [26.2] | 25.8 [23.8] | 17.9 [17.9] |
+   | 5 / 3 | 29.6 [29.2] | 58.3 [54.2] | 54.6 [50.4] | 30.8 [29.6] |
+   | 5 / 11 | 22.5 [20.8] | 37.5 [35.4] | 27.9 [27.1] | 29.2 [25.8] |
+   | 5 / 23 | 13.3 [12.5] | 22.5 [22.5] | 12.5 [12.5] | 17.5 [17.5] |
+
+4. Reading (model): this very simple optimiser (shortest-total-length placement among 8) adds up to 4 points on the sparse and mixed layouts (B1/3 +3 to +4 on the lighter programs, H1/7q +2 to +4, ring +3.4 at 5/11), nothing at the deepest programs, and under 2 points on the universal grid. So it does not close the gap; if anything it widens it slightly because the layouts with plain wire cells gain more. Differences of 1 to 2 points are within the noise of 6 seeds. A stronger optimiser (rip-up and retry, route-first placement, global placement of all programs together, order of loading) is not tested and could be worth more; the shortest-total-length rule is only a proxy for congestion.
+5. Rule worth a hardware check (not done): the model rejects an edge between two nodes in touching cells, so every edge needs at least one path cell between its nodes. Whether the RTL can hand over directly between touching nodes has not been tested; if it can, chains need far fewer path cells and that, not a placement optimiser, would be the biggest overhead saving I can see. Stated as a question, not a result.
+6. Not done: RTL test of touching hand-over, stronger optimiser, a cheaper universal-cell design.
+
+Next entry: #1971.
