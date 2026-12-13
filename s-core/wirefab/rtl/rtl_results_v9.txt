@@ -1,0 +1,32 @@
+# ledger #1971: pins in cells TOUCHING the compute cell F (6,3); A, B, S are each a neighbour of F (face directions 3/1/5, 0/2/4, 2/4/0); A, B, S not touching each other
+## A(5,3) B(7,2) S(6,4)
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## A(7,3) B(6,2) S(5,4)
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## A(6,2) B(5,4) S(7,3)
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+## A(6,4) B(5,3) S(7,2)
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+# sources A and B touch each other as well as F: A(5,3) B(6,2), S(7,3)
+## A(5,3) B(6,2) S(7,3)
+RESULT mutgrid2 mode=0 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=0 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=0b11acf62 expect=0b11acf62 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=0 : PASS  setup=23 cyc  data=37 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+RESULT mutgrid2 mode=1 stall=1 : PASS  setup=23 cyc  data=70 cyc  sink=13ae31074 expect=13ae31074 leaked_cells=0
+# compute cell F touching compute cell G (tb_mut_touch_v1.v): S = (A op B) op C, A(5,3) B(6,4) F(6,3) G(7,3) C(7,2) S(8,3), all five headers lock; sum/xor is symmetric in A,B,C so this shows every edge locks, not which operand reached which cell
+RESULT muttouch mode=0 stall=0 : PASS  setup=39 cyc  data=39 cyc  sink=0463b4f8c expect=0463b4f8c leaked_cells=0
+RESULT muttouch mode=0 stall=1 : PASS  setup=39 cyc  data=72 cyc  sink=0463b4f8c expect=0463b4f8c leaked_cells=0
+RESULT muttouch mode=1 stall=0 : PASS  setup=39 cyc  data=39 cyc  sink=032049162 expect=032049162 leaked_cells=0
+RESULT muttouch mode=1 stall=1 : PASS  setup=39 cyc  data=72 cyc  sink=032049162 expect=032049162 leaked_cells=0
