@@ -196,4 +196,22 @@ Alan: see if the cell can be shrunk further. Two ways tried on the wire layer (8
 
 **Scope and flaws.** Sizes before place and route, LUT metric excludes MUXF; the half-rate test is one run of one chain program; the one-hot file was not simulated. This is a search of two ideas, not a proof that no smaller cell exists.
 
-Next entry: #1982.
+---
+
+## #1982 -- 14 Dec 2026 -- THE WIREFAB MULTIPLIER FOR THE TANG NANO 20K: GENERATED, SIMULATED, ROUTED (NOT YET ON A CARD)
+
+Alan: move on to building the Tang. Built here: everything up to the bitstream; the card run is Alan's.
+
+**What was made** (`s-core/wirefab/tang/`, see `README_wfmult.md`). `gen_tang_v1.py N` writes a Tang top for the n x n bit-serial multiplier of #1973 from real cells (`rtl/wf_mut2_v6.v`, NB=0, NOSELF=1; layout and pin mapping taken from `rtl/gen_mult_v2.py`, cell model "two": only the layout's cells, 6 for 4 x 4, 10 for 8 x 8, all connections touching), plus: a loader FSM that runs the testbench's header sequence clock for clock, source words, the sink, an on-card check of x * y, an 8N1 frame engine (`V`, `M x y mode`, `T mode xmax`: every x with every y in hardware), LEDs, a serial-level testbench, the `.cst` of the other Tang tests, `build_wfmult_v1.sh` (open flow), `wfmult_host.py` (PC side, `--selftest` passes) and `run_wfmult_v1.sh`.
+
+**Results** (`wfmult_results_v1.txt`). Simulation over the serial pins: 4 x 4 all 256 products correct (105 clocks a product), 8 x 8 first 1,024 products correct (185 clocks a product), sink always ready and stalling, 47 single products each; the card-side check catches a deliberately broken table bit (34 of 256 wrong). yosys + nextpnr, one seed, 27 MHz target: 4 x 4 2,401 LUT4 + 438 ALU, Fmax 122.9 MHz; 8 x 8 4,322 LUT4 (20.8 %) + 502 ALU, Fmax 119.2 MHz; both bitstreams written. The full 65,536-product 8 x 8 test is expected to take about 12.1 million clocks (0.45 s at 27 MHz) on the card: extrapolated from the simulation, not measured.
+
+**Faults found on the way (mine, all fixed before the runs above):** reply frames were 144 bits shifted into a 160-bit queue, so two zero bytes led every reply; the first product after power-up read X in simulation because the truth tables were an `always @*` that did not run at time 0 (now explicit assigns); the uninitialised source registers are now initialised.
+
+**Finding: NB=1 (nodes on layer A only, the 348 cell) fails this layout.** Header 5 (source 3 into core 2) never answers and every product fails. The hand layout puts a core and a source in one cell (`core + source/sink at once`); the NB=1 cell had only ever been run with one role per cell (#1977-#1979). Not investigated further; so for the Tang the multiplier is built on the NB=0 cell, which at 4 x 4 / 8 x 8 comes out smaller than the #1973 estimate (8 x 8: 4,322 LUT4 against 5,545 estimated), since yosys drops the unused pins.
+
+**Scope and flaws.** Nothing has run on silicon: simulation and static timing only, one P&R seed. The loader's one-clock timing against the testbench is argued from the waveform, not proved by comparison with the testbench trace beyond the results above. Earlier Tang wirefab tests in the same folder (`wf_top_*`, older cells) are not touched. The wirefab cells run at 27 MHz here; no higher clock was tried.
+
+**To run (Alan):** `cd s-core/wirefab/tang && sh build_wfmult_v1.sh wfmult8 && sh run_wfmult_v1.sh wfmult8` (4 x 4 first if you like: `wfmult4`). Keep `wfmult_results.txt` and `.json`.
+
+Next entry: #1983.

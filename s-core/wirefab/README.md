@@ -259,3 +259,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Cell shrink tries (ledger #1981)
 
 `rtl/wf_cell_v5_half_v1.v` (one data stage, half rate; drop-in, 174 -> 158 plain wire cell, 40/40 chain runs pass, data phase 77 vs 45 clocks), `rtl/wf_cell_v6_onehot_v1.v` (one-hot state, size only, no gain), `rtl/rtl_sizes_shrink_v1.txt`. Not adopted.
+
+## The multiplier on the Tang Nano 20K (ledger #1982)
+
+`tang/README_wfmult.md`, `tang/gen_tang_v1.py`, `tang/wfmult4/`, `tang/wfmult8/`, `tang/wfmult_results_v1.txt`. Generated, simulated over the serial pins and routed; not yet on a card. 8 x 8: 4,322 LUT4 (20.8 %), Fmax about 120 MHz static. NB=1 fails this layout.

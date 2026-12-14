@@ -1,0 +1,12 @@
+# wfmult results so far (14 Dec 2026), NOT yet on a card. Cell wf_mut2_v6 NB=0 NOSELF=1.
+## Simulation (iverilog, serial level: the testbench plays the PC at 6 clocks a bit; tb_wfmultN.v)
+4 x 4  (6 cells):  V ok; 47 single products 0 errors; T all 256 products 0 errors, 26,879 clocks (105.0 a product); sink stalling 0 errors, 28,671 clocks
+8 x 8 (10 cells):  V ok; 47 single products 0 errors; T x in 0..3 with every y = 1,024 products 0 errors, 189,439 clocks (185.0 a product); sink stalling 0 errors, 204,799 clocks (200.0 a product)
+Expected on the card for all 65,536 8 x 8 products: about 12.1 million clocks = 0.45 s (0.48 s stalling) at 27 MHz (extrapolated from the 1,024 above, not measured).
+Negative control: one truth-table bit of core 1 inverted -> the card-side check reports 34 of 256 wrong (first bad x=3 y=6), tb FAIL.
+## Yosys + nextpnr (seed 1, 27 MHz target, device GW2AR-LV18QN88C8/I7), build_wfmult_v1.sh
+4 x 4: LUT4 2,401 / 20,736 (11.6 %), ALU 438 / 15,552, DFF 926; Fmax 122.9 MHz (static, PASS at 27)
+8 x 8: LUT4 4,322 / 20,736 (20.8 %), ALU 502 / 15,552, DFF 1,298; Fmax 119.2 MHz (static, PASS at 27)
+Both bitstreams were written (wfmult4.fs, wfmult8.fs, git-ignored). One seed only; Fmax is nextpnr's static figure, not a measurement.
+## NB=1 (nodes on layer A only, the 348 cell) does NOT work for this layout
+python3 gen_tang_v1.py 4 1 (4 x 4, simulated): header 5 (source 3 into core 2, both in the same cell pair) never answered, every product failed. The one-cell core + source of this hand layout needs both roles on the cell's faces at once; the NB=1 cell was only tested with one role per cell (#1977-#1979). Not investigated further.

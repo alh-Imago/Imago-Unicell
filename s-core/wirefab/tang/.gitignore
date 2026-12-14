@@ -4,3 +4,10 @@ build_bram/
 build_bram_blk/
 build_bram2_l0/
 build_bram2_l1/
+wfmult*/*.fs
+wfmult*/*.json
+wfmult*/*.stat
+wfmult*/*.pnr.log
+wfmult*/*.vvp
+wfmult*/wf_ports*.vh
+wfmult_results.*
