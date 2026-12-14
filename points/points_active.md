@@ -404,4 +404,12 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Alan, 20:20 (design note, in CLI_TODO 13a):** if the ID travels with the data header it does not matter which sink the data reaches, any sink can take it by ID, so finding a route should be easier; in plugboard mode the ID names one sink and that is what constrains the route. A reading of mine, not tested; needs the destination-ID match (script bit 21), not built.
 
-Next entry: #2001.
+### #2001 (14 Dec 2026): the preloader and the data watch on the card: products pass, and all 40 kills recover, as in the simulation.
+
+**Card, Alan's machine, 21:48** (`wfgrid5x4kw`, built there at seed 2: 12,125 LUT4 = 58 %, 604 ALU, 3,342 DFF, 8 block RAM, 72.13 MHz; full output in `tang/wfgrid_card_results_v2.txt`). **Products** (`run_wfgrid_v3.sh wfgrid_5x4_watch`): 307 products (corner cases, random, every third with a stalling sink) all correct, setup 123, data 46: no false alarm from the data watch in any stall mode. **Preloader** (`--preload`, every cell killed at clock 170 and 245, then run, run again, move): 40 cases, 21 unharmed (cell not in use), 19 recovered by moving the program, 0 lost; the grid revived and the first placement ran again. Flagged stalls end after 41 data clocks (not 4000) when the kill falls in the header phase; one case, the sink cell killed in the data phase, still ends by the 4000 clock timeout (the same as in simulation).
+
+**Comparison with the simulation (5 x 4, #2000) line by line:** all 40 lines give the same outcome, the same runs, the same class per run and the same setup clocks; **8 lines differ by 2 clocks in the data clock of a stalled run** (kill at 245 on cells 5, 6, 7, 8, 10, 11, 12, 13: card 84, 82, 76, 74, 84, 80, 76, 78 against simulation 82, 80, 74, 72, 82, 78, 74, 76). The kill moment is counted from a different point (card: clocks since the run started inside the card; simulation: clocks after the mode byte was sent); I think that offset is the cause but have not checked it. Nothing else differs.
+
+**What it shows:** the data watch, the stall flag, the kill command and the preloader loop run on silicon as designed; a failed route is found within a few runs by moving the program, with no host knowledge of which cell died. **Not shown:** recovery inside the card itself (the loop is on the host, a hardware loop is open), a cell that answers wrongly, a resume part way through the data, other programs than the multiplier.
+
+Next entry: #2002.

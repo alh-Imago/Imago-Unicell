@@ -1,0 +1,85 @@
+== nextpnr: /home/alan/.local/bin/yowasp-nextpnr-himbaechel-gowin ==
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 2) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   12125/  20736    58%
+	                 ALU:     604/  15552     3%
+	                 DFF:    3342/  15552    21%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 72.13 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 75.45 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+bitstream: /home/alan/Imago-Unicell-score/s-core/wirefab/tang/wfgrid_5x4_watch/wfgrid.fs
+empty
+Jtag frequency : requested 6.00MHz   -> real 6.00MHz  
+Parse file Parse wfgrid_5x4_watch/wfgrid.fs: 
+Done
+DONE
+Load SRAM: [==================================================] 100.00%
+Done
+DONE
+loaded wfgrid_5x4_watch/wfgrid.fs; waiting 4 s for the serial port
+serial port: /dev/ttyUSB1
+build on the card: wfgrid5x4kw, built 2026-12-14, general grid, 5 x 4 = 20 cells
+V: grid 5 x 4, 20 cells, RAM block RAM
+program: 8 bit multiplier, sym 0 shift (0,0) cells [1, 5, 6, 7, 8, 9, 10, 11, 12, 13] sink 9
+307 products: PASS
+sink always ready: setup [123] clocks, data 46 to 46 clocks
+RESULT: PASS
+host test finished, exit code 0
+empty
+Jtag frequency : requested 6.00MHz   -> real 6.00MHz  
+Parse file Parse wfgrid_5x4_watch/wfgrid.fs: 
+Done
+DONE
+Load SRAM: [==================================================] 100.00%
+Done
+DONE
+loaded wfgrid_5x4_watch/wfgrid.fs; waiting 4 s for the serial port
+serial port: --preload
+build on the card: wfgrid5x4kw, built 2026-12-14, general grid, 5 x 4 = 20 cells
+preloader on the card: grid 5 x 4, first choice sym 0 shift (0,0) cells [1, 5, 6, 7, 8, 9, 10, 11, 12, 13] sink 9, kill times [170, 245]
+reference run (nothing killed): setup 123 data 46 clocks
+kill cell  0 at 170: unharmed runs 1  ok(123/46)
+kill cell  0 at 245: unharmed runs 1  ok(123/46)
+kill cell  1 at 170: moved    runs 3  stall(123/41) nolock(522/41) ok(123/46)
+kill cell  1 at 245: unharmed runs 1  ok(123/46)
+kill cell  2 at 170: unharmed runs 1  ok(123/46)
+kill cell  2 at 245: unharmed runs 1  ok(123/46)
+kill cell  3 at 170: unharmed runs 1  ok(123/46)
+kill cell  3 at 245: unharmed runs 1  ok(123/46)
+kill cell  4 at 170: unharmed runs 1  ok(123/46)
+kill cell  4 at 245: unharmed runs 1  ok(123/46)
+kill cell  5 at 170: moved    runs 3  stall(123/41) nolock(1321/41) ok(123/46)
+kill cell  5 at 245: moved    runs 3  stall(123/84) nolock(1321/41) ok(123/46)
+kill cell  6 at 170: moved    runs 3  stall(123/41) nolock(1321/41) ok(123/46)
+kill cell  6 at 245: moved    runs 3  stall(123/82) nolock(1321/41) ok(123/46)
+kill cell  7 at 170: moved    runs 3  nolock(921/41) nolock(1321/41) ok(123/46)
+kill cell  7 at 245: moved    runs 3  stall(123/76) nolock(1321/41) ok(123/46)
+kill cell  8 at 170: moved    runs 3  nolock(922/41) nolock(1321/41) ok(123/46)
+kill cell  8 at 245: moved    runs 3  stall(123/74) nolock(1321/41) ok(123/46)
+kill cell  9 at 170: moved    runs 3  nolock(323/41) nolock(323/41) ok(123/46)
+kill cell  9 at 245: moved    runs 3  timeout(123/4001) nolock(323/41) ok(123/46)
+kill cell 10 at 170: moved    runs 5  stall(123/41) nolock(922/41) nolock(1321/41) nolock(1321/41) ok(123/46)
+kill cell 10 at 245: moved    runs 5  stall(123/84) nolock(922/41) nolock(1321/41) nolock(1321/41) ok(123/46)
+kill cell 11 at 170: moved    runs 3  stall(123/41) nolock(1321/41) ok(123/46)
+kill cell 11 at 245: moved    runs 3  stall(123/80) nolock(1321/41) ok(123/46)
+kill cell 12 at 170: moved    runs 3  nolock(922/41) nolock(1321/41) ok(123/46)
+kill cell 12 at 245: moved    runs 3  stall(123/76) nolock(1321/41) ok(123/46)
+kill cell 13 at 170: moved    runs 3  nolock(522/41) nolock(522/41) ok(123/46)
+kill cell 13 at 245: moved    runs 3  stall(123/78) nolock(522/41) ok(123/46)
+kill cell 14 at 170: unharmed runs 1  ok(123/46)
+kill cell 14 at 245: unharmed runs 1  ok(123/46)
+kill cell 15 at 170: unharmed runs 1  ok(123/46)
+kill cell 15 at 245: unharmed runs 1  ok(123/46)
+kill cell 16 at 170: unharmed runs 1  ok(123/46)
+kill cell 16 at 245: unharmed runs 1  ok(123/46)
+kill cell 17 at 170: unharmed runs 1  ok(123/46)
+kill cell 17 at 245: unharmed runs 1  ok(123/46)
+kill cell 18 at 170: unharmed runs 1  ok(123/46)
+kill cell 18 at 245: unharmed runs 1  ok(123/46)
+kill cell 19 at 170: unharmed runs 1  ok(123/46)
+kill cell 19 at 245: unharmed runs 1  ok(123/46)
+summary: moved 19, unharmed 21; all cells revived and the first placement runs again: yes
+RESULT: PASS
+host test finished, exit code 0
+alan@OptiPlex:~/Imago-Unicell-score/s-core/wirefab/tang$ 
