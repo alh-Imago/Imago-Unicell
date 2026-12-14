@@ -224,4 +224,16 @@ Alan ran `sh build_wfmult_v1.sh wfmult8` and nextpnr stopped in "Pack IOBs" with
 
 **Not verified:** that the fix clears the error on Alan's tools. If it does not, `yosys -V`, `yowasp-nextpnr-himbaechel-gowin --version` and `pip show apycula` on his machine are the next facts to get.
 
-Next entry: #1984.
+---
+
+## #1984 -- 14 Dec 2026 -- CORRECTION TO #1983 AND #1982: THE REAL CAUSE OF "Unconstrained IO" WAS THE PIN FILE, WHICH MY BUILD HAD OVERWRITTEN AND I HAD COMMITTED
+
+Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstrained IO:u_c0.F.clk_IBUF_O`) with yosys 0.33, the same as mine. So the failure was not a tool-version difference and the #1983 explanation (the receive pin's net name) was wrong; its flip-flop on the pin is harmless and stays. The same error then appeared on my own machine when I re-ran the script.
+
+**Cause (found by looking at the file).** `wfmult4.cst` had been rewritten: `IO_LOC "\u_c0.F.clk_IBUF_O " IOL7A; IO_LOC "UART_TX_OBUF_O" IOT50A; ...`. `gowin_pack -s FILE` writes the physical constraints it used into FILE, and my script passed it the same `.cst` that nextpnr reads. My first build overwrote the pin file with names taken from that build's netlist (`urx.rx_IBUF_O`, `u_c0.F.clk_IBUF_O`), and I committed the overwritten file in #1982. On any later build the buffer names no longer matched (first the receive pin, after #1983 the clock): "Unconstrained IO". My earlier successful runs in #1982 and #1983 passed only because each run used the pin file as left by the previous build; I did not run the script twice from a clean checkout, which would have shown it.
+
+**Fix.** The pristine pin file is `tang/pins_wfmult_v1.cst` (the one of the other Tang tests); `build_wfmult_v1.sh` copies it over `wfmultN.cst` at the start of every build and gives `gowin_pack -s` a separate output file (`wfmultN.phys.cst`, git-ignored); the generator writes the pristine file too; the committed `wfmult4.cst` and `wfmult8.cst` are the pristine ones. The script also now tries `nextpnr-himbaechel`, `nextpnr-himbaechel-gowin`, `yowasp-nextpnr-himbaechel-gowin` in turn, as `build_tang.sh` does (not the cause, but the same choice as the proven script). **Checked:** both designs built from the pristine file, then `wfmult4` built a second time in a row, all three with a bitstream and timing met (4 x 4 123.5 MHz, 8 x 8 122.3 MHz); pin file unchanged after the builds.
+
+**Not verified:** a build on Alan's machine. Lesson for this folder: the same trap exists for any script that passes the same `.cst` to `gowin_pack -s`; `build_tang.sh` copies the `.cst` into its output directory first, which is why it did not hit it.
+
+Next entry: #1985.
