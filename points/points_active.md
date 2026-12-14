@@ -412,4 +412,21 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **What it shows:** the data watch, the stall flag, the kill command and the preloader loop run on silicon as designed; a failed route is found within a few runs by moving the program, with no host knowledge of which cell died. **Not shown:** recovery inside the card itself (the loop is on the host, a hardware loop is open), a cell that answers wrongly, a resume part way through the data, other programs than the multiplier.
 
-Next entry: #2002.
+### #2002 (14 Dec 2026): the plugboard switch idea in the Python model: how many random pin-to-pin routes hold at once.
+
+**Experiment (MODEL ONLY, nothing in RTL, nothing on the card):** `s-core/wirefab/plugboard_exp_v1.py` on the fabric model `wirefab_v8` (loader pattern of `flow_exp_v1.py`: one header at a time, one try, paths held): the edge cells of a W x W grid are pins; random pairs of pins become a source and a sink, set up one after another, every route held (a standing patch lead). Measured: how many connections are set up before the first refusal, the setup clocks and the path length. 40 seeds per line; results in `plugboard_results_v1.txt`. A sink accepts a wave on any face (the model's default; the RTL cell has not been checked for this). `layers 2` (a cell holds two paths on disjoint faces) stands for the two banks of the card cell; that equivalence is an assumption, not checked.
+
+| grid | pins | layers 1 | layers 2 |
+|---|---|---|---|
+| 8 x 8 | every edge cell (14 possible connections) | 2.8 | 7.8 |
+| 12 x 12 | every edge cell (22 possible) | 2.7 | 11.7 |
+| 16 x 16 | every edge cell (30 possible) | 2.9 | 13.1 |
+| 8 x 8 | every second edge cell (7 possible) | 2.6 | 5.7 |
+| 12 x 12 | every second edge cell (11 possible) | 2.4 | 8.3 |
+| 16 x 16 | every second edge cell (15 possible) | 3.0 | 10.5 |
+
+(mean connections set up before the first refusal.) Setup is 15 to 37 clocks per connection, path 4 to 11 cells; both grow with the grid, not with the number of held routes. **Reading:** with one path layer a plugboard of random connections jams after about three whatever the grid size (the first refusal ends the count; a retry or a different order was not tried); with two layers it holds 8 to 13, which is 40 to 70 % of the possible connections, and more of them when pins are on every second edge cell. A held path can run through a cell that is later wanted as a pin: that pin is lost (the experiment skips it and counts it).
+
+**Not done:** retry or re-order after a refusal (the preloader loop of #1999 would do this), a multi-sink collector and several held paths in the real grid top (the RTL has one sink collector), in-band addressing (CLI_TODO 13, 13a), time of life for held paths (18), checking the model's two layers against the RTL cell. A drawing of one run (12 x 12, two layers, seed 1003, pins on every second edge cell, 8 of 11 connections held, then no free pins left) was shown to Alan.
+
+Next entry: #2003.

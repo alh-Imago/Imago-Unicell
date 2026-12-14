@@ -38,3 +38,5 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 
 ## ID carried with the header (Alan, 14 Dec 2026, 20:20)
 13a. Addition to item 13 (in-band addressing): if the ID travels with the data header, it makes no difference WHICH sink the data ends up at: any sink can take it when the ID matches, so the scout wave has nothing specific to look for and finding a route should be easier (a wildcard / any-sink route). In the plugboard mode the ID names ONE specific sink, and that is what constrains the routing. Design reading of mine, not tested: the same header, two modes (any sink with a matching ID, or a named sink). Needs the destination-ID match that is not built (script bit 21 is reserved for it). Simulation first, with the plugboard experiment (12).
+
+12a. First model result for the plugboard (ledger #2002, model only): with two path layers 8 to 13 random pin-to-pin routes hold on 8 x 8 to 16 x 16 grids, with one layer about 3. Next for 12: retry or re-order after a refusal, then a multi-sink collector and several held paths in the real grid top, simulated in RTL.
