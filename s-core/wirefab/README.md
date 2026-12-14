@@ -274,3 +274,7 @@ On the Tang Nano 20K all 65,536 8 x 8 products were correct (0.449 s, 185 clocks
 The registered-ready 8 x 8 passes on the Tang Nano 20K (all 65,536 products, stalling and not). `python3 tang/gen_tang_v1.py 16` makes the 16 x 16 (18 cells, 8,991 LUT4 = 43 %, simulated 0 errors, not yet on a card); its test on the card is a spread of 65,536 products, not every pair. `sh tang/build_wfmult_v1.sh wfmult16` now prints the resource use.
 
 The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 0 errors, 0.913 s, 8,991 LUT4 (43 %). Alan's rule: builds under 80 % of the device.
+
+## wfab, the build command line (ledger #1988)
+
+`python3 wfab_cli_v1.py` (help inside; manual `WFAB_MANUAL_v1.md`, help text `wfab_help_v1.txt`): target, plan, build (pure multiplier), builds, design, load, test, id. The build name and date are stored in the design (serial command `I`) and in a record per build with the layout, for the preloader and loader. `build general` is not available yet (plan only). Files: `tang/gen_tang_v2.py`, `tang/build_wfmult_v2.sh`, `tang/wfmult_host_v2.py`, `tang/run_wfmult_v2.sh`.
