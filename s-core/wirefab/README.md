@@ -272,3 +272,5 @@ On the Tang Nano 20K all 65,536 8 x 8 products were correct (0.449 s, 185 clocks
 ## 16 x 16 and the card result of the ready fix (ledger #1986)
 
 The registered-ready 8 x 8 passes on the Tang Nano 20K (all 65,536 products, stalling and not). `python3 tang/gen_tang_v1.py 16` makes the 16 x 16 (18 cells, 8,991 LUT4 = 43 %, simulated 0 errors, not yet on a card); its test on the card is a spread of 65,536 products, not every pair. `sh tang/build_wfmult_v1.sh wfmult16` now prints the resource use.
+
+The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 0 errors, 0.913 s, 8,991 LUT4 (43 %). Alan's rule: builds under 80 % of the device.

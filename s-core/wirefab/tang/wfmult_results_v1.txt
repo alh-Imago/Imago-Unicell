@@ -21,3 +21,6 @@ sink stalling (mode 1): 36,819 errors of 65,536, 137,991,359 clocks. Simulation 
 40 single products 0 wrong; setup 189 clocks, data 46 clocks (1.70 us). Exhaustive: sink always ready and sink stalling every other clock, each 65,536 products 0 errors, 13,107,199 clocks = 0.485 s (200.0 clocks a product). Stall every 2/4/16 clocks (x 0..31, every y): 0 errors, 200.0/212.0/224.0 clocks a product. RESULT PASS.
 ## 16 x 16 (ledger #1986), simulation + build only
 18 cells, 31 headers; sim: 54 single products 0 errors, 2,048 spread products 0 errors, 770,047 clocks (376.0 a product), stalling the same. nextpnr seed 1: LUT4 8,991/20,736 (43 %), ALU 722, DFF 2,164, Fmax 103.9 MHz static. Not on a card.
+
+## On the card, 16 x 16 (Alan, 14 Dec 2026, 10:55), ledger #1987
+LUT4 8,991/20,736 (43 %), ALU 722, DFF 2,164, Fmax 103.9 MHz static. 40 single products 0 wrong; setup 365 clocks, data 94 clocks (3.48 us). Spread (64 x 1024 = 65,536 products) sink ready and stalling: 0 errors, 24,641,535 clocks = 0.913 s (376.0 a product). Stall every 2/4/16 (x 0..7): 0 errors, 376.0/400.0/421.3 a product. RESULT PASS. A sample of the 4.29 billion pairs, not exhaustive.

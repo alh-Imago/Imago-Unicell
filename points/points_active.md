@@ -264,4 +264,12 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** a 16 x 16 on a card; timing is nextpnr's static figure at one seed; the spread test checks 65,536 of 4.29 billion products on the card, so it is a sample, not a proof, of the 16 x 16.
 
-Next entry: #1987.
+### #1987 (14 Dec 2026): the 16 x 16 multiplier PASSES on the Tang Nano 20K.
+
+**Card result (Alan, 14 Dec, 10:55; build on his machine, nextpnr 0.11.1 yowasp, seed 1):** resource use identical to the build here: LUT4 8,991 / 20,736 (43 %), ALU 722, DFF 2,164, IOB 7; Fmax 103.92 MHz static after routing (27 MHz met). `RESULT: PASS`. 40 single products 0 wrong (corners, 32768 x 32768, random); one product: setup 365 clocks, data 94 clocks (3.48 us). Spread test on the card, 64 x values x 1024 y values = 65,536 products (x = i*4099, y = j*31 on the low 16 bits): sink always ready 0 errors, sink stalling every other clock 0 errors, both 24,641,535 clocks = 0.913 s (376.0 clocks a product, 71,809 products a second), exactly the simulated 376.0. Diagnostics (x 0..7, 1024 y): stall every 2 / 4 / 16 clocks 0 errors, 376.0 / 400.0 / 421.3 clocks a product.
+
+**Scope.** The card checked 65,536 of the 4.29 billion 16 x 16 products plus 40 single ones: a sample, not an exhaustive proof (the 8 x 8 of #1985 is exhaustive). Each product is checked on the card against x*y.
+
+**Sizes (Tang Nano 20K, LUT4 as placed and routed, seed 1):** 8 x 8 (10 cells) 4,611; 16 x 16 (18 cells) 8,991. Straight-line extrapolation (about 550 LUT4 per extra cell, cells = n + 2; NOT built): 24 x 24 about 13,400 (65 %), 28 x 28 about 15,600 (75 %), 32 x 32 about 17,800 (86 %). Alan's rule: keep builds under 80 % of the device because routing gets harder above it, so about 28 x 28 is the upper end on this card by this estimate. The generator is limited to n <= 16 (192-bit transmit queue is too narrow for the E frame above 20 bits per operand; operand and counter widths would need checking), so none of this is built.
+
+Next entry: #1988.
