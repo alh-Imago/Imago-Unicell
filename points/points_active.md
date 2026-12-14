@@ -312,4 +312,13 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** neither bitstream has run on a card. The block-RAM version is the risk (narrower shapes failed on silicon before); the pipelined read every clock and the same-address write then read are the cases the header engine will use and the earlier probe did not test in this form. Alan to run `sh tang/build_wfram_v1.sh 0`, `sh tang/build_wfram_v1.sh 1`, then `sh tang/run_wfram_v1.sh 0` and `... 1`.
 
-Next entry: #1992.
+### #1992 (14 Dec 2026): RAM side passes on the card, both implementations.
+
+**Card, Alan's machine, 14:06:** `wfram_i0` (LUT RAM) and `wfram_i1` (block RAM, eight 32 x 32 banks) each: `V` correct, host words at the bank edges PASS, the six patterns (written one a clock, read back with a read issued every clock) 0 errors, 515 clocks each, random mix of 1,749,272 operations (2,000,004 clocks, 0.08 s) 0 errors. RESULT PASS for both. Builds as in #1991 (4,825 / 3,564 LUT4 for the whole test design). Figures in `tang/wfram_results_v1.txt`.
+
+**Scope of the result:** the block-RAM shape coded in `wf_ram_v1.v` reads correctly on this chip with one read per clock and with back-to-back same-address write then read. Not tested: more than one owner change while operations are in flight (the test hands the RAM over only when idle), and any RAM wider or deeper than 256 x 32.
+
+**Decision for the engine step:** use IMPL 1 (block RAM) by default, since it costs about 1,260 LUT4 less and now has a card pass; IMPL 0 stays as the fallback.
+
+Next entry: #1993.
+

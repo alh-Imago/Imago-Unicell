@@ -1,0 +1,3 @@
+wfram card results, Tang Nano 20K, Alan's OptiPlex, 14 Dec 2026 14:06 (ledger #1992). seed 1 builds, whole test design.
+impl 0 LUT RAM : 4825 LUT4 (23%), 2507 DFF, 256 RAM16SDP4, Fmax 75.92 / 84.95 MHz. V ok, host words PASS, T 0-5 errors 0 (515 clocks each), X random mix 1,749,272 operations errors 0 (2,000,004 clocks, 0.08 s). RESULT PASS
+impl 1 block RAM: 3564 LUT4 (17%), 1710 DFF, 128 RAM16SDP4, 8 BSRAM of 46, Fmax 74.56 / 88.31 MHz. Same tests, same figures, errors 0. RESULT PASS
