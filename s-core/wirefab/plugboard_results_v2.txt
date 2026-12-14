@@ -1,0 +1,51 @@
+plugboard_exp_v2.py results (ledger #2003, MODEL ONLY: wirefab_v8, two path layers assumed = the card cell's two banks, any face delivers to a sink, one try per request). 8 inputs on the top row, 8 outputs on the bottom row of a 16 x 10 grid.
+
+######## pins NOT reserved (a held path may run through a pin cell: --reserve 0)
+pins reserved as standing source/sink cells: False
+test A: input i to output j on an empty 16 x 10 grid (8 inputs on the top row, 8 outputs on the bottom row), setup clocks / path cells:
+  in 1:   30/9  36/11  42/13  48/15  54/17  60/19  66/21  71/23
+  in 2:   27/8   30/9  36/11  42/13  48/15  54/17  60/19  65/21
+  in 3:   27/8   27/8   30/9  36/11  42/13  48/15  54/17  59/19
+  in 4:   27/8   27/8   27/8   30/9  36/11  42/13  48/15  53/17
+  in 5:   27/8   27/8   27/8   27/8   30/9  36/11  42/13  47/15
+  in 6:   27/8   27/8   27/8   27/8   27/8   30/9  36/11  41/13
+  in 7:  33/10   27/8   27/8   27/8   27/8   27/8   30/9  36/11
+  in 8:  39/12  33/10   27/8   27/8   27/8   27/8   27/8   30/9
+  64 of 64 routes exist; setup clocks 27 to 71 (mean 37); path 8 to 23 cells; refused: none
+test B: m connections at once (random distinct inputs to distinct outputs, random order, held, one try), 40 seeds:
+  m = 2: 1.82 of 2 held (min 1); refused by the fabric: 0 blocked path, 7 pin cell in use
+  m = 3: 2.70 of 3 held (min 1); refused by the fabric: 0 blocked path, 12 pin cell in use
+  m = 4: 3.23 of 4 held (min 1); refused by the fabric: 0 blocked path, 31 pin cell in use
+  m = 5: 3.38 of 5 held (min 1); refused by the fabric: 0 blocked path, 65 pin cell in use
+  m = 6: 4.08 of 6 held (min 1); refused by the fabric: 0 blocked path, 77 pin cell in use
+  m = 7: 4.55 of 7 held (min 1); refused by the fabric: 0 blocked path, 98 pin cell in use
+  m = 8: 5.30 of 8 held (min 3); refused by the fabric: 0 blocked path, 108 pin cell in use
+test C: usage monitor with queue and retry, 10 seeds x 300 ticks, a connection lasts 3 to 10 ticks, new request in 7 of 10 ticks:
+  requests 2091: served at once 977, served after waiting 684, still waiting at the end 21
+  refusals (counted every time a request was turned away): by the monitor, target occupied 3028; fabric, no route 0; fabric, pin cell in use 1258
+  wait before being served: mean 2.50 ticks, max 30; setup 37 clocks mean; most connections held at once 6
+
+######## pins reserved as standing source/sink cells (--reserve 1)
+pins reserved as standing source/sink cells: True
+test A: input i to output j on an empty 16 x 10 grid (8 inputs on the top row, 8 outputs on the bottom row), setup clocks / path cells:
+  in 1:   30/9  36/11  42/13  48/15  54/17  60/19  66/21  71/23
+  in 2:   27/8   30/9  36/11  42/13  48/15  54/17  60/19  65/21
+  in 3:   27/8   27/8   30/9  36/11  42/13  48/15  54/17  59/19
+  in 4:   27/8   27/8   27/8   30/9  36/11  42/13  48/15  53/17
+  in 5:   27/8   27/8   27/8   27/8   30/9  36/11  42/13  47/15
+  in 6:   27/8   27/8   27/8   27/8   27/8   30/9  36/11  41/13
+  in 7:  33/10   27/8   27/8   27/8   27/8   27/8   30/9  36/11
+  in 8:  39/12  33/10   27/8   27/8   27/8   27/8   27/8   30/9
+  64 of 64 routes exist; setup clocks 27 to 71 (mean 37); path 8 to 23 cells; refused: none
+test B: m connections at once (random distinct inputs to distinct outputs, random order, held, one try), 40 seeds:
+  m = 2: 2.00 of 2 held (min 2); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 3: 3.00 of 3 held (min 3); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 4: 4.00 of 4 held (min 4); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 5: 5.00 of 5 held (min 5); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 6: 6.00 of 6 held (min 6); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 7: 7.00 of 7 held (min 7); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 8: 8.00 of 8 held (min 8); refused by the fabric: 0 blocked path, 0 pin cell in use
+test C: usage monitor with queue and retry, 10 seeds x 300 ticks, a connection lasts 3 to 10 ticks, new request in 7 of 10 ticks:
+  requests 2099: served at once 1196, served after waiting 571, still waiting at the end 7
+  refusals (counted every time a request was turned away): by the monitor, target occupied 3099; fabric, no route 0; fabric, pin cell in use 0
+  wait before being served: mean 1.75 ticks, max 22; setup 37 clocks mean; most connections held at once 6

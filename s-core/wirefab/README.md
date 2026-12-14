@@ -300,3 +300,5 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 Card build of the preloader (#2000): `python3 tang/gen_grid_v3.py --out tang/wfgrid_5x4_watch ...` (see ledger #2000), `sh tang/build_wfgrid_v1.sh wfgrid_5x4_watch 2`, then `sh tang/run_wfgrid_v3.sh wfgrid_5x4_watch` (products) and `sh tang/run_wfgrid_v3.sh wfgrid_5x4_watch --preload` (kill matrix with the preloader). Host: `tang/wfgrid_host_v3.py`.
 
 Plugboard model experiment (#2002, model only): `python3 plugboard_exp_v1.py --grid 8 12 16 --layers 1 2 --seeds 40 [--space 2]`, results `plugboard_results_v1.txt`.
+
+Plugboard with a usage monitor (#2003, model only): `python3 plugboard_exp_v2.py --n 8 --h 10 --seeds 40 --ticks 300 --reserve 1`, results `plugboard_results_v2.txt`.
