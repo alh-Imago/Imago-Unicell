@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wfgrid_sim_v2.py (ledger #1999): wfgrid_sim_v1.py (left as is) for gen_grid_v3 designs: Design(W, H, kinds, watch=N) builds the grid with the data watch (watch=0: none). Results carry 'stalled' (status bit 4, the watch tripped).
+"""wfgrid_sim_v2.py (ledger #1999; #2004: optional tb= another testbench file): wfgrid_sim_v1.py (left as is) for gen_grid_v3 designs: Design(W, H, kinds, watch=N) builds the grid with the data watch (watch=0: none). Results carry 'stalled' (status bit 4, the watch tripped).
   d.run(prog, products, dead=0, mode=0)               every product in one simulation, cells in `dead` never answer
   d.run_kill(prog, x, y, kill_cell, at, dead=0, mode=0) one run in which `kill_cell` dies `at` clocks after the run starts (on top of the cells already dead); returns that run's result (the cell stays dead only inside this simulation, so give it as `dead` in the next call)"""
 import os, sys, subprocess, tempfile, hashlib
@@ -16,15 +16,15 @@ def parse_q(out, prog, products):
     return res
 
 class Design:
-    def __init__(self, W, H, kinds=None, watch=0, base=None):
+    def __init__(self, W, H, kinds=None, watch=0, base=None, tb=None):
         self.W, self.H, self.kinds, self.watch = W, H, kinds or 'F' * (W * H), watch
-        tag = hashlib.md5(self.kinds.encode()).hexdigest()[:8]
+        tag = hashlib.md5((self.kinds + (tb or '')).encode()).hexdigest()[:8]
         self.dir = base or os.path.join(tempfile.gettempdir(), 'wfgrid3_%dx%d_%s_w%d' % (W, H, tag, watch)); os.makedirs(self.dir, exist_ok=True)
         subprocess.run([sys.executable, os.path.join(HERE, 'gen_grid_v3.py'), '--out', self.dir, '--w', str(W), '--h', str(H), '--kinds', self.kinds, '--watch', str(watch)], check=True, stdout=subprocess.DEVNULL)
         for f in ('wf_ports_v2.vh', 'wf_ports12_v1.vh'): subprocess.run(['cp', os.path.join(RTL, f), self.dir], check=True)
         for f in ('board_uart_rx.v', 'board_uart_tx.v'): subprocess.run(['cp', os.path.join(HERE, 'wfram', f), self.dir], check=True)
         self.vvp = os.path.join(self.dir, 'sim.vvp')
-        subprocess.run(['iverilog', '-g2012', '-DSIM', '-o', self.vvp, '-I' + self.dir, '-I' + RTL, os.path.join(HERE, 'tb_wfgrid_cmd_v1.v'), os.path.join(self.dir, 'board_top_wfgrid.v'), os.path.join(self.dir, 'board_uart_rx.v'), os.path.join(self.dir, 'board_uart_tx.v')] + [os.path.join(RTL, f) for f in FILES], check=True)
+        subprocess.run(['iverilog', '-g2012', '-DSIM', '-o', self.vvp, '-I' + self.dir, '-I' + RTL, tb or os.path.join(HERE, 'tb_wfgrid_cmd_v1.v'), os.path.join(self.dir, 'board_top_wfgrid.v'), os.path.join(self.dir, 'board_uart_rx.v'), os.path.join(self.dir, 'board_uart_tx.v')] + [os.path.join(RTL, f) for f in FILES], check=True)
     def _exec(self, lines, dead, timeout=900):
         cf = os.path.join(self.dir, 'cmds_%d.txt' % os.getpid()); open(cf, 'w').write('\n'.join(lines) + '\n')
         try: return subprocess.run(['vvp', self.vvp, '+cmds=' + cf, '+dead=%x' % dead], capture_output=True, text=True, timeout=timeout).stdout

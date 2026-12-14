@@ -1,0 +1,22 @@
+wfgrid_plug_results_v1.txt (ledger #2004): RTL simulation (iverilog) of the grid top, 8 x 6 grid (48 cells, all full cells except the plain wire cell in T1), header phase only; python3 tang/wfgrid_plug_v1.py --n 4 --h 6 --seeds 20
+probe: per cell, usedp_a / usedp_b of wf_mut2_v7 (its two pass units, bank A and bank B, each holding a through path) read at the first clock of the data phase; lk_s = sources locked
+T1 star round centre cell 28 (plain wire cell): A = 29 to 27, B = 21 to 35, C = 20 to 36 (each shortest route is 2 steps through the centre):
+  A        locked 1 of 1, header phase 13 clocks, cells holding a path on both banks: none
+  A, B     locked 2 of 2, header phase 23 clocks, cells holding a path on both banks: [28]
+  A, B, C  locked 3 of 3, header phase 35 clocks, cells holding a path on both banks: [28]
+  C, B, A  locked 3 of 3, header phase 35 clocks, cells holding a path on both banks: [28]
+T2 each input to each output alone: 16 of 16 lock; header phase 19 to 33 clocks
+T3 m connections at once (random, one try each, pins are ordinary cells), 20 seeds:
+  m = 2: 2.00 of 2 locked (min 2); runs with a cell holding paths on both banks: 8 of 20
+  m = 3: 3.00 of 3 locked (min 3); runs with a cell holding paths on both banks: 6 of 20
+  m = 4: 4.00 of 4 locked (min 4); runs with a cell holding paths on both banks: 13 of 20
+
+model, same geometry (plugboard_exp_v2.py --n 4 --h 6 --seeds 20), test B:
+ reserve=0 (0: a held path may run through a pin cell and block it; 1: pins are standing source/sink cells)
+  m = 2: 1.95 of 2 held (min 1); refused by the fabric: 0 blocked path, 1 pin cell in use
+  m = 3: 2.80 of 3 held (min 2); refused by the fabric: 0 blocked path, 4 pin cell in use
+  m = 4: 3.00 of 4 held (min 1); refused by the fabric: 0 blocked path, 20 pin cell in use
+ reserve=1 (0: a held path may run through a pin cell and block it; 1: pins are standing source/sink cells)
+  m = 2: 2.00 of 2 held (min 2); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 3: 3.00 of 3 held (min 3); refused by the fabric: 0 blocked path, 0 pin cell in use
+  m = 4: 4.00 of 4 held (min 4); refused by the fabric: 0 blocked path, 0 pin cell in use
