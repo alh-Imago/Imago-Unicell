@@ -306,3 +306,5 @@ Plugboard with a usage monitor (#2003, model only): `python3 plugboard_exp_v2.py
 Two paths per cell, checked in RTL (#2004): `python3 tang/wfgrid_plug_v1.py --n 4 --h 6 --seeds 20`, results `tang/wfgrid_plug_results_v1.txt`.
 
 Lock slots per bank (#2005): `python3 tang/wfgrid_plug_v2.py --what check star data tight --cellv 9`, sizes `sh rtl/cell_sizes_v3.sh`, results `tang/wfgrid_locks_results_v1.txt`.
+
+2+1 lock slots on the card (#2007): `sh tang/build_wfgrid_v2.sh wfgrid_5x4_watch_L21 2` (design committed in tang/wfgrid_5x4_watch_L21), then `sh tang/run_wfgrid_v3.sh wfgrid_5x4_watch_L21`.

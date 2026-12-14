@@ -1,0 +1,22 @@
+wfgrid_locks_build_results_v1.txt (ledger #2007): the 5 x 4 grid with 2+1 lock slots (wf_mut2_v9, wf_cell_v7), built in the Claude workspace: yosys synth_gowin -nowidelut, yowasp-nextpnr-himbaechel-gowin (pip), seeds 2 and 3, 27 MHz target, gowin_pack. Design: gen_grid_v4.py --out wfgrid_5x4_watch_L21 --w 5 --h 4 --watch 40 --killable --kinds WFFFFFFFFFFFFFFFFFFW --name wfgrid5x4kwL21 --date 20261214 --locks 2,1 --cellv 9; build: sh build_wfgrid_v2.sh DIR SEED
+Comparison: the same grid with the card cell (1+1, wfgrid5x4kw, built on Alan's machine, ledger #2001): 12,125 LUT4 = 58 %, 604 ALU, 3,342 DFF, 8 BSRAM, 72.13 MHz (a different nextpnr build, so frequencies are not strictly comparable).
+
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 2) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   13797/  20736    66%
+	                 ALU:    1212/  15552     7%
+	                 DFF:    4076/  15552    26%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 77.07 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 79.45 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 3) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   13797/  20736    66%
+	                 ALU:    1212/  15552     7%
+	                 DFF:    4076/  15552    26%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 70.64 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 80.13 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
