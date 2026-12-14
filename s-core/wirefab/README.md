@@ -263,3 +263,8 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## The multiplier on the Tang Nano 20K (ledger #1982)
 
 `tang/README_wfmult.md`, `tang/gen_tang_v1.py`, `tang/wfmult4/`, `tang/wfmult8/`, `tang/wfmult_results_v1.txt`. Generated, simulated over the serial pins and routed; not yet on a card. 8 x 8: 4,322 LUT4 (20.8 %), Fmax about 120 MHz static. NB=1 fails this layout.
+
+
+## 8 x 8 on the card, stalling failure and ready fix (ledger #1985)
+
+On the Tang Nano 20K all 65,536 8 x 8 products were correct (0.449 s, 185 clocks a product); the sink-stalling mode failed on the card but not in simulation. `rtl/wf_func_v5.v` / `rtl/wf_mut2_v7.v` register the core ready (removes the combinational ready chain yosys reported); 200 clocks a product. New bitstream not yet run on the card.

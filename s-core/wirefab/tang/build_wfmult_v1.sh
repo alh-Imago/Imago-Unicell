@@ -6,7 +6,7 @@ cd "$(dirname "$0")/$1" || exit 1
 SEED=${2:-1}; N=$(ls board_top_wfmult*.v | sed 's/board_top_wfmult\(.*\)\.v/\1/'); NAME=wfmult$N; R=../../rtl
 cp $R/wf_ports_v2.vh $R/wf_ports12_v1.vh .
 cp ../pins_wfmult_v1.cst $NAME.cst   # always start from the pristine pin file: gowin_pack -s REWRITES the file it is given (it did, in the first version of this script, and the rewritten file was committed)
-yosys -q -p "read_verilog -sv -I. board_top_$NAME.v board_uart_rx.v board_uart_tx.v $R/wf_mut2_v6.v $R/wf_cell_v5.v $R/wf_cell_v4.v $R/wf_func_v4.v $R/wf_nodes_v4.v; hierarchy -check -top board_top_$NAME; synth_gowin -top board_top_$NAME -nowidelut -json $NAME.json; tee -o $NAME.stat stat" || exit 1
+yosys -q -p "read_verilog -sv -I. board_top_$NAME.v board_uart_rx.v board_uart_tx.v $R/wf_mut2_v7.v $R/wf_func_v5.v $R/wf_cell_v5.v $R/wf_cell_v4.v $R/wf_func_v4.v $R/wf_nodes_v4.v; hierarchy -check -top board_top_$NAME; synth_gowin -top board_top_$NAME -nowidelut -json $NAME.json; tee -o $NAME.stat stat" || exit 1
 # same choice of nextpnr as build_tang.sh (native nextpnr-himbaechel first); every binary found is tried in turn until one routes (ledger #1984: a build on Alan's machine stopped with "Unconstrained IO" with the yowasp binary)
 OK=0
 for PNR in nextpnr-himbaechel nextpnr-himbaechel-gowin yowasp-nextpnr-himbaechel-gowin; do

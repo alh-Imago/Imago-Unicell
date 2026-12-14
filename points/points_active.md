@@ -236,4 +236,18 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** a build on Alan's machine. Lesson for this folder: the same trap exists for any script that passes the same `.cst` to `gowin_pack -s`; `build_tang.sh` copies the `.cst` into its output directory first, which is why it did not hit it.
 
-Next entry: #1985.
+### #1985 (14 Dec 2026): the 8 x 8 multiplier ran on the Tang Nano 20K; stalling-sink mode failed on the card; yosys's "logic loop" was a real ready chain; core ready now registered (wf_func_v5, wf_mut2_v7). Fix NOT yet confirmed on the card.
+
+**Card result (Alan, `sh run_wfmult_v1.sh wfmult8`, board_top built from #1984):** sink always ready: all 65,536 products, 0 errors, 12,124,159 clocks = 0.449 s (185.0 clocks a product, 145,946 products a second), exactly the simulated figure. Single product: setup 174 clocks, data 31 clocks (1.15 us once paths are set). Sink stalling (mode 1): 36,819 of 65,536 wrong, many products timed out on the data phase; in the 40 single products 15 were flagged, all in the stalling mode (some correct product with the sink-done bit not seen, some wrong). Host printed RESULT: FAIL. So the multiplier works on silicon; the stalling handshake does not.
+
+**Simulation did not show it.** The zero-delay testbenches (4 x 4 all 256 products, 8 x 8 first 1,024) passed with the sink stalling, so the card failure was not reproduced here. The cause below is therefore an explanation that fits the evidence, not a reproduced failure.
+
+**What I found.** Yosys had printed "found logic loop in module board_top_wfmult8" (cells u_c7, u_c8) through wf_func_v4.v lines 25-27 and 37 and wf_mut2_v6.v lines 66 and 101. In wf_func_v4 the ready a core gives upstream is `rdy_a = ha & (~a_v | fire)`, and `fire` includes `o_give`, which uses the DOWNSTREAM ready `rdy_i[outf]`. So a core's ready depends combinationally on the next core's ready. A chain of touching cores is one long combinational path; two cores that pass data both ways form a real loop. With a sink that is always ready the loop sits at one value; with a sink whose ready toggles, a combinational loop can take a different value in hardware than the event order gives in zero-delay simulation. I did not prove this by measurement.
+
+**Change (clone, v4 untouched).** `rtl/wf_func_v5.v`: `rdy_a = ha & ~a_v`, `rdy_b = hb & ~b_v` (registers only, no dependence on the downstream ready). `rtl/wf_mut2_v7.v` is wf_mut2_v6 using wf_func_v5. The generator and `build_wfmult_v1.sh` now use v7/v5. Cost: a core takes a new operand only after it fired, so throughput per core is lower: 8 x 8 now 200.0 clocks a product (was 185.0), 4 x 4 108.0 (was 105.0 at 26,879/256); all 65,536 8 x 8 products would take about 13.1 million clocks = 0.485 s.
+
+**Checked here:** 4 x 4 all 256 products and 8 x 8 first 1,024 products, 0 errors, with and without the stalling sink (iverilog, serial level); both designs build, the yosys logic-loop warning is gone, timing met (8 x 8 137.6 MHz, 4 x 4 132.4 MHz static, seed 1). Also added: stall RATES in the test (mode bits 2:1: every clock / 2 / 4 / 16 clocks) and a few diagnostic runs after the exhaustive tests in `wfmult_host.py`, so the card run will say which rate fails if any does.
+
+**Not verified:** any run of the new bitstream on the card; whether the old failure really was this loop (the card run is the test).
+
+Next entry: #1986.

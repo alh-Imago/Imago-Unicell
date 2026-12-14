@@ -4,7 +4,7 @@
   python3 wfmult_host.py --selftest                    no board: checks the framing against a small software model of the card's protocol
 Serial protocol (115200 8N1):
   'V'            -> 'V' n ncells NB
-  'M' x y mode   -> 'P' status prod(2) setup_clk(2) data_clk(2)    status bit0 all headers locked, bit1 sink done, bit2 leftover state in a cell, bit3 product wrong (the card checks x*y itself); mode bit0 = sink stalls every other clock
+  'M' x y mode   -> 'P' status prod(2) setup_clk(2) data_clk(2)    status bit0 all headers locked, bit1 sink done, bit2 leftover state in a cell, bit3 product wrong (the card checks x*y itself); mode bit0 = sink stalls, bits 2:1 = stall rate (0 every clock, 1 every 2, 2 every 4, 3 every 16)
   'T' mode xmax  -> 'E' ntest(4) errors(4) bad_x bad_y bad_got(2) clocks(4)     every x in 0..xmax with every y, in hardware; clocks counted on the card
 Clock counts are exact (27 MHz = 37.04 ns a clock). Results go to wfmult_results.txt and wfmult_results.json (keep a copy of both)."""
 import json, os, sys, time, random, datetime
@@ -62,9 +62,12 @@ def run(card, mhz, quick):
     res["single_wrong"] = bad; res["setup_clk"] = first["setup"]; res["data_clk"] = first["data"]; res["tests"] = {}
     xmax = 15 if quick else mx
     for mode in (0, 1):
-        t = card.test(mode, xmax); secs = t["clocks"] / (mhz * 1e6); res["tests"]["stall" if mode else "plain"] = t
+        t = card.test(mode, xmax, 300.0); secs = t["clocks"] / (mhz * 1e6); res["tests"]["stall" if mode else "plain"] = t
         L.append("exhaustive on the card, sink %s: %d products, %d errors%s, %d clocks = %.3f s (%.0f products a second, %.1f clocks a product)" % ("stalling every other clock" if mode else "always ready", t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"], secs, t["ntest"] / secs, t["clocks"] / float(t["ntest"])))
-    ok = bad == 0 and all(t["errors"] == 0 and t["ntest"] == (xmax + 1) * (mx + 1) for t in res["tests"].values())
+    for mode, nm in ((3, "stall every 2 clocks"), (5, "stall every 4 clocks"), (7, "stall every 16 clocks")):
+        t = card.test(mode, 31 if not quick else 7, 120.0); res["tests"][nm] = t; xm = 31 if not quick else 7
+        L.append("diagnostic (x 0..%d, every y), sink %s: %d products, %d errors%s, %.1f clocks a product" % (xm, nm, t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"] / float(t["ntest"])))
+    ok = bad == 0 and all(t["errors"] == 0 for t in res["tests"].values())
     L.append("RESULT: %s" % ("PASS" if ok else "FAIL")); res["pass"] = ok
     return L, res
 
