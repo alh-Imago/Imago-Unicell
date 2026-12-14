@@ -304,3 +304,5 @@ Plugboard model experiment (#2002, model only): `python3 plugboard_exp_v1.py --g
 Plugboard with a usage monitor (#2003, model only): `python3 plugboard_exp_v2.py --n 8 --h 10 --seeds 40 --ticks 300 --reserve 1`, results `plugboard_results_v2.txt`.
 
 Two paths per cell, checked in RTL (#2004): `python3 tang/wfgrid_plug_v1.py --n 4 --h 6 --seeds 20`, results `tang/wfgrid_plug_results_v1.txt`.
+
+Lock slots per bank (#2005): `python3 tang/wfgrid_plug_v2.py --what check star data tight --cellv 9`, sizes `sh rtl/cell_sizes_v3.sh`, results `tang/wfgrid_locks_results_v1.txt`.
