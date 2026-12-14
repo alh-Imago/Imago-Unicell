@@ -251,3 +251,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## Crowded multi-program loading in the real cell (ledger #1979)
 
 `rtl/gen_multi_v1.py`, `rtl/run_multi_v2.py`, `rtl/rtl_results_v14.txt`, `multi_model_v1.py`. 14x10 grid of identical cells, 12 programs asked, loaded in order, all run at once. Mean programs loaded: v6 NB=0 4.6, v6 NB=1 2.8, one-plane 1.75; 0 wrong answers, 0 leaked locks; failures confirmed as genuine blockages. The model counts do not match the RTL seed for seed (different loading policy).
+
+## 8 x 8 multipliers per layout (ledger #1980)
+
+`many_exp_v12.py` (SHAPE=mult), `mult_sweep_v1.py`, `mult_sweep_results_v1_*.txt`. Big card 238,880 LUT: 1-in-3 10.2, every site 5.2, one plane 4.0 multipliers per run (NB=1 354 cell: 9.0 / 5.0). Tang Nano budget 20,736 LUT4: no generic placement of an 8 x 8 from one-role cells; 4 x 4 1-2 per run.

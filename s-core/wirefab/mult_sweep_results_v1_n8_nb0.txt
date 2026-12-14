@@ -1,0 +1,4 @@
+8 x 8 multiplier (8 sources, 7 cores, 1 sink) per program, 40 asked per run, 4 seeds, budget 238880 Xilinx LUT; model only; nodes on bank A only: False
+mult 8x8  combined cell 500  P1    30x30 cells  900 combined  900  LUT 238500  multipliers per run   4.0 (of 40 asked)  runs [4, 4, 3, 5]
+mult 8x8  combined cell 500  B1    21x21 cells  441 combined  441  LUT 220500  multipliers per run   5.2 (of 40 asked)  runs [5, 6, 5, 5]
+mult 8x8  combined cell 500  B1/3  29x29 cells  841 combined  281  LUT 237722  multipliers per run  10.2 (of 40 asked)  runs [10, 10, 11, 10]

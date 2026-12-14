@@ -1,0 +1,4 @@
+4 x 4 multiplier (4 sources, 3 cores, 1 sink) per program, 40 asked per run, 4 seeds, budget 238880 LUT; model only; nodes on bank A only: False
+mult 4x4  combined cell 500  P1    30x30 cells  900 combined  900  LUT 238500  multipliers per run   8.5 (of 40 asked)  runs [9, 8, 9, 8]
+mult 4x4  combined cell 500  B1    21x21 cells  441 combined  441  LUT 220500  multipliers per run  13.0 (of 40 asked)  runs [13, 12, 14, 13]
+mult 4x4  combined cell 500  B1/3  29x29 cells  841 combined  281  LUT 237722  multipliers per run  22.2 (of 40 asked)  runs [21, 22, 22, 24]

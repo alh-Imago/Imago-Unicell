@@ -1,0 +1,4 @@
+8 x 8 multiplier (8 sources, 7 cores, 1 sink) per program, 8 asked per run, 4 seeds, budget 20736 LUT; model only; nodes on bank A only: False
+mult 8x8  combined cell 538  P1     8x8  cells   64 combined   64  LUT  19840  multipliers per run   0.0 (of 8 asked)  runs [0, 0, 0, 0]
+mult 8x8  combined cell 538  B1     6x6  cells   36 combined   36  LUT  19368  multipliers per run   0.2 (of 8 asked)  runs [0, 1, 0, 0]
+mult 8x8  combined cell 538  B1/3   8x8  cells   64 combined   22  LUT  19029  multipliers per run   0.0 (of 8 asked)  runs [0, 0, 0, 0]

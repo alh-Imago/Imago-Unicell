@@ -157,4 +157,30 @@ Alan approved the test left open in #1978: many programs loaded one after anothe
 
 **Scope and flaws.** One grid size (14x10), one program shape (4-node chain), loading order fixed, no retry or re-placement after a failure (the model retries; `multi_model_v1.py` does, and its loaded counts do not match the RTL seed for seed, because loading policy and tie-breaks differ: do NOT read the two as the same measurement). 12 seeds, so the means carry roughly +-1 program. Synthesis sizes are unchanged from #1978 (pre place-and-route). The one-plane run has no blockage check.
 
-Next entry: #1980.
+---
+
+## #1980 -- 14 Dec 2026 -- 8 x 8 MULTIPLIERS PER LAYOUT (MODEL); TWO CARD SIZES, TWO LAYOUTS
+
+Alan: try the 8 x 8 multiplier first, then look into shrinking the cell; if the cell cannot shrink and both versions work, that gives a smaller option for small cards and a larger one for large cards, a question of physical target.
+
+**Method** (`many_exp_v12.py`, `mult_sweep_v1.py`, results `mult_sweep_results_v1_*.txt`). many_exp_v12 = v11 plus the switch SHAPE: "mult" places the real multiplier topology of #1973 (n sources, n-1 cores in a chain, core 0 takes sources 0 and 1, core k takes core k-1 and source k+1, sink = last core) instead of the XOR tree used in #1962-#1978 (same node counts, different wiring). Same placer, router, touching hand-over, 100 dry runs per program, pins in the radius-12 window, 4 runs per figure, 40 asked per run (8 on the Tang budget). Streamed values are the model's abstract function (XOR), not the multiplier arithmetic: this counts how many multiplier-shaped programs route, not product correctness (that is the RTL of #1972/#1973). The 4 x 4 uses the same program with 4 sources, 3 cores.
+
+**Big card, 238,880 Xilinx LUT (80 % of the XC7K480T, as before; assumed target, not confirmed by the repo).** 8 x 8 multipliers loaded per run:
+
+| layout | grid | combined cells | multipliers (runs) |
+|---|---|---|---|
+| one plane, 265 LUT a cell | 30x30 | 900 | 4.0 (4,4,3,5) |
+| every site, v6 NB=0 cell 500 | 21x21 | 441 | 5.2 (5,6,5,5) |
+| 1-in-3, v6 NB=0 cell 500 | 29x29 | 281 | 10.2 (10,10,11,10) |
+| every site, v6 NB=1 cell 354 | 25x25 | 625 | 5.0 (5,4,6,5) |
+| 1-in-3, v6 NB=1 cell 354 | 31x31 | 321 | 9.0 (10,9,9,8) |
+
+The 4 x 4 at 500: one plane 8.5, every site 13.0, 1-in-3 22.2. So the 1-in-3 two-layer layout fits about 2.5 times the 8 x 8 multipliers of the one-plane cell and about twice those of every-site, the same ordering as for the tree programs (#1976). The 354 cell (nodes on layer A only) gives 9.0 against 10.2: 12 percent fewer multipliers for 29 percent fewer LUT a cell, but because the cheaper cell packs a larger grid the 1-in-3 total is nearly the same. Not measured here: which of the two is better per LUT once place and route is known.
+
+**Small card (Tang Nano 20K, 20,736 LUT4; Gowin sizes measured by yosys: 538 one role, 416 NB=1, wire 177, one-plane 310).** The generic placer gets 0 to 0.5 8 x 8 multipliers per run in 36 to 64 cells (every site 538: 0.2; every site 416: 0.5; 1-in-3: 0; one plane 310: 0). So by the model an 8 x 8 multiplier built from SEPARATE one-role cells does not fit the Tang. The hand-placed 8 x 8 of #1973 does: 10 cells at 5,545 Gowin LUT4 (26.7 %), because its cells hold a core and a source or sink AT ONCE (the 562/636 cell), which the model's one-role cell cannot do. The 4 x 4 fits on the Tang in the model: every site 538: 2.0, 416: 1.8, 1-in-3: 1.0, one plane: 1.0 per run (4 runs).
+
+**Reading for the two-option question.** (a) Small card: the combined cell on every site is the better of the two layouts at 36 to 64 cells (the 1-in-3 lattice needs room: 22 combined cells in the 8x8 grid is too few), and an 8 x 8 multiplier needs the hand-placed core+I/O cells; (b) large card: the 1-in-3 layout at 2.0-2.5 times the multipliers. Both are working designs in RTL (#1977 to #1979), so the choice is by target size, as Alan says. The cell shrink (NB=1, 348 against 500) is already available as the second step of the same choice.
+
+**Scope and flaws.** Model only for the counts; synthesis sizes before place and route; Tang counts rest on 4 runs of a tiny grid, so +-1 multiplier and a placer tuned for large grids (radius-12 pin window, 5/9/14 search radii) are in play; no Tang build; Xilinx and Gowin sizes are not the same unit, so the two cards are not directly comparable by number. Chain topology only; no crossings, no signed numbers.
+
+Next entry: #1981.
