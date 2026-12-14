@@ -320,5 +320,15 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Decision for the engine step:** use IMPL 1 (block RAM) by default, since it costs about 1,260 LUT4 less and now has a card pass; IMPL 0 stays as the fallback.
 
-Next entry: #1993.
+### #1993 (14 Dec 2026): header engine `wf_hdr_eng_v1`, equal to the old loader's header sequence clock for clock (simulation).
+
+**Built:** `rtl/wf_hdr_eng_v1.v`. Reads a script of 32-bit entries from the RAM (`wf_ram_v1`): destination cell, source cell, source role (source / core 1 / core 2), destination port (arm a / b / sink / a2 / b2), a reserved `id_mode` bit for the destination-ID match (must be 0; the match itself belongs to the grid top), and a `last` bit. It runs, per header, the sequence of the generated multiplier loader and `tb_mult8_two.v`: arm, go, wait for the destination (`got`), wait for the lock (`lk`), halt and clear in the same clock as before, two spare clocks, timeouts 199. It only sequences; the top decodes the selected cell and mux `got` / `lk` back. The next entry is fetched in the first spare clock, so the RAM read costs no extra clock between headers. Outputs after `done`: `hok`, `fail_idx`, `hdr_idx`. Entry format in the file header.
+
+**Verified (simulation only):** `tang/wfeng/tb_hdr_eng_v1.v` runs 300 random scripts (1 to 64 headers, answer and lock delays from 0 to 300 clocks so timeouts and aborts occur, 236 runs with a failed header) from the real RAM, both IMPLs, and compares every output against a copy of the old loader's header machine every clock: 731,576 clocks compared, 0 errors. Three deliberate faults (halt not held in the abort clock, a timeout one clock short, go one clock late) are all caught. Results in `tang/wfeng/sim_hdr_eng_v1.txt`.
+
+**Size:** engine alone, yosys pre place and route: 22 LUT4, 34 ALU, 53 flip-flops. The cell decode and the got / lk muxes are in the top and not counted.
+
+**Not done:** not run against real cells or on a card; the clock-for-clock claim is against the old loader's FSM, not yet against the cells. That is the job of the grid top, where the 8 x 8 multiplier is the first program and must give the same products and clock counts as `wfmult8`. The ID match is not built.
+
+Next entry: #1994.
 

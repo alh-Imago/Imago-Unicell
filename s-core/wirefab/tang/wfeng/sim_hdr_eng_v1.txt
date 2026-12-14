@@ -1,0 +1,5 @@
+tb_hdr_eng_v1.v, iverilog, 300 random scripts (1 to 64 headers, random answer/lock delays incl. timeouts), compared every clock against the old loader's header machine (copied):
+RESULT tb_hdr_eng impl 0 : PASS  runs 300 headers 5927 (runs with a failed header 236) clocks compared 731576 errors 0
+RESULT tb_hdr_eng impl 1 : PASS  runs 300 headers 5927 (runs with a failed header 236) clocks compared 731576 errors 0
+Mutations that must fail (all did): halt not held in H_AB (760 errors), timeout one clock short (481), go one clock late (118).
+Engine alone (yosys synth_gowin, pre place and route): 22 LUT4, 34 ALU, 53 flip-flops.

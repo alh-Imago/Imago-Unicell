@@ -286,3 +286,7 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 ## Loader decisions and the RAM side (ledger #1991)
 
 `LOADER_SCOPE_v2.md` (order: RAM, header engine, general grid top, then the CLI). `rtl/wf_ram_v1.v` 256 x 32, LUT RAM or block RAM; card test in `tang/wfram/` (`build_wfram_v1.sh IMPL`, `run_wfram_v1.sh IMPL`, `wfram_host_v1.py`). Simulated for both, not yet on a card.
+
+## Header engine (ledger #1993)
+
+`rtl/wf_hdr_eng_v1.v` (entry format in its header), test `tang/wfeng/tb_hdr_eng_v1.v`: equal to the old loader's header sequence clock for clock in simulation. Next: the general grid top.
