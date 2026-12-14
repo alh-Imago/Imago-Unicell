@@ -255,3 +255,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## 8 x 8 multipliers per layout (ledger #1980)
 
 `many_exp_v12.py` (SHAPE=mult), `mult_sweep_v1.py`, `mult_sweep_results_v1_*.txt`. Big card 238,880 LUT: 1-in-3 10.2, every site 5.2, one plane 4.0 multipliers per run (NB=1 354 cell: 9.0 / 5.0). Tang Nano budget 20,736 LUT4: no generic placement of an 8 x 8 from one-role cells; 4 x 4 1-2 per run.
+
+## Cell shrink tries (ledger #1981)
+
+`rtl/wf_cell_v5_half_v1.v` (one data stage, half rate; drop-in, 174 -> 158 plain wire cell, 40/40 chain runs pass, data phase 77 vs 45 clocks), `rtl/wf_cell_v6_onehot_v1.v` (one-hot state, size only, no gain), `rtl/rtl_sizes_shrink_v1.txt`. Not adopted.

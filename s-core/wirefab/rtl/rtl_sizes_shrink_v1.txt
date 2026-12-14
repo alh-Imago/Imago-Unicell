@@ -1,0 +1,11 @@
+# ledger #1981: cell shrink experiments, yosys before place and route (Xilinx xc7 LUT / Gowin LUT4)
+standalone wire layer (wf_cell_v5, 7 ports):           Xilinx 75 LUT (+15 MUXF) 19 FF | Gowin 76 LUT4
+one-hot face state (wf_cell_v6_onehot_v1, binary outputs re-encoded): Xilinx 84 LUT 31 FF | Gowin 81 LUT4   (no gain; binary outputs unused: 76 / 75)
+one data stage, half rate (wf_cell_v5_half_v1):        Xilinx 58 LUT (+3 MUXF) 16 FF | Gowin 71 LUT4
+two-bank cells with the half-rate layers (nb_sizes_v2.sh, NOSELF=1), against the full-rate figures of #1978 in brackets:
+NB=0 one cluster, one role at a time:   Xilinx 468 LUT (500) | Gowin 532 LUT4 (550)
+NB=0 core 2 + source/sink at once:      Xilinx 580 LUT (596) | Gowin 652 LUT4 (668)
+NB=0 plain two-bank wire cell:          Xilinx 158 LUT (174) | Gowin 165 LUT4 (177)
+NB=1 one cluster, one role at a time:   Xilinx 335 LUT (348) | Gowin 405 LUT4 (416)
+NB=1 plain two-bank wire cell:          Xilinx 158 LUT (174) | Gowin 165 LUT4 (177)
+functional: run_grid_v2.py 20 0 0 1 1 (40 random placements of the A,B -> F -> S chain, two layouts): 40 of 40 PASS with the half-rate cell; data phase 77 clocks against 45 (same placement), setup 49 unchanged. Not run: stall 1, the crowded multi-program run, NB=1.

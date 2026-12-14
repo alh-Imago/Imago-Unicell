@@ -183,4 +183,17 @@ The 4 x 4 at 500: one plane 8.5, every site 13.0, 1-in-3 22.2. So the 1-in-3 two
 
 **Scope and flaws.** Model only for the counts; synthesis sizes before place and route; Tang counts rest on 4 runs of a tiny grid, so +-1 multiplier and a placer tuned for large grids (radius-12 pin window, 5/9/14 search radii) are in play; no Tang build; Xilinx and Gowin sizes are not the same unit, so the two cards are not directly comparable by number. Chain topology only; no crossings, no signed numbers.
 
-Next entry: #1981.
+---
+
+## #1981 -- 14 Dec 2026 -- SHRINKING THE CELL: LITTLE TO GAIN; THE CELL IS NEAR ITS FLOOR (RTL sizes, one functional test)
+
+Alan: see if the cell can be shrunk further. Two ways tried on the wire layer (87 of the 174-LUT plain cell is one layer: standalone `wf_cell_v5` is 75 Xilinx LUT / 76 Gowin LUT4, 19 FF; the rest of the 174 is the two-bank wiring). Sizes: yosys, before place and route (`rtl/rtl_sizes_shrink_v1.txt`).
+
+1. **One-hot face state** (`rtl/wf_cell_v6_onehot_v1.v`, size only, NOT simulated): face numbers held as 7-bit one-hot instead of 3 bits, no binary decode of the outputs. Result 75 -> 76 LUT (84 with the binary face outputs the combined cell uses), FF 19 -> 31. No gain: each of the seven output pins still needs one LUT whatever the encoding. Dropped.
+2. **One data stage instead of main + skid** (`rtl/wf_cell_v5_half_v1.v`, drop-in for wf_cell_v5): a cell takes a bit only when empty, so a stream moves at 1 bit per 2 clocks. Sizes (Xilinx / Gowin): standalone layer 58 / 71; plain two-bank wire cell 174 -> 158 / 177 -> 165; one-role combined cell NB=0 500 -> 468 / 550 -> 532; NB=1 348 -> 335 / 416 -> 405. Function: 40 of 40 random-placement chain runs PASS (`run_grid_v2.py 20 0 0 1 1` on a copy of rtl/ with the half-rate cell; two layouts), setup 49 clocks unchanged, but the data phase 77 clocks against 45 for the same placement. So 4 to 9 percent fewer LUT (Xilinx) for a stream about 1.7 times as long. Not adopted as the default; it is a real option for a small card if speed does not matter. Not run with it: stall 1, NB=1, the crowded multi-program run, the multiplier with wire paths.
+3. **Where the floor is.** NB=1 one-role cell 348 = two wire layers (2 x 75 = 150, plus about 24 of two-bank wiring) + core 97 + source 29 + sink 36 + about 12 of steering. Reaching 250 would need about 100 LUT out of that, i.e. roughly a whole wire layer or all of the node roles; neither rewrite of the wire cell tried here comes close. In the 1-in-3 layout the plain two-layer wire cell is two sites in three: 174 of an average of about 283 a site (NB=0), so a wire-cell shrink counts about 40 percent of the area but the half-rate saving (16 of 174) is about 4 percent of the average site.
+4. **Reading for the two-option question.** Both versions work in RTL: the 500 cell (nodes on either layer, 1-in-3 loads 10.2 8 x 8 multipliers on the big budget) and the 348 cell (nodes on layer A, 9.0). A smaller one only by trading speed (half rate, about 5 percent smaller) or by dropping the second layer, which is the one-plane cell (265, 2.5 times fewer programs in #1978). A third kind of saving, a one-layer wire cell for the 2 sites in 3 that carry only through paths, is not measured; it would lose the paths the second layer gives.
+
+**Scope and flaws.** Sizes before place and route, LUT metric excludes MUXF; the half-rate test is one run of one chain program; the one-hot file was not simulated. This is a search of two ideas, not a proof that no smaller cell exists.
+
+Next entry: #1982.
