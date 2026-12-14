@@ -288,4 +288,12 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Scope.** `plan general` is a sum of cell sizes (compute 550, wire 177 LUT4 on the Tang; 500 and 174 LUT6 for the Kintex), not measured, without loader or I/O. `build general` does not exist: no general grid top, loader or preloader yet. Kintex: plan only. The multiplier generator builds 2 to 16 bits. The preloader and loader CLI is the next piece and is not started; the record's `format` field is 1 and will be raised if a field changes.
 
-Next entry: #1989.
+### #1989 (14 Dec 2026): first real run of the wfab CLI on a card: `build mult bits=8 sim` then `test wfm8` on Alan's Tang Nano 20K: PASS, and the card reports its own build name and date.
+
+**Build on Alan's machine (OptiPlex, 11:22):** `build mult bits=8 sim`: size predicted 4,611 LUT4 (measured earlier), serial-level simulation PASS with `I reply name=wfm8 date=20261214 type=1 n=8 cells=10 NB=0`, nextpnr: 4,626 LUT4 of 20,736 (22 %), Fmax 128.1 MHz static (PASS at 27 MHz). The 15 LUT4 over the earlier 8 x 8 (4,611) are the id and the generator change (one build, not isolated).
+
+**Card test (`test wfm8`, same session):** `load` and `test` of the CLI ran for the first time on a card. Output: `build on the card: wfm8, built 2026-12-14, pure multiplier, 8 bits, 10 cells` (the id, read from the bitstream on the card, matches the build in the store); 40 single products 0 wrong (setup 189 clocks, data 46 clocks); exhaustive, all 65,536 products, sink always ready 0 errors, sink stalling every other clock 0 errors, 13,107,199 and 13,107,200 clocks = 0.485 s (200.0 clocks a product); diagnostics stall every 2 / 4 / 16 clocks 0 errors, 200.0 / 212.0 / 224.0 clocks a product. RESULT PASS, recorded in the build's record (`card_tests`). Same figures as the #1985 8 x 8 (one clock different in the stalling total).
+
+**Not run on a card yet:** the `id` command on its own (the id line inside `test` came from the same host code), the lookup of the card's id in the store by `id`, a 16 bit build through the CLI.
+
+Next entry: #1990.
