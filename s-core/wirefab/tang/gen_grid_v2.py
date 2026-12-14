@@ -8,6 +8,7 @@ Cell index c = r * W + q (q across, r down), neighbours as in gen_tang_v2.py. RA
 Run sequence for 'G' (the order of the multiplier tops): reset the cells 4 clocks, 2 idle, SWEEP (config word, then every cell's table word as cfg strobes, then every cell's source word), header engine runs the script (it ends with `done` = the start clock of the old loader), data phase until the selected sink is done (timeout 4000 clocks), 20 more clocks, result.
 The sink: the cell named as destination of a header with port 2 (sink) is the collecting sink (one sink collector).
 Serial protocol (115200 8N1):
+  (with --killable, test builds only:  'K' mask(8, bit k = cell k) delay(2) -> 'K'  arms a kill: `delay` clocks after the next run starts those cells stop answering for good;  'Z' -> 'Z'  revives every cell and disarms)
   'V'          -> 'V' W H ncells ram_impl
   'I'          -> 'I' name(16) date(4, YYYYMMDD big endian) type(2) W ncells H          (24 bytes after the 'I'; type 2 = general grid; for type 1 the fields are bits / cells / NB)
   'W' a d(4)   -> 'W'       RAM word write (only when no run is active)
@@ -20,6 +21,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 import wfgrid_prog_v1 as wp
 av = sys.argv[1:]; opt = {}
+KILL = '--killable' in av
+if KILL: av.remove('--killable')
 for o in ('--out', '--name', '--date', '--w', '--h', '--ram', '--n', '--kinds'):
     if o in av: k = av.index(o); opt[o] = av[k + 1]; del av[k:k + 2]
 W = int(opt.get('--w', 5)); H = int(opt.get('--h', 3)); NCELL = W * H; RAMI = int(opt.get('--ram', 1)); NTB = int(opt.get('--n', 8))
@@ -39,7 +42,8 @@ w('module board_top_wfgrid #(parameter integer CPB = 234) (')
 w('    input wire BOARD_CLK, input wire UART_RX, output wire UART_TX, output wire LED0_N, output wire LED1_N, output wire LED2_N, output wire LED3_N);')
 w('localparam integer NCELL = %d, W = %d, H = %d;' % (NCELL, W, H))
 w('wire clk = BOARD_CLK;')
-w("`ifdef SIM\nreg [63:0] deadmask = 64'd0;   // simulation only: cells that never answer (+dead=HEX)\ninitial if (!$value$plusargs(\"dead=%h\", deadmask)) deadmask = 64'd0;\n`else\nwire [63:0] deadmask = 64'd0;\n`endif")
+if KILL: w("reg [63:0] deadmask = 64'd0;   // TEST BUILD (--killable): serial K arms a kill (cell mask + clock after the run starts), Z revives every cell")
+else: w("`ifdef SIM\nreg [63:0] deadmask = 64'd0;   // simulation only: cells that never answer (+dead=HEX)\ninitial if (!$value$plusargs(\"dead=%h\", deadmask)) deadmask = 64'd0;\n`else\nwire [63:0] deadmask = 64'd0;\n`endif")
 w("reg [7:0] por_cnt = 8'h00; wire por = (por_cnt != 8'hFF); always @(posedge clk) if (por) por_cnt <= por_cnt + 8'd1;")
 w("reg crst_r = 1'b0; wire rst = por | crst_r;")
 w('// ---------------- cell control (decoded from the header engine outputs)')
@@ -131,17 +135,21 @@ w("wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(rx
 w("wire tx_busy; reg tx_start = 1'b0; reg [7:0] tx_data = 8'h00;")
 w("board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(tx_start), .data(tx_data), .tx(UART_TX), .busy(tx_busy));")
 w("localparam [3:0] F_IDLE = 4'd0, F_W = 4'd1, F_WGO = 4'd2, F_R = 4'd3, F_RGO = 4'd4, F_RW = 4'd5, F_G = 4'd6, F_GRUN = 4'd7, F_REPLY = 4'd8;")
+if KILL: w("reg [79:0] kacc = 80'd0; reg [3:0] kc = 4'd0; reg [63:0] kill_mask = 64'd0; reg [15:0] kill_delay = 16'd0; reg kill_armed = 1'b0; localparam [3:0] F_K = 4'd9;")
 w("reg [3:0] fs = F_IDLE; reg [2:0] bc = 3'd0; reg [39:0] acc = 40'd0; reg [199:0] txq = 200'd0; reg [4:0] txn = 5'd0; reg [191:0] idq;")
 idhex = ID_BYTES.hex()
 w("localparam [191:0] ID_REC = 192'h%s;" % idhex)
 w("always @(posedge clk) begin")
 w("  tx_start <= 1'b0; run_go <= 1'b0; h_we <= 1'b0; h_re <= 1'b0;")
+if KILL: w("  if (kill_armed && rs != R_IDLE && t_all == kill_delay) begin deadmask <= deadmask | kill_mask; kill_armed <= 1'b0; end")
 w("  if (por) begin fs <= F_IDLE; txn <= 5'd0; end else case (fs)")
 w("    F_IDLE: if (rx_v) begin bc <= 3'd0;")
 w("               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd%d, 8'd%d, 8'd%d, 8'd%d, 160'd0}; txn <= 5'd5; fs <= F_REPLY; end" % (W, H, NCELL, RAMI))
 w("               else if (rx_d == 8'h49) begin txq <= {8'h49, ID_REC}; txn <= 5'd25; fs <= F_REPLY; end")
+if KILL: w("               else if (rx_d == 8'h4B) begin kc <= 4'd0; fs <= F_K; end else if (rx_d == 8'h5A) begin deadmask <= 64'd0; kill_armed <= 1'b0; txq <= {8'h5A, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end")
 w("               else if (rx_d == 8'h57) fs <= F_W; else if (rx_d == 8'h52) fs <= F_R; else if (rx_d == 8'h47) fs <= F_G; end")
 w("    F_W:    if (rx_v) begin acc <= {acc[31:0], rx_d}; bc <= bc + 3'd1; if (bc == 3'd4) begin h_addr <= acc[31:24]; h_wd <= {acc[23:0], rx_d}; h_we <= 1'b1; fs <= F_WGO; end end")
+if KILL: w("    F_K:    if (rx_v) begin kacc <= {kacc[71:0], rx_d}; kc <= kc + 4'd1; if (kc == 4'd9) begin kill_mask <= kacc[71:8]; kill_delay <= {kacc[7:0], rx_d}; kill_armed <= 1'b1; txq <= {8'h4B, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end end")
 w("    F_WGO:  begin txq <= {8'h57, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end")
 w("    F_R:    if (rx_v) begin h_addr <= rx_d; h_re <= 1'b1; fs <= F_RGO; end")
 w("    F_RGO:  fs <= F_RW;")

@@ -366,5 +366,15 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** nothing from this entry has run on a card. Planned next: a build with a serial `K` command that kills a chosen cell at a chosen clock (test builds only), so the fail-over test can be run on the card, and a host that places the multiplier spread out.
 
-Next entry: #1997.
+### #1997 (14 Dec 2026): a card build that can kill a cell, for the fail-over test on silicon.
+
+**Built:** `tang/gen_grid_v2.py --killable` (an option added to the #1996 generator; without it the output has no kill logic, checked by comparing against v1's output). Test builds only. Two serial commands: `K` + 8 byte cell mask + 2 byte delay arms a kill (the listed cells stop answering for good `delay` clocks after the next run starts; the cell outputs are masked, the same model as the simulation), `Z` revives every cell and disarms. Host `tang/wfgrid_host_v2.py` (v1 left as proven): `--scale 2 --sym S --shift DQ DR` places the multiplier through `wfgrid_prog_v2.PlacedMult`; `--failover [--times 200 262] [--cells ...]` runs the test of #1996 on the card (arm kill, run, run again with the cell dead, revive); `--selftest` passes (model without kills). Run script `tang/run_wfgrid_v2.sh`. Generated designs `tang/wfgrid_spread_9x5/` (plain, no kill) and `tang/wfgrid_spread_9x5_kill/` (killable), both with `kinds.txt`.
+
+**Simulation, card's own serial commands:** through `K` / `G` / `G` / `Z` / `G` the same results as the testbench-side kill of #1996: cell 19 killed at clock 262: first run damaged (status 13), second run correct (setup 159, data 55), after `Z` correct (153, 54); cell 29: second run setup 161, data 58; cell 0 (not in use): all runs correct.
+
+**Measured (yosys, nextpnr seed 1, Tang Nano 20K):** killable 9 x 5 (10 full + 35 wire cells, block-RAM version): 12,228 LUT4 (58 %), 464 ALU, 3,510 flip-flops, 8 block RAMs, Fmax 70.3 MHz, routes and packs. The kill hardware costs about 500 LUT4 over the plain build (11,728). Both under the 80 % rule.
+
+**Not verified:** nothing from #1996 or #1997 has run on a card. The kill is a model (the cell stops answering); a real fault could do other things. The first card run of the spread grid is the products test, then the fail-over test.
+
+Next entry: #1998.
 

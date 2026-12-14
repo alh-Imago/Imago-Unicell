@@ -24,6 +24,9 @@ module tb;
           rc = $fscanf(fd, " %h %d %h", a, kn, km); sendb(8'h47); sendb(a[7:0]);
           fork begin repeat (kn) @(posedge clk); dut.deadmask = dut.deadmask | km; end join_none
           recv(15); $display("Q %0d %0d %0d %0d %0d %0d %0d %0d", rb[1], getv(2, 4), getv(6, 2), getv(8, 2), rb[10], rb[11], rb[12], getv(13, 2)); end
+        else if (cmd == "K") begin   // "K maskhex delay": the card's own kill command (a --killable build): arm a kill for the next run
+          rc = $fscanf(fd, " %h %d", km, kn); sendb(8'h4B); for (i = 7; i >= 0; i = i - 1) sendb(km[8*i +: 8]); sendb(kn[15:8]); sendb(kn[7:0]); recv(1); if (rb[0] != 8'h4B) errs = errs + 1; end
+        else if (cmd == "Z") begin sendb(8'h5A); recv(1); if (rb[0] != 8'h5A) errs = errs + 1; end
         else if (cmd == "V") begin sendb(8'h56); recv(5); $display("V %0d %0d %0d %0d", rb[1], rb[2], rb[3], rb[4]); end
         else if (cmd == "I") begin sendb(8'h49); recv(25); $display("I %0d %0d %0d %0d", rb[21], rb[22], rb[23], rb[24]); end
       end

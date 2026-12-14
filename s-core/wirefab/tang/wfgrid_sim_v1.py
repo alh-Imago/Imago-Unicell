@@ -9,11 +9,11 @@ RTL = os.path.join(HERE, '..', 'rtl')
 FILES = ['wf_ram_v1.v', 'wf_hdr_eng_v1.v', 'wf_mut2_v7.v', 'wf_func_v5.v', 'wf_cell_v5.v', 'wf_cell_v4.v', 'wf_func_v4.v', 'wf_nodes_v4.v']
 
 class Design:
-    def __init__(self, W, H, kinds=None, base=None):
-        self.W, self.H, self.kinds = W, H, kinds or 'F' * (W * H)
-        self.dir = base or os.path.join(tempfile.gettempdir(), 'wfgrid_sim_%dx%d_%s' % (W, H, self.kinds if len(self.kinds) < 40 else str(abs(hash(self.kinds)))))
+    def __init__(self, W, H, kinds=None, base=None, killable=False):
+        self.W, self.H, self.kinds, self.killable = W, H, kinds or 'F' * (W * H), killable
+        self.dir = base or os.path.join(tempfile.gettempdir(), 'wfgrid_sim_%dx%d_%s' % (W, H, (self.kinds if len(self.kinds) < 40 else str(abs(hash(self.kinds)))) + ('_k' if killable else '')))
         os.makedirs(self.dir, exist_ok=True)
-        subprocess.run([sys.executable, os.path.join(HERE, 'gen_grid_v2.py'), '--out', self.dir, '--w', str(W), '--h', str(H), '--kinds', self.kinds], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, os.path.join(HERE, 'gen_grid_v2.py'), '--out', self.dir, '--w', str(W), '--h', str(H), '--kinds', self.kinds] + (['--killable'] if killable else []), check=True, stdout=subprocess.DEVNULL)
         for f in ('wf_ports_v2.vh', 'wf_ports12_v1.vh'): subprocess.run(['cp', os.path.join(RTL, f), self.dir], check=True)
         for f in ('board_uart_rx.v', 'board_uart_tx.v'): subprocess.run(['cp', os.path.join(HERE, 'wfram', f), self.dir], check=True)
         self.vvp = os.path.join(self.dir, 'sim.vvp')
@@ -50,3 +50,19 @@ def run_failover(design, prog, x, y, kill_cell, at, mode=0, timeout=900):
     except OSError: pass
     if len(out) != 2: raise RuntimeError("fail-over run gave %d results:\n%s" % (len(out), r.stdout[-500:]))
     return out[0], out[1]
+
+def run_failover_serial(design, prog, x, y, kill_cell, at, mode=0, timeout=900):
+    """Same test as run_failover, but through the card's own serial K / Z commands (design built with killable=True): K arms the kill, G runs (first), G runs again with the cell dead (second), Z revives."""
+    assert design.killable
+    lines = ['W %02x %08x' % (a, d) for a, d in prog.fixed()] + ['W %02x %08x' % (a, d) for a, d in prog.per_run(x, y)]
+    lines += ['K %x %d' % (1 << kill_cell, at), 'G %02x' % mode, 'G %02x' % mode, 'Z', 'G %02x' % mode]
+    cf = os.path.join(design.dir, 'cmds_fs_%d.txt' % os.getpid()); open(cf, 'w').write('\n'.join(lines) + '\n')
+    r = subprocess.run(['vvp', design.vvp, '+cmds=' + cf], capture_output=True, text=True, timeout=timeout); out = []
+    for ln in r.stdout.splitlines():
+        if ln.startswith('Q '):
+            st, word, setup, data, nh, fail, sink, total = (int(v) for v in ln.split()[1:])
+            out.append(dict(status=st, word=word, setup=setup, data=data, headers=nh, fail=fail, sink=sink, total=total, ok=(st == 3 and word == prog.expect(x, y))))
+    try: os.remove(cf)
+    except OSError: pass
+    if len(out) != 3: raise RuntimeError("serial fail-over run gave %d results:\n%s" % (len(out), r.stdout[-500:]))
+    return out   # first (kill happens), second (re-established round the dead cell), third (after Z, every cell alive again)
