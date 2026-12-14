@@ -214,4 +214,14 @@ Alan: move on to building the Tang. Built here: everything up to the bitstream; 
 
 **To run (Alan):** `cd s-core/wirefab/tang && sh build_wfmult_v1.sh wfmult8 && sh run_wfmult_v1.sh wfmult8` (4 x 4 first if you like: `wfmult4`). Keep `wfmult_results.txt` and `.json`.
 
-Next entry: #1983.
+---
+
+## #1983 -- 14 Dec 2026 -- CORRECTION TO #1982: THE CARD BUILD FAILED ON ALAN'S MACHINE ("Unconstrained IO urx.rx_IBUF_O"); RECEIVE PIN FIXED
+
+Alan ran `sh build_wfmult_v1.sh wfmult8` and nextpnr stopped in "Pack IOBs" with `ERROR: Unconstrained IO:urx.rx_IBUF_O`; no bitstream (gowin_pack then found no `wfmult8_r.json`). My build here (yosys 0.33, one yowasp nextpnr) had passed, so #1982's "bitstreams written" held only for my tool versions. I do not know his yosys / nextpnr / apycula versions.
+
+**Probable cause (not proved on his machine).** The receive pin fed the receiver module's input directly, so after flattening the pin's net could be named after the module's port (`urx.rx`) and the buffer's name did not match the `UART_RX` line of the .cst on his tools. **Fix** (`gen_tang_v1.py`): the pin now goes first into a flip-flop of the top module (`rx_pin_q`), and the receiver reads that. In my netlist the buffer is now named `UART_RX_IBUF_I` (before: `urx.rx_IBUF_O`). Simulation unchanged: 4 x 4 and 8 x 8 PASS again (one clock more latency on the receive path); routed again: 4 x 4 123.5 MHz, 8 x 8 122.3 MHz, both bitstreams written. The clock buffer is still named `u_c0.F.clk_IBUF_O` and matched on his machine, so it was left alone.
+
+**Not verified:** that the fix clears the error on Alan's tools. If it does not, `yosys -V`, `yowasp-nextpnr-himbaechel-gowin --version` and `pip show apycula` on his machine are the next facts to get.
+
+Next entry: #1984.

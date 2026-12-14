@@ -936,7 +936,9 @@ always @(posedge clk) begin
   endcase
 end
 // ---------------- serial link and frames
-wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(UART_RX), .valid(rx_v), .data(rx_d));
+// the receive pin goes first into a flip-flop of this module (not straight into the receiver), so that the pin's net keeps the name UART_RX through flattening and the .cst finds it on every yosys/nextpnr version
+reg rx_pin_q = 1'b1; always @(posedge clk) rx_pin_q <= UART_RX;
+wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(rx_pin_q), .valid(rx_v), .data(rx_d));
 wire tx_busy; reg tx_start = 1'b0; reg [7:0] tx_data = 8'h00;
 board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(tx_start), .data(tx_data), .tx(UART_TX), .busy(tx_busy));
 localparam [3:0] F_IDLE = 4'd0, F_M1 = 4'd1, F_M2 = 4'd2, F_M3 = 4'd3, F_MRUN = 4'd4, F_T1 = 4'd5, F_T2 = 4'd6, F_TNEXT = 4'd7, F_TRUN = 4'd8, F_REPLY = 4'd9;
