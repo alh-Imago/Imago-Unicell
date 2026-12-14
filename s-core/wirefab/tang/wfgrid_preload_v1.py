@@ -83,9 +83,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="fail-over of the multiplier on a simulated grid: for every cell and kill time, run (first run damaged), then let the preloader recover")
     ap.add_argument('--w', type=int, default=6); ap.add_argument('--h', type=int, default=4); ap.add_argument('--n', type=int, default=8)
     ap.add_argument('--watch', type=int, default=40); ap.add_argument('--times', type=int, nargs='+', default=[60, 100, 140, 160])
-    ap.add_argument('--cells', type=int, nargs='*'); ap.add_argument('--dead', type=lambda s: int(s, 16), default=0, help='cells dead from the start (hex mask)')
+    ap.add_argument('--kinds', default=None, help='cell kinds of the design, one of F W I C per cell (default all F)'); ap.add_argument('--cells', type=int, nargs='*'); ap.add_argument('--dead', type=lambda s: int(s, 16), default=0, help='cells dead from the start (hex mask)')
     a = ap.parse_args()
-    W, H, n = a.w, a.h, a.n; d = sim.Design(W, H, watch=a.watch); x, y = 0xA5, 0x6B
+    W, H, n = a.w, a.h, a.n; d = sim.Design(W, H, kinds=a.kinds, watch=a.watch); x, y = 0xA5, 0x6B
     cells = a.cells if a.cells else list(range(W * H)); t0 = time.time(); tally = {}
     P0 = Preloader(n, W, H, SimBackend(d)); first = P0.pick()
     print("grid %d x %d, %d placements allowed, first choice %s; watch %d; kill times %s" % (W, H, len(P0.cands), first.describe(), a.watch, a.times), flush=True)

@@ -394,4 +394,14 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not explained / not shown:** the sink cell killed in the data phase ended by the 4000 clock timeout, not the watch (the kill model silences only a cell's outputs, so the dead sink may keep receiving bits; not checked). The watch sees progress only at the sink. Not built: watch and fail-over on the card, a per-cell activity flag to name the dead cell, a hardware loop (the loop is host side), the time of life for held paths (Alan 19:42: TOL = time of life or time out limit; shares the count rule with the watch; CLI_TODO items 10, 17, 18). Only simulation; nothing run on the card.
 
-Next entry: #2000.
+### #2000 (14 Dec 2026): card build of the preloader prepared (5 x 4 grid, data watch 40, kill command); the 6 x 4 grid did not route; host `wfgrid_host_v3.py --preload` written. Not yet run on the card.
+
+**Sizes (Tang, nextpnr, here):** 6 x 4 all full cells with watch and kill hardware: 15,133 LUT4 = 72 %, **routing failed** (seed 1); too big to trust. 5 x 4 with cells 0 and 19 as plain wire cells (no placement uses them; kinds `WFFFFFFFFFFFFFFFFFFW`): 12,125 LUT4 = 58 %, 604 ALU, 3,342 DFF, 8 block RAM; seed 1 routing failed on one control net (`eng_dst[7]`, a placement-luck failure, not size), **seed 2 routes: 72.1 MHz** (seed 3 also routes, 73.7 MHz). Build: `sh build_wfgrid_v1.sh wfgrid_5x4_watch 2` (regenerate with `gen_grid_v3.py --out wfgrid_5x4_watch --w 5 --h 4 --watch 40 --killable --kinds WFFFFFFFFFFFFFFFFFFW --name wfgrid5x4kw --date 20261214`; the generated top is in the tree). A routing failure on one seed is not a design fault; try another seed.
+
+**Simulation of the same design (5 x 4, 8 placements):** the kill matrix of #1999 again, every cell at clock 170 and 245: 40 cases, 21 unharmed, 19 moved, 0 lost, 0 wrong; the sink killed in the data phase again ends by the 4000 timeout, not the watch (so it is the dead sink, not the grid size). Results appended to `tang/wfgrid_preload_results_v1.txt`.
+
+**Host:** `tang/wfgrid_host_v3.py` (v2 left as proven; the Q status byte now also gives `stalled`, bit 4) and `tang/run_wfgrid_v3.sh DIR [PORT] [options]`: without options the products test (every third product with a stalling sink: the watch must not flag it); `--preload [--times 170 245] [--cells ...]` runs the same preloader loop as the simulation, with K arming the kill and Z reviving. `--selftest` passes (software model; no kill, so only the framing and the first placement are checked). The card path of `--preload` has not been run against any hardware or serial model.
+
+**Alan, 20:20 (design note, in CLI_TODO 13a):** if the ID travels with the data header it does not matter which sink the data reaches, any sink can take it by ID, so finding a route should be easier; in plugboard mode the ID names one sink and that is what constrains the route. A reading of mine, not tested; needs the destination-ID match (script bit 21), not built.
+
+Next entry: #2001.
