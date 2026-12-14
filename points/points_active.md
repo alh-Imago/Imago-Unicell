@@ -296,4 +296,10 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not run on a card yet:** the `id` command on its own (the id line inside `test` came from the same host code), the lookup of the card's id in the store by `id`, a 16 bit build through the CLI.
 
-Next entry: #1990.
+### #1990 (14 Dec 2026): `id` and `builds` run on the card; scope of the preloader and loader command line written.
+
+**Card, Alan's machine, 11:23:** `id`: `card on /dev/ttyUSB1: wfm8  built 2026-12-14  pure multiplier  8 bits  10 cells`, then `matches build wfm8_20261214 in the store`. `builds`: `wfm8_20261214  wfm8  20261214  10 cells  4626 (22%) LUT4  128 MHz  sim PASS  bitstream yes  card tests 20261214 PASS`. So the whole wfab chain (build with simulation, load, card test, read the id from the card, find the record) has run on real hardware for the 8 x 8. Not run through the CLI on a card: a 16 bit build.
+
+**Scope written:** `s-core/wirefab/LOADER_SCOPE_v1.md` (a scope, not a design; nothing built). Contents: what the preloader and loader are; what exists, read from the files (model-only pre-loader work of #1944 to #1958 on the old one-plane cell, the script-driven RTL loader `wf_loader_v4` with its BRAM failure of #1936/#1937, the hand-fixed loader inside the generated multiplier tops, the real cell `wf_mut2_v7` whose crowded loading was run in simulation in #1979); the gap that matters (the model was checked against the RTL for the OLD cell; for the real cell the load counts do not match seed for seed); what the card needs and does not have (a general grid top, per-cell control, a header engine on the card because halt and clear must come in the same clock the destination answers, script and table storage in LUT RAM, serial commands, the id with type 2); a command set for the CLI (`card`/`id`, `program`, `preload`, `plans`, `load`, `run`, `release`, `status`, `library`); what can be tested here and what only on a card; an order of work in five steps; seven decisions for Alan with my suggestions. Open: none of the decisions has been made.
+
+Next entry: #1991.

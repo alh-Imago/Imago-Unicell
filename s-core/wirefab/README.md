@@ -278,3 +278,7 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 ## wfab, the build command line (ledger #1988)
 
 `python3 wfab_cli_v1.py` (help inside; manual `WFAB_MANUAL_v1.md`, help text `wfab_help_v1.txt`): target, plan, build (pure multiplier), builds, design, load, test, id. The build name and date are stored in the design (serial command `I`) and in a record per build with the layout, for the preloader and loader. `build general` is not available yet (plan only). Files: `tang/gen_tang_v2.py`, `tang/build_wfmult_v2.sh`, `tang/wfmult_host_v2.py`, `tang/run_wfmult_v2.sh`.
+
+## Preloader and loader CLI: scope (ledger #1990)
+
+`LOADER_SCOPE_v1.md`: a scope, not a design. What exists, what the card lacks (a general grid top, a header engine, script RAM), a command set, an order of work and seven decisions for Alan.
