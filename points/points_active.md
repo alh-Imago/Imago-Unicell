@@ -340,5 +340,15 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** nothing has run on a card. Not built: the destination-ID match (header bit reserved), more than one sink collector, per-cell status written back to the RAM, a placement search (the multiplier placement is the old fixed one, touching cells; paths through free cells are not exercised here), `wfab build general`.
 
-Next entry: #1995.
+### #1995 (14 Dec 2026): the general grid passes on the card; an 8-bit multiplier runs as a program from the RAM.
+
+**Card, Alan's machine, 14:45:** `wfgrid5x3` (5 x 3 = 15 cells, block-RAM version, built here and on Alan's machine with the same figures: 8,690 LUT4 = 41 %, 67.6 MHz). `V` and `I` correct (general grid, 5 x 3, 15 cells; the build was made without `--date`, so "built none"). The host loaded the 8 bit multiplier into the RAM, then 307 products (7 corner cases, 300 random, every third with a stalling sink at varied rates): all correct. Header phase 123 clocks on every product, data phase 46 clocks on every product with the sink always ready: **the same figures as simulation and as `wfmult8`.** The same operands run 50 times in a row without reloading: all correct. RESULT PASS. Record in `tang/wfgrid_results_v1.txt`.
+
+**What this shows:** the RAM, the header engine, the sweep and the per-cell decode drive the real cells on silicon as the hand-fixed multiplier top did, for the old placement (touching cells). It also shows a multiplier can be a program in memory with no multiplier-specific hardware in the card.
+
+**Not shown:** paths through free cells (the placement is the old fixed one), a second program on the same card, programs other than the multiplier, more than one sink.
+
+**Small fix recorded:** `run_wfgrid_v1.sh` stopped silently after "serial port:" (a `shift` with no argument ends a POSIX shell); fixed in the same session, no effect on results. Running list of CLI changes: `CLI_TODO_v1.md` (data watch and fail-over added at Alan's request).
+
+Next entry: #1996.
 

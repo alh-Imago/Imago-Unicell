@@ -1,0 +1,9 @@
+wfgrid card results, Tang Nano 20K, Alan's OptiPlex, 14 Dec 2026 14:45 (ledger #1995). Build wfgrid5x3 (gen_grid_v1.py --w 5 --h 3, block-RAM version, seed 1): 8690 LUT4 (41%), 538 ALU, 2707 DFF, 8 BSRAM, Fmax 67.61 MHz.
+python3 tang/wfgrid_host_v1.py /dev/ttyUSB1:
+build on the card: wfgrid5x3, built none, general grid, 5 x 3 = 15 cells
+V: grid 5 x 3, 15 cells, RAM block RAM
+program: 8 bit multiplier, cells used [1, 5, 6, 7, 8, 9, 10, 11, 12, 13], sink cell 9, 15 headers
+307 products (7 corner cases + 300 random; every third with a stalling sink): PASS
+sink always ready: setup [123] clocks, data 46 to 46 clocks
+same operands run 50 times in a row without reloading: PASS
+RESULT: PASS
