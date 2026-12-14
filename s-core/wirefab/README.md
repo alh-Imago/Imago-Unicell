@@ -302,3 +302,5 @@ Card build of the preloader (#2000): `python3 tang/gen_grid_v3.py --out tang/wfg
 Plugboard model experiment (#2002, model only): `python3 plugboard_exp_v1.py --grid 8 12 16 --layers 1 2 --seeds 40 [--space 2]`, results `plugboard_results_v1.txt`.
 
 Plugboard with a usage monitor (#2003, model only): `python3 plugboard_exp_v2.py --n 8 --h 10 --seeds 40 --ticks 300 --reserve 1`, results `plugboard_results_v2.txt`.
+
+Two paths per cell, checked in RTL (#2004): `python3 tang/wfgrid_plug_v1.py --n 4 --h 6 --seeds 20`, results `tang/wfgrid_plug_results_v1.txt`.

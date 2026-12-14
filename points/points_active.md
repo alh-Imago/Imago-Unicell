@@ -438,4 +438,14 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Reading:** the usage monitor is simple (a busy flag per output and per input, a queue) and does what Alan described; in this model the thing that decides whether a plugboard works is that pins are reserved and that the cell holds two paths. **Not checked:** that the real cell's two banks behave as the model's two layers (the whole result depends on it); the RTL has one sink collector, so none of this exists in hardware; a source node reused for many requests is a model convenience; ticks are model time, not clocks (setup clocks are as measured: 27 to 71). The header ID in test C is only the output number given in the request; destination-ID match in the header (CLI_TODO 13, 13a) is not built.
 
-Next entry: #2004.
+### #2004 (14 Dec 2026): the two-paths-per-cell assumption checked on the real cell (RTL simulation): it holds; a wire cell carries two paths, and the grid routes crossing paths through it.
+
+**Why:** the plugboard model (#2002, #2003) assumed a cell can hold two through paths (model "layers 2"); every plugboard result depended on it. **The cell, by reading `rtl/wf_mut2_v7.v`:** a wire cell has two pass units (`PA` on bank A, `PB` on bank B) that each lock one through path (`usedp_a`, `usedp_b`), joined by a vertical link (VIA); a node (core, source, sink) sits beside them and uses faces its through paths do not.
+**Test (new `tang/wfgrid_plug_v1.py`, `tb`-option added to `wfgrid_sim_v2.py`; a probe testbench is generated; header phase of the real grid top, 8 x 6 grid; results `tang/wfgrid_plug_results_v1.txt`):**
+- **Star:** three headers whose shortest routes all pass through one plain wire cell (centre 28; neighbours 29 to 27, 21 to 35, 20 to 36). One path: locks. Two: both lock, and the probe shows cell 28 holding a path on **both banks**. Three, in either order: all three lock (the third goes round); only cell 28 held two paths. So the grid's wave routing does use the second bank to cross.
+- **Each input to each output alone (4 in on the top row, 4 out on the bottom row):** 16 of 16 lock, header phase 19 to 33 clocks.
+- **Several at once (random, one try each, 20 seeds per m):** m = 2: 2.00 of 2; m = 3: 3.00 of 3; **m = 4 (a full permutation): 4.00 of 4, all 20 seeds**; in 8, 6 and 13 of the 20 runs a cell held paths on both banks. The model with reserved pins gives 4.00 of 4 as well; the model with pins as ordinary cells (3.00 of 4) is more pessimistic than the real cell: a pin cell in the RTL can carry a through path and still act as a source or sink on its free faces, so pins need no reserving.
+
+**Not shown:** only n = 4 (the generator allows 64 cells; the model's 8 to 8 case needs 160); one try per header, order not varied beyond random; header phase only (data through crossing paths was proven earlier by the multiplier runs, not by this test); a pin cell whose faces are all taken by through paths could still refuse a node (did not occur in these runs); several sinks collected in the data phase (one collector); no card run.
+
+Next entry: #2005.
