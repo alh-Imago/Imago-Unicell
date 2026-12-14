@@ -6,7 +6,7 @@
 `include "wf_ports12_v1.vh"
 module board_top_wfmult4 #(parameter integer CPB = 234) (
     input wire BOARD_CLK, input wire UART_RX, output wire UART_TX, output wire LED0_N, output wire LED1_N, output wire LED2_N, output wire LED3_N);
-localparam [7:0] YMAX = 8'd15; localparam integer N = 8, NS = 4, NK = 3, NH = 7, NCELL = 6;
+localparam [15:0] YMAX = 16'd15; localparam integer N = 8, NS = 4, NK = 3, NH = 7, NCELL = 6;
 wire clk = BOARD_CLK;
 reg [7:0] por_cnt = 8'h00; wire por = (por_cnt != 8'hFF); always @(posedge clk) if (por) por_cnt <= por_cnt + 8'd1;
 reg crst_r = 1'b0; wire rst = por | crst_r;
@@ -15,19 +15,19 @@ wire halt, clr_all, start; reg arm_k;
 reg [NK-1:0] cfg_c = 0; reg [NK-1:0] go_c, ab_c, arm_a, arm_b; wire [NK-1:0] got_a, got_b, lk_c, fl_c;
 reg [NS-1:0] go_s, ab_s; wire [NS-1:0] lk_s, fl_s, sadv_s;
 wire hdr_k, dn_k, k_vld, k_bit, k_tail; wire [NCELL-1:0] leak;
-reg [7:0] x_r = 8'd0, y_r = 8'd0; reg stall_en = 1'b0; reg [1:0] stall_sel = 2'd0; reg [4:0] tcn = 5'd0; always @(posedge clk) tcn <= tcn + 5'd1;
+reg [7:0] x_r = 0, y_r = 0; reg [1:0] bc = 2'd0; reg stall_en = 1'b0; reg [1:0] stall_sel = 2'd0; reg [4:0] tcn = 5'd0; always @(posedge clk) tcn <= tcn + 5'd1;
 wire tog = (stall_sel == 2'd0) ? tcn[0] : (stall_sel == 2'd1) ? tcn[1] : (stall_sel == 2'd2) ? tcn[2] : tcn[4];
 wire kready = stall_en ? tog : 1'b1;
-reg [N-1:0] wsrc [0:NS-1]; reg [4:0] sidx [0:NS-1]; wire [NS-1:0] sbit, stail;
-integer ii; initial for (ii = 0; ii < NS; ii = ii + 1) begin sidx[ii] = 5'd0; wsrc[ii] = 0; end
+reg [N-1:0] wsrc [0:NS-1]; reg [5:0] sidx [0:NS-1]; wire [NS-1:0] sbit, stail;
+integer ii; initial for (ii = 0; ii < NS; ii = ii + 1) begin sidx[ii] = 6'd0; wsrc[ii] = 0; end
 genvar g;
 generate for (g = 0; g < NS; g = g + 1) begin: sg
   assign sbit[g] = (sidx[g] < N) ? wsrc[g][sidx[g]] : 1'b0;
   assign stail[g] = (sidx[g] == N-1);
-  always @(posedge clk) if (go_s[g]) sidx[g] <= 5'd0; else if (sadv_s[g]) sidx[g] <= sidx[g] + 5'd1;
+  always @(posedge clk) if (go_s[g]) sidx[g] <= 6'd0; else if (sadv_s[g]) sidx[g] <= sidx[g] + 6'd1;
 end endgenerate
-reg [N-1:0] word_s = 0; reg [4:0] cs = 5'd0;
-always @(posedge clk) begin if (rst || start) begin cs <= 5'd0; word_s <= 0; end else if (k_vld) begin word_s[cs] <= k_bit; cs <= cs + 5'd1; end end
+reg [N-1:0] word_s = 0; reg [5:0] cs = 6'd0;
+always @(posedge clk) begin if (rst || start) begin cs <= 6'd0; word_s <= 0; end else if (k_vld) begin word_s[cs] <= k_bit; cs <= cs + 6'd1; end end
 // truth tables of the cores from y (full adder of the two gated operands and the carry-in of the stream)
 integer ci; wire [7:0] tto [0:NK-1]; wire [7:0] ttn [0:NK-1];
 assign tto[0][0] = 1'b0 ^ 1'b0 ^ 1'b0; assign ttn[0][0] = (1'b0 & 1'b0) | (1'b0 & 1'b0) | (1'b0 & 1'b0);
@@ -534,7 +534,7 @@ wire got_sel = (hs == 8'd0) ? got_a[0] : (hs == 8'd1) ? got_b[0] : (hs == 8'd2) 
 wire lk_sel = (hs == 8'd0) ? lk_s[0] : (hs == 8'd1) ? lk_s[1] : (hs == 8'd2) ? lk_c[0] : (hs == 8'd3) ? lk_s[2] : (hs == 8'd4) ? lk_c[1] : (hs == 8'd5) ? lk_s[3] : (hs == 8'd6) ? lk_c[2] : 1'b0;
 localparam [4:0] R_IDLE = 5'd0, R_RST = 5'd1, R_RW = 5'd2, R_CFG = 5'd3, H_ARM = 5'd6, H_GO = 5'd7, H_G0 = 5'd8, H_WAIT = 5'd9, H_LK = 5'd10, H_AB = 5'd11, H_CLR = 5'd12, H_P1 = 5'd13, H_P2 = 5'd14, R_START = 5'd15, R_DATA = 5'd16, R_FIN = 5'd17, R_CHK = 5'd18, R_DONE = 5'd19;
 reg [4:0] rs = R_IDLE; reg [7:0] hs = 8'd0; reg [7:0] cnt = 8'd0; reg [11:0] dcnt = 12'd0; reg hok_all = 1'b1; reg run_go = 1'b0; reg run_done = 1'b0;
-reg [15:0] t_set = 16'd0, t_dat = 16'd0; reg [15:0] prod_r = 16'd0; reg [3:0] status = 4'd0; reg tcnt_en = 1'b0; reg halt_r = 1'b0;
+reg [15:0] t_set = 16'd0, t_dat = 16'd0; reg [15:0] prod_r = 0; reg [3:0] status = 4'd0; reg tcnt_en = 1'b0; reg halt_r = 1'b0;
 wire in_arm = (rs >= H_ARM) && (rs <= H_CLR);
 wire wait_exit = (rs == H_WAIT) && (got_sel || cnt == 8'd199);
 wire ab_now = (rs == H_LK) && (cnt == 8'd199) && !lk_sel;
@@ -587,27 +587,27 @@ wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(rx_pi
 wire tx_busy; reg tx_start = 1'b0; reg [7:0] tx_data = 8'h00;
 board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(tx_start), .data(tx_data), .tx(UART_TX), .busy(tx_busy));
 localparam [3:0] F_IDLE = 4'd0, F_M1 = 4'd1, F_M2 = 4'd2, F_M3 = 4'd3, F_MRUN = 4'd4, F_T1 = 4'd5, F_T2 = 4'd6, F_TNEXT = 4'd7, F_TRUN = 4'd8, F_REPLY = 4'd9;
-reg [3:0] fs = F_IDLE; reg [159:0] txq = 160'h0; reg [4:0] txn = 5'd0; reg [7:0] xmax = 8'd0; reg [7:0] tx_ = 8'd0, ty_ = 8'd0; reg [31:0] ntest = 32'd0, nerr = 32'd0, tclk = 32'd0; reg [7:0] bad_x = 8'd0, bad_y = 8'd0; reg [15:0] bad_got = 16'd0; reg tcnt = 1'b0, anyerr = 1'b0, tdone = 1'b0;
+reg [3:0] fs = F_IDLE; reg [191:0] txq = 0; reg [4:0] txn = 5'd0; reg [7:0] xmax = 0; reg [7:0] tx_ = 0; reg [15:0] ty_ = 16'd0; reg [31:0] ntest = 32'd0, nerr = 32'd0, tclk = 32'd0; reg [7:0] bad_x = 0, bad_y = 0; reg [15:0] bad_got = 0; reg tcnt = 1'b0, anyerr = 1'b0, tdone = 1'b0;
 wire good = (status == 4'b0011);
 always @(posedge clk) begin
   tx_start <= 1'b0; run_go <= 1'b0; if (tcnt) tclk <= tclk + 32'd1;
   if (por) begin fs <= F_IDLE; txn <= 5'd0; end else case (fs)
     F_IDLE: if (rx_v) begin
-               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd4, 8'd6, 8'd0, 128'h0}; txn <= 5'd4; fs <= F_REPLY; end
+               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd4, 8'd6, 8'd0, 160'h0}; txn <= 5'd4; fs <= F_REPLY; end
                else if (rx_d == 8'h4D) fs <= F_M1; else if (rx_d == 8'h54) fs <= F_T1; end
-    F_M1:   if (rx_v) begin x_r <= rx_d; fs <= F_M2; end
-    F_M2:   if (rx_v) begin y_r <= rx_d; fs <= F_M3; end
+    F_M1:   if (rx_v) begin x_r <= (x_r << 8) | rx_d; if (bc == 0) begin bc <= 2'd0; fs <= F_M2; end else bc <= bc + 2'd1; end
+    F_M2:   if (rx_v) begin y_r <= (y_r << 8) | rx_d; if (bc == 0) begin bc <= 2'd0; fs <= F_M3; end else bc <= bc + 2'd1; end
     F_M3:   if (rx_v) begin stall_en <= rx_d[0]; stall_sel <= rx_d[2:1]; run_go <= 1'b1; fs <= F_MRUN; end
-    F_MRUN: if (run_done) begin txq <= {8'h50, 4'h0, status, prod_r, t_set, t_dat, 96'h0}; txn <= 5'd8; fs <= F_REPLY; end
+    F_MRUN: if (run_done) begin txq <= {8'h50, 4'h0, status, prod_r, t_set, t_dat, 128'h0}; txn <= 5'd8; fs <= F_REPLY; end
     F_T1:   if (rx_v) begin stall_en <= rx_d[0]; stall_sel <= rx_d[2:1]; fs <= F_T2; end
-    F_T2:   if (rx_v) begin xmax <= rx_d; tx_ <= 8'd0; ty_ <= 8'd0; ntest <= 32'd0; nerr <= 32'd0; tclk <= 32'd0; tcnt <= 1'b1; bad_x <= 8'd0; bad_y <= 8'd0; bad_got <= 16'd0; anyerr <= 1'b0; fs <= F_TNEXT; end
-    F_TNEXT: begin x_r <= tx_; y_r <= ty_; run_go <= 1'b1; fs <= F_TRUN; end
+    F_T2:   if (rx_v) begin xmax <= (xmax << 8) | rx_d; if (bc == 0) begin bc <= 2'd0; tx_ <= 0; ty_ <= 16'd0; ntest <= 32'd0; nerr <= 32'd0; tclk <= 32'd0; tcnt <= 1'b1; bad_x <= 0; bad_y <= 0; bad_got <= 0; anyerr <= 1'b0; fs <= F_TNEXT; end else bc <= bc + 2'd1; end
+    F_TNEXT: begin x_r <= tx_ * 1; y_r <= ty_ * 1; run_go <= 1'b1; fs <= F_TRUN; end
     F_TRUN: if (run_done) begin
                ntest <= ntest + 32'd1;
                if (!good) begin nerr <= nerr + 32'd1; anyerr <= 1'b1; if (nerr == 32'd0) begin bad_x <= x_r; bad_y <= y_r; bad_got <= prod_r; end end
-               if (ty_ == YMAX) begin ty_ <= 8'd0; if (tx_ == xmax) begin tcnt <= 1'b0; tdone <= 1'b1; txq <= {8'h45, ntest + 32'd1, nerr + (good ? 32'd0 : 32'd1), (nerr == 32'd0 && !good) ? x_r : bad_x, (nerr == 32'd0 && !good) ? y_r : bad_y, (nerr == 32'd0 && !good) ? prod_r : bad_got, tclk, 24'h0}; txn <= 5'd17; fs <= F_REPLY; end else begin tx_ <= tx_ + 8'd1; fs <= F_TNEXT; end end
-               else begin ty_ <= ty_ + 8'd1; fs <= F_TNEXT; end end
-    F_REPLY: begin if (txn == 5'd0) fs <= F_IDLE; else if (!tx_busy && !tx_start) begin tx_data <= txq[159:152]; tx_start <= 1'b1; txq <= {txq[151:0], 8'h00}; txn <= txn - 5'd1; end end
+               if (ty_ == YMAX) begin ty_ <= 16'd0; if (tx_ == xmax) begin tcnt <= 1'b0; tdone <= 1'b1; txq <= {8'h45, ntest + 32'd1, nerr + (good ? 32'd0 : 32'd1), (nerr == 32'd0 && !good) ? x_r : bad_x, (nerr == 32'd0 && !good) ? y_r : bad_y, (nerr == 32'd0 && !good) ? prod_r : bad_got, tclk, 56'h0}; txn <= 5'd17; fs <= F_REPLY; end else begin tx_ <= tx_ + 1; fs <= F_TNEXT; end end
+               else begin ty_ <= ty_ + 16'd1; fs <= F_TNEXT; end end
+    F_REPLY: begin if (txn == 5'd0) fs <= F_IDLE; else if (!tx_busy && !tx_start) begin tx_data <= txq[191:184]; tx_start <= 1'b1; txq <= {txq[183:0], 8'h00}; txn <= txn - 5'd1; end end
     default: fs <= F_IDLE;
   endcase
 end

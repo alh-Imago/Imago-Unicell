@@ -16,6 +16,11 @@ for PNR in nextpnr-himbaechel nextpnr-himbaechel-gowin yowasp-nextpnr-himbaechel
   echo "this nextpnr failed:"; grep -E "^ERROR" $NAME.pnr.log | head -3
 done
 [ $OK = 1 ] || { echo "no nextpnr routed the design"; exit 1; }
-tail -3 $NAME.pnr.log
-grep -E "Max frequency|FAIL" $NAME.pnr.log | tail -3
+# resource usage (ledger #1986): the last "Device utilisation" block of the nextpnr log (placed and routed), the wf cells count and the timing; also written to $NAME.usage.txt
+{
+  echo "== $NAME resource usage (nextpnr, GW2AR-18, seed $SEED) =="
+  awk '/Device utilisation/ { blk = "" } /Device utilisation/, /^Info: Placed/ { blk = blk $0 "\n" } END { printf "%s", blk }' $NAME.pnr.log | grep -E "LUT4|ALU:|DFF:|IOB|BSRAM|SSRAM|RAM16|RPLL|PLL" | grep -vE ":\s+0/" | sed 's/^Info: *//'
+  grep -E "Max frequency|FAIL" $NAME.pnr.log | tail -2 | sed 's/^Info: *//'
+  echo "cells in the layout: $(grep -c '^ *wf_mut2_v7' board_top_$NAME.v)"
+} | tee $NAME.usage.txt
 gowin_pack -d 'GW2AR-LV18QN88C8/I7' -o $NAME.fs -s $NAME.phys.cst ${NAME}_r.json && echo "bitstream: $PWD/$NAME.fs"

@@ -16,3 +16,8 @@ sink always ready: 65,536 products, 0 errors, 12,124,159 clocks = 0.449 s (185.0
 sink stalling (mode 1): 36,819 errors of 65,536, 137,991,359 clocks. Simulation showed 0 errors. RESULT FAIL.
 ## After #1985 (wf_func_v5 / wf_mut2_v7, ready registered), simulation only
 4 x 4: all 256 products 0 errors, 28,671 clocks (112 a product); stalling 0 errors. 8 x 8 (first 1,024): 0 errors, 204,799 clocks (200 a product). Yosys logic-loop warning gone. Fmax 8 x 8 137.6 MHz, 4 x 4 132.4 MHz (static). NOT yet on a card.
+
+## On the card, 8 x 8 with wf_func_v5 / wf_mut2_v7 (Alan, 14 Dec 2026, 10:21)
+40 single products 0 wrong; setup 189 clocks, data 46 clocks (1.70 us). Exhaustive: sink always ready and sink stalling every other clock, each 65,536 products 0 errors, 13,107,199 clocks = 0.485 s (200.0 clocks a product). Stall every 2/4/16 clocks (x 0..31, every y): 0 errors, 200.0/212.0/224.0 clocks a product. RESULT PASS.
+## 16 x 16 (ledger #1986), simulation + build only
+18 cells, 31 headers; sim: 54 single products 0 errors, 2,048 spread products 0 errors, 770,047 clocks (376.0 a product), stalling the same. nextpnr seed 1: LUT4 8,991/20,736 (43 %), ALU 722, DFF 2,164, Fmax 103.9 MHz static. Not on a card.

@@ -12,3 +12,4 @@ wfmult*/*.vvp
 wfmult*/wf_ports*.vh
 wfmult_results.*
 wfmult*/*.phys.cst
+*.usage.txt

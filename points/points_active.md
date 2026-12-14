@@ -250,4 +250,18 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** any run of the new bitstream on the card; whether the old failure really was this loop (the card run is the test).
 
-Next entry: #1986.
+### #1986 (14 Dec 2026): the registered-ready fix PASSES on the Tang Nano 20K; 16 x 16 multiplier generated, simulated and built (fits, 43 % of the LUT4); build reports resource use.
+
+**Card result for #1985 (Alan, 14 Dec, 10:21), 8 x 8, wf_func_v5 / wf_mut2_v7:** `RESULT: PASS`. 40 single products 0 wrong (setup 189 clocks, data 46 clocks = 1.70 us). Exhaustive on the card, all 65,536 products: sink always ready 0 errors; sink stalling every other clock 0 errors (the mode that failed 36,819 times with wf_func_v4); both 13,107,199 clocks = 0.485 s (200.0 clocks a product, 135,000 products a second). Diagnostic runs (x 0..31, every y), stall every 2 / 4 / 16 clocks: 0 errors, 200.0 / 212.0 / 224.0 clocks a product. So the combinational ready chain was the cause of the stalling failure (the failing run and the passing run differ only in that change, plus the stall-rate test code; this is an A/B on one card, one build each, not a repeat over several seeds).
+
+**16 x 16 (generator widened, `gen_tang_v1.py 16`).** Operands and product are now 2 bytes and 4 bytes on the serial link (frames sized from n: M x y mode = 1 + 2 nb + 1 bytes in, 6 + 2 nb out; T arguments mode + xmax in nb bytes; E reply 13 + 4 nb bytes), source/sink word counters 6 bits (streams of 32 bits). For n <= 8 everything is as before (4 x 4 and 8 x 8 re-simulated: same counts, 28,671 and 204,799 clocks, 0 errors). For n = 16 the T test cannot be exhaustive (4.29 billion pairs): it runs x = i*4099 for i = 0..xmax and y = j*31 for j = 0..1023 (low 16 bits), a spread of 1024 y values per x, plus corner values and 30 random pairs in the single-product test. The host (`wfmult_host.py`) reads n from the V reply and sizes its frames to match; `--selftest` passes for 4, 8 and 16.
+* Layout: 18 cells (n + 2), 31 headers, 15 cores, same placement code as the 8 x 8 (`gen_mult_v2.py place_two`), NB=0.
+* Simulation (iverilog, serial level): V ok; 54 single products (corners 0, 1, 65535, 32768 x 32768 and others, 40 random) 0 errors; T x i = 0..1 with 1024 y each = 2,048 products 0 errors, 770,047 clocks = 376.0 clocks a product; with the sink stalling the same count, 0 errors.
+* yosys + nextpnr (seed 1): LUT4 8,991 / 20,736 (43 %), ALU 722, DFF 2,164; Fmax 103.9 MHz static after routing (27 MHz target met). For comparison the same build gives 8 x 8 4,611 LUT4 (22 %), 4 x 4 not rebuilt in this entry. (8 x 8 was 4,560 before this entry's change: the wider serial/counter logic costs about 50 LUT4.)
+* Expected on the card for the host's default spread (64 x values x 1024 y = 65,536 products): about 24.6 million clocks = 0.91 s. Measured only in simulation at 2,048 products, not on a card.
+
+**Build script.** `build_wfmult_v1.sh` now prints and saves (`DIR/wfmultN.usage.txt`, git-ignored) the placed-and-routed resource use (LUT4, ALU, DFF, IOB with percent of the device), the timing lines and the number of cells in the layout.
+
+**Not verified:** a 16 x 16 on a card; timing is nextpnr's static figure at one seed; the spread test checks 65,536 of 4.29 billion products on the card, so it is a sample, not a proof, of the 16 x 16.
+
+Next entry: #1987.

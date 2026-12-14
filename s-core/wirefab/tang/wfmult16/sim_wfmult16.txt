@@ -1,0 +1,5 @@
+V reply V n=16 cells=18 NB=0
+M frames: 54 products, 0 errors
+T reply E ntest=2048 errors=0 bad=(0,0,0) clocks=770047
+T reply (sink stalling) E ntest=2048 errors=0 clocks=770047
+RESULT tb_wfmult16 : PASS  errors=0

@@ -34,54 +34,58 @@ class Port:
         return out
 
 class Card:
-    def __init__(self, port): self.p = port
+    def __init__(self, port): self.p = port; self.nb = 1
     def ask(self, frame, n, timeout=5.0):
         self.p.write(frame); r = self.p.read(n, timeout)
         if len(r) != n: raise SystemExit("no (complete) answer to %r: got %r" % (frame[:1], r))
         return r
     def version(self):
-        r = self.ask(b"V", 4); assert r[0:1] == b"V", r; return r[1], r[2], r[3]
+        r = self.ask(b"V", 4); assert r[0:1] == b"V", r; self.nb = (r[1] + 7) // 8; return r[1], r[2], r[3]
     def mul(self, x, y, mode=0):
-        r = self.ask(b"M" + bytes([x, y, mode]), 8); assert r[0:1] == b"P", r
-        return dict(status=r[1], prod=int.from_bytes(r[2:4], "big"), setup=int.from_bytes(r[4:6], "big"), data=int.from_bytes(r[6:8], "big"))
+        nb = self.nb; r = self.ask(b"M" + x.to_bytes(nb, "big") + y.to_bytes(nb, "big") + bytes([mode]), 6 + 2 * nb); assert r[0:1] == b"P", r
+        e = 2 + 2 * nb
+        return dict(status=r[1], prod=int.from_bytes(r[2:e], "big"), setup=int.from_bytes(r[e:e + 2], "big"), data=int.from_bytes(r[e + 2:e + 4], "big"))
     def test(self, mode, xmax, timeout=60.0):
-        r = self.ask(b"T" + bytes([mode, xmax]), 17, timeout); assert r[0:1] == b"E", r
-        return dict(ntest=int.from_bytes(r[1:5], "big"), errors=int.from_bytes(r[5:9], "big"), bad_x=r[9], bad_y=r[10], bad_got=int.from_bytes(r[11:13], "big"), clocks=int.from_bytes(r[13:17], "big"))
+        nb = self.nb; r = self.ask(b"T" + bytes([mode]) + xmax.to_bytes(nb, "big"), 13 + 4 * nb, timeout); assert r[0:1] == b"E", r
+        a = 9; b = a + nb; c = b + nb; d = c + 2 * nb
+        return dict(ntest=int.from_bytes(r[1:5], "big"), errors=int.from_bytes(r[5:9], "big"), bad_x=int.from_bytes(r[a:b], "big"), bad_y=int.from_bytes(r[b:c], "big"), bad_got=int.from_bytes(r[c:d], "big"), clocks=int.from_bytes(r[d:d + 4], "big"))
 
 def run(card, mhz, quick):
     L = []; res = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "mhz": mhz}
     n, ncell, nb = card.version(); res.update(n=n, cells=ncell, NB=nb); mx = (1 << n) - 1
     L.append("card: %d x %d multiplier, %d cells, NB=%d" % (n, n, ncell, nb))
-    rnd = random.Random(1); bad = 0; pairs = [(0, 0), (1, 1), (mx, mx), (mx, 1), (1, mx), (mx, 2), (2, mx)] + [(rnd.randint(0, mx), rnd.randint(0, mx)) for _ in range(33)]
+    rnd = random.Random(1); bad = 0; pairs = [(0, 0), (1, 1), (mx, mx), (mx, 1), (1, mx), (mx, 2), (2, mx), (1 << (n - 1), 1 << (n - 1)), (1 << (n - 1), mx), (mx, (1 << (n - 1)) - 1)] + [(rnd.randint(0, mx), rnd.randint(0, mx)) for _ in range(30)]
     first = None
     for i, (x, y) in enumerate(pairs):
         r = card.mul(x, y, i & 1)
         if r["status"] != 3 or r["prod"] != x * y: bad += 1; L.append("  M x=%d y=%d mode=%d: status=%d prod=%d expect %d" % (x, y, i & 1, r["status"], r["prod"], x * y))
         first = first or r
-    L.append("40 single products: %d wrong; one product: setup %d clocks, data %d clocks (%.2f us for the multiply once the paths are set)" % (bad, first["setup"], first["data"], first["data"] * 1000.0 / mhz / 1000))
+    L.append("%d single products: %d wrong; one product: setup %d clocks, data %d clocks (%.2f us for the multiply once the paths are set)" % (len(pairs), bad, first["setup"], first["data"], first["data"] * 1000.0 / mhz / 1000))
     res["single_wrong"] = bad; res["setup_clk"] = first["setup"]; res["data_clk"] = first["data"]; res["tests"] = {}
-    xmax = 15 if quick else mx
+    # n <= 8: every x with every y. n > 8: x = i*4099, y = j*31 (low n bits) for i in 0..xmax, j in 0..1023, a spread, not every pair (4 billion pairs)
+    ycnt = (1 << n) if n <= 8 else 1024; xmax = (15 if quick else mx) if n <= 8 else (7 if quick else 63)
     for mode in (0, 1):
         t = card.test(mode, xmax, 300.0); secs = t["clocks"] / (mhz * 1e6); res["tests"]["stall" if mode else "plain"] = t
-        L.append("exhaustive on the card, sink %s: %d products, %d errors%s, %d clocks = %.3f s (%.0f products a second, %.1f clocks a product)" % ("stalling every other clock" if mode else "always ready", t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"], secs, t["ntest"] / secs, t["clocks"] / float(t["ntest"])))
+        L.append(("exhaustive" if n <= 8 else "spread (%d x values, 1024 y values)" % (xmax + 1)) + " on the card, sink %s: %d products, %d errors%s, %d clocks = %.3f s (%.0f products a second, %.1f clocks a product)" % ("stalling every other clock" if mode else "always ready", t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"], secs, t["ntest"] / secs, t["clocks"] / float(t["ntest"])))
     for mode, nm in ((3, "stall every 2 clocks"), (5, "stall every 4 clocks"), (7, "stall every 16 clocks")):
-        t = card.test(mode, 31 if not quick else 7, 120.0); res["tests"][nm] = t; xm = 31 if not quick else 7
-        L.append("diagnostic (x 0..%d, every y), sink %s: %d products, %d errors%s, %.1f clocks a product" % (xm, nm, t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"] / float(t["ntest"])))
+        xm = (31 if not quick else 7) if n <= 8 else (7 if not quick else 1); t = card.test(mode, xm, 120.0); res["tests"][nm] = t
+        L.append("diagnostic (x 0..%d, y spread), sink %s: %d products, %d errors%s, %.1f clocks a product" % (xm, nm, t["ntest"], t["errors"], (" (first bad x=%d y=%d got %d)" % (t["bad_x"], t["bad_y"], t["bad_got"])) if t["errors"] else "", t["clocks"] / float(t["ntest"])))
     ok = bad == 0 and all(t["errors"] == 0 for t in res["tests"].values())
     L.append("RESULT: %s" % ("PASS" if ok else "FAIL")); res["pass"] = ok
     return L, res
 
 class Fake:
     """software model of the card's protocol (selftest only)"""
-    def __init__(self, n): self.n = n; self.buf = b""; self.rx = b""
+    def __init__(self, n): self.n = n; self.nb = (n + 7) // 8; self.buf = b""; self.rx = b""
     def write(self, b): self.rx += b; self._go()
     def _go(self):
         n = self.n; mx = (1 << n) - 1
         while self.rx:
             c = self.rx[:1]
-            if c == b"V": self.buf += b"V" + bytes([n, 2 * n - 6 if n > 4 else 6, 0]); self.rx = self.rx[1:]
-            elif c == b"M" and len(self.rx) >= 4: x, y = self.rx[1], self.rx[2]; self.buf += b"P" + bytes([3]) + (x * y).to_bytes(2, "big") + (49).to_bytes(2, "big") + (45).to_bytes(2, "big"); self.rx = self.rx[4:]
-            elif c == b"T" and len(self.rx) >= 3: xm = self.rx[2]; nt = (xm + 1) * (mx + 1); self.buf += b"E" + nt.to_bytes(4, "big") + bytes(4) + bytes(2) + bytes(2) + (nt * 105).to_bytes(4, "big"); self.rx = self.rx[3:]
+            nb = self.nb
+            if c == b"V": self.buf += b"V" + bytes([n, n + 2, 0]); self.rx = self.rx[1:]
+            elif c == b"M" and len(self.rx) >= 2 + 2 * nb: x = int.from_bytes(self.rx[1:1 + nb], "big"); y = int.from_bytes(self.rx[1 + nb:1 + 2 * nb], "big"); self.buf += b"P" + bytes([3]) + (x * y).to_bytes(2 * nb, "big") + (49).to_bytes(2, "big") + (45).to_bytes(2, "big"); self.rx = self.rx[2 + 2 * nb:]
+            elif c == b"T" and len(self.rx) >= 2 + nb: xm = int.from_bytes(self.rx[2:2 + nb], "big"); nt = (xm + 1) * ((mx + 1) if n <= 8 else 1024); self.buf += b"E" + nt.to_bytes(4, "big") + bytes(4) + bytes(nb) + bytes(nb) + bytes(2 * nb) + (nt * 105).to_bytes(4, "big"); self.rx = self.rx[2 + nb:]
             else: break
     def read(self, n, timeout): r, self.buf = self.buf[:n], self.buf[n:]; return r
 
@@ -89,7 +93,7 @@ def main():
     a = sys.argv[1:]
     mhz = float(a[a.index("--mhz") + 1]) if "--mhz" in a else 27.0; quick = "--quick" in a
     if "--selftest" in a:
-        for n in (4, 8):
+        for n in (4, 8, 16):
             L, res = run(Card(Fake(n)), mhz, False); print("\n".join(L)); assert res["pass"]
         print("selftest ok"); return
     path = next((x for x in a if not x.startswith("--") and x != str(mhz) and not x.replace(".", "").isdigit()), None)

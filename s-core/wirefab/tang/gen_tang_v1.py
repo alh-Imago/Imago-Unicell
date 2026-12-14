@@ -17,7 +17,9 @@ import sys, os, importlib.util
 here = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('gm2', os.path.join(here, '..', 'rtl', 'gen_mult_v2.py')); gm2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(gm2)
 n = int(sys.argv[1]); NB = int(sys.argv[2]) if len(sys.argv) > 2 else 0
-assert 2 <= n <= 8
+assert 2 <= n <= 16
+nb = (n + 7) // 8; XW = 8 * nb; PW = 2 * XW; TQW = 192                    # operand bytes, operand bits, product bits, width of the transmit queue
+XSTEP = 1 if n <= 8 else 4099; YSTEP = 1 if n <= 8 else 31; YLAST = (1 << n) - 1 if n <= 8 else 1023   # T test: x = i*XSTEP, y = j*YSTEP (low n bits), i in 0..xmax, j in 0..YLAST; for n > 8 a spread of values, not every pair
 nc = n - 1; N = 2 * n; NS = n; NK = nc
 P, Wd, Hd, extras = gm2.place_two(n); HDR = gm2.header_list(n); NH = len(HDR)
 cells = sorted(P.items(), key=lambda kv: (kv[0][1], kv[0][0])); idx_of = {pos: i for i, (pos, _) in enumerate(cells)}; NCELL = len(cells)
@@ -39,16 +41,16 @@ w("reg halt = 1'b0, clr_all = 1'b0, start = 1'b0, arm_k = 1'b0;")
 w('reg [NK-1:0] go_c = 0, ab_c = 0, arm_a = 0, arm_b = 0, cfg_c = 0; wire [NK-1:0] got_a, got_b, lk_c, fl_c;')
 w('reg [NS-1:0] go_s = 0, ab_s = 0; wire [NS-1:0] lk_s, fl_s, sadv_s;')
 w('wire hdr_k, dn_k, k_vld, k_bit, k_tail; wire [NCELL-1:0] leak;')
-w('reg [7:0] x_r = 8\'d0, y_r = 8\'d0; reg stall_en = 1\'b0; reg [1:0] stall_sel = 2\'d0; reg [4:0] tcn = 5\'d0; always @(posedge clk) tcn <= tcn + 5\'d1;')
+w('reg [%d:0] x_r = 0, y_r = 0; reg [1:0] bc = 2\'d0; reg stall_en' % (XW - 1) + ' = 1\'b0; reg [1:0] stall_sel = 2\'d0; reg [4:0] tcn = 5\'d0; always @(posedge clk) tcn <= tcn + 5\'d1;')
 w('wire tog = (stall_sel == 2\'d0) ? tcn[0] : (stall_sel == 2\'d1) ? tcn[1] : (stall_sel == 2\'d2) ? tcn[2] : tcn[4];')
 w('wire kready = stall_en ? tog : 1\'b1;')
-w('reg [N-1:0] wsrc [0:NS-1]; reg [4:0] sidx [0:NS-1]; wire [NS-1:0] sbit, stail;')
-w('integer ii; initial for (ii = 0; ii < NS; ii = ii + 1) begin sidx[ii] = 5\'d0; wsrc[ii] = 0; end')
+w('reg [N-1:0] wsrc [0:NS-1]; reg [5:0] sidx [0:NS-1]; wire [NS-1:0] sbit, stail;')
+w('integer ii; initial for (ii = 0; ii < NS; ii = ii + 1) begin sidx[ii] = 6\'d0; wsrc[ii] = 0; end')
 w('genvar g;\ngenerate for (g = 0; g < NS; g = g + 1) begin: sg')
 w("  assign sbit[g] = (sidx[g] < N) ? wsrc[g][sidx[g]] : 1'b0;\n  assign stail[g] = (sidx[g] == N-1);")
-w("  always @(posedge clk) if (go_s[g]) sidx[g] <= 5'd0; else if (sadv_s[g]) sidx[g] <= sidx[g] + 5'd1;\nend endgenerate")
-w('reg [N-1:0] word_s = 0; reg [4:0] cs = 5\'d0;')
-w("always @(posedge clk) begin if (rst || start) begin cs <= 5'd0; word_s <= 0; end else if (k_vld) begin word_s[cs] <= k_bit; cs <= cs + 5'd1; end end")
+w("  always @(posedge clk) if (go_s[g]) sidx[g] <= 6'd0; else if (sadv_s[g]) sidx[g] <= sidx[g] + 6'd1;\nend endgenerate")
+w('reg [N-1:0] word_s = 0; reg [5:0] cs = 6\'d0;')
+w("always @(posedge clk) begin if (rst || start) begin cs <= 6'd0; word_s <= 0; end else if (k_vld) begin word_s[cs] <= k_bit; cs <= cs + 6'd1; end end")
 w('// truth tables of the cores from y (full adder of the two gated operands and the carry-in of the stream)')
 w('integer ci; wire [7:0] tto [0:NK-1]; wire [7:0] ttn [0:NK-1];')
 for c in range(nc):
@@ -77,7 +79,7 @@ lk_expr = [(('lk_s[%d]' % j) if s == 's' else ('lk_c[%d]' % j)) for (s, j, d, kk
 w('wire got_sel = %s;' % sel(got_expr)); w('wire lk_sel = %s;' % sel(lk_expr))
 w("localparam [4:0] R_IDLE = 5'd0, R_RST = 5'd1, R_RW = 5'd2, R_CFG = 5'd3, H_ARM = 5'd6, H_GO = 5'd7, H_G0 = 5'd8, H_WAIT = 5'd9, H_LK = 5'd10, H_AB = 5'd11, H_CLR = 5'd12, H_P1 = 5'd13, H_P2 = 5'd14, R_START = 5'd15, R_DATA = 5'd16, R_FIN = 5'd17, R_CHK = 5'd18, R_DONE = 5'd19;")
 w("reg [4:0] rs = R_IDLE; reg [7:0] hs = 8'd0; reg [7:0] cnt = 8'd0; reg [11:0] dcnt = 12'd0; reg hok_all = 1'b1; reg run_go = 1'b0; reg run_done = 1'b0;")
-w("reg [15:0] t_set = 16'd0, t_dat = 16'd0; reg [15:0] prod_r = 16'd0; reg [3:0] status = 4'd0; reg tcnt_en = 1'b0; reg halt_r = 1'b0;")
+w("reg [15:0] t_set = 16'd0, t_dat = 16'd0; reg [%d:0] prod_r = 0;" % (PW - 1) + " reg [3:0] status = 4'd0; reg tcnt_en = 1'b0; reg halt_r = 1'b0;")
 w("wire in_arm = (rs >= H_ARM) && (rs <= H_CLR);")
 w("wire wait_exit = (rs == H_WAIT) && (got_sel || cnt == 8'd199);")
 w("wire ab_now = (rs == H_LK) && (cnt == 8'd199) && !lk_sel;")
@@ -126,27 +128,27 @@ w("wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(rx
 w("wire tx_busy; reg tx_start = 1'b0; reg [7:0] tx_data = 8'h00;")
 w("board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(tx_start), .data(tx_data), .tx(UART_TX), .busy(tx_busy));")
 w("localparam [3:0] F_IDLE = 4'd0, F_M1 = 4'd1, F_M2 = 4'd2, F_M3 = 4'd3, F_MRUN = 4'd4, F_T1 = 4'd5, F_T2 = 4'd6, F_TNEXT = 4'd7, F_TRUN = 4'd8, F_REPLY = 4'd9;")
-w("reg [3:0] fs = F_IDLE; reg [159:0] txq = 160'h0; reg [4:0] txn = 5'd0; reg [7:0] xmax = 8'd0; reg [7:0] tx_ = 8'd0, ty_ = 8'd0; reg [31:0] ntest = 32'd0, nerr = 32'd0, tclk = 32'd0; reg [7:0] bad_x = 8'd0, bad_y = 8'd0; reg [15:0] bad_got = 16'd0; reg tcnt = 1'b0, anyerr = 1'b0, tdone = 1'b0;")
+w("reg [3:0] fs = F_IDLE; reg [%d:0] txq = 0; reg [4:0] txn = 5'd0; reg [%d:0] xmax = 0; reg [%d:0] tx_ = 0; reg [15:0] ty_ = 16'd0; reg [31:0] ntest = 32'd0, nerr = 32'd0, tclk = 32'd0; reg [%d:0] bad_x = 0, bad_y = 0; reg [%d:0] bad_got = 0; reg tcnt = 1'b0, anyerr = 1'b0, tdone = 1'b0;" % (TQW - 1, XW - 1, XW - 1, XW - 1, PW - 1))
 w("wire good = (status == 4'b0011);")
 w("always @(posedge clk) begin")
 w("  tx_start <= 1'b0; run_go <= 1'b0; if (tcnt) tclk <= tclk + 32'd1;")
 w("  if (por) begin fs <= F_IDLE; txn <= 5'd0; end else case (fs)")
 w("    F_IDLE: if (rx_v) begin")
-w("               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd%d, 8'd%d, 8'd%d, 128'h0}; txn <= 5'd4; fs <= F_REPLY; end" % (n, NCELL, NB))
+w("               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd%d, 8'd%d, 8'd%d, %d'h0}; txn <= 5'd4; fs <= F_REPLY; end" % (n, NCELL, NB, TQW - 32))
 w("               else if (rx_d == 8'h4D) fs <= F_M1; else if (rx_d == 8'h54) fs <= F_T1; end")
-w("    F_M1:   if (rx_v) begin x_r <= rx_d; fs <= F_M2; end")
-w("    F_M2:   if (rx_v) begin y_r <= rx_d; fs <= F_M3; end")
+w("    F_M1:   if (rx_v) begin x_r <= (x_r << 8) | rx_d; if (bc == %d) begin bc <= 2'd0; fs <= F_M2; end else bc <= bc + 2'd1; end" % (nb - 1))
+w("    F_M2:   if (rx_v) begin y_r <= (y_r << 8) | rx_d; if (bc == %d) begin bc <= 2'd0; fs <= F_M3; end else bc <= bc + 2'd1; end" % (nb - 1))
 w("    F_M3:   if (rx_v) begin stall_en <= rx_d[0]; stall_sel <= rx_d[2:1]; run_go <= 1'b1; fs <= F_MRUN; end")
-w("    F_MRUN: if (run_done) begin txq <= {8'h50, 4'h0, status, prod_r, t_set, t_dat, 96'h0}; txn <= 5'd8; fs <= F_REPLY; end")
+w("    F_MRUN: if (run_done) begin txq <= {8'h50, 4'h0, status, prod_r, t_set, t_dat, %d'h0}; txn <= 5'd%d; fs <= F_REPLY; end" % (TQW - 48 - PW, 6 + PW // 8))
 w("    F_T1:   if (rx_v) begin stall_en <= rx_d[0]; stall_sel <= rx_d[2:1]; fs <= F_T2; end")
-w("    F_T2:   if (rx_v) begin xmax <= rx_d; tx_ <= 8'd0; ty_ <= 8'd0; ntest <= 32'd0; nerr <= 32'd0; tclk <= 32'd0; tcnt <= 1'b1; bad_x <= 8'd0; bad_y <= 8'd0; bad_got <= 16'd0; anyerr <= 1'b0; fs <= F_TNEXT; end")
-w("    F_TNEXT: begin x_r <= tx_; y_r <= ty_; run_go <= 1'b1; fs <= F_TRUN; end")
+w("    F_T2:   if (rx_v) begin xmax <= (xmax << 8) | rx_d; if (bc == %d) begin bc <= 2'd0; tx_ <= 0; ty_ <= 16'd0; ntest <= 32'd0; nerr <= 32'd0; tclk <= 32'd0; tcnt <= 1'b1; bad_x <= 0; bad_y <= 0; bad_got <= 0; anyerr <= 1'b0; fs <= F_TNEXT; end else bc <= bc + 2'd1; end" % (nb - 1))
+w("    F_TNEXT: begin x_r <= tx_ * %d; y_r <= ty_ * %d; run_go" % (XSTEP, YSTEP) + " <= 1'b1; fs <= F_TRUN; end")
 w("    F_TRUN: if (run_done) begin")
 w("               ntest <= ntest + 32'd1;")
 w("               if (!good) begin nerr <= nerr + 32'd1; anyerr <= 1'b1; if (nerr == 32'd0) begin bad_x <= x_r; bad_y <= y_r; bad_got <= prod_r; end end")
-w("               if (ty_ == YMAX) begin ty_ <= 8'd0; if (tx_ == xmax) begin tcnt <= 1'b0; tdone <= 1'b1; txq <= {8'h45, ntest + 32'd1, nerr + (good ? 32'd0 : 32'd1), (nerr == 32'd0 && !good) ? x_r : bad_x, (nerr == 32'd0 && !good) ? y_r : bad_y, (nerr == 32'd0 && !good) ? prod_r : bad_got, tclk, 24'h0}; txn <= 5'd17; fs <= F_REPLY; end else begin tx_ <= tx_ + 8'd1; fs <= F_TNEXT; end end")
-w("               else begin ty_ <= ty_ + 8'd1; fs <= F_TNEXT; end end")
-w("    F_REPLY: begin if (txn == 5'd0) fs <= F_IDLE; else if (!tx_busy && !tx_start) begin tx_data <= txq[159:152]; tx_start <= 1'b1; txq <= {txq[151:0], 8'h00}; txn <= txn - 5'd1; end end")
+w("               if (ty_ == YMAX) begin ty_ <= 16'd0; if (tx_ == xmax) begin tcnt <= 1'b0; tdone <= 1'b1; txq <= {8'h45, ntest + 32'd1, nerr + (good ? 32'd0 : 32'd1), (nerr == 32'd0 && !good) ? x_r : bad_x, (nerr == 32'd0 && !good) ? y_r : bad_y, (nerr == 32'd0 && !good) ? prod_r : bad_got, tclk, %d'h0}; txn <= 5'd%d; fs <= F_REPLY; end else begin tx_ <= tx_ + 1; fs <= F_TNEXT; end end" % (TQW - 104 - 2 * XW - PW, 13 + 4 * nb))
+w("               else begin ty_ <= ty_ + 16'd1; fs <= F_TNEXT; end end")
+w("    F_REPLY: begin if (txn == 5'd0) fs <= F_IDLE; else if (!tx_busy && !tx_start) begin tx_data <= txq[%d:%d]; tx_start <= 1'b1; txq <= {txq[%d:0], 8'h00}; txn <= txn - 5'd1; end end" % (TQW - 1, TQW - 8, TQW - 9))
 w("    default: fs <= F_IDLE;")
 w("  endcase")
 w("end")
@@ -158,7 +160,7 @@ txt = '\n'.join(V) + '\n'
 txt = txt.replace("reg [NK-1:0] go_c = 0, ab_c = 0, arm_a = 0, arm_b = 0, cfg_c = 0;", "reg [NK-1:0] cfg_c = 0; reg [NK-1:0] go_c, ab_c, arm_a, arm_b;").replace("reg [NS-1:0] go_s = 0, ab_s = 0;", "reg [NS-1:0] go_s, ab_s;")
 txt = txt.replace("reg halt = 1'b0, clr_all = 1'b0, start = 1'b0, arm_k = 1'b0;", "wire halt, clr_all, start; reg arm_k;")
 txt = txt.replace("reg [3:0] status", "reg [3:0] status")
-txt = txt.replace("localparam integer N = %d" % N, "localparam [7:0] YMAX = 8'd%d; localparam integer N = %d" % ((1 << n) - 1, N))
+txt = txt.replace("localparam integer N = %d" % N, "localparam [15:0] YMAX = 16'd%d; localparam integer N = %d" % (YLAST, N))
 txt = txt.replace("reg [3:0] fs = F_IDLE;", "reg [3:0] fs = F_IDLE;")
 txt = txt.replace("reg [3:0] fs", "reg [3:0] fs")
 UART = open(os.path.join(here, '..', '..', '..', 'fpga', 'board_serial_probe', 'board_uart_tx.v')).read()
@@ -184,45 +186,48 @@ endmodule
 open(os.path.join(out, 'board_top_%s.v' % name), 'w').write(txt)
 open(os.path.join(out, 'board_uart_rx.v'), 'w').write(RXT); open(os.path.join(out, 'board_uart_tx.v'), 'w').write(UART)
 open(os.path.join(out, name + '.cst'), 'w').write(open(os.path.join(here, 'pins_wfmult_v1.cst')).read())
-TB = """// tb_%(name)s.v -- GENERATED by gen_tang_v1.py (ledger #1982): plays the PC over the serial pins (CPB = 6 clocks per bit) against board_top_%(name)s.
+TB = """// tb_%(name)s.v -- GENERATED by gen_tang_v1.py (ledger #1982, widened for 16 bit in #1986): plays the PC over the serial pins (CPB = 6 clocks per bit) against board_top_%(name)s.
 `timescale 1ns / 1ps
 module tb;
-  parameter CPB = 6, XMAX = %(xmax)d, NMUL = 40;
+  parameter CPB = 6, XMAX = %(xmax)d, NMUL = 40, NB = %(nb)d, XW = %(xw)d, PW = %(pw)d, YCNT = %(ycnt)d;
   reg clk = 0; always #5 clk = ~clk;
   reg rx = 1; wire tx; wire l0, l1, l2, l3;
   board_top_%(name)s #(.CPB(CPB)) dut (.BOARD_CLK(clk), .UART_RX(rx), .UART_TX(tx), .LED0_N(l0), .LED1_N(l1), .LED2_N(l2), .LED3_N(l3));
-  reg [7:0] rb [0:31]; integer nrb = 0; integer errs = 0, ntest = 0, i, j, sd = 7;
+  reg [7:0] rb [0:63]; integer nrb = 0; integer errs = 0, ntest = 0, i, j, sd = 7;
   reg [7:0] b;
   task sendb(input [7:0] v); integer k; begin rx = 0; repeat (CPB) @(posedge clk); for (k = 0; k < 8; k = k + 1) begin rx = v[k]; repeat (CPB) @(posedge clk); end rx = 1; repeat (CPB) @(posedge clk); end endtask
+  task sendop(input [XW-1:0] v); integer k; begin for (k = NB - 1; k >= 0; k = k - 1) sendb(v >> (8 * k)); end endtask
   task recv(input integer nbytes); integer k, m; reg [7:0] v; begin nrb = 0;
     for (m = 0; m < nbytes; m = m + 1) begin
       wait (tx == 0); repeat (CPB + CPB / 2) @(posedge clk);
       for (k = 0; k < 8; k = k + 1) begin v[k] = tx; repeat (CPB) @(posedge clk); end
       rb[nrb] = v; nrb = nrb + 1;
     end end endtask
-  task mul(input [7:0] x, input [7:0] y, input [7:0] mode); reg [15:0] p; begin
-    sendb(8'h4D); sendb(x); sendb(y); sendb(mode); recv(8); p = {rb[2], rb[3]};
+  function [63:0] getv(input integer off, input integer len); integer k; begin getv = 0; for (k = 0; k < len; k = k + 1) getv = (getv << 8) | rb[off + k]; end endfunction
+  task mul(input [XW-1:0] x, input [XW-1:0] y, input [7:0] mode); reg [PW-1:0] p; begin
+    sendb(8'h4D); sendop(x); sendop(y); sendb(mode); recv(6 + 2 * NB); p = getv(2, 2 * NB);
     ntest = ntest + 1;
-    if (rb[0] != 8'h50 || rb[1] != 8'h03 || p !== x * y) begin errs = errs + 1; if (errs < 6) $display("  x=%%0d y=%%0d mode=%%0d: reply %%h %%h %%h %%h prod %%0d expect %%0d", x, y, mode, rb[0], rb[1], rb[2], rb[3], p, x * y); end
+    if (rb[0] != 8'h50 || rb[1] != 8'h03 || p !== x * y) begin errs = errs + 1; if (errs < 6) $display("  x=%%0d y=%%0d mode=%%0d: status %%h prod %%0d expect %%0d", x, y, mode, rb[1], p, x * y); end
     end endtask
   initial begin
     repeat (400) @(posedge clk);
     sendb(8'h56); recv(4); $display("V reply %%c n=%%0d cells=%%0d NB=%%0d", rb[0], rb[1], rb[2], rb[3]);
     if (rb[0] != 8'h56 || rb[1] != %(n)d || rb[2] != %(ncell)d) errs = errs + 1;
     mul(0, 0, 0); mul(1, 1, 0); mul(%(mx)d, %(mx)d, 0); mul(%(mx)d, 1, 0); mul(1, %(mx)d, 0); mul(%(mx)d, %(mx)d, 1); mul(5, 3, 1); mul(5, 3, 3); mul(7, 9, 5); mul(%(mx)d, %(mx)d, 7);
+    mul(%(hi)d, %(hi)d, 0); mul(%(hi)d, 1, 0); mul(1, %(hi)d, 0); mul(%(hi)d - 1, %(hi)d + 1, 0);
     for (i = 0; i < NMUL; i = i + 1) mul($random(sd) & %(mx)d, $random(sd) & %(mx)d, i & 7);
     $display("M frames: %%0d products, %%0d errors", ntest, errs);
-    sendb(8'h54); sendb(8'h00); sendb(XMAX); recv(17);
-    $display("T reply %%c ntest=%%0d errors=%%0d bad=(%%0d,%%0d,%%0d) clocks=%%0d", rb[0], {rb[1], rb[2], rb[3], rb[4]}, {rb[5], rb[6], rb[7], rb[8]}, rb[9], rb[10], {rb[11], rb[12]}, {rb[13], rb[14], rb[15], rb[16]});
-    if (rb[0] != 8'h45 || {rb[1], rb[2], rb[3], rb[4]} != (XMAX + 1) * (%(mx)d + 1) || {rb[5], rb[6], rb[7], rb[8]} != 0) errs = errs + 1;
-    sendb(8'h54); sendb(8'h01); sendb(XMAX); recv(17);
-    $display("T reply (sink stalling) %%c ntest=%%0d errors=%%0d clocks=%%0d", rb[0], {rb[1], rb[2], rb[3], rb[4]}, {rb[5], rb[6], rb[7], rb[8]}, {rb[13], rb[14], rb[15], rb[16]});
-    if (rb[0] != 8'h45 || {rb[5], rb[6], rb[7], rb[8]} != 0) errs = errs + 1;
+    sendb(8'h54); sendb(8'h00); sendop(XMAX); recv(13 + 4 * NB);
+    $display("T reply %%c ntest=%%0d errors=%%0d bad=(%%0d,%%0d,%%0d) clocks=%%0d", rb[0], getv(1, 4), getv(5, 4), getv(9, NB), getv(9 + NB, NB), getv(9 + 2 * NB, 2 * NB), getv(9 + 4 * NB, 4));
+    if (rb[0] != 8'h45 || getv(1, 4) != (XMAX + 1) * YCNT || getv(5, 4) != 0) errs = errs + 1;
+    sendb(8'h54); sendb(8'h01); sendop(XMAX); recv(13 + 4 * NB);
+    $display("T reply (sink stalling) %%c ntest=%%0d errors=%%0d clocks=%%0d", rb[0], getv(1, 4), getv(5, 4), getv(9 + 4 * NB, 4));
+    if (rb[0] != 8'h45 || getv(1, 4) != (XMAX + 1) * YCNT || getv(5, 4) != 0) errs = errs + 1;
     $display("RESULT tb_%(name)s : %%s  errors=%%0d", errs == 0 ? "PASS" : "FAIL", errs);
     $finish;
   end
-  initial begin #3000000000; $display("RESULT tb_%(name)s TIMEOUT errors=%%0d", errs); $finish; end
+  initial begin #(64'd60000000000); $display("RESULT tb_%(name)s TIMEOUT errors=%%0d", errs); $finish; end
 endmodule
-""" % {'name': name, 'n': n, 'ncell': NCELL, 'mx': (1 << n) - 1, 'xmax': 15 if n == 4 else 3}
+""" % {'name': name, 'n': n, 'ncell': NCELL, 'mx': (1 << n) - 1, 'hi': 1 << (n - 1), 'xmax': 15 if n == 4 else (3 if n <= 8 else 1), 'nb': nb, 'xw': XW, 'pw': PW, 'ycnt': YLAST + 1}
 open(os.path.join(out, 'tb_%s.v' % name), 'w').write(TB)
 print(tag, 'cells', NCELL, 'headers', NH, 'extras', extras, 'layout', [(p, [x[0] + str(x[1]) if len(x) > 1 else x[0] for x in r]) for p, r in cells])

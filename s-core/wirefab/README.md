@@ -268,3 +268,7 @@ Header paths cannot cross, so for a given layout some launch orders wall a targe
 ## 8 x 8 on the card, stalling failure and ready fix (ledger #1985)
 
 On the Tang Nano 20K all 65,536 8 x 8 products were correct (0.449 s, 185 clocks a product); the sink-stalling mode failed on the card but not in simulation. `rtl/wf_func_v5.v` / `rtl/wf_mut2_v7.v` register the core ready (removes the combinational ready chain yosys reported); 200 clocks a product. New bitstream not yet run on the card.
+
+## 16 x 16 and the card result of the ready fix (ledger #1986)
+
+The registered-ready 8 x 8 passes on the Tang Nano 20K (all 65,536 products, stalling and not). `python3 tang/gen_tang_v1.py 16` makes the 16 x 16 (18 cells, 8,991 LUT4 = 43 %, simulated 0 errors, not yet on a card); its test on the card is a spread of 65,536 products, not every pair. `sh tang/build_wfmult_v1.sh wfmult16` now prints the resource use.
