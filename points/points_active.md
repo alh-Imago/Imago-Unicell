@@ -376,5 +376,15 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Not verified:** nothing from #1996 or #1997 has run on a card. The kill is a model (the cell stops answering); a real fault could do other things. The first card run of the spread grid is the products test, then the fail-over test.
 
-Next entry: #1998.
+### #1998 (14 Dec 2026): the fail-over test on the card: identical to the simulation, line for line.
+
+**Card, Alan's machine, 19:17** (`wfgrid9x5kill`, the 9 x 5 grid of 10 full cells and 35 wire cells, killable build, built there with the same figures as here: 12,228 LUT4 = 58 %, 70.29 MHz; full output in `tang/wfgrid_card_results_v1.txt`). **Products:** the 8 bit multiplier spread two cells apart (`--scale 2`): 307 products (corner, random, stalling sink) all correct, setup 153 clocks, data 54: the same as simulation. **Fail-over:** each of the 35 wire cells killed at clock 200 (header phase) and 262 (data phase) after a run starts, then the same program run again with the cell dead, then every cell revived. 10 of the 70 kills damaged the first run (cells 10, 19, 27, 28, 29, 37); the second run was correct for 4 of those (10, 19, 29) and failed at header 4 for the other 6 (27, 28, 37, the neighbours of the corner core, as explained in #1996); all cells revived and the program ran again. **A line-by-line comparison of all 70 kill lines against the simulation of #1996 (including every setup and data clock count) found 0 differences.** So the dead-cell model, the route set up again round the cell and the corner-core limit are the same on silicon as in the RTL simulation.
+
+**What it shows:** (1) a grid of mostly plain wire cells (177 LUT4 each) carries the multiplier, 45 cells at 58 %; (2) when a cell on a live path stops answering, running the header phase again finds a way round it by itself, nobody has to name the dead cell, as long as the role cells keep the connections they need; (3) detours cost a few clocks (setup up to 161, data up to 58, once 175 and 61).
+
+**Open observation, not explained:** for several cells whose kill left the first run correct (31, 41, 39, 32, 30, 23, 25) the second run is longer than the reference (cell 31: setup 175, data 61 against 153, 54), so a dead cell that is not on the original path still changes the route found. It is the same in simulation, so it can be looked at there; likely the first-arriving wave changes, not yet checked. Not a failure; the results are correct.
+
+**Not shown:** automatic detection and re-routing on the card (the host re-runs it today), a resume part way through the data, a cell that answers wrongly, other programs than the multiplier.
+
+Next entry: #1999.
 

@@ -1,0 +1,107 @@
+alan@OptiPlex:~/Imago-Unicell-score/s-core/wirefab$ sh tang/build_wfgrid_v1.sh wfgrid_spread_9x5_kill
+sh tang/run_wfgrid_v2.sh wfgrid_spread_9x5_kill /dev/ttyUSB1 --scale 2
+python3 tang/wfgrid_host_v2.py /dev/ttyUSB1 --failover --scale 2
+== nextpnr: /home/alan/.local/bin/yowasp-nextpnr-himbaechel-gowin ==
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   12228/  20736    58%
+	                 ALU:     464/  15552     2%
+	                 DFF:    3510/  15552    22%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 70.29 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 95.91 MHz (PASS at 27.00 MHz)
+cells in the grid: 45
+bitstream: /home/alan/Imago-Unicell-score/s-core/wirefab/tang/wfgrid_spread_9x5_kill/wfgrid.fs
+empty
+Jtag frequency : requested 6.00MHz   -> real 6.00MHz  
+Parse file Parse wfgrid_spread_9x5_kill/wfgrid.fs: 
+Done
+DONE
+Load SRAM: [==================================================] 100.00%
+Done
+DONE
+loaded wfgrid_spread_9x5_kill/wfgrid.fs; waiting 4 s for the serial port
+serial port: /dev/ttyUSB1
+build on the card: wfgrid9x5kill, built none, general grid, 9 x 5 = 45 cells
+V: grid 9 x 5, 45 cells, RAM block RAM
+program: 8 bit multiplier, sym 0 shift (0,0) scale 2 cells [2, 18, 20, 22, 24, 26, 36, 38, 40, 42] sink 26
+307 products: PASS
+sink always ready: setup [153] clocks, data 54 to 54 clocks
+RESULT: PASS
+host test finished, exit code 0
+build on the card: wfgrid9x5kill, built none, general grid, 9 x 5 = 45 cells
+fail-over test: grid 9 x 5, sym 0 shift (0,0) scale 2 cells [2, 18, 20, 22, 24, 26, 36, 38, 40, 42] sink 26
+reference run (nothing killed): setup 153 data 54 clocks
+kill cell  0 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  0 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  1 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  1 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  3 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  3 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  4 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  4 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  5 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  5 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  6 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  6 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  7 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  7 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  8 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  8 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  9 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  9 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 10 at 200: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 10 at 262: first run DAMAGED status 13      second run ok, setup 155 data 55
+kill cell 11 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 11 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 12 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 12 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 13 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 13 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 14 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 14 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 15 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 15 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 16 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 16 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 17 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 17 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 19 at 200: first run DAMAGED status 13      second run ok, setup 159 data 55
+kill cell 19 at 262: first run DAMAGED status 13      second run ok, setup 159 data 55
+kill cell 21 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 21 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 23 at 200: first run ok (not in use)        second run ok, setup 157 data 54
+kill cell 23 at 262: first run ok (not in use)        second run ok, setup 157 data 54
+kill cell 25 at 200: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 25 at 262: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 27 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 27 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 28 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 28 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 29 at 200: first run ok (not in use)        second run ok, setup 161 data 58
+kill cell 29 at 262: first run DAMAGED status 13      second run ok, setup 161 data 58
+kill cell 30 at 200: first run ok (not in use)        second run ok, setup 157 data 56
+kill cell 30 at 262: first run ok (not in use)        second run ok, setup 157 data 56
+kill cell 31 at 200: first run ok (not in use)        second run ok, setup 175 data 61
+kill cell 31 at 262: first run ok (not in use)        second run ok, setup 175 data 61
+kill cell 32 at 200: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 32 at 262: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 33 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 33 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 34 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 34 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 35 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 35 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 37 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 37 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 39 at 200: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 39 at 262: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 41 at 200: first run ok (not in use)        second run ok, setup 161 data 56
+kill cell 41 at 262: first run ok (not in use)        second run ok, setup 161 data 56
+kill cell 43 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 43 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 44 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 44 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kills that damaged the first run: 10; re-established correctly on the second run: 4; not recoverable: 6; all cells revived and the program runs again: yes
+RESULT: PASS (measurement complete)
+alan@OptiPlex:~/Imago-Unicell-score/s-core/wirefab$ 
