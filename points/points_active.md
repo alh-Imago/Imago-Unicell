@@ -461,4 +461,8 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 - **Sizes (yosys LUT4 / FF before place and route), wire-only cell:** card cell 177 / 38; v9 1+1 202 / 62; **2+1 271 / 90**; 2+2 332 / 118; 3+3 486 / 160; 4+4 615 / 202 (v8 first version: 228, 305, 388, 539, 727). The full cell: 665 at the card, 664 (1+1), 738 (2+1), 806 (2+2), 930 (3+3). Each extra slot costs about 61 to 69 LUT4 in a wire cell, about the same as a whole extra pass unit (62 LUT4 measured for wf_cell_v3 in #1953, a bank not built), and 1+1 in v9 is 25 LUT4 more than the card cell.
 **Reading:** a second lock slot in one bank (2+1) is the useful step (three paths through a cell, the model's tight-grid gain) and costs 69 LUT4 per wire cell; beyond 2+2 nothing more was gained in these tests. Whether the gain is worth the size is Alan's call. **Not shown:** place and route and clock speed, a card build, kill/watch with several slots, several sinks read by the grid's own collector, grids over 64 cells.
 
-Next entry: #2006.
+### #2006 (14 Dec 2026): correction to #2005 (a wrong sentence, and what the 4+4 size means).
+
+In #2005 the cell description says a unit "holds at most 3 paths on its six faces (six with the vertical link)". The parenthesis is wrong: a unit has SEVEN ports (six faces plus the vertical link), every path uses two ports, so **a unit can use at most 3 slots**; more slots could never all be filled. So 3+3 (six paths in a cell) is the most a cell can use, and the **4+4 size row (615 LUT4 wire cell, 727 in v8) is for slots that could never all hold a path**, kept only as a cost trend. The generator accepts up to 6 slots per bank; values above 3 serve no purpose. Nothing else in #2005 changes.
+
+Next entry: #2007.
