@@ -282,3 +282,7 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 ## Preloader and loader CLI: scope (ledger #1990)
 
 `LOADER_SCOPE_v1.md`: a scope, not a design. What exists, what the card lacks (a general grid top, a header engine, script RAM), a command set, an order of work and seven decisions for Alan.
+
+## Loader decisions and the RAM side (ledger #1991)
+
+`LOADER_SCOPE_v2.md` (order: RAM, header engine, general grid top, then the CLI). `rtl/wf_ram_v1.v` 256 x 32, LUT RAM or block RAM; card test in `tang/wfram/` (`build_wfram_v1.sh IMPL`, `run_wfram_v1.sh IMPL`, `wfram_host_v1.py`). Simulated for both, not yet on a card.

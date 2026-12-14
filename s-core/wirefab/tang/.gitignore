@@ -13,3 +13,10 @@ wfmult*/wf_ports*.vh
 wfmult_results.*
 wfmult*/*.phys.cst
 *.usage.txt
+wfram/*.fs
+wfram/*.json
+wfram/*.log
+wfram/*.stat
+wfram/*.cst
+wfram/*.usage.txt
+wfram/*.vvp

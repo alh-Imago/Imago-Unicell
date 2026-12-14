@@ -1,0 +1,20 @@
+V reply V impl=0 words=256 width=32
+host words: 0 errors
+T 0: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 1: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 2: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 3: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 4: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 5: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+X: reply X errors=0 ops=17528 clocks=20004
+RESULT tb_wfram impl 0 : PASS  errors=0
+V reply V impl=1 words=256 width=32
+host words: 0 errors
+T 0: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 1: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 2: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 3: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 4: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+T 5: reply T errors=0 bad_addr=0 got=00000000 clocks=515
+X: reply X errors=0 ops=17528 clocks=20004
+RESULT tb_wfram impl 1 : PASS  errors=0
