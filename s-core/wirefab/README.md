@@ -294,3 +294,6 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 ## General grid top (ledger #1994)
 
 `tang/gen_grid_v1.py --out DIR --w 5 --h 3`, build `sh tang/build_wfgrid_v1.sh DIR`, run `sh tang/run_wfgrid_v1.sh DIR` (host `wfgrid_host_v1.py`, program format `wfgrid_prog_v1.py`). Simulated with the 8 bit multiplier as a program; 5 x 3 = 8,690 LUT4 (41 %). Card run pending.
+
+## Preloader loop and data watch (#1999, simulation only)
+`tang/gen_grid_v3.py --watch N` (data watch: a run whose sink is ready but gets no bit for N clocks is cut short and flagged, status bit 4), `tang/wfgrid_sim_v2.py` (simulation driver), `tang/wfgrid_preload_v1.py` (run, run again, then move the program to the next placement; learns suspect cells by elimination). Results: `tang/wfgrid_preload_results_v1.txt`. Run the kill matrix: `python3 tang/wfgrid_preload_v1.py --watch 40 --times 170 245`. Card runs and a hardware loop are not done.

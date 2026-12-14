@@ -1,0 +1,75 @@
+wfgrid_preload_results_v1.txt (ledger #1999) -- SIMULATION only (iverilog, the grid top of gen_grid_v3.py with --watch 40, 6 x 4 grid of general cells, 8 bit multiplier, product 0xA5 * 0x6B)
+
+1. Data watch limit (good runs, no kill). Smallest limit without a false trip, mode 0 (sink always ready): 16 passes, 14 trips (first bit reaches the sink after about 15 ready clocks). Mode 7 (sink holds back, rate 3: 16 clocks ready, 16 not): limit 10 trips, as does 6. Chosen 40.
+   Limit 40, 7 products (5 random + 255*255 + 0*0) in each sink mode: wrong 0, stall flags 0 in modes 0, 1, 3, 5, 7 (data clocks 46 / 46-47 / 48 / 56-57 / 60-75). The watch counts only clocks in which the sink is ready, so a sink that holds back on purpose is not flagged.
+   A dead cell is flagged after 41 data clocks instead of the 4000 clock timeout (see "stall(.../41)" below).
+
+2. Kill matrix: for each cell 0..23 a kill at t_all 170 (during the header phase) and 245 (during the data phase), t_all = clocks since the run started; a good run is 297 clocks in total (123 setup + 46 data + 20 closing, the rest sweep and reset). The preloader (wfgrid_preload_v1.py) runs, and on failure runs the same placement again, then moves to the next. Format: class(setup/data clocks) per run.
+   Result: 48 cases: 28 unharmed (the killed cell is not used by the first placement), 20 recovered by moving the program to another placement, 0 lost, 0 wrong products. No case was recovered by the plain re-run (every cell of this first placement that is used is a role cell; the re-run-round-a-dead-cell case is the one already shown on the card, #1998, on the spread 9x5 grid).
+   Cells 0 2 3 4 5 11 16-23: unharmed. Cells 1 6 7 8 9 10 12 13 14 15: moved.
+   Runs per recovery: 3 (two failures, then the third placement tried works); with the first version of the classifier cells 13, 14, 15 took 5 runs; header failures are now classified before stalls (a failed header lets the engine go on to the data phase, where the watch trips as well), which uses the failing header's pair and gives 3 runs.
+   One case ended by the old 4000 clock timeout instead of the watch: cell 10 (the sink) killed at 245 (timeout 4001). Not explained: the kill model only silences a cell's outputs, so the dead sink may go on receiving bits, which keep the watch cleared while the end never arrives. Not checked.
+
+--- run 1 of the matrix, cells 0-11 (classifier: stall before nolock) ---
+kill cell  0 at 170: unharmed runs 1  ok(123/46)
+kill cell  0 at 245: unharmed runs 1  ok(123/46)
+kill cell  1 at 170: moved    runs 3  stall(123/41) stall(522/41) ok(123/46)
+kill cell  1 at 245: moved    runs 3  stall(123/70) stall(522/41) ok(123/46)
+kill cell  2 at 170: unharmed runs 1  ok(123/46)
+kill cell  2 at 245: unharmed runs 1  ok(123/46)
+kill cell  3 at 170: unharmed runs 1  ok(123/46)
+kill cell  3 at 245: unharmed runs 1  ok(123/46)
+kill cell  4 at 170: unharmed runs 1  ok(123/46)
+kill cell  4 at 245: unharmed runs 1  ok(123/46)
+kill cell  5 at 170: unharmed runs 1  ok(123/46)
+kill cell  5 at 245: unharmed runs 1  ok(123/46)
+kill cell  6 at 170: moved    runs 3  stall(123/41) stall(1321/41) ok(123/46)
+kill cell  6 at 245: moved    runs 3  stall(123/66) stall(1321/41) ok(123/46)
+kill cell  7 at 170: moved    runs 3  stall(123/41) stall(1321/41) ok(123/46)
+kill cell  7 at 245: moved    runs 3  stall(123/64) stall(1321/41) ok(123/46)
+kill cell  8 at 170: moved    runs 3  stall(1321/41) stall(1321/41) ok(123/46)
+kill cell  8 at 245: moved    runs 3  stall(123/58) stall(1321/41) ok(123/46)
+kill cell  9 at 170: moved    runs 3  stall(1321/41) stall(1321/41) ok(123/46)
+kill cell  9 at 245: moved    runs 3  stall(123/56) stall(1321/41) ok(123/46)
+kill cell 10 at 170: moved    runs 3  stall(323/41) stall(323/41) ok(123/46)
+kill cell 10 at 245: moved    runs 3  timeout(123/4001) stall(323/41) ok(123/46)
+kill cell 11 at 170: unharmed runs 1  ok(123/46)
+kill cell 11 at 245: unharmed runs 1  ok(123/46)
+summary: moved 12, unharmed 12 ; 316 s
+--- cells 12-23 ---
+kill cell 12 at 170: moved    runs 3  stall(123/41) stall(922/41) ok(123/46)
+kill cell 12 at 245: moved    runs 3  stall(123/66) stall(922/41) ok(123/46)
+kill cell 13 at 170: moved    runs 5  stall(522/41) stall(1321/41) stall(323/41) stall(323/41) ok(123/46)
+kill cell 13 at 245: moved    runs 5  stall(123/62) stall(1321/41) stall(323/41) stall(323/41) ok(123/46)
+kill cell 14 at 170: moved    runs 5  stall(922/41) stall(1321/41) stall(1321/41) stall(1321/41) ok(123/46)
+kill cell 14 at 245: moved    runs 5  stall(123/58) stall(1321/41) stall(1321/41) stall(1321/41) ok(123/46)
+kill cell 15 at 170: moved    runs 5  stall(522/41) stall(522/41) stall(1321/41) stall(1321/41) ok(123/46)
+kill cell 15 at 245: moved    runs 5  stall(123/60) stall(522/41) stall(1321/41) stall(1321/41) ok(123/46)
+kill cell 16 at 170: unharmed runs 1  ok(123/46)
+kill cell 16 at 245: unharmed runs 1  ok(123/46)
+kill cell 17 at 170: unharmed runs 1  ok(123/46)
+kill cell 17 at 245: unharmed runs 1  ok(123/46)
+kill cell 18 at 170: unharmed runs 1  ok(123/46)
+kill cell 18 at 245: unharmed runs 1  ok(123/46)
+kill cell 19 at 170: unharmed runs 1  ok(123/46)
+kill cell 19 at 245: unharmed runs 1  ok(123/46)
+kill cell 20 at 170: unharmed runs 1  ok(123/46)
+kill cell 20 at 245: unharmed runs 1  ok(123/46)
+kill cell 21 at 170: unharmed runs 1  ok(123/46)
+kill cell 21 at 245: unharmed runs 1  ok(123/46)
+kill cell 22 at 170: unharmed runs 1  ok(123/46)
+kill cell 22 at 245: unharmed runs 1  ok(123/46)
+kill cell 23 at 170: unharmed runs 1  ok(123/46)
+kill cell 23 at 245: unharmed runs 1  ok(123/46)
+summary: moved 8, unharmed 16 ; 345 s
+--- rerun of cells 13 14 15 10 with the final classifier (nolock before stall) ---
+kill cell 13 at 170: moved    runs 3  nolock(522/41) nolock(1321/41) ok(123/46)
+kill cell 13 at 245: moved    runs 3  stall(123/62) nolock(1321/41) ok(123/46)
+kill cell 14 at 170: moved    runs 3  nolock(922/41) nolock(1321/41) ok(123/46)
+kill cell 14 at 245: moved    runs 3  stall(123/58) nolock(1321/41) ok(123/46)
+kill cell 15 at 170: moved    runs 3  nolock(522/41) nolock(522/41) ok(123/46)
+kill cell 15 at 245: moved    runs 3  stall(123/60) nolock(522/41) ok(123/46)
+kill cell 10 at 170: moved    runs 3  nolock(323/41) nolock(323/41) ok(123/46)
+kill cell 10 at 245: moved    runs 3  timeout(123/4001) nolock(323/41) ok(123/46)
+summary: moved 8 ; 153 s
+[exited with code 0]
