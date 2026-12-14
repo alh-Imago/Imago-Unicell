@@ -1,0 +1,23 @@
+V: V W 5 H 3 cells 15 ram impl 1
+I: wfgrid5x3       
+product 1: status 0011 word 0 expected 0 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 2: status 0011 word 1 expected 1 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 3: status 0011 word 65025 expected 65025 setup 123 data 60 headers 15 fail 0 sink cell 9 total 275
+product 4: status 0011 word 255 expected 255 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 5: status 0011 word 255 expected 255 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 6: status 0011 word 256 expected 256 setup 123 data 47 headers 15 fail 0 sink cell 9 total 262
+product 7: status 0011 word 15 expected 15 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 8: status 0011 word 14450 expected 14450 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 9: status 0011 word 23790 expected 23790 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 10: status 0011 word 3332 expected 3332 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 11: status 0011 word 3302 expected 3302 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 12: status 0011 word 4560 expected 4560 setup 123 data 74 headers 15 fail 0 sink cell 9 total 289
+product 13: status 0011 word 45600 expected 45600 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 14: status 0011 word 24444 expected 24444 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 15: status 0011 word 6604 expected 6604 setup 123 data 57 headers 15 fail 0 sink cell 9 total 272
+product 16: status 0011 word 660 expected 660 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 17: status 0011 word 29744 expected 29744 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 18: status 0011 word 18507 expected 18507 setup 123 data 47 headers 15 fail 0 sink cell 9 total 262
+product 19: status 0011 word 2916 expected 2916 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+product 20: status 0011 word 16117 expected 16117 setup 123 data 46 headers 15 fail 0 sink cell 9 total 261
+RESULT tb_wfgrid 5x3, 8 bit multiplier, 20 products: PASS  errors=0

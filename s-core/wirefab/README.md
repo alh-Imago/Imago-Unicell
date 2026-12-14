@@ -290,3 +290,7 @@ The 16 x 16 passes on the Tang Nano 20K (ledger #1987): 65,536 spread products, 
 ## Header engine (ledger #1993)
 
 `rtl/wf_hdr_eng_v1.v` (entry format in its header), test `tang/wfeng/tb_hdr_eng_v1.v`: equal to the old loader's header sequence clock for clock in simulation. Next: the general grid top.
+
+## General grid top (ledger #1994)
+
+`tang/gen_grid_v1.py --out DIR --w 5 --h 3`, build `sh tang/build_wfgrid_v1.sh DIR`, run `sh tang/run_wfgrid_v1.sh DIR` (host `wfgrid_host_v1.py`, program format `wfgrid_prog_v1.py`). Simulated with the 8 bit multiplier as a program; 5 x 3 = 8,690 LUT4 (41 %). Card run pending.

@@ -20,3 +20,12 @@ wfram/*.stat
 wfram/*.cst
 wfram/*.usage.txt
 wfram/*.vvp
+wfgrid_*/*.fs
+wfgrid_*/*.json
+wfgrid_*/*.stat
+wfgrid_*/*.pnr.log
+wfgrid_*/*.vvp
+wfgrid_*/wf_ports*.vh
+wfgrid_*/*.cst
+wfgrid_*/board_uart_*.v
+wfgrid_*/*.usage.txt
