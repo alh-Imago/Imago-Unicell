@@ -350,5 +350,21 @@ Alan's second build (after the #1983 fix) stopped at the CLOCK buffer (`Unconstr
 
 **Small fix recorded:** `run_wfgrid_v1.sh` stopped silently after "serial port:" (a `shift` with no argument ends a POSIX shell); fixed in the same session, no effect on results. Running list of CLI changes: `CLI_TODO_v1.md` (data watch and fail-over added at Alan's request).
 
-Next entry: #1996.
+### #1996 (14 Dec 2026): placement on the grid, a grid of plain wire cells, and the fail-over test in simulation.
+
+**Built (all new files, v1 files untouched):** `tang/gen_grid_v2.py` (clone of v1 plus `--kinds`, a per-cell kind string: F full cell = core + source/sink, W plain wire cell, I source/sink only, C core only; and a simulation-only dead-cell mask, `-DSIM` and `+dead=HEX`, absent from card builds), `tang/wfgrid_prog_v2.py` (the multiplier placed on the grid by one of the 12 hex symmetries, a shift, and a spread factor), `tang/tb_wfgrid_cmd_v1.v` (generic serial testbench driven from a command file, with `g` = run and kill cells N clocks after the start), `tang/wfgrid_sim_v1.py` (compile once, run many programs), experiments `wfgrid_place_exp_v1.py`, `wfgrid_spread_exp_v1.py`, `wfgrid_failover_exp_v1.py`. All output in `tang/wfgrid_exp_results_v1.txt`.
+
+**A, placements (6 x 4 grid, full cells):** all 16 allowed placements of the 8 bit multiplier (4 shifts x 4 orientations that fit) pass, with identical clocks (setup 123, data 46) on every one: the program does not depend on where it sits or how it is turned, on the real RTL. **B, dead cells:** with the touching placement, a dead cell with no role changes nothing (the paths never use it); a dead cell that hosts a role fails the run, as it must (status 8, timeout).
+
+**C, spread placement on wire cells:** the same multiplier with its roles two cells apart, on a 9 x 5 grid whose 35 other cells are plain wire cells (kind W): 6 products at three sink-stall settings, all correct. The header waves find their way through the wire cells; setup 153 clocks, data 54 (touching: 123 and 46). This is a grid of wiring cells with full cells only where the program has roles.
+
+**F, fail-over (Alan's test: route, stream part of the data, kill one cell in the path, set the route up again around it):** every one of the 35 wire cells killed at clock 200 (during the header phase) and 262 (during the data phase), then the program run again with the cell still dead. 10 of the 70 kills damaged the first run (6 different cells: 10, 19, 27, 28, 29, 37; status 12 or 13 = no done, data timeout, leftover state). **The second run came out right for 4 of the 10 (cells 10, 19, 29: ones with a detour; setup 155 to 161 clocks, data 55 to 58): the waves route round a dead cell by themselves, nobody has to name it. The other 6 (cells 27, 28, 37) fail at header 4, and the reason is geometry, not routing:** cell 36 is in the grid corner and hosts a core that needs three connections (two inputs, one output) and has exactly three neighbours (27, 28, 37); lose any one and the core cannot be connected. So a role that needs three connections must not sit where a dead neighbour leaves it fewer than three: the placement has to move it. 60 of the 70 kills left the first run correct (the cell was not in use).
+
+**What this means for the fail-over design:** (1) detection and a re-run of the header phase is enough to get round a dead path cell when the role cells keep their connections; (2) otherwise the preloader must re-place; (3) a fail-over today is a whole re-run (reset, headers, data from bit 0), not a resume; (4) a dead cell is modelled as one that never answers; a cell that answers wrongly is not covered. The card has no way to kill a cell yet.
+
+**Measured (yosys, nextpnr seed 1, Tang Nano 20K):** the 9 x 5 wire-cell grid (10 full + 35 wire cells, block-RAM version): 11,728 LUT4 (56 %), 458 ALU, 3,346 flip-flops, 8 block RAMs, Fmax 64.7 MHz, routes and packs. Built here only; not on a card.
+
+**Not verified:** nothing from this entry has run on a card. Planned next: a build with a serial `K` command that kills a chosen cell at a chosen clock (test builds only), so the fail-over test can be run on the card, and a host that places the multiplier spread out.
+
+Next entry: #1997.
 

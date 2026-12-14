@@ -1,0 +1,136 @@
+wfgrid placement, wire-cell and fail-over experiments in simulation (ledger #1996), 14 Dec 2026. iverilog on the card's own top (gen_grid_v2.py, -DSIM), 8 bit multiplier.
+
+== A: every allowed placement on a 6 x 4 grid of full cells (wfgrid_place_exp_v1.py A) ==
+grid 6 x 4, 8 bit multiplier, 16 allowed placements
+sym  0 shift (0,0): PASS  setup 123 data 46   [sym 0 shift (0,0) cells [1, 6, 7, 8, 9, 10, 12, 13, 14, 15] sink 10]
+sym  0 shift (0,1): PASS  setup 123 data 46   [sym 0 shift (0,1) cells [7, 12, 13, 14, 15, 16, 18, 19, 20, 21] sink 16]
+sym  0 shift (1,0): PASS  setup 123 data 46   [sym 0 shift (1,0) cells [2, 7, 8, 9, 10, 11, 13, 14, 15, 16] sink 11]
+sym  0 shift (1,1): PASS  setup 123 data 46   [sym 0 shift (1,1) cells [8, 13, 14, 15, 16, 17, 19, 20, 21, 22] sink 17]
+sym  3 shift (0,0): PASS  setup 123 data 46   [sym 3 shift (0,0) cells [1, 2, 3, 4, 6, 7, 8, 9, 10, 15] sink 6]
+sym  3 shift (0,1): PASS  setup 123 data 46   [sym 3 shift (0,1) cells [7, 8, 9, 10, 12, 13, 14, 15, 16, 21] sink 12]
+sym  3 shift (1,0): PASS  setup 123 data 46   [sym 3 shift (1,0) cells [2, 3, 4, 5, 7, 8, 9, 10, 11, 16] sink 7]
+sym  3 shift (1,1): PASS  setup 123 data 46   [sym 3 shift (1,1) cells [8, 9, 10, 11, 13, 14, 15, 16, 17, 22] sink 13]
+sym  8 shift (0,0): PASS  setup 123 data 46   [sym 8 shift (0,0) cells [4, 6, 7, 8, 9, 10, 12, 13, 14, 15] sink 6]
+sym  8 shift (0,1): PASS  setup 123 data 46   [sym 8 shift (0,1) cells [10, 12, 13, 14, 15, 16, 18, 19, 20, 21] sink 12]
+sym  8 shift (1,0): PASS  setup 123 data 46   [sym 8 shift (1,0) cells [5, 7, 8, 9, 10, 11, 13, 14, 15, 16] sink 7]
+sym  8 shift (1,1): PASS  setup 123 data 46   [sym 8 shift (1,1) cells [11, 13, 14, 15, 16, 17, 19, 20, 21, 22] sink 13]
+sym 11 shift (0,0): PASS  setup 123 data 46   [sym 11 shift (0,0) cells [1, 2, 3, 4, 6, 7, 8, 9, 10, 12] sink 10]
+sym 11 shift (0,1): PASS  setup 123 data 46   [sym 11 shift (0,1) cells [7, 8, 9, 10, 12, 13, 14, 15, 16, 18] sink 16]
+sym 11 shift (1,0): PASS  setup 123 data 46   [sym 11 shift (1,0) cells [2, 3, 4, 5, 7, 8, 9, 10, 11, 13] sink 11]
+sym 11 shift (1,1): PASS  setup 123 data 46   [sym 11 shift (1,1) cells [8, 9, 10, 11, 13, 14, 15, 16, 17, 19] sink 17]
+done in 165 s
+
+== B: dead cells, touching placement (B) ==
+grid 6 x 4, 8 bit multiplier, 16 allowed placements
+base placement sym 0 shift (0,0) cells [1, 6, 7, 8, 9, 10, 12, 13, 14, 15] sink 10
+unused cells [0, 2, 3, 4, 5, 11, 16, 17, 18, 19, 20, 21, 22, 23]
+dead cell  0 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell  2 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell  3 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell  4 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell  5 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 11 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 16 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 17 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 18 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 19 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 20 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 21 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 22 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell 23 (no role): PASS  setup 123 data 46 headers 15 fail 0
+dead cell  1 (a role): FAIL  status [8] headers 15 fail at header 1
+dead cell  6 (a role): FAIL  status [8] headers 15 fail at header 0
+dead cell  7 (a role): FAIL  status [8] headers 15 fail at header 0
+dead cell  8 (a role): FAIL  status [8] headers 15 fail at header 8
+dead cell  9 (a role): FAIL  status [8] headers 15 fail at header 9
+dead cell 10 (a role): FAIL  status [8] headers 15 fail at header 14
+dead cell 12 (a role): FAIL  status [8] headers 15 fail at header 2
+dead cell 13 (a role): FAIL  status [8] headers 15 fail at header 3
+dead cell 14 (a role): FAIL  status [8] headers 15 fail at header 7
+dead cell 15 (a role): FAIL  status [8] headers 15 fail at header 11
+done in 229 s
+
+== C: spread placement on a 9 x 5 grid, 10 full cells + 35 wire cells (wfgrid_spread_exp_v1.py C) ==
+8 bit multiplier, grid 9 x 5: 10 full cells, 35 wire cells; sym 0 shift (0,0) scale 2 cells [2, 18, 20, 22, 24, 26, 36, 38, 40, 42] sink 26
+kinds (rows): WWFWWWWWW  WWWWWWWWW  FWFWFWFWF  WWWWWWWWW  FWFWFWFWW
+mode 0: all 6 products PASS; setup [153] data [54] clocks
+mode 1: all 6 products PASS; setup [153] data [54, 55] clocks
+mode 7: all 6 products PASS; setup [153] data [66, 67, 68, 80] clocks
+done in 166 s
+
+== F: fail-over: kill each wire cell at clock 200 and 262, then run again (wfgrid_spread_exp_v1.py F 8 9 5 200 262) ==
+8 bit multiplier, grid 9 x 5: 10 full cells, 35 wire cells; sym 0 shift (0,0) scale 2 cells [2, 18, 20, 22, 24, 26, 36, 38, 40, 42] sink 26
+kinds (rows): WWFWWWWWW  WWWWWWWWW  FWFWFWFWF  WWWWWWWWW  FWFWFWFWW
+free (wire) cells: 35; kill times [200, 262]
+kill cell  0 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  0 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  1 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  1 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  3 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  3 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  4 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  4 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  5 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  5 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  6 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  6 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  7 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  7 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  8 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  8 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  9 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell  9 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 10 at 200: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 10 at 262: first run DAMAGED status 13      second run ok, setup 155 data 55
+kill cell 11 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 11 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 12 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 12 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 13 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 13 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 14 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 14 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 15 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 15 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 16 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 16 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 17 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 17 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 19 at 200: first run DAMAGED status 13      second run ok, setup 159 data 55
+kill cell 19 at 262: first run DAMAGED status 13      second run ok, setup 159 data 55
+kill cell 21 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 21 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 23 at 200: first run ok (not in use)        second run ok, setup 157 data 54
+kill cell 23 at 262: first run ok (not in use)        second run ok, setup 157 data 54
+kill cell 25 at 200: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 25 at 262: first run ok (not in use)        second run ok, setup 155 data 55
+kill cell 27 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 27 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 28 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 28 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 29 at 200: first run ok (not in use)        second run ok, setup 161 data 58
+kill cell 29 at 262: first run DAMAGED status 13      second run ok, setup 161 data 58
+kill cell 30 at 200: first run ok (not in use)        second run ok, setup 157 data 56
+kill cell 30 at 262: first run ok (not in use)        second run ok, setup 157 data 56
+kill cell 31 at 200: first run ok (not in use)        second run ok, setup 175 data 61
+kill cell 31 at 262: first run ok (not in use)        second run ok, setup 175 data 61
+kill cell 32 at 200: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 32 at 262: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 33 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 33 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 34 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 34 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 35 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 35 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 37 at 200: first run DAMAGED status 12      second run FAILED status 12 fail 4
+kill cell 37 at 262: first run DAMAGED status 13      second run FAILED status 12 fail 4
+kill cell 39 at 200: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 39 at 262: first run ok (not in use)        second run ok, setup 159 data 56
+kill cell 41 at 200: first run ok (not in use)        second run ok, setup 161 data 56
+kill cell 41 at 262: first run ok (not in use)        second run ok, setup 161 data 56
+kill cell 43 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 43 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 44 at 200: first run ok (not in use)        second run ok, setup 153 data 54
+kill cell 44 at 262: first run ok (not in use)        second run ok, setup 153 data 54
+kills that damaged the first run: 10; re-established correctly on the second run: 4
+done in 1380 s
