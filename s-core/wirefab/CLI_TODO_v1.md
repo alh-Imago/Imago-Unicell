@@ -13,7 +13,7 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 ## wfload (the preloader and loader CLI, not started)
 7. Place and route a program on the grid (the multiplier placement is a fixed one so far), write the script, tables, sources and config into the RAM over serial (`wfgrid_prog_v1.py` is the format), run, read the result.
 8. Destination-ID match (header entry bit 21) once the grid top implements it; the switch idea (inputs and outputs with IDs, temporary addresses) as a simulation first.
-9. Store plans next to the builds (decision 6 of LOADER_SCOPE_v2).
+(DONE in #2021) 9. Store plans next to the builds (decision 6 of LOADER_SCOPE_v2).
 
 ## Data watch and fail-over (asked by Alan, 14 Dec 2026, with the routing part of wfload)
 10. Data watch: a watchdog per open path that sees whether data is still moving (a valid bit passing, or the sink's progress) and flags a path that makes no progress for a set number of clocks. It must tell a stall that is legitimate (the sink is not ready, back-pressure) from a stall in the fabric (a cell that stopped answering); that needs the ready / valid signals at the path's ends and, to name the cell, a per-cell activity flag that the present cell does not export (only `leak` and the lock / failed flags). Decide in the design of the watch.

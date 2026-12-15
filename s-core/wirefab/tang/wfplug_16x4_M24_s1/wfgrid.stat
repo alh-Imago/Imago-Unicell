@@ -1,0 +1,30 @@
+
+16. Printing statistics.
+
+=== board_top_wfgrid ===
+
+   Number of wires:              27144
+   Number of wire bits:         137553
+   Number of public wires:       27144
+   Number of public wire bits:  137553
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              18800
+     ALU                          1034
+     DFF                            84
+     DFFE                          704
+     DFFR                          446
+     DFFRE                        3205
+     DFFS                            4
+     DFFSE                          10
+     GND                             1
+     IBUF                            2
+     LUT1                            5
+     LUT2                         3974
+     LUT3                         3411
+     LUT4                         5906
+     OBUF                            5
+     SPX9                            8
+     VCC                             1
+

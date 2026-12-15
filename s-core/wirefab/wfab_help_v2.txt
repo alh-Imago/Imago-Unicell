@@ -21,6 +21,9 @@ and keeps a full record of the build in the store.  The preloader and the loader
   test NAME [quick]                         load it, run the host test on the card, record PASS or FAIL
   build general ... sim                     (add sim) RTL simulation first: single routes from the sources to the nearest and farthest sink; a failure stops the build
   build ram impl=0|1                        the RAM card test build (LUT RAM or block RAM); test NAME runs it on the card, test NAME selftest checks the host program
+  plans [list]                              the plans in the store (a plan = a program placed on one build's grid)
+  plans save BUILD NAME mult bits=8 [s= dq= dr=] | routes=0>49,2>51     keep a plan next to the build; refused if it does not fit that grid
+  plans show NAME | plans check NAME [BUILD]  the plan, or does it fit another build's grid
   test NAME sim                             (plugboards) the same test on the RTL simulation, no card
   id                                        ask the card which build it carries and find that build's record
   selftest                                  checks the numbers and the id without tools or a card

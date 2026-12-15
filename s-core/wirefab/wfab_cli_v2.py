@@ -6,7 +6,7 @@ New commands:  presets (the premade designs) | map (draw a word map, count the k
 Premade designs (`presets`): mult5x4, mult5x4-2+1 (the multiplier grids of the card runs #2001, #2009), plug16x4, plug16x4-mixed (the plugboards of #2013, #2015), and plugboard pins=N h=H (any size up to 64 cells).
 The sizes of `map`/`plan` are SUMS of cell sizes (yosys, before place and route; rtl/rtl_sizes_kinds_v1.txt); the builds so far came out within about 15 % of the sum (a plugboard sum 13,928 against 12,031 built). The generator is tang/gen_grid_v7.py, the build tang/build_wfgrid_v4.sh.
 Everything else (target, plan mult, build mult, builds, load, id, selftest of v1) is wfab_cli_v1.py unchanged."""
-import os, sys, re, json, time, shlex, shutil, subprocess, datetime, tempfile
+import os, sys, re, json, time, shlex, shutil, subprocess, datetime, tempfile, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import wfab_cli_v1 as v1
 from wfab_cli_v1 import CliError, parse_args, load_targets, get_target, store_dir, budget, verdict, tools_missing, git_state, parse_usage, read_builds, find_build, detect_port
@@ -222,6 +222,86 @@ def c_test(a, say):
     n = len(m['card_tests']) + 1; m['card_tests'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': res, 'port': port})
     open(os.path.join(d, 'card_test_%s_%d.txt' % (m['card_tests'][-1]['date'], n)), 'w').write(out); json.dump(m, open(os.path.join(d, m['build'] + '.build.json'), 'w'), indent=1); say('recorded: %s on the card' % res)
 
+
+# ---- plans (item 9, ledger #2021): a PLAN is a program placed on one build's grid, kept in <build folder>/plans/NAME.plan.json ----
+def plans_dir(d): return os.path.join(d, 'plans')
+def read_plans(store):
+    out = []
+    for pth in sorted(glob.glob(os.path.join(store, '*', 'plans', '*.plan.json'))):
+        try: out.append((pth, json.load(open(pth))))
+        except (OSError, ValueError): pass
+    return out
+def build_program(kind, params, w, h, kinds):
+    """a program object (wfgrid_prog_v2 / wfgrid_plug_host_v1) for a plan; raises CliError when it does not fit the grid"""
+    sys.path.insert(0, TANG)
+    if kind == 'mult':
+        import wfgrid_prog_v2 as pv2
+        try: return pv2.PlacedMult(params['bits'], w, h, params.get('s', 0), params.get('dq', 0), params.get('dr', 0), kinds, scale=params.get('scale', 1))
+        except (ValueError, AssertionError) as e: raise CliError('the multiplier does not fit this grid: %s' % e)
+    if kind == 'routes':
+        from wfgrid_plug_host_v1 import PlugProg
+        rs = params['routes']; srcs = {a for a, b in rs}
+        for a, b in rs:
+            if not (0 <= a < w * h and 0 <= b < w * h): raise CliError('route %d>%d: no such cell on this %d x %d grid' % (a, b, w, h))
+            if kinds[a] not in 'SIF': raise CliError('route %d>%d: cell %d is kind %s, it has no source' % (a, b, a, kinds[a]))
+            if kinds[b] not in 'KIF': raise CliError('route %d>%d: cell %d is kind %s, it has no sink' % (a, b, b, kinds[b]))
+        return PlugProg(w * h, srcs, [[(a, b) for a, b in rs]])
+    raise CliError('plan kind %r (mult or routes)' % kind)
+def plan_words(kind, prog):
+    if kind == 'mult': return [[a, d] for a, d in prog.fixed()]
+    return [[a, d] for a, d in prog.fixed()] + [[a, d] for a, d in prog.per_run(0, 0)]
+def parse_routes(txt):
+    try: return [tuple(int(v) for v in x.split('>')) for x in txt.split(',') if x]
+    except ValueError: raise CliError('routes=SRC>SINK,SRC>SINK with cell numbers, like routes=0>49,2>51')
+
+def c_plans(a, say):
+    pos, kv, fl = parse_args(a); sub = pos[0] if pos else 'list'; store = store_dir(kv)
+    if sub == 'list':
+        pl = read_plans(store)
+        if not pl: return say('no plans in %s (plans save BUILD NAME mult bits=8 | routes=0>49,2>51)' % store)
+        say('%-18s %-22s %-8s %-30s %s' % ('plan', 'build', 'kind', 'what', 'card runs'))
+        for pth, m in pl: say('%-18s %-22s %-8s %-30s %s' % (m['name'], m['build'], m['kind'], m['summary'], ', '.join(t['result'] for t in m['card_runs']) or 'none'))
+        return
+    if sub == 'save':
+        if len(pos) < 3 or (len(pos) < 4 and 'routes' not in kv): raise CliError('usage: plans save BUILD NAME mult bits=N [s=0..11 dq= dr= scale=]   |   plans save BUILD NAME routes=SRC>SINK,SRC>SINK ...')
+        d, m = find_build(pos[1], kv)
+        if m.get('type') != 'general': raise CliError('plans belong to a general grid build (this one is %s)' % m.get('type'))
+        name = pos[2]
+        if not re.match(r'^[A-Za-z0-9_.-]{1,40}$', name): raise CliError('plan name: letters, digits, _ . - (1 to 40)')
+        kind = pos[3] if len(pos) > 3 else 'routes'
+        if kind == 'mult':
+            if 'bits' not in kv: raise CliError('give bits=N')
+            params = {'bits': int(kv['bits'])}
+            for k_ in ('s', 'dq', 'dr', 'scale'):
+                if k_ in kv: params[k_] = int(kv[k_])
+        elif kind == 'routes' or kind.startswith('routes='): params = {'routes': parse_routes(kv['routes'] if 'routes' in kv else kind.split('=', 1)[1])}; kind = 'routes'
+        else: raise CliError('plan kind: mult or routes')
+        prog = build_program(kind, params, m['w'], m['h'], m['kinds'])
+        summary = ('%d x %d multiplier, %s' % (params['bits'], params['bits'], 'sym %d shift (%d,%d)' % (prog.sym, prog.shift[0], prog.shift[1]))) if kind == 'mult' else '%d routes %s' % (len(params['routes']), ','.join('%d>%d' % r for r in params['routes'])[:40])
+        c, dirty = git_state(); rec = {'format': 1, 'name': name, 'build': m['build'], 'design_name': m['design_name'], 'build_date': m['date'], 'w': m['w'], 'h': m['h'], 'kinds': m['kinds'], 'kind': kind, 'params': params,
+               'summary': summary[:90], 'words': plan_words(kind, prog), 'words_note': 'RAM words (address, data) written once; a multiplier also needs per-run words for x and y (tables, sources) that the loader makes', 'created': time.strftime('%Y-%m-%d %H:%M'), 'software_commit': c, 'card_runs': []}
+        os.makedirs(plans_dir(d), exist_ok=True); path = os.path.join(plans_dir(d), name + '.plan.json')
+        if os.path.exists(path) and 'force' not in fl: raise CliError('plan %s already exists for this build; add `force` to replace it' % name)
+        json.dump(rec, open(path, 'w'), indent=1); return say('saved plan %s for build %s: %s (%d RAM words)  [%s]' % (name, m['build'], summary, len(rec['words']), path))
+    pl = read_plans(store)
+    if len(pos) < 2: raise CliError('usage: plans [list] | plans save ... | plans show NAME | plans check NAME [BUILD]')
+    hit = [(pth, m) for pth, m in pl if m['name'] == pos[1] and (len(pos) < 3 or sub == 'check' or m['build'] == pos[2])]
+    if not hit: raise CliError('no plan %r in %s (`plans` lists them)' % (pos[1], store))
+    if len(hit) > 1: raise CliError('plan name %r is in %d builds (%s); `plans show` takes build=NAME to pick' % (pos[1], len(hit), ', '.join(m['build'] for _, m in hit)))
+    pth, m = hit[0]
+    if sub == 'show':
+        if '--json' in fl: return say(json.dumps(m, indent=1))
+        say('plan %s for build %s (design %r, built %s), %d x %d grid, made %s with software %s' % (m['name'], m['build'], m['design_name'], m['build_date'], m['w'], m['h'], m['created'], m['software_commit']))
+        say('  %s: %s' % (m['kind'], m['summary'])); say('  %d RAM words: %s%s' % (len(m['words']), ' '.join('%02x:%08x' % (x, y) for x, y in m['words'][:6]), ' ...' if len(m['words']) > 6 else '')); say('  card runs: ' + (', '.join('%s %s' % (t['date'], t['result']) for t in m['card_runs']) or 'none')); return
+    if sub == 'check':      # does this plan fit another build's grid (or its own)?
+        tgt = pos[2] if len(pos) > 2 else m['build']; d2, m2 = find_build(tgt, kv)
+        if m2.get('type') != 'general': raise CliError('%s is not a general grid build' % tgt)
+        if (m2['w'], m2['h']) != (m['w'], m['h']): say('note: that grid is %d x %d, the plan was made on %d x %d (the cell numbers of a routes plan would mean other cells)' % (m2['w'], m2['h'], m['w'], m['h']))
+        try: build_program(m['kind'], m['params'], m2['w'], m2['h'], m2['kinds']); say('plan %s fits build %s' % (m['name'], m2['build']))
+        except CliError as e: say('plan %s does NOT fit build %s: %s' % (m['name'], m2['build'], e)); return False
+        return
+    raise CliError('plans list | save | show | check')
+
 def c_selftest(a, say):
     ok = v1.c_selftest(a, say) is not False
     def chk(c, msg):
@@ -242,6 +322,13 @@ def c_selftest(a, say):
     try: c_id([], out.append)
     finally: v1.run_host = _h; globals()['detect_port'] = _d
     chk(out and 'general grid 16 wide x 4 high = 64 cells' in out[0], 'id of a general grid says width x height, not "16 bits"')
+    tmp = tempfile.mkdtemp(); os.makedirs(os.path.join(tmp, 'b1')); pp = spec_from(['plug16x4'], {}, set())
+    json.dump({'build': 'b1', 'design_name': 'x', 'date': '20261215', 'type': 'general', 'w': 16, 'h': 4, 'kinds': pp['kinds'], 'card_tests': []}, open(os.path.join(tmp, 'b1', 'b1.build.json'), 'w')); lines = []
+    c_plans(['save', 'b1', 'p1', 'routes=0>49,2>51', 'store=' + tmp], lines.append); saved = os.path.exists(os.path.join(tmp, 'b1', 'plans', 'p1.plan.json'))
+    try: c_plans(['save', 'b1', 'p2', 'routes=1>49', 'store=' + tmp], lines.append); refused = False
+    except CliError: refused = True
+    chk(saved and refused, 'plans: a routes plan is saved next to the build; a route from a cell without a source is refused')
+    shutil.rmtree(tmp)
     say('RESULT v2: ' + ('all passed' if ok else 'FAILED')); return ok
 
 def c_id(a, say):
@@ -290,7 +377,7 @@ def c_test_ram(pos, kv, fl, a, d, m, say):
     n = len(m['card_tests']) + 1; m['card_tests'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': res, 'port': port})
     open(os.path.join(d, 'card_test_%s_%d.txt' % (m['card_tests'][-1]['date'], n)), 'w').write(out); json.dump(m, open(os.path.join(d, m['build'] + '.build.json'), 'w'), indent=1); say('recorded: %s on the card' % res)
 
-COMMANDS = dict(v1.COMMANDS); COMMANDS.update({'presets': c_presets, 'map': c_map, 'plan': c_plan, 'pick': c_plan, 'fit': c_plan, 'build': c_build, 'design': c_design, 'test': c_test, 'id': c_id, 'selftest': c_selftest})
+COMMANDS = dict(v1.COMMANDS); COMMANDS.update({'plans': c_plans, 'presets': c_presets, 'map': c_map, 'plan': c_plan, 'pick': c_plan, 'fit': c_plan, 'build': c_build, 'design': c_design, 'test': c_test, 'id': c_id, 'selftest': c_selftest})
 
 def help_text(topic=None):
     try: txt = open(HELP_FILE).read()
