@@ -321,3 +321,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2024: program loader step 1: `wfload_cli_v1.py` (program, preload, run), `tang/wfprog_v3.py`, `tang/wfplace_v1.py`, `programs/*.wfp`, `tang/wfplace_selftest_v1.py`.
 - #2025: boot builds: `tang/gen_grid_v8.py --boot`, `tang/wfboot_sim_v1.py`, `tang/wfboot_selftest_v1.py`, `tang/tb_wfgrid_boot_v1.v`; `build general ... boot=PLAN`.
 - #2027: retry after a refused header: `preload keep=N`, `run` tries the next placement and marks suspect cells; `run sim dead=..`.
+- #2028: `run kill=CELL` (card dead-cell hardware in the retry); built-in feature sizes: `tang/feature_sizes_v1.sh`, `tang/feature_sizes_results_v1.txt`, `help features`.

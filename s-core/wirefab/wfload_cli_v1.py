@@ -3,7 +3,7 @@
   program FILE [a=0x5a b=0x33]      read a program file (text format in tang/wfprog_v3.py), show its nodes, header order and the expected sink word for the given source words
   preload FILE BUILD [name=PLAN] [tries=12] [inputs=6] [keep=3] [force]
                                     place the program on the cells of a general-grid BUILD of the store, trying seeds in the RTL simulation of that build (same cells, kinds and lock slots); the first placement that gives the right word in every run is kept as a plan next to the build
-  run PLAN [a=0x5a ...] [sim] [dead=3,7] [clear=1]   write the plan's words to the card on the serial port (the build must be the one loaded: the card's id is checked), start it, read the sink, compare with the expected word; `sim` does the same in the RTL simulation (no card). A card run is written into the plan's record.
+  run PLAN [a=0x5a ...] [sim] [dead=3,7] [kill=CELL[@CLOCKS]] [clear=1]   write the plan's words to the card on the serial port (the build must be the one loaded: the card's id is checked), start it, read the sink, compare with the expected word; `sim` does the same in the RTL simulation (no card). A card run is written into the plan's record.
 Examples:  python3 wfload_cli_v1.py preload programs/add3.wfp mixed_build name=add3     then     python3 wfload_cli_v1.py run add3 a=5 b=9 c=100"""
 import os, sys, re, json, time, shlex, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'tang'))
@@ -89,7 +89,24 @@ def c_run(a, say):
         if ident is None: raise CliError('the card does not answer the id: is a grid build loaded? (`load %s`)' % m['build'])
         dt = ident['date'].replace('-', '')
         if ident['name'] != m['design_name'] or dt != m['build_date']: raise CliError('the card carries %r built %s, the plan is for %r built %s: `load %s` first' % (ident['name'], dt, m['design_name'], m['build_date'], m['build']))
+    kill = None
+    if kv.get('kill'):
+        if sim: raise CliError('kill= is for the card (a build with the dead-cell hardware, like mult5x4); in the simulation use dead=CELL')
+        km = re.match(r'^(\d+)(?:@(\d+))?$', kv['kill'])
+        if not km: raise CliError('kill=CELL or kill=CELL@CLOCKS (clocks after the run starts, default 170)')
+        kill = (int(km.group(1)), int(km.group(2) or 170))
+        if not card.killable(): raise CliError('this build has no dead-cell hardware: build it with `killable` (the mult5x4 preset has it)')
+        card.kill(*kill); say('kill armed: cell %d stops answering %d clocks after the first run starts and stays dead until the end of this command (the card is revived then)' % kill)
     attempts = []; ok = False; res = None
+    try: ok, res = _run_attempts(alts, suspect, prog, m, words, expect, sim, dsn if sim else None, card, mask, port if not sim else None, attempts, say)
+    finally:
+        if kill:
+            try: card.revive(); say('card revived (Z): no cell is dead any more')
+            except Exception as e: say('could not revive the card (%s): load the build again' % e)
+    return _run_finish(ok, res, m, path, suspect, words, attempts, expect, alts, sim, say)
+
+def _run_attempts(alts, suspect, prog, m, words, expect, sim, dsn, card, mask, port, attempts, say):
+    ok = False; res = None
     for k, alt in enumerate(alts):
         cells = wfplace_v1.cells_of(alt['place'], alt['sink_cell'])
         if suspect & set(cells): say('placement %d (seed %s) uses suspect cells %s: skipped' % (k + 1, alt.get('seed'), sorted(suspect & set(cells)))); attempts.append({'placement': k + 1, 'result': 'skipped'}); continue
@@ -103,12 +120,16 @@ def c_run(a, say):
         if res['ok']: ok = True; break
         if not res['status'] & 1 and res['fail'] < len(pp.script):      # a refused header: its two cells become suspect for the later placements
             w_ = pp.script[res['fail']]; bad = {w_ & 255, (w_ >> 8) & 255}; suspect |= bad; say('  header %d (cell %d to cell %d) was refused: cells %d and %d marked suspect' % (res['fail'], (w_ >> 8) & 255, w_ & 255, (w_ >> 8) & 255, w_ & 255))
+    return ok, res
+
+def _run_finish(ok, res, m, path, suspect, words, attempts, expect, alts, sim, say):
     if res is None: raise CliError('every placement of this plan uses a suspect cell (`run %s clear=1` forgets them)' % m['name'])
     say('RESULT: %s (expected 0x%x)%s' % ('PASS' if ok else 'FAIL', expect, (' with placement %d of %d' % (len(attempts), len(alts))) if ok and len(attempts) > 1 else ''))
     if not sim:
         m['suspect'] = sorted(suspect); m['card_runs'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': 'PASS' if ok else 'FAIL', 'words': {k: v for k, v in words.items() if not k.startswith('_z_')}, 'attempts': attempts})
         json.dump(m, open(path, 'w'), indent=1); say('recorded in the plan')
     return ok
+
 
 COMMANDS = dict(w2.COMMANDS); COMMANDS.update({'program': c_program, 'preload': c_preload, 'run': c_run})
 w2.COMMANDS.update(COMMANDS)

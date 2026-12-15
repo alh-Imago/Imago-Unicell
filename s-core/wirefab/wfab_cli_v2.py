@@ -102,6 +102,8 @@ def describe(p, say, t=None, tk=None):
     say('%d x %d = %d cells: %s; %s; data watch %d%s' % (W, H, W * H, ', '.join('%d %s' % (v, k) for k, v in sorted(cnt.items())), ls, p['watch'], ', dead-cell (kill) hardware' if p['killable'] else ''))
     draw(p, say)
     say('  about %d %s = %.1f %% of the %s [sum of cell sizes, NOT built; the builds so far were within about 15 %% of the sum]' % (l, t['lut_kind'], 100.0 * l / t['luts'], t['name'])); say('  ' + verdict(l, t) + ('; routing gets hard above about 70 %' if l > 0.70 * t['luts'] else ''))
+    if p.get('killable'): say('  BUILT IN, a test feature: the dead-cell (kill) hardware, serial commands K and Z: about %d LUT4 (%.0f %%) on 20 full cells, roughly 38 LUT4 a cell (tang/feature_sizes_results_v1.txt). It is in the measured (placed) sizes of builds made with `killable`, not in the sum of cell sizes above; a later build without it will be smaller.' % (38 * W * H, 100.0 * 38 * W * H / t['luts']))
+    if p['watch']: say('  BUILT IN: the data watch (stall detector, %d clocks): about 0 LUT4 and 11 FF, so it costs next to nothing; removing it would not change the size.' % p['watch'])
     if guess: say('  no size measured for %s: counted at the 2+1 size' % ', '.join(sorted(guess)))
     if p.get('measured'): say('  measured: ' + p['measured'])
     return l
@@ -140,6 +142,7 @@ def c_build(a, say):
         pth, mm = cand[0]; dm = [b for b in (find_build(mm['build'], kv),)][0][1]
         if (list(dm['locks']), dm.get('lockmap')) != (list(p['locks']), p['lockmap']): raise CliError('boot=%s was checked on a grid with other lock slots; preload it on one with the same locks/lockmap' % kv['boot'])
         pp = build_program('program', mm['params'], mm['w'], mm['h'], mm['kinds']); boot = {'words': plan_words('program', pp), 'expect': pp.expect(0, 0), 'plan': mm['name']}
+        say('  BUILT IN for this build: the boot logic (a ROM of the plan words and a start-up state machine), about 70 LUT4 plus a few for each RAM word (+102 LUT4 for the 11 words of add3 on 4 x 3); a design without it is smaller.')
         say('  boot plan %s: %d RAM words are written at power-up, the run starts by itself, LED3 lights when the sink word is 0x%x' % (mm['name'], len(boot['words']), boot['expect']))
     store = store_dir(kv); shape = 'wfg%dx%d' % (p['w'], p['h']) if not p['preset'] else p['preset'].replace('+', 'p'); full = '%s_%s' % (shape, date); k = 2
     while os.path.exists(os.path.join(store, full)): full = '%s_%s_%d' % (shape, date, k); k += 1

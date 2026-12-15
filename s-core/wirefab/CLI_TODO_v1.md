@@ -46,3 +46,5 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 12c. (ledger #2004) The two-banks-per-wire-cell assumption is confirmed on the RTL cell for n = 4 (star and permutation tests, `tang/wfgrid_plug_v1.py`). Open for 12: the generator's 64-cell limit stops an 8 to 8 RTL test; several sink collectors; the usage monitor and queue as hardware.
 
 12d. (ledger #2005) Lock slots per bank: the cell can hold more than two through paths (wf_cell_v6/v7, `--locks A,B` in gen_grid_v4). Open: a card build and P&R at 2+1 (Alan's call whether 69 LUT4 per wire cell is worth it); kill/watch with several slots; a grid-side collector for several sinks.
+
+19. (ledger #2028) Built-in features to review before the final sizes are quoted: the dead-cell (kill) hardware costs about 770 LUT4 on the 5 x 4 all-F grid (6.9 %, about 38 per cell); remove it from builds that do not need it (`killable` off) and re-measure the placed sizes. The data watch costs about 0 LUT4. Boot costs about 70 LUT4 plus a few per RAM word.

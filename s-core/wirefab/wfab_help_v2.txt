@@ -27,7 +27,7 @@ and keeps a full record of the build in the store.  The preloader and the loader
   test NAME sim                             (plugboards) the same test on the RTL simulation, no card
   id                                        ask the card which build it carries and find that build's record
   selftest                                  checks the numbers and the id without tools or a card
-  help [topic]                              this text; topics: target plan build builds design load test id selftest concepts store name ratio limits map
+  help [topic]                              this text; topics: target plan build builds design load test id selftest concepts store name ratio limits map features
 
 Where it applies add:  target=tang|kintex   store=DIR   port=/dev/ttyUSBn
 Start it with:  python3 wfab_cli_v2.py        (interactive)     or     python3 wfab_cli_v2.py COMMAND ...   (one command)
@@ -131,3 +131,12 @@ Cell sizes on the Tang (yosys, before place and route): compute 550 LUT4, wire 1
 - The multiplier sizes are measured at 4, 8 and 16 bits (seed 1); other sizes are straight lines between or beyond them.
 - The big card test for 16 bits is a spread of 65,536 products, not every pair.
 - The date in the design is the clock of the machine that built it.
+
+== features ==
+BUILT IN FEATURES and what they cost (5 x 4 all-F grid, card cell, yosys LUT4 before place and route, tang/feature_sizes_results_v1.txt):
+  plain grid              11,154 LUT4  3,429 FF
+  + data watch (40)       11,152 LUT4  3,440 FF   about 0 LUT4: costs next to nothing
+  + dead-cell kill        11,923 LUT4  3,518 FF   about +770 LUT4 (7 %), roughly 38 LUT4 a cell: a TEST feature (serial K and Z), `killable` / the mult5x4 presets
+  + both                  11,922 LUT4  3,529 FF
+  + both + boot (3 words) 11,989 LUT4  3,539 FF   about +70 LUT4 and a few per RAM word: `build general ... boot=PLAN`
+The measured sizes of the presets (12,125 LUT4 for mult5x4, 14,502 for the mixed plugboard) include whatever was built in. Builds made later without the kill hardware will be smaller by about the figure above; the sum of cell sizes that `map` prints counts cells only (no kill, watch or boot logic).
