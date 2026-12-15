@@ -133,6 +133,14 @@ def c_build(a, say):
     if not (0 < len(dname) <= 16 and all(32 <= ord(ch) < 127 for ch in dname)): raise CliError('name= is 1 to 16 printable ASCII characters (it is stored in the design)')
     date = kv.get('date') or datetime.date.today().strftime('%Y%m%d')
     if not re.match(r'^20\d{6}$', date): raise CliError('date=YYYYMMDD')
+    boot = None
+    if kv.get('boot'):
+        cand = [(pth, mm) for pth, mm in read_plans(store_dir(kv)) if mm['name'] == kv['boot'] and mm['kind'] == 'program' and (mm['w'], mm['h'], mm['kinds']) == (p['w'], p['h'], p['kinds'])]
+        if not cand: raise CliError('boot=%s: no program plan of that name made on a grid with this word map (preload it on a build with the same w, h and kinds first)' % kv['boot'])
+        pth, mm = cand[0]; dm = [b for b in (find_build(mm['build'], kv),)][0][1]
+        if (list(dm['locks']), dm.get('lockmap')) != (list(p['locks']), p['lockmap']): raise CliError('boot=%s was checked on a grid with other lock slots; preload it on one with the same locks/lockmap' % kv['boot'])
+        pp = build_program('program', mm['params'], mm['w'], mm['h'], mm['kinds']); boot = {'words': plan_words('program', pp), 'expect': pp.expect(0, 0), 'plan': mm['name']}
+        say('  boot plan %s: %d RAM words are written at power-up, the run starts by itself, LED3 lights when the sink word is 0x%x' % (mm['name'], len(boot['words']), boot['expect']))
     store = store_dir(kv); shape = 'wfg%dx%d' % (p['w'], p['h']) if not p['preset'] else p['preset'].replace('+', 'p'); full = '%s_%s' % (shape, date); k = 2
     while os.path.exists(os.path.join(store, full)): full = '%s_%s_%d' % (shape, date, k); k += 1
     miss = tools_missing()
@@ -141,8 +149,10 @@ def c_build(a, say):
     if miss: raise CliError('missing tools: %s (the open flow needs yosys, nextpnr-himbaechel-gowin and gowin_pack from apycula)' % ', '.join(miss))
     if l > budget(t) and 'force' not in fl: raise CliError('the sum of cell sizes is over the working target; add `force` to build it anyway (the sum overshoots the builds so far by up to 15 %%, so a design just over may still fit; a full 2+1 plugboard, 19,320 by the sum, was 18,740 built and would not place)')
     d = os.path.join(store, full); os.makedirs(d)
-    cmd = [sys.executable, os.path.join(TANG, 'gen_grid_v7.py'), '--out', d, '--w', str(p['w']), '--h', str(p['h']), '--kinds', p['kinds'], '--watch', str(p['watch']), '--name', dname, '--date', date]
+    if boot: json.dump(boot, open(os.path.join(d, 'boot.json'), 'w'))
+    cmd = [sys.executable, os.path.join(TANG, 'gen_grid_v8.py' if boot else 'gen_grid_v7.py'), '--out', d, '--w', str(p['w']), '--h', str(p['h']), '--kinds', p['kinds'], '--watch', str(p['watch']), '--name', dname, '--date', date]
     if p['killable']: cmd.append('--killable')
+    if boot: cmd += ['--boot', os.path.join(d, 'boot.json')]
     if p['lockmap']: cmd += ['--lockmap', p['lockmap']]
     elif tuple(p['locks']) != (1, 1): cmd += ['--locks', '%d,%d' % tuple(p['locks'])]
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -163,7 +173,7 @@ def c_build(a, say):
     usage_path = os.path.join(d, 'wfgrid.usage.txt'); fs = os.path.join(d, 'wfgrid.fs'); use = parse_usage(usage_path) if os.path.exists(usage_path) else {}
     c, dirty = git_state()
     man = {'format': 1, 'build': full, 'design_name': dname, 'note': kv.get('note', ''), 'date': date, 'type': 'general', 'bits': 0, 'cells': p['w'] * p['h'], 'NB': 0, 'target': tk, 'seed': int(seed), 'preset': p['preset'],
-           'w': p['w'], 'h': p['h'], 'kinds': p['kinds'], 'lockmap': p['lockmap'], 'locks': list(p['locks']), 'watch': p['watch'], 'killable': p['killable'], 'test': p['test'], 'generator': 'tang/gen_grid_v7.py', 'cell_module': 'wf_mut2_v10 / wf_mut2_v11',
+           'w': p['w'], 'h': p['h'], 'kinds': p['kinds'], 'lockmap': p['lockmap'], 'locks': list(p['locks']), 'watch': p['watch'], 'killable': p['killable'], 'test': p['test'], 'generator': 'tang/gen_grid_v8.py' if boot else 'tang/gen_grid_v7.py', 'boot': (kv.get('boot') if boot else None), 'cell_module': 'wf_mut2_v10 / wf_mut2_v11',
            'software_commit': c, 'software_modified': dirty, 'predicted_luts': l, 'prediction': 'sum of cell sizes', 'simulated': sim, 'usage': use, 'bitstream': (full + '.fs') if os.path.exists(fs) else None, 'layout': [], 'headers': [], 'serial': {}, 'card_tests': []}
     if os.path.exists(fs): shutil.move(fs, os.path.join(d, full + '.fs'))
     json.dump(man, open(os.path.join(d, full + '.build.json'), 'w'), indent=1)
@@ -200,10 +210,33 @@ def run_general_host(m, port, flags):
     else: raise CliError('no card test for a word map of your own (`id` reads the design name back); the presets have one')
     r = subprocess.run(args, capture_output=True, text=True, cwd=TANG); return what, r.returncode, r.stdout + r.stderr
 
+def boot_check(card, words, say):
+    """read back every word a boot build wrote into its RAM and compare with the plan; returns (right, wrong)"""
+    bad = [(ad, da, card.r(ad)) for ad, da in words]; bad = [(ad, da, got) for ad, da, got in bad if got != da]
+    for ad, da, got in bad[:6]: say('  RAM word %02x: expected %08x, read %08x' % (ad, da, got))
+    return len(words) - len(bad), len(bad)
+
+def c_test_boot(pos, kv, fl, a, d, m, say):
+    plans = [mm for pth, mm in read_plans(store_dir(kv)) if mm['name'] == m['boot'] and mm['w'] == m['w'] and mm['h'] == m['h'] and mm['kinds'] == m['kinds']]
+    if not plans: raise CliError('the plan %s this build boots from is not in the store' % m['boot'])
+    pp = build_program('program', plans[0]['params'], m['w'], m['h'], m['kinds']); words = [tuple(x) for x in plan_words('program', pp)]; expect = pp.expect(0, 0)
+    v1.c_load(a, say); time.sleep(6); port = detect_port(kv)
+    if not port: raise CliError('no serial port found (give port=/dev/ttyUSBn)')
+    sys.path.insert(0, TANG); import wfgrid_host_v1 as h1, wfgrid_host_v3 as h3
+    card = h3.Card(h1.Port(port)); ident = card.ident()
+    if ident is None: raise CliError('the card does not answer the id (not recorded as a test result): check the port and the load')
+    good, bad = boot_check(card, words, say)
+    say('serial port %s; boot build %s: %d of %d RAM words are as the plan %s says (written by the card itself at power-up, nothing sent from here)' % (port, m['build'], good, len(words), m['boot']))
+    say('LOOK AT THE CARD: LED3 lit = the boot run locked, finished and gave the expected sink word 0x%x; LED3 dark = it did not. LED2 lit = an error was seen. LED0 flashing = alive.' % expect)
+    res = 'PASS' if bad == 0 else 'FAIL'
+    n = len(m['card_tests']) + 1; m['card_tests'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': res, 'port': port, 'note': 'RAM words read back; the LED3 result is for the person to read'})
+    json.dump(m, open(os.path.join(d, m['build'] + '.build.json'), 'w'), indent=1); say('recorded: %s (the RAM words; the LED is yours to read)' % res)
+
 def c_test(a, say):
     pos, kv, fl = parse_args(a)
     if not pos: return v1.c_test(a, say)
     d, m = find_build(pos[0], kv)
+    if m.get('type') == 'general' and m.get('boot'): return c_test_boot(pos, kv, fl, a, d, m, say)
     if m.get('type') == 'ram': return c_test_ram(pos, kv, fl, a, d, m, say)
     if m.get('type') != 'general': return v1.c_test(a, say)
     if 'sim' in a:
