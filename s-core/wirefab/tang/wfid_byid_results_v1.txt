@@ -1,0 +1,8 @@
+source 0 to ID 3 (cell 19, not the nearest sink)               status 3 sink 19 word a00b header  17 clocks fail 0  OK
+source 3 to ID 9 (cell 22)                                     status 3 sink 22 word a37a header  17 clocks fail 0  OK
+source 0 to ID 5 (cell 8)                                      status 3 sink  8 word a00b header  15 clocks fail 0  OK
+two routes, different IDs                                      status 3 sink 19 word a00b header  25 clocks fail 0  OK
+second route asks for ID 5 again: taken, refused by the top    status 2 sink  8 word a37a header 418 clocks fail 1  OK
+unknown ID 77: refused by the top                              status 0 sink  8 word 0000 header 410 clocks fail 0  OK
+preloader record (refuses a busy or unknown ID without trying the fabric; a release frees the ID again): OK
+BYID RESULT PASS cases=7 bad=0

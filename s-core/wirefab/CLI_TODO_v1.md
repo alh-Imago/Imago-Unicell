@@ -12,7 +12,7 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 
 ## wfload (the preloader and loader CLI, not started)
 (BEGUN in #2024: program file, placer, preload, run in wfload_cli_v1.py; card run, fan-out, retry open) 7. Place and route a program on the grid (the multiplier placement is a fixed one so far), write the script, tables, sources and config into the RAM over serial (`wfgrid_prog_v1.py` is the format), run, read the result.
-8. Destination-ID match (header entry bit 21) once the grid top implements it; the switch idea (inputs and outputs with IDs, temporary addresses) as a simulation first. **Part two (any sink, ID carried in the data) built in simulation, #2029; part 1 (ID names a sink) and the card build not done.**
+8. Destination-ID match (header entry bit 21) once the grid top implements it; the switch idea (inputs and outputs with IDs, temporary addresses) as a simulation first. **Part two (any sink, ID carried in the data) built in simulation, #2029; part 1 (ID names a sink, compare in the top, preloader record) built in simulation, #2030; the in-band scout-carried ID, the card build and release during a run not done.**
 (DONE in #2021) 9. Store plans next to the builds (decision 6 of LOADER_SCOPE_v2).
 
 ## Data watch and fail-over (asked by Alan, 14 Dec 2026, with the routing part of wfload)
