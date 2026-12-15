@@ -19,6 +19,8 @@ and keeps a full record of the build in the store.  The preloader and the loader
   design NAME [--json]                      the full record of one build (layout, headers): what the preloader and loader read
   load NAME                                 put the build's bitstream on the Tang (SRAM, lost at power off)
   test NAME [quick]                         load it, run the host test on the card, record PASS or FAIL
+  build general ... sim                     (add sim) RTL simulation first: single routes from the sources to the nearest and farthest sink; a failure stops the build
+  build ram impl=0|1                        the RAM card test build (LUT RAM or block RAM); test NAME runs it on the card, test NAME selftest checks the host program
   test NAME sim                             (plugboards) the same test on the RTL simulation, no card
   id                                        ask the card which build it carries and find that build's record
   selftest                                  checks the numbers and the id without tools or a card

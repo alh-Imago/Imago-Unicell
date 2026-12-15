@@ -316,3 +316,4 @@ Plugboard grid for the card (#2012): `sh tang/build_wfgrid_v3.sh wfplug_16x4 2` 
 Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tang/run_wfplug_v1.sh wfplug_16x4_M24`; per-cell lock slots with `tang/gen_grid_v7.py --lockmap STR`.
 
 - #2016: `wfab_cli_v2.py` (+ `wfab_help_v2.txt`, `WFAB_MANUAL_v2.md`): word map, lock map, presets and `build general`; `python3 wfab_cli_v2.py selftest`.
+- #2020: wfab v2 gained `build general ... sim` (tang/wfgrid_smoke_v1.py), `build ram`, and the id label for general grids.

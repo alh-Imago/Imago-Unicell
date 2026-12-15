@@ -125,6 +125,7 @@ def c_plan(a, say):
 
 def c_build(a, say):
     pos, kv, fl = parse_args(a)
+    if pos and pos[0] == 'ram': return c_build_ram(pos, kv, fl, say)
     if not pos or pos[0] != 'general': return v1.c_build(a, say)
     p = spec_from(pos[1:], kv, fl); tg = load_targets(); tk, t = get_target(kv, tg)
     if tk != 'tang_nano_20k': raise CliError('the open flow builds for the Tang Nano 20K only')
@@ -146,14 +147,24 @@ def c_build(a, say):
     elif tuple(p['locks']) != (1, 1): cmd += ['--locks', '%d,%d' % tuple(p['locks'])]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode: shutil.rmtree(d); raise CliError('generator failed: ' + (r.stderr.strip().splitlines() or ['?'])[-1])
-    say('  generated: %s' % d); say('  building (yosys, nextpnr, gowin_pack; ten minutes or more for a grid of 64 cells) ...')
+    say('  generated: %s' % d); sim = None
+    if 'sim' in fl:
+        if not shutil.which('iverilog'): shutil.rmtree(d); raise CliError('`sim` needs iverilog')
+        say('  simulating (RTL, single routes from every source to its nearest and farthest sink, at most 8 sources; about 4 seconds for 12 cells, 2 minutes for 64) ...')
+        sc = [sys.executable, os.path.join(TANG, 'wfgrid_smoke_v1.py'), '--kinds', p['kinds'], '--w', str(p['w']), '--h', str(p['h']), '--watch', str(p['watch'])] + (['--lockmap', p['lockmap']] if p['lockmap'] else ['--locks', '%d,%d' % tuple(p['locks'])])
+        sr = subprocess.run(sc, capture_output=True, text=True, cwd=TANG); out = sr.stdout + sr.stderr; open(os.path.join(d, 'sim_smoke.txt'), 'w').write(out)
+        m_ = re.search(r'SMOKE RESULT (PASS|FAIL|SKIP)(?: runs=(\d+) bad=(\d+))?', out); sim = {'result': m_.group(1) if m_ else 'NO RESULT', 'runs': int(m_.group(2) or 0) if m_ else 0, 'bad': int(m_.group(3) or 0) if m_ else None}
+        say('  simulation: %s%s' % (sim['result'], (' (%d routes, %d wrong)' % (sim['runs'], sim['bad'])) if sim['runs'] else ' (no source or no sink cell in this word map)' if sim['result'] == 'SKIP' else ' (see %s)' % os.path.join(d, 'sim_smoke.txt')))
+        if sim['result'] not in ('PASS', 'SKIP'): raise CliError('the simulation did not pass (see %s); nothing built' % os.path.join(d, 'sim_smoke.txt'))
+    else: say('  not simulated in this run (add `sim`)')
+    say('  building (yosys, nextpnr, gowin_pack; ten minutes or more for a grid of 64 cells) ...')
     seed = kv.get('seed', '1'); b = subprocess.run(['sh', os.path.join(TANG, 'build_wfgrid_v4.sh'), d, seed], capture_output=True, text=True)
     open(os.path.join(d, 'build_log.txt'), 'w').write(b.stdout + '\n' + b.stderr)
     usage_path = os.path.join(d, 'wfgrid.usage.txt'); fs = os.path.join(d, 'wfgrid.fs'); use = parse_usage(usage_path) if os.path.exists(usage_path) else {}
     c, dirty = git_state()
     man = {'format': 1, 'build': full, 'design_name': dname, 'note': kv.get('note', ''), 'date': date, 'type': 'general', 'bits': 0, 'cells': p['w'] * p['h'], 'NB': 0, 'target': tk, 'seed': int(seed), 'preset': p['preset'],
            'w': p['w'], 'h': p['h'], 'kinds': p['kinds'], 'lockmap': p['lockmap'], 'locks': list(p['locks']), 'watch': p['watch'], 'killable': p['killable'], 'test': p['test'], 'generator': 'tang/gen_grid_v7.py', 'cell_module': 'wf_mut2_v10 / wf_mut2_v11',
-           'software_commit': c, 'software_modified': dirty, 'predicted_luts': l, 'prediction': 'sum of cell sizes', 'simulated': None, 'usage': use, 'bitstream': (full + '.fs') if os.path.exists(fs) else None, 'layout': [], 'headers': [], 'serial': {}, 'card_tests': []}
+           'software_commit': c, 'software_modified': dirty, 'predicted_luts': l, 'prediction': 'sum of cell sizes', 'simulated': sim, 'usage': use, 'bitstream': (full + '.fs') if os.path.exists(fs) else None, 'layout': [], 'headers': [], 'serial': {}, 'card_tests': []}
     if os.path.exists(fs): shutil.move(fs, os.path.join(d, full + '.fs'))
     json.dump(man, open(os.path.join(d, full + '.build.json'), 'w'), indent=1)
     if not man['bitstream']:
@@ -193,6 +204,7 @@ def c_test(a, say):
     pos, kv, fl = parse_args(a)
     if not pos: return v1.c_test(a, say)
     d, m = find_build(pos[0], kv)
+    if m.get('type') == 'ram': return c_test_ram(pos, kv, fl, a, d, m, say)
     if m.get('type') != 'general': return v1.c_test(a, say)
     if 'sim' in a:
         what, rc, out = run_general_host(m, None, {'sim'}); say(what); say(out.strip()); return
@@ -226,9 +238,59 @@ def c_selftest(a, say):
         p = spec_from([pn], {}, set()); tmp = tempfile.mkdtemp(); cmd = [sys.executable, os.path.join(TANG, 'gen_grid_v7.py'), '--out', tmp, '--w', str(p['w']), '--h', str(p['h']), '--kinds', p['kinds'], '--watch', str(p['watch']), '--name', p['name'], '--date', '20261215'] + (['--lockmap', p['lockmap']] if p['lockmap'] else [])
         r = subprocess.run(cmd, capture_output=True, text=True); same = r.returncode == 0 and open(os.path.join(tmp, 'board_top_wfgrid.v')).read() == open(top).read(); shutil.rmtree(tmp)
         chk(same, 'preset %s generates exactly the committed design %s' % (pn, committed))
+    out = []; _h = v1.run_host; v1.run_host = lambda args: (0, 'wfplug16x4  built 2026-12-15  type 2  16 bits  64 cells'); _d = globals()['detect_port']; globals()['detect_port'] = lambda kv: '/dev/null'
+    try: c_id([], out.append)
+    finally: v1.run_host = _h; globals()['detect_port'] = _d
+    chk(out and 'general grid 16 wide x 4 high = 64 cells' in out[0], 'id of a general grid says width x height, not "16 bits"')
     say('RESULT v2: ' + ('all passed' if ok else 'FAILED')); return ok
 
-COMMANDS = dict(v1.COMMANDS); COMMANDS.update({'presets': c_presets, 'map': c_map, 'plan': c_plan, 'pick': c_plan, 'fit': c_plan, 'build': c_build, 'design': c_design, 'test': c_test, 'selftest': c_selftest})
+def c_id(a, say):
+    pos, kv, fl = parse_args(a); port = detect_port(kv)
+    if not port: raise CliError('no serial port found (give port=/dev/ttyUSBn)')
+    rc, out = v1.run_host(['--id', port]); line = out.strip().splitlines()[-1] if out.strip() else ''
+    m = re.match(r'^(\S.*?)\s{2}built (\S+)\s{2}type 2\s+(\d+) bits\s+(\d+) cells', line)
+    if m:      # general grid: the id's second field is the grid WIDTH (the multiplier id calls it bits)
+        wd, nc = int(m.group(3)), int(m.group(4)); say('card on %s: %s  built %s  general grid %d wide x %s high = %d cells' % (port, m.group(1), m.group(2), wd, (nc // wd) if wd and nc % wd == 0 else '?', nc))
+        nm, dt = m.group(1), m.group(2).replace('-', '')
+        hits = [(d, b) for d, b in read_builds(store_dir(kv)) if b['design_name'] == nm and (dt == 'none' or b['date'] == dt)]
+        return say(('  matches build %s in the store (`design %s` prints its word map)' % (hits[-1][1]['build'], hits[-1][1]['build'])) if hits else '  no build in the store has this design name and date')
+    return v1.c_id(a, say)
+
+# RAM test builds (ledger #1991 files): build ram impl=0|1, test NAME
+def c_build_ram(pos, kv, fl, say):
+    impl = kv.get('impl', '0')
+    if impl not in ('0', '1'): raise CliError('impl=0 (LUT RAM) or impl=1 (block RAM, 8 blocks of 32 x 32)')
+    miss = tools_missing()
+    if miss: raise CliError('missing tools: %s' % ', '.join(miss))
+    date = kv.get('date') or datetime.date.today().strftime('%Y%m%d'); store = store_dir(kv); shape = 'wfram_i%s' % impl; full = '%s_%s' % (shape, date); k = 2
+    while os.path.exists(os.path.join(store, full)): full = '%s_%s_%d' % (shape, date, k); k += 1
+    say('build %s: RAM card test, %s, date %s (the card answers V with the implementation, there is no design name inside it)' % (full, 'LUT RAM' if impl == '0' else 'block RAM', date)); say('  building (a few minutes) ...')
+    seed = kv.get('seed', '1'); b = subprocess.run(['sh', os.path.join(TANG, 'build_wfram_v1.sh'), impl, seed], capture_output=True, text=True)
+    W_ = os.path.join(TANG, 'wfram'); fs = os.path.join(W_, 'wfram_i%s.fs' % impl); us = os.path.join(W_, 'wfram_i%s.usage.txt' % impl)
+    d = os.path.join(store, full); os.makedirs(d); open(os.path.join(d, 'build_log.txt'), 'w').write(b.stdout + '\n' + b.stderr)
+    use = parse_usage(us) if os.path.exists(us) else {}; c, dirty = git_state()
+    if os.path.exists(us): shutil.copy(us, d)
+    have = os.path.exists(fs)
+    if have: shutil.copy(fs, os.path.join(d, full + '.fs'))
+    man = {'format': 1, 'build': full, 'design_name': shape, 'note': kv.get('note', ''), 'date': date, 'type': 'ram', 'impl': int(impl), 'bits': 0, 'cells': 0, 'NB': 0, 'target': 'tang_nano_20k', 'seed': int(seed), 'generator': 'tang/wfram/board_top_wfram.v',
+           'cell_module': 'wf_ram_v1', 'software_commit': c, 'software_modified': dirty, 'predicted_luts': 0, 'prediction': '-', 'simulated': None, 'usage': use, 'bitstream': (full + '.fs') if have else None, 'layout': [], 'headers': [], 'serial': {}, 'card_tests': []}
+    json.dump(man, open(os.path.join(d, full + '.build.json'), 'w'), indent=1)
+    if not have: raise CliError('the build did not produce a bitstream; the log is %s' % os.path.join(d, 'build_log.txt'))
+    lu = use.get('LUT4', {}); say('  done: %d LUT4, %d %% of the card, Fmax %.1f MHz' % (lu.get('used', 0), lu.get('pct', 0), use.get('fmax_mhz', 0))); say('  `test %s` loads it and runs the RAM test (2,000,000 random operations; `test %s selftest` checks the host program without a card)' % (full, full))
+
+def c_test_ram(pos, kv, fl, a, d, m, say):
+    if 'selftest' in a:
+        r = subprocess.run([sys.executable, os.path.join(TANG, 'wfram_host_v1.py'), '--selftest'], capture_output=True, text=True, cwd=TANG); say((r.stdout + r.stderr).strip()); return
+    v1.c_load(a, say); time.sleep(6); port = detect_port(kv)
+    if not port: raise CliError('no serial port found (give port=/dev/ttyUSBn)')
+    say('serial port %s; RAM test (2,000,000 operations, about a minute) ...' % port)
+    r = subprocess.run([sys.executable, os.path.join(TANG, 'wfram_host_v1.py'), port], capture_output=True, text=True, cwd=TANG); out = r.stdout + r.stderr
+    if 'no (complete) answer' in out: say(out.strip()); raise CliError('the card does not answer (not recorded as a test result): check the port and the load')
+    say(out.strip()); res = 'PASS' if r.returncode == 0 else 'FAIL'
+    n = len(m['card_tests']) + 1; m['card_tests'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': res, 'port': port})
+    open(os.path.join(d, 'card_test_%s_%d.txt' % (m['card_tests'][-1]['date'], n)), 'w').write(out); json.dump(m, open(os.path.join(d, m['build'] + '.build.json'), 'w'), indent=1); say('recorded: %s on the card' % res)
+
+COMMANDS = dict(v1.COMMANDS); COMMANDS.update({'presets': c_presets, 'map': c_map, 'plan': c_plan, 'pick': c_plan, 'fit': c_plan, 'build': c_build, 'design': c_design, 'test': c_test, 'id': c_id, 'selftest': c_selftest})
 
 def help_text(topic=None):
     try: txt = open(HELP_FILE).read()

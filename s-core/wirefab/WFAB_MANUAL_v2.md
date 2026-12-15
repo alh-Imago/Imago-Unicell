@@ -238,3 +238,9 @@ Commands: `presets`, `map NAME | map kinds=.. w=.. h=..`, `plan general NAME | k
 Premade: `mult5x4`, `mult5x4-2+1` (multiplier grids with the data watch and kill hardware), `plug16x4`, `plug16x4-mixed` (the plugboards of #2013 and #2015), and `plugboard pins=N h=H` for any size up to 64 cells. The self-test generates `plug16x4` and `plug16x4-mixed` and compares them with the committed designs.
 
 Honest limits: the size shown is a sum of cell sizes (within about 15 % of the builds so far, not a fixed ratio); the card test exists for the presets and plugboards only; 64 cells at most; the old `plan general cells= ratio=` is still the rough v1 estimate.
+
+### 14.1 Added the same day (ledger #2020)
+
+* **`build general ... sim`** runs an RTL simulation before the build (`tang/wfgrid_smoke_v1.py`): every source cell (S, I, F) to its nearest and its farthest sink cell (K, I, F), at most 8 sources, each run must lock and deliver the source's word. 4 seconds for 12 cells, about 2 minutes for the 64-cell mixed plugboard. A failure stops the build; the output is kept as `sim_smoke.txt` in the build folder. It is a single-route smoke test, not the several-at-once test.
+* **`id`** of a general grid now prints the grid as width x height (the id's "bits" field holds the width for type 2).
+* **`build ram impl=0|1`** builds the RAM card test of #1991 (LUT RAM or block RAM) into the store; `test NAME` loads it and runs `wfram_host_v1.py` (2,000,000 random operations); `test NAME selftest` checks the host program with no card. A RAM build carries no design name inside it (the card answers `V` with the implementation). A no-answer from the card is an error and is not recorded.
