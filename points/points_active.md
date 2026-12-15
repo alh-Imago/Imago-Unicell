@@ -528,4 +528,8 @@ Alan: the builder knows the cell kinds, so add them to the command line with the
 
 **Card, Alan's machine, 15 Dec 15:22** (`python3 wfab_cli_v2.py test plug16x4_20261215`, the build of #2017: 12,007 LUT4 = 57 %, 109.9 MHz, seed 2). The card answered the id as "wfplug16x4, built 2026-12-15, general grid, 16 x 4 = 64 cells". **A: 64 of 64 single routes right (header 15 to 45 clocks, data 11 to 26); B (10 seeds): 2 to 6 at once all lock 10 of 10; 7 at once 9 of 10 (failure at header 6); 8 at once 6 of 10 (four failures at header 6)** - the same lines as the card run of #2013 and the simulation of #2012. The tool recorded PASS (PASS means the 64 single routes; the several-at-once lines are results, not pass conditions). **Earlier the same session** the first `test` printed "the card does not answer 'I'" and the tool recorded FAIL: the serial port was not ready after the load (the heartbeat LED was flashing, the design was running). Fixed in `wfab_cli_v2.py` (wait 6 s, retry once after 8 s, a no-answer is an error and is not recorded); the first FAIL stays in that build's record. So `build general`, `load`, `test` and the id on the card are now shown for a general build from the command line; `id` as a separate command and a generated-testbench simulation step are still untried.
 
-Next entry: #2019.
+### #2019 (15 Dec 2026): `id` on a general build works from the command line.
+
+**Card, Alan's machine, 15 Dec 15:24:** `python3 wfab_cli_v2.py id` answered "wfplug16x4  built 2026-12-15  type 2  16 bits  64 cells" and matched build `plug16x4_20261215` in the store (name and date lookup). **Wording flaw, not fixed:** for a general grid (type 2) the id's "bits" field holds the grid width (16), so "16 bits" is misleading; it is not a multiplier width. This closes the `id` part left open in #2018; the generated-testbench simulation step (CLI_TODO 4) is still not done.
+
+Next entry: #2020.
