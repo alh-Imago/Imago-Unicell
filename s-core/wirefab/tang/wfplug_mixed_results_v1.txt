@@ -1,0 +1,38 @@
+wfplug_mixed_results_v1.txt (ledger #2014): the 16 x 4 plugboard with 2+1 lock slots. Kinds as #2012 (S top row cells 0 2 .. 14, K bottom row 49 51 .. 63, W between).
+
+FULL 2+1 (every cell wf_mut2_v11 NLA 2 NLB 1; gen_grid_v6.py --locks 2,1; sh build_wfgrid_v4.sh DIR SEED): 18,740 LUT4 = 90 %, 2,454 ALU, 6,155 DFF, 8 BSRAM; nextpnr: 'Unable to find legal placement for all cells, design is probably at utilisation limit' at seeds 1 and 2. Does not fit.
+
+HEAT MAP (wfplug_heat_v1.py, 1 lock per bank, m = 6, 7, 8 at once, 20 seeds each = 60 runs): runs in which the cell holds two paths when the data starts, 16 cells per row
+  0   0   0  20  16  34  23  41  29  42  28  37  10  21   1   0
+  0   0   0   4   1  11   2  17   3  20   1  27   2  27   0   0
+  0   0   0   0   2   1   2   2   4   2   9   0   5   0   0   0
+  0   0   0   1   9   9   8   7   6   6   7   7   0   0   0   0
+busiest 24 cells: 3 4 5 6 7 8 9 10 11 12 13 21 23 25 27 29 42 52 53 54 55 56 58 59
+lockmap (2 = 2+1 lock slots, 1 = the card cell): 1112222222222211111112121212121111111111112111111111222221221111
+
+MIXED GRID wfplug_16x4_M24 (gen_grid_v7.py --lockmap above; 24 cells wf_mut2_v11 2+1, 40 cells wf_mut2_v10), built in the workspace (yowasp nextpnr, 27 MHz target):
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14502/  20736    69%
+	                 ALU:    1206/  15552     7%
+	                 DFF:    4453/  15552    28%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 55.24 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 101.18 MHz (PASS at 27.00 MHz)
+cells in the grid: 64
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 2) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14502/  20736    69%
+	                 ALU:    1206/  15552     7%
+	                 DFF:    4453/  15552    28%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 55.43 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 97.63 MHz (PASS at 27.00 MHz)
+cells in the grid: 64
+
+RTL SIMULATION, the host test of #2012 (A: 64 single routes; B: m at once, 10 seeds each, one try per header) for three grids:
+  m               1+1 everywhere (#2012/#2013)   mixed 24 cells 2+1    2+1 everywhere (does not fit)
+  A (64 routes)   64 of 64                       64 of 64               64 of 64
+  B  2 to 6       10 of 10 each                  10 of 10 each          10 of 10 each
+  B  7            9 of 10                        10 of 10               10 of 10
+  B  8            6 of 10                        8 of 10 (fail at 6, 7) 10 of 10

@@ -17,3 +17,21 @@ A  every input to every output alone: 16 of 16 lock and deliver the right word; 
 B  2 at once, 6 seeds: all 2 locked in 6 runs; the last sink's word right in 6 runs
 B  3 at once, 6 seeds: all 3 locked in 6 runs; the last sink's word right in 6 runs
 B  4 at once, 6 seeds: all 4 locked in 6 runs; the last sink's word right in 6 runs
+== plugboard 16 x 4, 8 inputs / 8 outputs, RTL simulation of the grid (kinds SWSWSWSWSWSWSWSWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWKWKWKWKWKWKWKWK, lock slots 1+1, lockmap 1112222222222211111112121212121111111111112111111111222221221111), 2026-12-15 11:25 ==
+A  every input to every output alone: 64 of 64 lock and deliver the right word; header phase 15 to 45 clocks, data phase 11 to 26 clocks
+B  2 at once, 10 seeds: all 2 locked in 10 runs; the last sink's word right in 10 runs
+B  3 at once, 10 seeds: all 3 locked in 10 runs; the last sink's word right in 10 runs
+B  4 at once, 10 seeds: all 4 locked in 10 runs; the last sink's word right in 10 runs
+B  5 at once, 10 seeds: all 5 locked in 10 runs; the last sink's word right in 10 runs
+B  6 at once, 10 seeds: all 6 locked in 10 runs; the last sink's word right in 10 runs
+B  7 at once, 10 seeds: all 7 locked in 10 runs; the last sink's word right in 10 runs
+B  8 at once, 10 seeds: all 8 locked in 8 runs; the last sink's word right in 8 runs; first failed header (number) in the others: [6, 7]
+== plugboard 16 x 4, 8 inputs / 8 outputs, RTL simulation of the grid (kinds SWSWSWSWSWSWSWSWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWKWKWKWKWKWKWKWK, lock slots 2+1), 2026-12-15 11:26 ==
+A  every input to every output alone: 64 of 64 lock and deliver the right word; header phase 15 to 45 clocks, data phase 11 to 26 clocks
+B  2 at once, 10 seeds: all 2 locked in 10 runs; the last sink's word right in 10 runs
+B  3 at once, 10 seeds: all 3 locked in 10 runs; the last sink's word right in 10 runs
+B  4 at once, 10 seeds: all 4 locked in 10 runs; the last sink's word right in 10 runs
+B  5 at once, 10 seeds: all 5 locked in 10 runs; the last sink's word right in 10 runs
+B  6 at once, 10 seeds: all 6 locked in 10 runs; the last sink's word right in 10 runs
+B  7 at once, 10 seeds: all 7 locked in 10 runs; the last sink's word right in 10 runs
+B  8 at once, 10 seeds: all 8 locked in 10 runs; the last sink's word right in 10 runs

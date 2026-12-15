@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """wfgrid_plug_host_v1.py (ledger #2012): the PLUGBOARD test for a grid built from source-only (S) cells on the top row, sink-only (K) cells on the bottom row and plain wire cells between (wfplug_16x4: 16 x 4, 8 inputs at cells 0 2 .. 14, 8 outputs at cells 49 51 .. 63).
-  python3 wfgrid_plug_host_v1.py PORT [--n 8] [--w 16 --h 4] [--seeds 10] [--locks A,B]   on the card (build_wfgrid_v3.sh DIR; run_wfgrid_v4.sh DIR)
+  python3 wfgrid_plug_host_v1.py PORT [--n 8] [--w 16 --h 4] [--seeds 10] [--locks A,B] [--lockmap STR]   on the card (build_wfgrid_v3.sh DIR; run_wfgrid_v4.sh DIR)
   python3 wfgrid_plug_host_v1.py --sim [..]                              the same test on the RTL simulation of the same grid (the numbers to compare the card with)
 Tests (each run = one header script, G, one result): A) every input to every output alone (n x n runs): all headers locked, the sink word must be the input's 8-bit word;
 B) m connections at once (random distinct inputs to distinct outputs, one try each, seeds 0..): headers locked of m (status bit 0 = all locked; if not, the number of the first header that failed is printed), and the word of the LAST header's sink (the only sink the grid top reads) must be right.
@@ -40,9 +40,9 @@ def main():
     ins, outs, A, B = scenarios(n, W, H, seeds); scen = A + B; prog = PlugProg(W * H, ins, scen); out = []
     def say(s): print(s, flush=True); out.append(s)
     if sim:
-        import wfgrid_sim_v5 as simm; lk = tuple(int(v) for v in a[a.index('--locks') + 1].split(',')) if '--locks' in a else (1, 1)
-        kinds = ''.join('S' if c in ins else 'K' if c in outs else 'W' for c in range(W * H)); d = simm.Design(W, H, kinds=kinds, watch=40, locks=lk)
-        R = d.run(prog, [(i, 0) for i in range(len(scen))]); src = "RTL simulation of the grid (kinds %s, lock slots %d+%d)" % ((kinds,) + lk)
+        import wfgrid_sim_v6 as simm; lm = a[a.index('--lockmap') + 1] if '--lockmap' in a else None; lk = tuple(int(v) for v in a[a.index('--locks') + 1].split(',')) if '--locks' in a else (1, 1)
+        kinds = ''.join('S' if c in ins else 'K' if c in outs else 'W' for c in range(W * H)); d = simm.Design(W, H, kinds=kinds, watch=40, locks=lk, lockmap=lm)
+        R = d.run(prog, [(i, 0) for i in range(len(scen))]); src = "RTL simulation of the grid (kinds %s, lock slots %d+%d%s)" % ((kinds,) + lk + ((", lockmap %s" % lm) if lm else "",))
     else:
         import wfgrid_host_v1 as v1, wfgrid_host_v3 as v3
         port = next((x for x in a if not x.startswith('--') and not x.isdigit()), '/dev/ttyUSB1'); card = v3.Card(v1.Port(port)); v1.show_id(card); R = run_card(card, prog, len(scen)); src = "card %s" % port

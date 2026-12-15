@@ -312,3 +312,5 @@ Lock slots per bank (#2005): `python3 tang/wfgrid_plug_v2.py --what check star d
 Pins in plain wire cells (#2010): kinds S (source) and K (sink) in `tang/gen_grid_v5.py`; test `python3 tang/wfgrid_plug_v3.py --pins F IW SK`, results `tang/wfgrid_pins_results_v1.txt`.
 
 Plugboard grid for the card (#2012): `sh tang/build_wfgrid_v3.sh wfplug_16x4 2` then `sh tang/run_wfplug_v1.sh wfplug_16x4`; the builder with every kind and lock slots is `tang/gen_grid_v6.py --kinds ... --locks A,B` (kinds F W I C S K).
+
+Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tang/run_wfplug_v1.sh wfplug_16x4_M24`; per-cell lock slots with `tang/gen_grid_v7.py --lockmap STR`.
