@@ -1,0 +1,12 @@
+wfgrid_loop_results_v1.txt (ledger #2011): loopback routes and bank crossing on a pure routing grid (kinds I = wire + source + sink, W = plain wire; no cores), 1 lock slot per bank (wf_mut2_v10 = the card cell), RTL simulation, wfgrid_loop_v1.py. Crossing = a pass unit locked with port 6 (the vertical link) as its in or out port.
+
+5 x 4, I cells at 0 2 4 15 17 19 (kinds IWIWIWWWWWWWWWWIWIWI), every other cell plain wire:
+  loop at cell  0, 2, 4, 15, 17, 19 (header X to X, then an 8-bit word): each locks 1 of 1, header phase 13 clocks, the word comes back to the same cell correctly, no cell passes the vertical link
+  2 random connections at once among the 6 pins (20 runs, 4 loops among them): all lock in 20 of 20 runs; vertical link used in 0 of 20 runs
+  3 random connections at once (20 runs, 11 loops among them): all lock in 20 of 20 runs; vertical link used in 0 of 20 runs
+
+8 x 3, every cell an I cell (24 pins), crowded:
+  8 random connections at once (20 runs, 12 loops among them): all lock in 18 of 20 runs; vertical link used in 0 of 20 runs
+  12 random connections at once (20 runs, 14 loops among them): all lock in 6 of 20 runs; vertical link used in 5 of 20 runs
+
+Not shown: a loop whose return is forced onto the other bank; the card.
