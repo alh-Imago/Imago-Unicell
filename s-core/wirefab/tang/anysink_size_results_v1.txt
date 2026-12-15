@@ -1,0 +1,6 @@
+# feature sizes: 5 x 4 all-F grid, card cell 1+1, yosys synth_gowin -nowidelut LUT4 and flip-flops before place and route (ledger #2028)
+v8_plain 11157 LUT4 3429 FF
+v9_plain 11157 LUT4 3429 FF
+v9_anysink 11529 LUT4 3471 FF
+v8_watch_kill 11923 LUT4 3529 FF
+v9_anysink_watch_kill 12294 LUT4 3571 FF

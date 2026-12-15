@@ -1,0 +1,28 @@
+# any-sink route, RTL simulation (ledger #2029), 15 Dec 2026
+## 6 x 4 grid (wfid_anysink_v1.py): 4 of 4 right (single routes to the nearest sink; two routes in one script take different sinks)
+## tie grid 5 x 3 (wfid_anysink_tie_v1.py): 4 of 4 right, 2 ties seen
+## 16 x 4 plugboard, any-sink (wfid_anysink_plug_v1.py)
+ANY-SINK 2 at once, 10 seeds: all 2 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 3 at once, 10 seeds: all 3 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 4 at once, 10 seeds: all 4 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 5 at once, 10 seeds: all 5 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 6 at once, 10 seeds: all 6 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 7 at once, 10 seeds: all 7 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ANY-SINK 8 at once, 10 seeds: all 8 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+ties seen (two sinks answering in the same clock, one granted) over all runs: 169
+## same, named headers on the same cell (--named); committed named results: 7 at once 9 of 10, 8 at once 6 of 10
+NAMED   2 at once, 10 seeds: all 2 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+NAMED   3 at once, 10 seeds: all 3 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+NAMED   4 at once, 10 seeds: all 4 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+NAMED   5 at once, 10 seeds: all 5 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+NAMED   6 at once, 10 seeds: all 6 locked in 10 runs; the last word right in 10 runs; leftover-state flag in 0 runs
+NAMED   7 at once, 10 seeds: all 7 locked in 9 runs; the last word right in 9 runs; leftover-state flag in 0 runs
+NAMED   8 at once, 10 seeds: all 8 locked in 6 runs; the last word right in 6 runs; leftover-state flag in 0 runs
+clocks with two sinks answering (all runs): 0
+## sizes (anysink_size_v1.sh)
+# feature sizes: 5 x 4 all-F grid, card cell 1+1, yosys synth_gowin -nowidelut LUT4 and flip-flops before place and route (ledger #2028)
+v8_plain 11157 LUT4 3429 FF
+v9_plain 11157 LUT4 3429 FF
+v9_anysink 11529 LUT4 3471 FF
+v8_watch_kill 11923 LUT4 3529 FF
+v9_anysink_watch_kill 12294 LUT4 3571 FF
