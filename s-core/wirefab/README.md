@@ -329,3 +329,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2033: ID plugboard on the card path: `wfid_cli_v1.py` (`build id`, `test`), `tang/build_wfgrid_v5.sh`, `tang/wfid_card_v1.py`.
 - #2034: card run of the ID plugboard: PASS.
 - #2035: scout-carried ID: `rtl/wf_mut2_v13.v`, `tang/gen_grid_v12.py --idcell`, `tang/wfgrid_sim_v10.py`, `tang/wfid_scout_v1.py`, `tang/build_wfgrid_v6.sh`, `tang/wfid_card_v2.py`, `wfid_cli_v2.py`, `tang/idcell_size_v1.sh`.
+- #2036: card run of the scout-ID plugboard: PASS.
