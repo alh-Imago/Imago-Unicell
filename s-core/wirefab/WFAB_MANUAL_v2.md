@@ -1,7 +1,7 @@
 # wfab: the wirefab build command line, manual (v2, ledger #2016, 15 Dec 2026; v1 text below plus the general grids)
 
 `wfab_cli_v2.py` makes, names, sizes, loads and tests wirefab builds for the Tang Nano 20K, and keeps a full record of each build that the preloader and the loader (the next programs) will read.
-The in-program help is `help` (text in `wfab_help_v1.txt`); this is the long version.
+The in-program help is `help` (text in `wfab_help_v2.txt`); this is the long version.
 
 **Contents:** 1 What it is · 2 What works today and what does not · 3 Install and start · 4 The ideas (target, type, cells, ratio, 80 %, names) · 5 The commands · 6 The id inside the design · 7 The store and the record · 8 For the preloader and the loader · 9 Sizes · 10 A worked session · 11 Trouble · 12 Files and versions · 13 Honest limits
 
@@ -20,9 +20,9 @@ The wirefab is the self-assembling fabric of 1-bit hex cells (S-Core offshoot, l
 
 | | pure multiplier (`mult`) | general grid (`general`) |
 |---|---|---|
-| plan (size against the card) | yes, Tang; measured at 4, 8, 16 bits | yes, Tang and Kintex, as a sum of cell sizes |
-| build (generate, simulate, place and route, bitstream) | **yes**, Tang, 2 to 16 bits | **no**: there is no general grid top, loader or preloader yet; `build general` says so and stops |
-| load, card test, read the id | yes (Tang) | no build to load |
+| plan (size against the card) | yes, Tang; measured at 4, 8, 16 bits | yes: `map` / `plan general NAME` per cell kind (Tang); the old `cells= ratio=` estimate also remains |
+| build (generate, simulate, place and route, bitstream) | **yes**, Tang, 2 to 16 bits | **yes (v2, #2016)**: from a word map or a preset (section 14): generate, place and route, bitstream, record. No simulation step inside `build` yet |
+| load, card test, read the id | yes (Tang) | load yes; `test` for the presets (plugboard test, multiplier test) and `test NAME sim` for plugboards; `id` not tried |
 
 The Kintex card is plan-only: there is no wirefab build flow for it.
 
@@ -162,7 +162,7 @@ These are the next two programs and they do not exist yet; the record is shaped 
 1. **Which design is on the card?** Send `I` (or `python3 tang/wfmult_host_v2.py --id PORT`, or the `id` command). You get the design name and date.
 2. **What is in it?** Look up the record: `<store>/*/*.build.json` where `design_name` and `date` match, or run `python3 wfab_cli_v2.py design NAME --json`. The layout says where every cell is and which roles it carries; `headers` is the sequence a loader sends (arm, go, wait for the answer, lock, clear) and the order that works.
 3. **Two builds, one name:** the date and the software commit tell them apart.
-For the `general` type the record will gain the grid shape and the per-cell roles when that build exists; `format` will be raised if a field changes meaning.
+For the `general` type (v2) the record carries `w`, `h`, `kinds` (the word map), `lockmap`, `locks`, `watch`, `killable`, `preset`, `test` and the usage; `layout` and `headers` are empty (the preloader makes them per program). `format` will be raised if a field changes meaning.
 
 ## 9 Sizes (Tang Nano 20K, LUT4, nextpnr place and route, seed 1)
 
@@ -182,7 +182,11 @@ For the `general` type the record will gain the grid shape and the per-cell role
 $ python3 wfab_cli_v2.py
 wfab> target
 wfab> plan mult bits=16                  fits, 43 %, measured
-wfab> plan general cells=54 ratio=1:2    78.5 %, sum of cell sizes, not buildable yet
+wfab> plan general cells=54 ratio=1:2    78.5 %, old rough estimate
+wfab> presets                            the premade grids
+wfab> map plug16x4-mixed                 draw it, count the kinds, size it
+wfab> build general plug16x4 seed=2      about ten minutes
+wfab> test plug16x4 sim                  plugboard test on the simulation, no card
 wfab> build mult bits=8 sim name=Alan-m8 note=first one from the CLI
 wfab> builds
 wfab> design Alan-m8
@@ -202,11 +206,11 @@ wfab> id                                  asks the card: Alan-m8, built 2026-12-
 
 ## 12 Files and versions
 
-New in #1988 (older files are untouched, as the proven versions): `s-core/wirefab/wfab_cli_v2.py`, `wfab_help_v1.txt`, `WFAB_MANUAL_v1.md`; in `tang/`: `gen_tang_v2.py` (v1 plus the id, `--out`, `--name`, `--date`), `build_wfmult_v2.sh` (v1 with an absolute directory allowed), `wfmult_host_v2.py` (v1 plus `I` and `--id`), `run_wfmult_v2.sh`. Unchanged and still used: `rtl/wf_mut2_v7.v`, `rtl/wf_func_v5.v`, `rtl/gen_mult_v2.py` (placement and headers), `tang/pins_wfmult_v1.cst`, `../targets_v1.json`.
+New in #2016: `wfab_cli_v2.py` (imports v1, adds the general grid), `wfab_help_v2.txt`, this manual; v1 files are left as they were. New in #1988 (older files are untouched, as the proven versions): `s-core/wirefab/wfab_cli_v2.py`, `wfab_help_v1.txt`, `WFAB_MANUAL_v1.md`; in `tang/`: `gen_tang_v2.py` (v1 plus the id, `--out`, `--name`, `--date`), `build_wfmult_v2.sh` (v1 with an absolute directory allowed), `wfmult_host_v2.py` (v1 plus `I` and `--id`), `run_wfmult_v2.sh`. Unchanged and still used: `rtl/wf_mut2_v7.v`, `rtl/wf_func_v5.v`, `rtl/gen_mult_v2.py` (placement and headers), `tang/pins_wfmult_v1.cst`, `../targets_v1.json`.
 
 ## 13 Honest limits
 
-* No general build; the general sizes are sums of cell sizes, with the loader and I/O not counted, and are not measured.
+* General builds (section 14): the sizes shown are sums of cell sizes (yosys, before place and route), within about 15 % of the builds so far but not a fixed ratio; the size of a core-only cell at 2+2 is not measured. A card test exists only for the presets and plugboards; `id` and a generated-testbench simulation step are not done for general builds.
 * Multiplier sizes are measured at 4, 8 and 16 bits at one seed; in between and beyond they are straight lines (the 4 x 4 came out 14 % above the first line, so expect that kind of error).
 * Fmax is nextpnr's static figure, not a measurement.
 * The card test of the 16-bit multiplier is a sample of the pairs. The 8-bit test (all 65,536) is exhaustive.
