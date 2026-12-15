@@ -327,3 +327,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2031: correction of #2030 (double driver of ksel in gen_grid_v10; fixed in `tang/gen_grid_v11.py`).
 - #2032: sink ID table in the RAM: `tang/gen_grid_v11.py --idtab`, `tang/wfgrid_sim_v9.py`, `tang/wfres_v2.py`, `tang/wfid_idtab_v1.py`, `tang/idtab_size_v1.sh`, results `tang/wfid_idtab_results_v1.txt`, `tang/idtab_size_results_v1.txt`.
 - #2033: ID plugboard on the card path: `wfid_cli_v1.py` (`build id`, `test`), `tang/build_wfgrid_v5.sh`, `tang/wfid_card_v1.py`.
+- #2034: card run of the ID plugboard: PASS.
