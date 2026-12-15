@@ -196,9 +196,13 @@ def c_test(a, say):
     if m.get('type') != 'general': return v1.c_test(a, say)
     if 'sim' in a:
         what, rc, out = run_general_host(m, None, {'sim'}); say(what); say(out.strip()); return
-    v1.c_load(a, say); time.sleep(4); port = detect_port(kv)
+    v1.c_load(a, say); time.sleep(6); port = detect_port(kv)
     if not port: raise CliError('no serial port found (give port=/dev/ttyUSBn)')
     what, rc, out = run_general_host(m, port, set(pos[1:]) | set(a))
+    if 'does not answer' in out or ('Traceback' in out and 'AssertionError' in out):
+        say('the card did not answer the first time (serial port not ready?); waiting 8 s and trying once more ...'); time.sleep(8); port = detect_port(kv); what, rc, out = run_general_host(m, port, set(pos[1:]) | set(a))
+    if 'does not answer' in out or ('Traceback' in out and 'AssertionError' in out):
+        say(out.strip()); raise CliError('the card does not answer (not recorded as a test result). Check the port (port=/dev/ttyUSBn: the Tang shows two, the second is the UART), that the load worked, and try `id`; or run by hand: sh tang/run_wfplug_v1.sh <folder holding wfgrid.fs>')
     say('serial port %s; %s' % (port, what)); say(out.strip())
     if m['test'] == 'mult': res = 'PASS' if 'RESULT: PASS' in out else 'FAIL'
     else:
