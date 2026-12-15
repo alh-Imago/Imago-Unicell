@@ -4,7 +4,7 @@
   python3 wfgrid_plug_host_v1.py --sim [..]                              the same test on the RTL simulation of the same grid (the numbers to compare the card with)
 Tests (each run = one header script, G, one result): A) every input to every output alone (n x n runs): all headers locked, the sink word must be the input's 8-bit word;
 B) m connections at once (random distinct inputs to distinct outputs, one try each, seeds 0..): headers locked of m (status bit 0 = all locked; if not, the number of the first header that failed is printed), and the word of the LAST header's sink (the only sink the grid top reads) must be right.
-Each input cell k streams the word (k * 37 + 11) & 255 (8 bits, CONFIG = 7). Results are appended to wfgrid_plug_results.txt."""
+Each input cell k streams the word (k * 37 + 11) & 255 (8 bits, CONFIG = 7). Results are appended to wfgrid_plug_results_card.txt (card) or wfgrid_plug_results_sim.txt (--sim); wfgrid_plug_results.txt is the committed simulation record of #2012 to #2014."""
 import os, sys, random, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
@@ -58,6 +58,6 @@ def main():
         good = sum(1 for i, r in enumerate(rr) if (r['status'] & 1) and (r['status'] & 2) and not r['stalled'] and r['word'] == (( sc[i][-1][0] * 37 + 11) & 255))
         failed_h = [r['fail'] for r in rr if not r['status'] & 1]
         say("B  %d at once, %d seeds: all %d locked in %d runs; the last sink's word right in %d runs%s" % (m, seeds, m, locked, good, ("; first failed header (number) in the others: %s" % failed_h) if failed_h else ""))
-    open(os.path.join(HERE, 'wfgrid_plug_results.txt'), 'a').write('\n'.join(out) + '\n')
+    open(os.path.join(HERE, 'wfgrid_plug_results_sim.txt' if sim else 'wfgrid_plug_results_card.txt'), 'a').write('\n'.join(out) + '\n')
 
 if __name__ == "__main__": main()
