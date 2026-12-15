@@ -1,0 +1,24 @@
+wfgrid_locks_card_results_v1.txt (ledger #2009): Alan's machine (OptiPlex), 15 Dec 2026 about 09:30: the 5 x 4 grid with 2+1 lock slots (wfgrid5x4kwL21), build and selftest. Pasted by Alan; only the selftest was run (no --preload yet).
+
+alan@OptiPlex:~/Imago-Unicell-score/s-core/wirefab/tang$ sh build_wfgrid_v2.sh wfgrid_5x4_watch_L21 2
+== nextpnr: /home/alan/.local/bin/yowasp-nextpnr-himbaechel-gowin ==
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 2) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   13797/  20736    66%
+	                 ALU:    1212/  15552     7%
+	                 DFF:    4076/  15552    26%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 77.07 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 79.45 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+bitstream: /home/alan/Imago-Unicell-score/s-core/wirefab/tang/wfgrid_5x4_watch_L21/wfgrid.fs
+alan@OptiPlex:~/Imago-Unicell-score/s-core/wirefab/tang$ sh run_wfgrid_v3.sh wfgrid_5x4_watch_L21
+loaded wfgrid_5x4_watch_L21/wfgrid.fs; waiting 4 s for the serial port
+serial port: /dev/ttyUSB1
+build on the card: wfgrid5x4kwL21, built 2026-12-14, general grid, 5 x 4 = 20 cells
+V: grid 5 x 4, 20 cells, RAM block RAM
+program: 8 bit multiplier, sym 0 shift (0,0) cells [1, 5, 6, 7, 8, 9, 10, 11, 12, 13] sink 9
+307 products: PASS
+sink always ready: setup [123] clocks, data 46 to 46 clocks
+RESULT: PASS
+host test finished, exit code 0

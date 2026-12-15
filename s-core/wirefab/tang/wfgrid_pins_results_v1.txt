@@ -1,0 +1,19 @@
+wfgrid_pins_results_v1.txt (ledger #2010): pins moved out of full cells. Cell kinds: W plain wire, I source+sink (no core), S source only, K sink only, F full; 1 lock slot per bank (wf_mut2_v10 = the card cell with the source and sink roles separate). RTL simulation, wfgrid_plug_v3.py; sizes rtl/rtl_sizes_kinds_v1.txt.
+
+SIZES (yosys LUT4 / FF before place and route), 1+1: W 177 / 38; S (wire + source) 346 / 55; K (wire + sink) 333 / 50; I (wire + source + sink) 424 / 61; C (core only) 451 / 88; F (full) 665 / 111.   2+1 (wf_mut2_v9): W 271, I 468, C 512, F 738.
+
+8 x 6 grid, 4 inputs on the top row and 4 outputs on the bottom row, rest plain wire:
+pins S / K:
+  each input to each output alone: 16 of 16 lock; header phase 19 to 33 clocks
+  several at once, 10 seeds: m=2: 2.00 of 2 (min 2); m=3: 3.00 of 3 (min 3); m=4: 4.00 of 4 (min 4)
+  data: 3 connections at once, each source its own 8-bit word: 10 of 10 runs delivered all three words correctly
+pins I:
+  each input to each output alone: 16 of 16 lock; header phase 19 to 33 clocks
+  several at once, 10 seeds: m=2: 2.00 of 2 (min 2); m=3: 3.00 of 3 (min 3); m=4: 4.00 of 4 (min 4)
+  data: 3 connections at once, each source its own 8-bit word: 10 of 10 runs delivered all three words correctly
+(all full cells, 1+1, #2004: 16 of 16; m=2,3,4: 2.00, 3.00, 4.00 of m)
+
+16 x 2 grid, 8 inputs top row, 8 outputs bottom row, pins S / K, rest plain wire, 10 seeds:
+  each input to each output alone: 64 of 64 lock; header phase 11 to 41 clocks
+  several at once, 10 seeds: m=6: 5.70 of 6 (min 5); m=7: 6.20 of 7 (min 5); m=8: 6.70 of 8 (min 5)
+(all full cells, 1+1, #2005 file: m=6 5.70, m=7 6.20, m=8 6.70 - the same numbers)
