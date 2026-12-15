@@ -11,7 +11,7 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 (DONE in #2020) 6. RAM test builds (`tang/build_wfram_v1.sh`, `run_wfram_v1.sh`, `wfram_host_v1.py`): a `ram` check in the CLI, optional.
 
 ## wfload (the preloader and loader CLI, not started)
-7. Place and route a program on the grid (the multiplier placement is a fixed one so far), write the script, tables, sources and config into the RAM over serial (`wfgrid_prog_v1.py` is the format), run, read the result.
+(BEGUN in #2024: program file, placer, preload, run in wfload_cli_v1.py; card run, fan-out, retry open) 7. Place and route a program on the grid (the multiplier placement is a fixed one so far), write the script, tables, sources and config into the RAM over serial (`wfgrid_prog_v1.py` is the format), run, read the result.
 8. Destination-ID match (header entry bit 21) once the grid top implements it; the switch idea (inputs and outputs with IDs, temporary addresses) as a simulation first.
 (DONE in #2021) 9. Store plans next to the builds (decision 6 of LOADER_SCOPE_v2).
 

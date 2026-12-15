@@ -1,0 +1,5 @@
+program notdelay
+source a
+core x = not a
+core y = delay x
+sink y

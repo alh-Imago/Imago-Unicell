@@ -246,13 +246,30 @@ def build_program(kind, params, w, h, kinds):
             if kinds[a] not in 'SIF': raise CliError('route %d>%d: cell %d is kind %s, it has no source' % (a, b, a, kinds[a]))
             if kinds[b] not in 'KIF': raise CliError('route %d>%d: cell %d is kind %s, it has no sink' % (a, b, b, kinds[b]))
         return PlugProg(w * h, srcs, [[(a, b) for a, b in rs]])
-    raise CliError('plan kind %r (mult or routes)' % kind)
+    if kind == 'program':
+        import wfprog_v3, wfplace_v1
+        prog = wfprog_v3.Program(params['text']); bad = wfplace_v1.fits(prog, params['place'], params['sink_cell'], kinds)
+        if bad: raise CliError('the program does not fit this grid: ' + bad)
+        return wfprog_v3.PlacedProgram(prog, params['place'], params['sink_cell'], w, h, params['inputs'])
+    raise CliError('plan kind %r (mult, routes or program)' % kind)
 def plan_words(kind, prog):
+    if kind == 'program': return [[a, d] for a, d in prog.fixed()] + [[a, d] for a, d in prog.per_run(0, 0)]
     if kind == 'mult': return [[a, d] for a, d in prog.fixed()]
     return [[a, d] for a, d in prog.fixed()] + [[a, d] for a, d in prog.per_run(0, 0)]
 def parse_routes(txt):
     try: return [tuple(int(v) for v in x.split('>')) for x in txt.split(',') if x]
     except ValueError: raise CliError('routes=SRC>SINK,SRC>SINK with cell numbers, like routes=0>49,2>51')
+
+def save_plan(d, m, name, kind, params, say, force=False):
+    prog = build_program(kind, params, m['w'], m['h'], m['kinds'])
+    if kind == 'mult': summary = '%d x %d multiplier, sym %d shift (%d,%d)' % (params['bits'], params['bits'], prog.sym, prog.shift[0], prog.shift[1])
+    elif kind == 'program': summary = 'program %s, %d nodes, seed %s' % (prog.p.name, len(prog.p.nodes), params.get('seed', '?'))
+    else: summary = '%d routes %s' % (len(params['routes']), ','.join('%d>%d' % r for r in params['routes'])[:40])
+    c, dirty = git_state(); rec = {'format': 1, 'name': name, 'build': m['build'], 'design_name': m['design_name'], 'build_date': m['date'], 'w': m['w'], 'h': m['h'], 'kinds': m['kinds'], 'kind': kind, 'params': params,
+           'summary': summary[:90], 'words': plan_words(kind, prog), 'words_note': 'RAM words (address, data) written once; a multiplier also needs per-run words for x and y (tables, sources) that the loader makes', 'created': time.strftime('%Y-%m-%d %H:%M'), 'software_commit': c, 'card_runs': []}
+    os.makedirs(plans_dir(d), exist_ok=True); path = os.path.join(plans_dir(d), name + '.plan.json')
+    if os.path.exists(path) and not force: raise CliError('plan %s already exists for this build; add `force` to replace it' % name)
+    json.dump(rec, open(path, 'w'), indent=1); say('saved plan %s for build %s: %s (%d RAM words)  [%s]' % (name, m['build'], summary, len(rec['words']), path)); return path
 
 def c_plans(a, say):
     pos, kv, fl = parse_args(a); sub = pos[0] if pos else 'list'; store = store_dir(kv)
@@ -276,13 +293,7 @@ def c_plans(a, say):
                 if k_ in kv: params[k_] = int(kv[k_])
         elif kind == 'routes' or kind.startswith('routes='): params = {'routes': parse_routes(kv['routes'] if 'routes' in kv else kind.split('=', 1)[1])}; kind = 'routes'
         else: raise CliError('plan kind: mult or routes')
-        prog = build_program(kind, params, m['w'], m['h'], m['kinds'])
-        summary = ('%d x %d multiplier, %s' % (params['bits'], params['bits'], 'sym %d shift (%d,%d)' % (prog.sym, prog.shift[0], prog.shift[1]))) if kind == 'mult' else '%d routes %s' % (len(params['routes']), ','.join('%d>%d' % r for r in params['routes'])[:40])
-        c, dirty = git_state(); rec = {'format': 1, 'name': name, 'build': m['build'], 'design_name': m['design_name'], 'build_date': m['date'], 'w': m['w'], 'h': m['h'], 'kinds': m['kinds'], 'kind': kind, 'params': params,
-               'summary': summary[:90], 'words': plan_words(kind, prog), 'words_note': 'RAM words (address, data) written once; a multiplier also needs per-run words for x and y (tables, sources) that the loader makes', 'created': time.strftime('%Y-%m-%d %H:%M'), 'software_commit': c, 'card_runs': []}
-        os.makedirs(plans_dir(d), exist_ok=True); path = os.path.join(plans_dir(d), name + '.plan.json')
-        if os.path.exists(path) and 'force' not in fl: raise CliError('plan %s already exists for this build; add `force` to replace it' % name)
-        json.dump(rec, open(path, 'w'), indent=1); return say('saved plan %s for build %s: %s (%d RAM words)  [%s]' % (name, m['build'], summary, len(rec['words']), path))
+        return save_plan(d, m, name, kind, params, say, 'force' in fl)
     pl = read_plans(store)
     if len(pos) < 2: raise CliError('usage: plans [list] | plans save ... | plans show NAME | plans check NAME [BUILD]')
     hit = [(pth, m) for pth, m in pl if m['name'] == pos[1] and (len(pos) < 3 or sub == 'check' or m['build'] == pos[2])]

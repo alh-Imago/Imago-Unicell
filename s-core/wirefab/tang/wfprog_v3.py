@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""wfprog_v3.py (ledger #2024): GENERAL programs for the grid. A small text file describes sources, cores and one sink; Program turns it into a header order and, for a placement of its nodes on cells, the RAM words of the grid top (wfgrid_prog_v1.py map: SCRIPT 0x00+, TABLES 0x40+cell, SOURCES 0x80+cell, CONFIG 0xC0).
+Text format (one statement per line, # starts a comment):
+  program NAME
+  width N                       stream length in bits, 1 to 32 (default 8); every source word is N bits, bit 0 is sent first
+  source A [word=0x5a]          a stream source (the word may be given per run instead)
+  core X = OP A [B]             a core with one or two inputs (port a, port b); OP below. A one-input core gets a hidden constant-0 source on port b (the card's core waits for both ports: found in the simulation, #2024)
+  core X = table TTO TTN A [B]  a core with its own tables: index i = a*4 + b*2 + s (s = the one state bit, 0 at the start), TTO = output bits, TTN = next state bits (8-bit numbers)
+  sink X                        the one sink (the grid top reads the sink of the LAST header only)
+OPs (the same stream clock for both inputs, no delay): and or xor nand nor xnor not(a) pass(a) add (serial adder, carry as state) sub (A - B, borrow as state) delay(a: output is a one clock late, bit 0 is 0)
+Every node output feeds exactly one place (a core input or the sink): the program is a tree. The multiplier of wfgrid_prog_v1.py is such a program (its tables come from y); the self-test runs it through the evaluator."""
+import os, sys, re
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+A_SCRIPT, A_TAB, A_SRC, A_CFG = 0x00, 0x40, 0x80, 0xC0
+OPS = {}
+def _tab(f):
+    to = tn = 0
+    for i in range(8):
+        a, b, s = (i >> 2) & 1, (i >> 1) & 1, i & 1; o, n = f(a, b, s); to |= o << i; tn |= n << i
+    return to, tn
+OPS['and'] = (_tab(lambda a, b, s: (a & b, 0)), 2); OPS['or'] = (_tab(lambda a, b, s: (a | b, 0)), 2); OPS['xor'] = (_tab(lambda a, b, s: (a ^ b, 0)), 2)
+OPS['nand'] = (_tab(lambda a, b, s: (1 - (a & b), 0)), 2); OPS['nor'] = (_tab(lambda a, b, s: (1 - (a | b), 0)), 2); OPS['xnor'] = (_tab(lambda a, b, s: (1 - (a ^ b), 0)), 2)
+OPS['not'] = (_tab(lambda a, b, s: (1 - a, 0)), 1); OPS['pass'] = (_tab(lambda a, b, s: (a, 0)), 1); OPS['delay'] = (_tab(lambda a, b, s: (s, a)), 1)
+OPS['add'] = (_tab(lambda a, b, s: (a ^ b ^ s, (a & b) | (a & s) | (b & s))), 2); OPS['sub'] = (_tab(lambda a, b, s: (a ^ b ^ s, ((1 - a) & b) | ((1 - (a ^ b)) & s))), 2)
+
+class ProgramError(Exception): pass
+
+class Program:
+    def __init__(self, text):
+        self.name, self.width = 'program', 8; self.nodes = {}; self.sink = None; self.order = []        # nodes: name -> dict(kind, ins, tto, ttn, word)
+        for ln, raw in enumerate(text.splitlines(), 1):
+            t = raw.split('#', 1)[0].strip()
+            if not t: continue
+            w = t.replace('=', ' = ').split(); k = w[0]
+            def err(m): raise ProgramError('line %d: %s' % (ln, m))
+            if k == 'program' and len(w) == 2: self.name = w[1]
+            elif k == 'width' and len(w) == 2:
+                if not w[1].isdigit() or not 1 <= int(w[1]) <= 32: err('width is 1 to 32')
+                self.width = int(w[1])
+            elif k == 'source' and len(w) in (2, 3, 4):
+                nm = w[1]
+                if nm in self.nodes: err('name %s used twice' % nm)
+                word = None
+                if len(w) > 2:
+                    m = re.match(r'^word\s*=?\s*(\S+)$', ' '.join(w[2:]).replace(' = ', '=')) or None
+                    if not m: err('source NAME [word=0x..]')
+                    word = int(m.group(1), 0)
+                self.nodes[nm] = dict(kind='source', ins=[], word=word)
+            elif k == 'core' and len(w) >= 5 and w[2] == '=':
+                nm = w[1]
+                if nm in self.nodes: err('name %s used twice' % nm)
+                if w[3] == 'table':
+                    if len(w) not in (7, 8): err('core X = table TTO TTN A [B]')
+                    to, tn, ins = int(w[4], 0), int(w[5], 0), w[6:]
+                    if not (0 <= to < 256 and 0 <= tn < 256): err('tables are 8-bit numbers')
+                else:
+                    if w[3] not in OPS: err('unknown op %r (%s)' % (w[3], ' '.join(sorted(OPS))))
+                    (to, tn), nin = OPS[w[3]]; ins = w[4:]
+                    if len(ins) != nin: err('%s takes %d input(s)' % (w[3], nin))
+                self.nodes[nm] = dict(kind='core', ins=ins, tto=to, ttn=tn, op=w[3])
+            elif k == 'sink' and len(w) == 2:
+                if self.sink: err('one sink only')
+                self.sink = w[1]
+            else: err('cannot read %r' % t)
+        for nm in list(self.nodes):      # a core with one input still waits for its port b: tie it to a hidden constant-0 source
+            n = self.nodes[nm]
+            if n['kind'] == 'core' and len(n['ins']) == 1:
+                z = '_z_' + nm; self.nodes[z] = dict(kind='source', ins=[], word=0, const=True); n['ins'].append(z)
+        self.check()
+    def check(self):
+        if not self.sink: raise ProgramError('no sink')
+        if self.sink not in self.nodes: raise ProgramError('sink %s is not a node' % self.sink)
+        used = {}
+        for nm, n in self.nodes.items():
+            for i in n['ins']:
+                if i not in self.nodes: raise ProgramError('%s reads %s, which is not defined' % (nm, i))
+                if i in used: raise ProgramError('%s feeds both %s and %s: every output feeds one place (a tree)' % (i, used[i], nm))
+                used[i] = nm
+        if self.sink in used: raise ProgramError('the sink node %s also feeds %s' % (self.sink, used[self.sink]))
+        for nm in self.nodes:
+            if nm != self.sink and nm not in used: raise ProgramError('%s feeds nothing' % nm)
+        if self.nodes[self.sink]['kind'] == 'source': raise ProgramError('the sink reads a source directly: a program needs a core')
+        seen, stack = set(), []
+        def post(nm):
+            if nm in stack: raise ProgramError('a loop through %s' % nm)
+            if nm in seen: return
+            stack.append(nm)
+            for i in self.nodes[nm]['ins']: post(i)
+            stack.pop(); seen.add(nm)
+        post(self.sink)
+        if len(seen) != len(self.nodes): raise ProgramError('nodes not reached from the sink: %s' % ', '.join(sorted(set(self.nodes) - seen)))
+        self.sources = [n for n, v in self.nodes.items() if v['kind'] == 'source']; self.free_sources = [n for n in self.sources if not self.nodes[n].get('const')]; self.cores = [n for n, v in self.nodes.items() if v['kind'] == 'core']
+    def headers(self):
+        """header order, post-order from the sink: [(src_node, dst_node_or_None, port)] ; port 3 = a, 4 = b, 2 = sink"""
+        out = []
+        def visit(nm):
+            for p, i in zip((3, 4), self.nodes[nm]['ins']):
+                visit(i); out.append((i, nm, p))
+        visit(self.sink); out.append((self.sink, None, 2)); return out
+    def evaluate(self, words):
+        """expected sink word for source words {name: int}; same clock, state bit per core"""
+        N = self.width; bits = {}
+        def stream(nm):
+            if nm in bits: return bits[nm]
+            n = self.nodes[nm]
+            if n['kind'] == 'source': r = [(words.get(nm, 0) >> t) & 1 for t in range(N)]
+            else:
+                ins = [stream(i) for i in n['ins']]; r = []; s = 0
+                for t in range(N):
+                    a = ins[0][t]; b = ins[1][t] if len(ins) > 1 else 0; i = a * 4 + b * 2 + s; r.append((n['tto'] >> i) & 1); s = (n['ttn'] >> i) & 1
+            bits[nm] = r; return r
+        return sum(b << t for t, b in enumerate(stream(self.sink)))
+
+class PlacedProgram:
+    """a Program on cells: place = {node: cell} (a source or sink node also needs a cell; the sink node's cell is where its output goes: the sink of the grid is a cell of its own, `sink_cell`)"""
+    def __init__(self, prog, place, sink_cell, W, H, inputs):
+        self.p, self.place, self.sink_cell, self.W, self.H = prog, dict(place), sink_cell, W, H; self.inputs = inputs      # inputs: list of {source: word}
+        self.script = []; H_ = prog.headers()
+        for h, (src, dst, port) in enumerate(H_):
+            role = 0 if prog.nodes[src]['kind'] == 'source' else 2; dcell = sink_cell if dst is None else self.place[dst]
+            self.script.append(dcell | (self.place[src] << 8) | (role << 16) | (port << 18) | ((1 << 31) if h == len(H_) - 1 else 0))
+    def fixed(self):
+        tabs = [(A_TAB + self.place[c], self.p.nodes[c]['tto'] | (self.p.nodes[c]['ttn'] << 8)) for c in self.p.cores]
+        return [(A_SCRIPT + i, w) for i, w in enumerate(self.script)] + tabs + [(A_CFG, self.p.width - 1)]
+    def per_run(self, i, _): return [(A_SRC + self.place[s], self.inputs[i].get(s, 0) & ((1 << self.p.width) - 1)) for s in self.p.sources]
+    def expect(self, i, _): return self.p.evaluate(self.inputs[i])
+
+if __name__ == '__main__':
+    import random
+    ok = True
+    def chk(c, m):
+        global ok; ok &= bool(c); print(('ok   ' if c else 'FAIL ') + m)
+    for op, f in (('and', lambda a, b: a & b), ('or', lambda a, b: a | b), ('xor', lambda a, b: a ^ b), ('nand', lambda a, b: ~(a & b)), ('nor', lambda a, b: ~(a | b)), ('xnor', lambda a, b: ~(a ^ b)), ('add', lambda a, b: a + b), ('sub', lambda a, b: a - b)):
+        P = Program('source a\nsource b\ncore x = %s a b\nsink x' % op); r = random.Random(1); good = all(P.evaluate({'a': a, 'b': b}) == f(a, b) & 255 for a, b in ((r.randrange(256), r.randrange(256)) for _ in range(50)))
+        chk(good, 'op %s over 8 bits equals the Python operator' % op)
+    P = Program('source a\ncore x = not a\ncore y = delay x\nsink y'); chk(P.sources == ['a', '_z_x', '_z_y'] and P.evaluate({'a': 0b00001111}) == ((~0b00001111 & 255) << 1) & 255, 'not then delay: the stream is one clock late')
+    P = Program('width 16\nsource a\nsource b\nsource c\ncore x = add a b\ncore y = add x c\nsink y'); chk(P.evaluate({'a': 1000, 'b': 2000, 'c': 3000}) == 6000, 'a tree of two adders: 1000 + 2000 + 3000 = 6000')
+    chk([ (s, d, p) for s, d, p in P.headers()] == [('a', 'x', 3), ('b', 'x', 4), ('x', 'y', 3), ('c', 'y', 4), ('y', None, 2)], 'header order is post-order from the sink, a before b (the order of the multiplier)')
+    for bad, m in (('source a\nsink a', 'sink reads a source'), ('source a\nsource b\ncore x = and a b\nsink x\nsource c', 'node feeds nothing'), ('source a\ncore x = and a a\nsink x', 'one output twice'), ('source a\ncore x = nosuch a\nsink x', 'unknown op'), ('width 40\nsource a', 'width too big')):
+        try: Program(bad); chk(False, 'refused: ' + m)
+        except ProgramError: chk(True, 'refused: ' + m)
+    # the multiplier of wfgrid_prog_v1 through the same evaluator
+    import wfgrid_prog_v1 as v1
+    n = 4; mp = v1.MultProgram(n, 5, 4); r = random.Random(2); good = True
+    for _ in range(30):
+        x, y = r.randrange(16), r.randrange(16); tabs = dict((a - A_TAB, d) for a, d in mp.tables(y)); srcs = dict((a - A_SRC, d) for a, d in mp.sources(x))
+        names = {}; T = ['program m', 'width %d' % (2 * n)]
+        for j in range(n): T.append('source s%d' % j)
+        # headers of the multiplier: core c takes a from the previous core (or source 0) and b from source c + 1
+        for c in range(n - 1): T.append('core c%d = table %d %d %s s%d' % (c, tabs[mp.core_cell[c]] & 255, tabs[mp.core_cell[c]] >> 8, 's0' if c == 0 else 'c%d' % (c - 1), c + 1))
+        T.append('sink c%d' % (n - 2)); P = Program('\n'.join(T)); words = {'s%d' % j: srcs[mp.src_cell[j]] for j in range(n)}
+        good &= (P.evaluate(words) == (x * y) & ((1 << 2 * n) - 1)) and P.headers()[0][:2] == ('s0', 'c0')
+    chk(good, '4 x 4 multiplier from its own tables and sources through the evaluator: 30 products right, same first header')
+    print('RESULT: ' + ('all passed' if ok else 'FAILED')); sys.exit(0 if ok else 1)
