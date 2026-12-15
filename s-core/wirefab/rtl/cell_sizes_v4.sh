@@ -12,3 +12,9 @@ for K in W I C F; do one "v9_2+1_kind_$K" wf_mut2_v9 "-chparam NLA 2 -chparam NL
 for R in "0 0" "0 1" "1 0" "1 1"; do set -- $R
   one "v10_1+1_src$1_snk$2" wf_mut2_v10 "-chparam C1 0 -chparam C2 0 -chparam SRC $1 -chparam SNK $2" wf_mut2_v10.v
 done
+# wf_mut2_v11 (ledger #2012): S / K / I / W cells with lock slots 2+1 and 2+2 (the multi-lock cell with separate source and sink roles)
+for L in "2 1" "2 2"; do set -- $L
+  for R in "0 0:W" "1 0:S" "0 1:K" "1 1:I"; do rr=${R%:*}; nm=${R#*:}; set -- $L $rr
+    one "v11_$1+$2_kind_$nm" wf_mut2_v11 "-chparam NLA $1 -chparam NLB $2 -chparam C1 0 -chparam C2 0 -chparam SRC $3 -chparam SNK $4" wf_mut2_v11.v
+  done
+done

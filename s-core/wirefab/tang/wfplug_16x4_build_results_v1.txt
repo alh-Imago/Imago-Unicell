@@ -1,0 +1,21 @@
+wfplug_16x4_build_results_v1.txt (ledger #2012): the 16 x 4 plugboard grid (8 source-only cells S on the top row at cells 0 2 .. 14, 8 sink-only cells K on the bottom row at cells 49 51 .. 63, 48 plain wire cells W; the card cell 1 lock per bank, wf_mut2_v10; data watch 40, not killable), built in the Claude workspace: gen_grid_v5.py --out wfplug_16x4 --w 16 --h 4 --kinds $(kinds) --watch 40 --name wfplug16x4 --date 20261215; sh build_wfgrid_v3.sh DIR SEED (yosys + yowasp nextpnr, 27 MHz target).
+
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   12031/  20736    58%
+	                 ALU:     438/  15552     2%
+	                 DFF:    3529/  15552    22%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 57.96 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 100.50 MHz (PASS at 27.00 MHz)
+cells in the grid: 64
+
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 2) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   12031/  20736    58%
+	                 ALU:     438/  15552     2%
+	                 DFF:    3529/  15552    22%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 75.87 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 111.87 MHz (PASS at 27.00 MHz)
+cells in the grid: 64

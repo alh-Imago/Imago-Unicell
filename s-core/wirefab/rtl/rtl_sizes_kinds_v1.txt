@@ -10,3 +10,11 @@ v10_1+1_src0_snk0            177 LUT4    38 FF
 v10_1+1_src0_snk1            333 LUT4    50 FF
 v10_1+1_src1_snk0            346 LUT4    55 FF
 v10_1+1_src1_snk1            424 LUT4    61 FF
+v11_2+1_kind_W               271 LUT4    90 FF
+v11_2+1_kind_S               400 LUT4   107 FF
+v11_2+1_kind_K               389 LUT4   102 FF
+v11_2+1_kind_I               468 LUT4   113 FF
+v11_2+2_kind_W               332 LUT4   118 FF
+v11_2+2_kind_S               457 LUT4   135 FF
+v11_2+2_kind_K               455 LUT4   130 FF
+v11_2+2_kind_I               544 LUT4   141 FF
