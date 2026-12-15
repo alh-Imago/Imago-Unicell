@@ -1,0 +1,128 @@
+== index ==
+wfab: the wirefab build command line (ledger #1988, general grids #2016).  The full manual is WFAB_MANUAL_v2.md.
+
+You choose a TARGET card, a TYPE (pure multiplier, or general), for the general type the RATIO of compute cells to wire cells, and the number of CELLS.
+wfab sizes the design against the card (80 % working target), makes a build NAME and DATE, puts both INTO the design (the card answers the serial command I with them)
+and keeps a full record of the build in the store.  The preloader and the loader read that record.
+
+  target                                    the cards, their size, the 80 % budget, what can be done on each
+  plan mult bits=16 | cells=18              size of a pure multiplier against the card
+  plan general cells=54 ratio=1:2           rough size of a grid of COMPUTE:WIRE cells (old estimate; use a word map below)
+  presets                                   the premade grid designs (multiplier grids, plugboards)
+  map NAME | map kinds=LETTERS w=W h=H     draw a word map, count the cell kinds, size it against the card
+  plan general NAME | kinds=...             the same sizing under `plan`
+  build general NAME | kinds=LETTERS w= h= [lockmap=DIGITS | locks=2,1] [watch=40] [killable] [seed=N] [name=N]
+                                            generate, place and route a grid from a word map (any size up to 64 cells)
+  plan largest mult | general [ratio=1:2]   the biggest design under the 80 % target
+  build mult bits=16 [name=N] [note=T] [sim] [force]    generate, (simulate), place and route; name and date go into the design
+  builds                                    the store: every build, size, timing, simulation, card tests
+  design NAME [--json]                      the full record of one build (layout, headers): what the preloader and loader read
+  load NAME                                 put the build's bitstream on the Tang (SRAM, lost at power off)
+  test NAME [quick]                         load it, run the host test on the card, record PASS or FAIL
+  test NAME sim                             (plugboards) the same test on the RTL simulation, no card
+  id                                        ask the card which build it carries and find that build's record
+  selftest                                  checks the numbers and the id without tools or a card
+  help [topic]                              this text; topics: target plan build builds design load test id selftest concepts store name ratio limits map
+
+Where it applies add:  target=tang|kintex   store=DIR   port=/dev/ttyUSBn
+Start it with:  python3 wfab_cli_v2.py        (interactive)     or     python3 wfab_cli_v2.py COMMAND ...   (one command)
+
+== map ==
+WORD MAP  one letter per cell, row by row, row 0 at the top (each row sits half a cell right of the one above).  Letters:
+            W plain wire cell (177 LUT4)      S wire + source (346)      K wire + sink (333)
+            I wire + source + sink, no core (424; works, but the plain pair S and K is usually enough)
+            C core only (451)                 F full cell: core + source + sink (665)      sizes: 1+1 locks, yosys, before place and route
+LOCK MAP  optional, one digit per cell: 1 = the card cell (one path per layer), 2 = 2+1 slots (three paths in a cell, 271 LUT4 for W), 3 = 2+2.   locks=2,1 gives every cell the same.
+            Put 2 only where the heat map says paths pile up (around the sources): the mixed plugboard has 24 such cells and costs 14,500 against 12,000 LUT4.
+PRESETS   `presets` lists them:  mult5x4  mult5x4-2+1  plug16x4  plug16x4-mixed   and  plugboard pins=N h=H  (N inputs on the top row, N outputs on the bottom row, 2N x H cells).
+EXAMPLES  map plug16x4-mixed                 draw it and size it
+          map plugboard pins=4 h=6           a 8 x 6 plugboard
+          build general plug16x4 seed=2      the 16 x 4 plugboard, the run that gave 112 MHz
+          build general kinds=SWSWWWWWWKWK w=4 h=3 name=mine
+          test plug16x4 sim                  simulation of it, no card needed
+SIZE      the number is the SUM of cell sizes, not built.  Measured against it: 5 x 4 all full 12,324 / 12,125; plugboard 13,928 / 12,031; full 2+1 plugboard 19,320 / 18,740 (did not place).
+          Over 80 % the build needs `force`; above about 70 % routing gets hard and paths pinch near the pins (#2015).
+LIMITS    at most 64 cells (the RAM map of the grid top); killable (dead-cell hardware) up to 32; a card test exists only for the presets and plugboards.
+
+== concepts ==
+TARGET   the card.  target lists them (from s-core/targets_v1.json: the same file the S-Core shell uses).  Today only the Tang Nano 20K has a build flow.
+TYPE     mult = the pure n x n bit-serial multiplier (n-1 compute cells with the adders, n sources, one sink, in n + 2 cells).  general = a grid with a mix of compute and wire cells
+         (planned only: it needs the preloader and loader).
+CELLS    the number of cells of the design.  For mult it is bits + 2.  For general it is the grid size and is split by the ratio.
+RATIO    general only: COMPUTE:WIRE, for example 1:2 = one compute cell to two wire cells (the 1-in-3 layout).
+80 %     builds should stay under 80 % of the card's LUTs: above that routing gets hard.  plan and build say OVER when a design is above it; build then needs `force`.
+NAME     every build has two names: the BUILD name (shape + date, for example wfm16_20261214: it is the folder in the store) and the DESIGN name (16 characters, name= at build time,
+         default the shape, for example wfm16) which is stored INSIDE the bitstream.  The card tells you the design name and the date; the store tells you the rest.
+ID       24 bytes in the design: name(16) date(4) type bits cells NB.  The serial command I returns them.  See WFAB_MANUAL_v1.md section 6.
+
+== target ==
+target
+  Lists the cards in targets_v1.json: LUT count and kind, clock, the 80 % working budget, the cell sizes used for planning, and what this CLI can do on each card.
+  Tang Nano 20K: plan and build the pure multiplier (2 to 16 bits), plan general.   Kintex-7 card: plan only (no wirefab build flow for it yet).
+
+== plan ==
+plan mult bits=16            a 16 x 16 multiplier: cells, LUT4 (measured if that size was built, otherwise an estimate), percent of the card, fits or not
+plan mult cells=18           the same by cell count (cells = bits + 2)
+plan general cells=54 ratio=1:2     a grid of 54 cells: compute and wire cells by the ratio, LUTs as the sum of cell sizes (compute 550, wire 177 on the Tang)
+plan largest mult            the largest multiplier under the 80 % target (also says what the generator can build today: 16 bits)
+plan largest general ratio=1:2      the largest grid of that ratio under the 80 % target
+Add target=kintex for the Kintex card (general only).   pick and fit are other names for plan.
+The general sizes are sums of yosys cell sizes before place and route, not builds: loader, serial link and I/O logic are NOT counted.
+
+== build ==
+build mult bits=16 [name=NAME] [note=TEXT] [sim] [force] [seed=N] [date=YYYYMMDD] [store=DIR]
+  1. sizes it (stops when over 80 % unless force), 2. makes the folder <store>/<shape>_<date> (a repeat of the same shape and day gets _2, _3), 3. generates the Verilog with the name and date in it,
+  4. with `sim`: simulates it at serial level (iverilog; minutes for 16 bits) and stops if it fails, 5. yosys, nextpnr, gowin_pack, 6. writes <build>.build.json and the bitstream <build>.fs.
+  name=    the design name stored in the bitstream (1 to 16 printable characters, default wfm<bits>)
+  note=    free text kept in the record
+  date=    default today's date on THIS machine; the date is built into the bitstream
+  seed=    nextpnr seed (default 1)
+  Needs: yosys, nextpnr-himbaechel-gowin (or the yowasp one), gowin_pack (apycula); iverilog for `sim`.
+build general ...   says plainly that it is not available yet (no general grid top for the Tang).
+
+== builds ==
+builds [store=DIR]
+  One line per build in the store: build name, design name, date, cells, LUT4 used (percent), Fmax (nextpnr's static figure), simulation result, whether the bitstream exists, the last card tests.
+
+== design ==
+design NAME [--json]
+  NAME is a build name (wfm16_20261214), the beginning of one, or the design name the card reports.  Prints the record: design name, date, type, bits, cells, cell module, every cell's position
+  and roles, the header sequence in the order the loader sends it, the placed and routed size, the software commit, the serial commands.  --json prints the whole record for a program.
+
+== load ==
+load NAME
+  openFPGALoader -b tangnano20k <bitstream>: SRAM only, lost at power off, never flash.  Needs openFPGALoader.
+
+== test ==
+test NAME [quick] [port=/dev/ttyUSBn]
+  load, wait 4 s, run wfmult_host_v2.py on the card (single products, then the big test, then the stalling-sink runs), print its output, and record PASS or FAIL with the date in the build's record.
+  For n <= 8 the big test is every x with every y; for 16 bits it is a spread of 65,536 products (not every pair).  quick runs less.
+
+== id ==
+id [port=/dev/ttyUSBn]
+  Sends the serial command I and prints the design name, build date, type, bits and cells of the bitstream on the card, then looks for a build in the store with the same design name and date and tells you its
+  build name.  A build made before gen_tang_v2 (the 4, 8 and 16 bit builds of the earlier entries) has no id: the answer is "no id".  The port is the last /dev/ttyUSB* unless given.
+
+== selftest ==
+selftest
+  No card and no build tools needed except python: checks the measured sizes, the 80 % budget, the general sizes, the id bytes the generator writes and that the Verilog answers I with them.
+
+== store ==
+The store is a folder: ~/wfab_builds, or the environment variable WFAB_STORE, or store=DIR on a command.  One sub-folder per build, named <shape>_<date>[_n], holding the generated Verilog and testbench,
+the simulation output, the nextpnr log, <build>.usage.txt, build_log.txt, build_id.json, <build>.build.json (the record), <build>.fs (the bitstream) and card_test_* files.  Nothing is ever deleted by wfab.
+
+== name ==
+Build name = shape + date, for example wfm16_20261214 (a 16 x 16 multiplier built on 14 Dec 2026).  Same shape and date again: wfm16_20261214_2.
+Design name = what is stored in the bitstream: name= (up to 16 printable characters) or the shape.  It is the key the loader uses: id reads it from the card, design / the store gives the layout.
+
+== ratio ==
+ratio=COMPUTE:WIRE (general only).  1:2 is the 1-in-3 layout: one compute cell and two wire cells.  1:0 is all compute cells.  The cell count is split by rounding: 54 cells at 1:2 = 18 compute + 36 wire.
+Cell sizes on the Tang (yosys, before place and route): compute 550 LUT4, wire 177 LUT4.  Kintex: 500 and 174 LUT6.
+
+== limits ==
+- build general does not exist yet (needs the preloader and loader); plan general is a sum of cell sizes.
+- The Tang is the only card with a build flow; the Kintex is plan only.
+- The multiplier generator builds 2 to 16 bits (a 24 bit one needs a wider reply frame).
+- The multiplier sizes are measured at 4, 8 and 16 bits (seed 1); other sizes are straight lines between or beyond them.
+- The big card test for 16 bits is a spread of 65,536 products, not every pair.
+- The date in the design is the clock of the machine that built it.
