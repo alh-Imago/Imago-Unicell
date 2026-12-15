@@ -9,7 +9,7 @@ ok = True
 def chk(c, m):
     global ok; ok &= bool(c); print(('ok   ' if c else 'FAIL ') + m)
 kinds = 'F' * 12; P = Program('width 16\nsource a\nsource b\nsource c\ncore x = add a b\ncore y = add x c\nsink y')
-r = preload(P, 4, 3, kinds, tries=4, say=lambda s: None); pp = PlacedProgram(P, r['place'], r['sink_cell'], 4, 3, r['inputs']); words = [[a, d] for a, d in pp.fixed() + pp.per_run(0, 0)]; exp = pp.expect(0, 0)
+r = preload(P, 4, 3, kinds, tries=4, say=lambda s: None)[0]; pp = PlacedProgram(P, r['place'], r['sink_cell'], 4, 3, r['inputs']); words = [[a, d] for a, d in pp.fixed() + pp.per_run(0, 0)]; exp = pp.expect(0, 0)
 good = b.boot_run(4, 3, kinds, {'words': words, 'expect': exp}, raddr=words[0][0]); wrong = b.boot_run(4, 3, kinds, {'words': words, 'expect': exp ^ 1}, raddr=words[0][0])
 chk(good['ram'] == words[0][1], 'the card wrote the first script word into its RAM by itself (%08x)' % good['ram'])
 chk(good['led3_lit'] and not good['led2_lit'], 'boot run with the right expected word: LED3 lit, LED2 (error) dark')

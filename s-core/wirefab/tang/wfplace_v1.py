@@ -19,8 +19,8 @@ def fits(prog, place, sink_cell, kinds):
         if (c, r) in used: return 'cell %d hosts two %ss' % (c, {'c': 'core', 's': 'source', 'k': 'sink'}[r])
         used[(c, r)] = 1
     return None
-def place(prog, W, H, kinds, seed):
-    rnd = random.Random(seed); n = W * H; used = set()
+def place(prog, W, H, kinds, seed, blocked=()):
+    rnd = random.Random(seed); n = W * H; used = set((c, ro) for c in blocked for ro in 'csk')
     def pick(role, near):
         c_ = [c for c in range(n) if role in CAPS[kinds[c]] and (c, role) not in used]
         if not c_: return None
@@ -43,15 +43,23 @@ def sample_inputs(prog, k, seed=7):
             s[nm] = w if w is not None and i == 0 else (0 if mode == 1 else m if mode == 2 else rnd.randrange(m + 1))
         sets.append(s)
     return sets
-def preload(prog, W, H, kinds, locks=(1, 1), lockmap=None, watch=40, tries=12, ninputs=6, say=print, first_seed=1):
+def cells_of(place, sink_cell): return sorted(set(place.values()) | {sink_cell})
+def preload(prog, W, H, kinds, locks=(1, 1), lockmap=None, watch=40, tries=12, ninputs=6, say=print, first_seed=1, keep=1):
     import wfgrid_sim_v6 as simm
-    d = simm.Design(W, H, kinds=kinds, watch=watch, locks=tuple(locks), lockmap=lockmap); inputs = sample_inputs(prog, ninputs); log = []
-    for seed in range(first_seed, first_seed + tries):
-        r = place(prog, W, H, kinds, seed)
-        if r is None: say('  seed %d: no cell for every node (too few cells of the right kind)' % seed); log.append((seed, 'no room')); continue
-        pl, sc = r; pp = PlacedProgram(prog, pl, sc, W, H, inputs); res = d.run(pp, [(i, 0) for i in range(len(inputs))]); good = sum(1 for q in res if q['ok'])
-        st = sorted(set(q['status'] for q in res)); say('  seed %d: cells %s, sink cell %d: %d of %d runs right (status %s, header %s clocks)' % (seed, ' '.join('%s@%d' % kv for kv in pl.items()), sc, good, len(res), '/'.join(map(str, st)), '-'.join(str(q['setup']) for q in res[:1])))
-        log.append((seed, good))
-        if good == len(res): return dict(place=pl, sink_cell=sc, seed=seed, inputs=inputs, runs=len(res), tries=seed - first_seed + 1)
-    return None
+    d = simm.Design(W, H, kinds=kinds, watch=watch, locks=tuple(locks), lockmap=lockmap); inputs = sample_inputs(prog, ninputs); found = []
+    # pass 1: alternatives that avoid the role cells of the ones already found (so one dead cell cannot take all of them); pass 2 (only if still short): any
+    for avoid in (True, False):
+        for seed in range(first_seed, first_seed + tries):
+            if len(found) >= keep: break
+            if any(f['seed'] == seed for f in found): continue
+            blocked = set(c for f in found for c in cells_of(f['place'], f['sink_cell'])) if avoid else ()
+            r = place(prog, W, H, kinds, seed, blocked)
+            if r is None: say('  seed %d: no cell for every node%s' % (seed, ' away from the earlier placements' if avoid and found else '')); continue
+            pl, sc = r
+            if any(f['place'] == pl and f['sink_cell'] == sc for f in found): continue
+            pp = PlacedProgram(prog, pl, sc, W, H, inputs); res = d.run(pp, [(i, 0) for i in range(len(inputs))]); good = sum(1 for q in res if q['ok'])
+            st = sorted(set(q['status'] for q in res)); say('  seed %d: cells %s, sink cell %d: %d of %d runs right (status %s, header %s clocks)' % (seed, ' '.join('%s@%d' % kv for kv in pl.items()), sc, good, len(res), '/'.join(map(str, st)), '-'.join(str(q['setup']) for q in res[:1])))
+            if good == len(res): found.append(dict(place=pl, sink_cell=sc, seed=seed, inputs=inputs, runs=len(res), tries=seed - first_seed + 1))
+        if len(found) >= keep: break
+    return found or None
 if __name__ == '__main__': print(__doc__)

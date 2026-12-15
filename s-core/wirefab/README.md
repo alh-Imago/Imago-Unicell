@@ -320,3 +320,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2021: wfab v2 `plans` (save, list, show, check): programs placed on a build's grid, kept in the store next to the build.
 - #2024: program loader step 1: `wfload_cli_v1.py` (program, preload, run), `tang/wfprog_v3.py`, `tang/wfplace_v1.py`, `programs/*.wfp`, `tang/wfplace_selftest_v1.py`.
 - #2025: boot builds: `tang/gen_grid_v8.py --boot`, `tang/wfboot_sim_v1.py`, `tang/wfboot_selftest_v1.py`, `tang/tb_wfgrid_boot_v1.v`; `build general ... boot=PLAN`.
+- #2027: retry after a refused header: `preload keep=N`, `run` tries the next placement and marks suspect cells; `run sim dead=..`.

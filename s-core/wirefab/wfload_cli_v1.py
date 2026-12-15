@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """wfload_cli_v1.py (ledger #2024): wfab_cli_v2.py (all its commands, unchanged) plus the preloader and loader for GENERAL PROGRAMS (CLI_TODO 7, step 1: program, preload, run).
   program FILE [a=0x5a b=0x33]      read a program file (text format in tang/wfprog_v3.py), show its nodes, header order and the expected sink word for the given source words
-  preload FILE BUILD [name=PLAN] [tries=12] [inputs=6] [force]
+  preload FILE BUILD [name=PLAN] [tries=12] [inputs=6] [keep=3] [force]
                                     place the program on the cells of a general-grid BUILD of the store, trying seeds in the RTL simulation of that build (same cells, kinds and lock slots); the first placement that gives the right word in every run is kept as a plan next to the build
-  run PLAN [a=0x5a ...] [sim]       write the plan's words to the card on the serial port (the build must be the one loaded: the card's id is checked), start it, read the sink, compare with the expected word; `sim` does the same in the RTL simulation (no card). A card run is written into the plan's record.
+  run PLAN [a=0x5a ...] [sim] [dead=3,7] [clear=1]   write the plan's words to the card on the serial port (the build must be the one loaded: the card's id is checked), start it, read the sink, compare with the expected word; `sim` does the same in the RTL simulation (no card). A card run is written into the plan's record.
 Examples:  python3 wfload_cli_v1.py preload programs/add3.wfp mixed_build name=add3     then     python3 wfload_cli_v1.py run add3 a=5 b=9 c=100"""
 import os, sys, re, json, time, shlex, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'tang'))
 import wfab_cli_v2 as w2
 from wfab_cli_v2 import CliError, parse_args, find_build, store_dir, read_plans, save_plan, build_program, detect_port
 import wfprog_v3, wfplace_v1
+from wfprog_v3 import PlacedProgram
 for _ in ('wfab_cli_v2.py',): pass
 
 def read_program(path):
@@ -45,16 +46,18 @@ def c_preload(a, say):
     prog, text = read_program(pos[0]); d, m = find_build(pos[1], kv)
     if m.get('type') != 'general': raise CliError('%s is not a general grid build' % m['build'])
     if not shutil_which('iverilog'): raise CliError('preload checks in the RTL simulation and needs iverilog')
-    name = kv.get('name') or re.sub(r'[^A-Za-z0-9_.-]', '_', prog.name)[:40]; tries = int(kv.get('tries', 12)); ninp = int(kv.get('inputs', 6))
+    name = kv.get('name') or re.sub(r'[^A-Za-z0-9_.-]', '_', prog.name)[:40]; tries = int(kv.get('tries', 12)); ninp = int(kv.get('inputs', 6)); keep = int(kv.get('keep', 3))
     need = {'c': len(prog.cores), 's': len(prog.sources), 'k': 1}
     have = {r: sum(1 for k in m['kinds'] if r in wfplace_v1.CAPS[k]) for r in 'csk'}
     for r, nm_ in (('c', 'core'), ('s', 'source'), ('k', 'sink')):
         if have[r] < need[r]: raise CliError('the grid %s has %d cells that can host a %s, the program needs %d' % (m['build'], have[r], nm_, need[r]))
     say('preload %s on %s (%d x %d, word map of %d cells): %d sources, %d cores; trying up to %d placements in the RTL simulation, %d input sets each' % (prog.name, m['build'], m['w'], m['h'], m['w'] * m['h'], len(prog.sources), len(prog.cores), tries, ninp))
-    r = wfplace_v1.preload(prog, m['w'], m['h'], m['kinds'], locks=m['locks'], lockmap=m.get('lockmap'), watch=m['watch'], tries=tries, ninputs=ninp, say=say)
+    r = wfplace_v1.preload(prog, m['w'], m['h'], m['kinds'], locks=m['locks'], lockmap=m.get('lockmap'), watch=m['watch'], tries=tries, ninputs=ninp, say=say, keep=keep)
     if not r: raise CliError('no placement of %s worked in %d tries (the lines above say what each gave); try tries=N with a larger N, a grid with more cells or a different word map' % (prog.name, tries))
-    params = {'text': text, 'place': r['place'], 'sink_cell': r['sink_cell'], 'inputs': r['inputs'], 'seed': r['seed']}
-    save_plan(d, m, name, 'program', params, say, 'force' in fl); say('  placed on try %d: right in all %d simulated runs. `run %s a=.. b=.. sim` repeats it; `run %s ...` runs it on the card.' % (r['tries'], r['runs'], name, name))
+    f0 = r[0]; params = {'text': text, 'place': f0['place'], 'sink_cell': f0['sink_cell'], 'inputs': f0['inputs'], 'seed': f0['seed'], 'alts': [{'place': f['place'], 'sink_cell': f['sink_cell'], 'seed': f['seed']} for f in r]}
+    save_plan(d, m, name, 'program', params, say, 'force' in fl)
+    say('  %d placement(s) kept, each right in all %d simulated runs (seeds %s); the first is the plan, the others are used by `run` if a header is refused. `run %s a=.. b=.. sim` repeats it in simulation; `run %s ...` runs it on the card.' % (len(r), f0['runs'], ' '.join(str(f['seed']) for f in r), name, name))
+    if len(r) < keep: say('  only %d of the %d wanted placements were found in %d tries (more tries, or more free cells, give more alternatives)' % (len(r), keep, tries))
 
 def shutil_which(x):
     import shutil; return shutil.which(x)
@@ -71,12 +74,14 @@ def c_run(a, say):
     path, m = find_plan(pos[0], kv)
     if m['kind'] != 'program': raise CliError('plan %s is a %s plan; `run` runs program plans' % (m['name'], m['kind']))
     d, b = find_build(m['build'], kv); pr = m['params']; prog = wfprog_v3.Program(pr['text']); words = words_from(prog, kv, pr['inputs'][0] if not any(k in prog.nodes for k in kv) else None)
-    pp = build_program('program', pr, m['w'], m['h'], m['kinds']); pp.inputs = [words]; expect = prog.evaluate(words)
-    say('plan %s (%s) on build %s: sources %s, expected sink word 0x%x' % (m['name'], prog.name, m['build'], ' '.join('%s=0x%x' % kv_ for kv_ in words.items() if not kv_[0].startswith('_z_')), expect))
-    if 'sim' in fl:
-        import wfgrid_sim_v6 as simm
-        res = simm.Design(m['w'], m['h'], kinds=m['kinds'], watch=b['watch'], locks=tuple(b['locks']), lockmap=b.get('lockmap')).run(pp, [(0, 0)])[0]; where = 'RTL simulation'
+    expect = prog.evaluate(words); alts = pr.get('alts') or [{'place': pr['place'], 'sink_cell': pr['sink_cell'], 'seed': pr.get('seed')}]
+    if kv.get('clear'): m['suspect'] = []
+    suspect = set(m.get('suspect', [])); dead = [int(x) for x in kv['dead'].split(',')] if kv.get('dead') else []; mask = sum(1 << c for c in dead)
+    say('plan %s (%s) on build %s: sources %s, expected sink word 0x%x; %d placement(s)%s%s' % (m['name'], prog.name, m['build'], ' '.join('%s=0x%x' % kv_ for kv_ in words.items() if not kv_[0].startswith('_z_')), expect, len(alts), ('; suspect cells %s' % sorted(suspect)) if suspect else '', ('; cells %s dead in this simulation' % dead) if dead else ''))
+    sim = 'sim' in fl; card = None
+    if sim: import wfgrid_sim_v6 as simm; dsn = simm.Design(m['w'], m['h'], kinds=m['kinds'], watch=b['watch'], locks=tuple(b['locks']), lockmap=b.get('lockmap'))
     else:
+        if dead: raise CliError('dead= is for `sim` (it makes cells of the simulation never answer)')
         port = detect_port(kv)
         if not port: raise CliError('no serial port found (give port=/dev/ttyUSBn), or add `sim`')
         import wfgrid_host_v1 as v1, wfgrid_host_v3 as v3
@@ -84,14 +89,26 @@ def c_run(a, say):
         if ident is None: raise CliError('the card does not answer the id: is a grid build loaded? (`load %s`)' % m['build'])
         dt = ident['date'].replace('-', '')
         if ident['name'] != m['design_name'] or dt != m['build_date']: raise CliError('the card carries %r built %s, the plan is for %r built %s: `load %s` first' % (ident['name'], dt, m['design_name'], m['build_date'], m['build']))
-        for ad, da in pp.fixed() + pp.per_run(0, 0): card.w(ad, da)
-        res = card.go(0); res['ok'] = (res['status'] == 3 and not res['stalled'] and res['word'] == expect); where = 'card on %s' % port
-    say('%s: status %d%s, sink word 0x%x, header phase %d clocks, data phase %d clocks, %d headers%s' % (where, res['status'], ' STALLED' if res['stalled'] else '', res['word'], res['setup'], res['data'], res['headers'], '' if res['status'] == 3 else ' (header %d failed)' % res['fail']))
-    say('RESULT: %s (expected 0x%x)' % ('PASS' if res['ok'] else 'FAIL', expect))
-    if 'sim' not in fl:
-        m['card_runs'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': 'PASS' if res['ok'] else 'FAIL', 'words': {k: v for k, v in words.items() if not k.startswith('_z_')}})
+    attempts = []; ok = False; res = None
+    for k, alt in enumerate(alts):
+        cells = wfplace_v1.cells_of(alt['place'], alt['sink_cell'])
+        if suspect & set(cells): say('placement %d (seed %s) uses suspect cells %s: skipped' % (k + 1, alt.get('seed'), sorted(suspect & set(cells)))); attempts.append({'placement': k + 1, 'result': 'skipped'}); continue
+        pp = PlacedProgram(prog, alt['place'], alt['sink_cell'], m['w'], m['h'], [words])
+        if sim: res = dsn.run(pp, [(0, 0)], dead=mask)[0]; where = 'RTL simulation'
+        else:
+            for ad, da in pp.fixed() + pp.per_run(0, 0): card.w(ad, da)
+            res = card.go(0); res['ok'] = (res['status'] == 3 and not res['stalled'] and res['word'] == expect); where = 'card on %s' % port
+        say('placement %d (seed %s, cells %s): %s: status %d%s, sink word 0x%x, header phase %d clocks, data phase %d clocks, %d headers%s' % (k + 1, alt.get('seed'), cells, where, res['status'], ' STALLED' if res['stalled'] else '', res['word'], res['setup'], res['data'], res['headers'], '' if res['status'] & 1 else ' (header %d refused)' % res['fail']))
+        attempts.append({'placement': k + 1, 'result': 'PASS' if res['ok'] else 'FAIL', 'status': res['status'], 'fail_header': None if res['status'] & 1 else res['fail']})
+        if res['ok']: ok = True; break
+        if not res['status'] & 1 and res['fail'] < len(pp.script):      # a refused header: its two cells become suspect for the later placements
+            w_ = pp.script[res['fail']]; bad = {w_ & 255, (w_ >> 8) & 255}; suspect |= bad; say('  header %d (cell %d to cell %d) was refused: cells %d and %d marked suspect' % (res['fail'], (w_ >> 8) & 255, w_ & 255, (w_ >> 8) & 255, w_ & 255))
+    if res is None: raise CliError('every placement of this plan uses a suspect cell (`run %s clear=1` forgets them)' % m['name'])
+    say('RESULT: %s (expected 0x%x)%s' % ('PASS' if ok else 'FAIL', expect, (' with placement %d of %d' % (len(attempts), len(alts))) if ok and len(attempts) > 1 else ''))
+    if not sim:
+        m['suspect'] = sorted(suspect); m['card_runs'].append({'date': datetime.date.today().strftime('%Y%m%d'), 'time': time.strftime('%H:%M'), 'result': 'PASS' if ok else 'FAIL', 'words': {k: v for k, v in words.items() if not k.startswith('_z_')}, 'attempts': attempts})
         json.dump(m, open(path, 'w'), indent=1); say('recorded in the plan')
-    return res['ok']
+    return ok
 
 COMMANDS = dict(w2.COMMANDS); COMMANDS.update({'program': c_program, 'preload': c_preload, 'run': c_run})
 w2.COMMANDS.update(COMMANDS)
