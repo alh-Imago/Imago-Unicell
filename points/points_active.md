@@ -545,4 +545,8 @@ Software only, no card change. A **plan** = a program placed on one general-grid
 
 **Alan's machine, 15 Dec 15:48:** `id` printed "wfplug16x4  built 2026-12-15  general grid 16 wide x 4 high = 64 cells" and matched build `plug16x4_20261215` (the new label works on the card). `build ram impl=1` built `wfram_i1_20261215`: **3,564 LUT4 = 17 %, 88.3 MHz, the same numbers as the workspace build (#2020)**. `test wfram_i1_20261215 selftest` (software model of the card's protocol, no card): all lines errors 0, PASS. (The model's V line says "impl 0": that is the model, not the build.) **Not yet run:** the RAM test on the card (`test wfram_i1_20261215`); Alan's first try typed `<date>` literally, which the shell rejected. The `sim` step has not been run on Alan's machine.
 
-Next entry: #2023.
+### #2023 (15 Dec 2026): the RAM card test (block RAM) run on the card from the command line: PASS.
+
+**Card, Alan's machine, 15 Dec 15:49** (`python3 wfab_cli_v2.py test wfram_i1_20261215`, build of #2022: 3,564 LUT4 = 17 %, 88.3 MHz): the card answered V as impl 1 (block RAM), 256 words x 32 bits; host words at the bank edges PASS; the six on-card patterns (hash, inverted hash, walking one, all zero, all one, walking zero) errors 0, 515 clocks each; **random mix 1,749,272 operations, errors 0, 2,000,004 clocks (0.08 s at 27 MHz); RESULT PASS, recorded in the build record.** The wfab command line now has a card-checked path for the RAM test too. The `sim` step of `build general` has still not been run on Alan's machine.
+
+Next entry: #2024.
