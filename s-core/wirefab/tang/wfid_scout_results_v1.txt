@@ -1,0 +1,11 @@
+ID on the scout: source 0 to ID 3 -> cell 19 (not the nearest sink)              status 3 sink 19 word a00b header  17 fail 0  OK
+source 3 to ID 9 -> cell 22                                                      status 3 sink 22 word a37a header  17 fail 0  OK
+source 0 to ID 5 -> cell 8                                                       status 3 sink  8 word a00b header  15 fail 0  OK
+two routes, different IDs: last sink 19                                          status 3 sink 19 word a00b header  25 fail 0  OK
+ID 5 asked twice: the sink holds a path and does not answer: refused             status 2 sink  8 word a37a header 418 fail 1  OK
+ID 77 on no sink: nobody answers: refused                                        status 0 sink  8 word 0000 header 410 fail 0  OK
+IDs 3 and 9 swapped by rewriting two table words: ID 3 -> cell 22                status 3 sink 22 word a00b header  23 fail 0  OK
+ID 9 removed (its table word cleared): refused                                   status 0 sink 22 word 0000 header 410 fail 0  OK
+regression: any-sink route (port 2, bit 21) -> nearest sink 8                    status 3 sink  8 word a00b header  15 fail 0  OK
+regression: sink named by cell number (port 2, dst 19)                           status 3 sink 19 word a00b header  17 fail 0  OK
+SCOUT-ID RESULT PASS cases=10 bad=0
