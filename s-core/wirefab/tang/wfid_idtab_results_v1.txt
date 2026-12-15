@@ -1,0 +1,14 @@
+table as built: source 0 to ID 3 -> cell 19                            status 3 sink 19 word a00b header  17 fail 0  OK
+the device re-pinned ID 3 to cell 22 (one RAM word): same ID now -> cell 22 status 3 sink 22 word a00b header  23 fail 0  OK
+IDs 5 and 3 swapped: source 3 to ID 5 -> cell 19                       status 3 sink 19 word a37a header  15 fail 0  OK
+swapped table, two routes (ID 5 then ID 3): last sink 8                status 3 sink  8 word a00b header  27 fail 0  OK
+ID 9 removed from the table: refused                                   status 0 sink  8 word 0000 header 410 fail 0  OK
+ID 3 points at cell 1 (a wire, not a sink): refused                    status 0 sink  8 word 0000 header 410 fail 0  OK
+two IDs pointing at the same sink: the second is refused (taken)       status 2 sink  8 word a37a header 418 fail 1  OK
+preloader record: a busy ID cannot be re-pinned or removed, a free one can; RAM words right: OK
+IDTAB RESULT PASS cases=8 bad=0
+## sizes (idtab_size_v1.sh)
+# feature sizes: 5 x 4 all-F grid, card cell 1+1, yosys synth_gowin -nowidelut LUT4 and flip-flops before place and route (ledger #2028)
+anysink 11529 LUT4 3471 FF
+idtab16 11711 LUT4 3471 FF
+idtab56 11679 LUT4 3471 FF

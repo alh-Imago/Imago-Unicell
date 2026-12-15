@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""wfgrid_sim_v9.py (ledger #2031): wfgrid_sim_v8.py (left as is) for gen_grid_v11 designs: Design(..., idtab=N) holds the sink ID table in the RAM (words 0xC8 + ID = 0x100 | cell). Was wfgrid_sim_v8.py (ledger #2030): wfgrid_sim_v7.py (left as is) for gen_grid_v10 designs: Design(..., sinkids=LIST) names the sinks by ID (header port 5). Was wfgrid_sim_v7.py (ledger #2029): wfgrid_sim_v6.py (left as is) for gen_grid_v9 designs: Design(..., anysink=True) builds the grid with the ANY-SINK route (header bit 21; cell wf_mut2_v12). Was wfgrid_sim_v6.py (ledger #2014): wfgrid_sim_v5.py (left as is) for gen_grid_v7 designs: Design(..., lockmap=STR) = lock slots per cell (1 / 2 / 3 per character). Was wfgrid_sim_v5.py (ledger #2012): wfgrid_sim_v4.py (left as is) for gen_grid_v6 designs: Design(..., locks=(A,B)) = lock slots per bank for every cell kind. Was wfgrid_sim_v4.py (ledger #2009): wfgrid_sim_v3.py (left as is) for gen_grid_v5 designs (kinds F W I C S K, wf_mut2_v10; no lock options). Was wfgrid_sim_v3.py (ledger #2005): wfgrid_sim_v2.py (left as is) for gen_grid_v4 designs: Design(..., locks=(A,B)) = lock slots per bank (wf_mut2_v8). Was wfgrid_sim_v2.py (ledger #1999; #2004: optional tb= another testbench file): wfgrid_sim_v1.py (left as is) for gen_grid_v3 designs: Design(W, H, kinds, watch=N) builds the grid with the data watch (watch=0: none). Results carry 'stalled' (status bit 4, the watch tripped).
+  d.run(prog, products, dead=0, mode=0)               every product in one simulation, cells in `dead` never answer
+  d.run_kill(prog, x, y, kill_cell, at, dead=0, mode=0) one run in which `kill_cell` dies `at` clocks after the run starts (on top of the cells already dead); returns that run's result (the cell stays dead only inside this simulation, so give it as `dead` in the next call)"""
+import os, sys, subprocess, tempfile, hashlib
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+RTL = os.path.join(HERE, '..', 'rtl')
+FILES = ['wf_ram_v1.v', 'wf_hdr_eng_v1.v', 'wf_mut2_v10.v', 'wf_mut2_v12.v', 'wf_sinkp_v2.v', 'wf_mut2_v11.v', 'wf_mut2_v8.v', 'wf_mut2_v9.v', 'wf_func_v5.v', 'wf_cell_v6.v', 'wf_cell_v7.v', 'wf_cell_v5.v', 'wf_cell_v4.v', 'wf_func_v4.v', 'wf_nodes_v4.v']
+
+def parse_q(out, prog, products):
+    res = []
+    for ln in out.splitlines():
+        if ln.startswith('Q '):
+            st, word, setup, data, nh, fail, sink, total = (int(v) for v in ln.split()[1:])
+            res.append(dict(status=st & 15, stalled=bool(st & 16), word=word, setup=setup, data=data, headers=nh, fail=fail, sink=sink, total=total))
+    return res
+
+class Design:
+    def __init__(self, W, H, kinds=None, watch=0, base=None, tb=None, locks=(1, 1), lockmap=None, anysink=False, sinkids=None, idtab=0):
+        self.W, self.H, self.kinds, self.watch = W, H, kinds or 'F' * (W * H), watch
+        tag = hashlib.md5(('v11' + ('T%d' % idtab) + ('A' if anysink else '') + ('I' + ','.join(map(str, sinkids)) if sinkids else '') + self.kinds + (tb or '') + '%d,%d' % locks + (lockmap or '')).encode()).hexdigest()[:8]
+        self.dir = base or os.path.join(tempfile.gettempdir(), 'wfgrid11_%dx%d_%s_w%d' % (W, H, tag, watch)); os.makedirs(self.dir, exist_ok=True)
+        subprocess.run([sys.executable, os.path.join(HERE, 'gen_grid_v11.py'), '--out', self.dir, '--w', str(W), '--h', str(H), '--kinds', self.kinds, '--watch', str(watch), '--locks', '%d,%d' % locks] + (['--lockmap', lockmap] if lockmap else []) + (['--anysink'] if anysink else []) + (['--sinkids', ','.join(map(str, sinkids))] if sinkids else []) + (['--idtab', str(idtab)] if idtab else []), check=True, stdout=subprocess.DEVNULL)
+        for f in ('wf_ports_v2.vh', 'wf_ports12_v1.vh'): subprocess.run(['cp', os.path.join(RTL, f), self.dir], check=True)
+        for f in ('board_uart_rx.v', 'board_uart_tx.v'): subprocess.run(['cp', os.path.join(HERE, 'wfram', f), self.dir], check=True)
+        self.vvp = os.path.join(self.dir, 'sim.vvp')
+        subprocess.run(['iverilog', '-g2012', '-DSIM', '-o', self.vvp, '-I' + self.dir, '-I' + RTL, tb or os.path.join(HERE, 'tb_wfgrid_cmd_v1.v'), os.path.join(self.dir, 'board_top_wfgrid.v'), os.path.join(self.dir, 'board_uart_rx.v'), os.path.join(self.dir, 'board_uart_tx.v')] + [os.path.join(RTL, f) for f in FILES], check=True)
+    def _exec(self, lines, dead, timeout=900):
+        cf = os.path.join(self.dir, 'cmds_%d.txt' % os.getpid()); open(cf, 'w').write('\n'.join(lines) + '\n')
+        try: return subprocess.run(['vvp', self.vvp, '+cmds=' + cf, '+dead=%x' % dead], capture_output=True, text=True, timeout=timeout).stdout
+        finally:
+            try: os.remove(cf)
+            except OSError: pass
+    def run(self, prog, products, dead=0, mode=0):
+        lines = ['W %02x %08x' % (a, d) for a, d in prog.fixed()]
+        for x, y in products:
+            lines += ['W %02x %08x' % (a, d) for a, d in prog.per_run(x, y)]; lines.append('G %02x' % mode)
+        out = self._exec(lines, dead); res = parse_q(out, prog, products)
+        if len(res) != len(products): raise RuntimeError("simulation gave %d results for %d products:\n%s" % (len(res), len(products), out[-600:]))
+        for q, (x, y) in zip(res, products): q['ok'] = (q['status'] == 3 and not q['stalled'] and q['word'] == prog.expect(x, y))
+        return res
+    def run_kill(self, prog, x, y, kill_cell, at, dead=0, mode=0):
+        lines = ['W %02x %08x' % (a, d) for a, d in prog.fixed()] + ['W %02x %08x' % (a, d) for a, d in prog.per_run(x, y)] + ['g %02x %d %x' % (mode, at, 1 << kill_cell)]
+        out = self._exec(lines, dead); res = parse_q(out, prog, [(x, y)])
+        if len(res) != 1: raise RuntimeError("kill run gave %d results:\n%s" % (len(res), out[-500:]))
+        q = res[0]; q['ok'] = (q['status'] == 3 and not q['stalled'] and q['word'] == prog.expect(x, y)); return q
