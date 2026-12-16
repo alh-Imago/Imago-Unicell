@@ -1,0 +1,10 @@
+# three numbers added, 16 bits; the output of the FIRST adder (a + b) is also copied to a second sink
+program add3_tap
+width 16
+source a
+source b
+source c
+core x = add a b
+core y = add x c
+sink y
+sink2 x

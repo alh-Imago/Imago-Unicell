@@ -1,0 +1,18 @@
+A  tap after compute 1, 3 placements
+   placement 1 (x@14 y@13, sink 13, second sink 19): OK (sink 1 e.g. 5e80 = a+b+c, sink 2 2f26 = a+b; header 55 clocks)
+   placement 2 (x@14 y@1, sink 2, second sink 14): OK (sink 1 e.g. 5e80 = a+b+c, sink 2 2f26 = a+b; header 71 clocks)
+   placement 3 (x@14 y@5, sink 6, second sink 14): OK (sink 1 e.g. 5e80 = a+b+c, sink 2 2f26 = a+b; header 67 clocks)
+B  stalling
+   mode 1: OK (data phase 39 clocks)
+   mode 3: OK (data phase 39 clocks)
+   mode 5: OK (data phase 52 clocks)
+   mode 7: OK (data phase 63 clocks)
+   mode 8: OK (data phase 38 clocks)
+   mode 9: OK (data phase 39 clocks)
+C  the same cells, the tap on the result instead (sink2 y: needs y on the fork cell, so placed again)
+   tap on y: OK (second sink 5e80 = the result; the tap after compute 1 gave 2f26 for the same inputs)
+TAP RESULT PASS bad=0
+
+real	1m5.380s
+user	1m4.198s
+sys	0m0.222s
