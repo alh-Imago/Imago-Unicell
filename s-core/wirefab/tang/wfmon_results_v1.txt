@@ -1,0 +1,8 @@
+M1 monitor, both ready: OK (data phase 39, status [3])
+M2 monitor, slow second sink: OK (first word right in all: True; data phase same as M1: True [39 39 39 39]; overrun flag: True; second word wrong: True; status [3]; second words 0059 0001 0038 00a7)
+M3 multicast, slow second sink: OK (both words right: True; data phase longer than M1: True [68 71 71 71 clocks against 39 39 39 39])
+M4 monitor, both stalling, mode 1: FAILED (data phase 39)
+M4 monitor, both stalling, mode 3: FAILED (data phase 39)
+M4 monitor, both stalling, mode 5: FAILED (data phase 41)
+M5 monitor build, no second sink: OK 
+MONITOR RESULT FAIL bad=3

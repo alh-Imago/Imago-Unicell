@@ -337,3 +337,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2041: fork placer and loader in simulation: `tang/wfplace_v2.py`, `wfload_cli_v2.py`, `programs/add3_fork.wfp`.
 - #2042: card run of the fork build wffork5x4: PASS.
 - #2043: card run of preload and run with a second sink (add3_fork): PASS.
+- #2044: lossy monitor variant (wf_func_v7, wf_mut2_v15, gen_grid_v14, wfmon_v1) built in simulation and shelved: the spec is an exact copy.
