@@ -1,0 +1,33 @@
+A in-slice op 1 on source a                          OK (data phase 36 clocks)
+A in-slice op 2 on source a                          OK (data phase 36 clocks)
+A in-slice op 3 on source a                          OK (data phase 36 clocks)
+A in-slice op 4 on source a                          OK (data phase 36 clocks)
+A in-slice op 5 on source a                          OK (data phase 36 clocks)
+A in-slice op 6 on source a                          OK (data phase 36 clocks)
+B out-slice op 1 on the first sink                   OK (data phase 36 clocks)
+B out-slice op 2 on the first sink                   OK (data phase 36 clocks)
+B out-slice op 3 on the first sink                   OK (data phase 36 clocks)
+B out-slice op 4 on the first sink                   OK (data phase 36 clocks)
+B out-slice op 5 on the first sink                   OK (data phase 36 clocks)
+B out-slice op 6 on the first sink                   OK (data phase 36 clocks)
+C out-slice op 1 on the second sink                  OK (data phase 36 clocks)
+C out-slice op 2 on the second sink                  OK (data phase 36 clocks)
+C out-slice op 3 on the second sink                  OK (data phase 36 clocks)
+C out-slice op 4 on the second sink                  OK (data phase 36 clocks)
+C out-slice op 5 on the second sink                  OK (data phase 36 clocks)
+C out-slice op 6 on the second sink                  OK (data phase 36 clocks)
+D all three: ops (1, 3, 6)                           OK (data phase 36 clocks)
+D all three: ops (2, 4, 5)                           OK (data phase 36 clocks)
+D all three: ops (6, 2, 3)                           OK (data phase 36 clocks)
+E off: ops (0, 0, 0)                                 OK (data phase 36 clocks)
+G sinks on cells 2 and 19: ops (1, 3, 6)             OK (data phase 39 clocks)
+G sinks on cells 2 and 19: ops (6, 2, 4)             OK (data phase 39 clocks)
+F op 3 on all three, stall mode 1                    OK (data phase 37 clocks)
+F op 3 on all three, stall mode 3                    OK (data phase 38 clocks)
+F op 3 on all three, stall mode 5                    OK (data phase 40 clocks)
+F op 3 on all three, stall mode 7                    OK (data phase 59 clocks)
+SLICE RESULT PASS bad=0
+
+real	5m15.882s
+user	5m12.083s
+sys	0m0.482s

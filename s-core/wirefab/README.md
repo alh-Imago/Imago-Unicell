@@ -344,3 +344,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2048: branch stalling tests (tang/wfbranch_v2.py) PASS in simulation; branch build failed routing on workspace seeds 1 and 2.
 - #2049: the branch (add3_branch, build wfbranch5x4_20261216) PASSED on the card: 12,799 LUT4, 74.2 MHz, both sinks right.
 - #2050: optional slice stages (gen_grid_v16 --slicein/--sliceout, wfgrid_sim_v14, wfprog_v7, wfslice_v1): compute on the way in/out; simulation PASS; wfprog_v7 corrects v6.
+- #2051: the slice operation in the header word (wf_hdr_eng_v2, gen_grid_v17, wfprog_v8, wfgrid_sim_v15, wfslice_v2): simulation PASS.
