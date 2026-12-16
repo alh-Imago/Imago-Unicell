@@ -335,3 +335,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2039: card run of the multiplier grid 2+1 with the preloader (kill matrix): PASS.
 - #2040: the fork build and card suite: `wffork_cli_v1.py`, `tang/build_wfgrid_v7.sh`, `tang/wffork_card_v1.py`; simulation PASS, workspace build 12,725 LUT4.
 - #2041: fork placer and loader in simulation: `tang/wfplace_v2.py`, `wfload_cli_v2.py`, `programs/add3_fork.wfp`.
+- #2042: card run of the fork build wffork5x4: PASS.
