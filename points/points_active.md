@@ -653,4 +653,11 @@ Found while measuring sizes for #2032: yosys warned "multiple conflicting driver
 **Not compared with an earlier run line for line here** (I did not re-read the #2009 and later card logs for this entry). The printed output has no separate selftest line; only the kill matrix is shown.
 **This completes the six CLI card tests of #2037 (tests 1 to 5) and this one.** Open: the fork on the card (#2038 is simulation only), items 7 (several programs at once, a boot design with more than one plan), 18, 10/11.
 
-Next entry: #2040.
+### #2040 (16 Dec 2026): the fork build and card suite ready: `wffork_cli_v1.py build fork` / `test`; suite passes in simulation; workspace build 12,725 LUT4 (61 %); not yet on the card.
+
+**Built (new files, nothing proven edited):** `wffork_cli_v1.py` (`build fork [seed=N]`, `test BUILD [sim]`; every wfab v2 command still works through it; made from wfid_cli_v2.py), `tang/build_wfgrid_v7.sh` (v6 plus wf_mut2_v14 and wf_func_v6), `tang/wffork_card_v1.py` (the suite for the card or `--sim`: reads the second sink word with the serial command S) + result `tang/wffork_card_results_sim_v1.txt`. The grid is a 5 x 4 general grid of full cells with the fork hardware on cell 14 only (`gen_grid_v13.py --anysink --idcell --fork 14`), design name `wffork5x4`.
+**Suite (same groups as #2038):** A second sink on each of the 17 other free cells, 4 input sets each; B the sinks stalling (modes 1, 3, 5, 7) with second sink 0 and 19; C no second sink (regression); D second sink = the first sink cell, refused; E result core on a cell without fork hardware, fork header refused. **Simulation: FORK TEST RESULT PASS failures=0** (4 m 02 s).
+**Workspace build (nextpnr, GW2AR-18): seed 1 and seed 3 failed ("Routing design failed"); seed 2 built: 12,725 LUT4 of 20,736 = 61 %, Fmax 72.0 MHz (PASS at 27 MHz).** That is 765 LUT4 above the yosys figure of 11,960 for the same grid (placed numbers on this grid have come out both above and below the yosys sum before; the build at 5 x 4 with the kill hardware gave 12,120 placed). The bigger placed number is a measurement, not a forecast. Seeds differ per install, so Alan's machine may need another seed.
+**Not done:** the card run (Alan runs `python3 wffork_cli_v1.py build fork seed=2` then `test wffork5x4_20261216`); the placer and `preload` do not yet know `sink2` (the suite uses the fixed placement of #2038); the monitor variant.
+
+Next entry: #2041.
