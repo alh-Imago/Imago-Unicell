@@ -1,0 +1,24 @@
+A in-band op 0 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 1 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 2 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 3 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 4 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 5 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 6 on source a                           OK (data phase 36 clocks, header 43)
+A in-band op 7 on source a                           OK (data phase 36 clocks, header 43)
+B both in-band: a op 1, b op 6                       OK (data phase 36 clocks, header 43)
+B both in-band: a op 2, b op 5                       OK (data phase 36 clocks, header 43)
+B both in-band: a op 3, b op 4                       OK (data phase 36 clocks, header 43)
+B both in-band: a op 4, b op 3                       OK (data phase 36 clocks, header 43)
+B both in-band: a op 5, b op 2                       OK (data phase 36 clocks, header 43)
+B both in-band: a op 6, b op 1                       OK (data phase 36 clocks, header 43)
+D both in-band (3, 4), stall mode 1                  OK (data phase 37 clocks, header 43)
+D both in-band (3, 4), stall mode 3                  OK (data phase 38 clocks, header 43)
+D both in-band (3, 4), stall mode 5                  OK (data phase 40 clocks, header 43)
+D both in-band (3, 4), stall mode 7                  OK (data phase 59 clocks, header 43)
+E no in-band source (plain words)                    OK (data phase 36 clocks, header 43)
+INBAND RESULT PASS bad=0
+
+real	3m31.527s
+user	3m29.381s
+sys	0m0.332s
