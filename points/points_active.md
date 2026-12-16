@@ -628,4 +628,14 @@ Found while measuring sizes for #2032: yosys warned "multiple conflicting driver
 **What this shows:** the scout-carried ID (sinks hold their own ID in their table word and arm on the global scout-ID line) works on the card, at 99 LUT4 less than the RAM-table-in-the-top version (12,403 against 12,501). Limit unchanged: one header in flight at a time.
 **Open:** the six further card tests Alan is running (scout-ID test was the first; the others come as he finishes them); a source driving the ID line itself; pin-tied sinks (not scheduled).
 
-Next entry: #2037.
+### #2037 (16 Dec 2026): card runs of the CLI paths not yet tried on a real card: scout-ID repeat on a second seed, `build general ... sim`, `run ... kill=`, boot build through the CLI, `plans list`.
+
+**Alan's machine (OptiPlex, Tang Nano 20K, volatile load, nothing written to the flash). All results pasted by Alan.**
+1. **Scout-ID plugboard, second placement** (`wfid_cli_v2.py build id seed=2`): `wfid2_16x4_20261215_2`, 12,403 LUT4 (59 %), Fmax 109.1 MHz. The first `test` (23:40) named the first build, so it repeated #2036 (PASS, 0 failures); `test wfid2_16x4_20261215_2` (23:44) then also gave PASS, 0 failures, every group as in #2036.
+2. **`build general mult5x4 ... sim`:** the `sim` step ran (RTL, 16 routes, 0 wrong, both times). Seeds 2 and 3 failed in nextpnr ("Routing design failed"; this grid has the kill hardware, ~12.1k LUT4 placed). Seed 4 without `sim` built: `mult5x4_20261216_2`, 12,120 LUT4 (58 %), Fmax 69.6 MHz. The `sim` step can only be shown to pass up to the build; it does not depend on the seed.
+3. **`run add3 build=mult5x4_20261216_2 a=5 b=9 c=100 kill=4@0`: PASS.** Placement 1 (cells 4, 8, 14): status 4 STALLED, header 0 refused, sink word 0, cell 4 marked suspect; placement 2 (cells 2, 3, 6, 7): status 3, sink word 0x72 (expected 0x72), header phase 47 clocks, data phase 37. Card revived afterwards. `run` without `build=` stops when the plan name exists in two builds (error message asks for `build=NAME`).
+4. **Boot build through the CLI:** 4 x 3 all-F plain build `wfg4x3_20261216` 7,034 LUT4 (33 %), Fmax 78.1 MHz; `preload add3` placed it (3 placements kept); boot build `wfg4x3_20261216_2` (`boot=add3`) 7,136 LUT4 (34 %), Fmax 77.6 MHz (the CLI quoted +102 LUT4 for the 11 words). `test` read back 11 of 11 RAM words as the plan says (written by the card at power-up, nothing sent from the host), recorded PASS for the words. **Alan read the LEDs: LED3 steady, LED0 flashing**, i.e. the boot run locked and gave the expected sink word 0xbd2f (the plan's default inputs; not the 0x72 of test 3, which used a=5 b=9 c=100). LED2 not reported lit.
+5. **`plans list`:** three add3 plans listed with build and card result (two PASS, the 4 x 3 one "none" because it ran through boot, not `run`).
+**Not done:** test 6 (multiplier `--preload` on the 2+1 build, `plans save`); a boot build holding more than one plan; the remains of item 7.
+
+Next entry: #2038.
