@@ -1,0 +1,11 @@
+# branch: the first adder splits; one path adds c and goes to the sink, the other is inverted (z = not x) and goes to the second sink
+program add3_branch
+width 16
+source a
+source b
+source c
+core x = add a b
+core y = add x c
+core z = not x
+sink y
+sink2 z
