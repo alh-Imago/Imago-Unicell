@@ -331,3 +331,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2035: scout-carried ID: `rtl/wf_mut2_v13.v`, `tang/gen_grid_v12.py --idcell`, `tang/wfgrid_sim_v10.py`, `tang/wfid_scout_v1.py`, `tang/build_wfgrid_v6.sh`, `tang/wfid_card_v2.py`, `wfid_cli_v2.py`, `tang/idcell_size_v1.sh`.
 - #2036: card run of the scout-ID plugboard: PASS.
 - #2037: card runs of CLI paths: scout-ID seed 2, sim step, run kill=, boot build via CLI, plans list: PASS.
+- #2038: the fork (second output of a core, second sink) in simulation: `rtl/wf_func_v6.v`, `rtl/wf_mut2_v14.v`, `tang/gen_grid_v13.py --fork`, `tang/wfgrid_sim_v11.py`, `tang/tb_wfgrid_cmd_v2.v`, `tang/wfprog_v4.py`, `tang/wffork_v1.py`, `tang/fork_size_v2.sh`.

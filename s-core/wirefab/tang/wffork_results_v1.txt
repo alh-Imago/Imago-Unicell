@@ -1,0 +1,34 @@
+A  second sink on every other cell (4 input sets each), mode 0
+   sink2  0: OK  words1 39eb 8809  words2 39eb 8809  header 73 clocks
+   sink2  1: OK  words1 39eb 8809  words2 39eb 8809  header 71 clocks
+   sink2  2: OK  words1 39eb 8809  words2 39eb 8809  header 69 clocks
+   sink2  3: OK  words1 39eb 8809  words2 39eb 8809  header 67 clocks
+   sink2  5: OK  words1 39eb 8809  words2 39eb 8809  header 71 clocks
+   sink2  6: OK  words1 39eb 8809  words2 39eb 8809  header 69 clocks
+   sink2  7: OK  words1 39eb 8809  words2 39eb 8809  header 67 clocks
+   sink2  9: OK  words1 39eb 8809  words2 39eb 8809  header 65 clocks
+   sink2 10: OK  words1 39eb 8809  words2 39eb 8809  header 69 clocks
+   sink2 11: OK  words1 39eb 8809  words2 39eb 8809  header 67 clocks
+   sink2 12: OK  words1 39eb 8809  words2 39eb 8809  header 65 clocks
+   sink2 13: OK  words1 39eb 8809  words2 39eb 8809  header 63 clocks
+   sink2 15: OK  words1 39eb 8809  words2 39eb 8809  header 67 clocks
+   sink2 16: OK  words1 39eb 8809  words2 39eb 8809  header 65 clocks
+   sink2 17: OK  words1 39eb 8809  words2 39eb 8809  header 63 clocks
+   sink2 18: OK  words1 39eb 8809  words2 39eb 8809  header 61 clocks
+   sink2 19: OK  words1 39eb 8809  words2 39eb 8809  header 59 clocks
+B  the sinks stalling
+   mode 1 sink2  0: OK  data phase 45 clocks
+   mode 1 sink2 19: OK  data phase 39 clocks
+   mode 3 sink2  0: OK  data phase 45 clocks
+   mode 3 sink2 19: OK  data phase 42 clocks
+   mode 5 sink2  0: OK  data phase 45 clocks
+   mode 5 sink2 19: OK  data phase 50 clocks
+   mode 7 sink2  0: OK  data phase 67 clocks
+   mode 7 sink2 19: OK  data phase 56 clocks
+C  regression: no sink2 on the fork build
+   OK  header 51 clocks, data 39 clocks
+D  second sink = the first sink cell (must be refused)
+   OK refused  status 2 fail header 5
+E  the result core on a cell WITHOUT the fork hardware (y@9, the fork header must be refused, the others fine)
+   OK refused  status 0 fail header 5 (expected 5, the fork header)
+FORK RESULT PASS bad=0
