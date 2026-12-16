@@ -341,3 +341,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2045: the second sink taps ANY core, not only the result (wfprog_v5, wfplace_v3, wfload_cli_v3, wftap_v1, programs/add3_tap.wfp): simulation PASS.
 - #2046: BRANCH in simulation (wfprog_v6, wf_func_v8, wf_mut2_v16, gen_grid_v15, wfgrid_sim_v13, wfbranch_v1) and the same-cell measurement (wfshare_v1); the tap (#2045) passed on the card.
 - #2047: branch programs: placer wfplace_v4, loader wfload_cli_v4, build command wffork_cli_v2 (`build branch`), build_wfgrid_v8.sh, programs/add3_branch.wfp; simulation PASS.
+- #2048: branch stalling tests (tang/wfbranch_v2.py) PASS in simulation; branch build failed routing on workspace seeds 1 and 2.

@@ -1,0 +1,26 @@
+placement 1 (seed 2) mode 0: OK (data phase 41 clocks)
+placement 1 (seed 2) mode 1: OK (data phase 41 clocks)
+placement 1 (seed 2) mode 3: OK (data phase 41 clocks)
+placement 1 (seed 2) mode 5: OK (data phase 43 clocks)
+placement 1 (seed 2) mode 7: OK (data phase 65 clocks)
+placement 1 (seed 2) mode 8: OK (data phase 41 clocks)
+placement 1 (seed 2) mode 9: OK (data phase 41 clocks)
+placement 2 (seed 4) mode 0: OK (data phase 40 clocks)
+placement 2 (seed 4) mode 1: OK (data phase 41 clocks)
+placement 2 (seed 4) mode 3: OK (data phase 42 clocks)
+placement 2 (seed 4) mode 5: OK (data phase 52 clocks)
+placement 2 (seed 4) mode 7: OK (data phase 67 clocks)
+placement 2 (seed 4) mode 8: OK (data phase 40 clocks)
+placement 2 (seed 4) mode 9: OK (data phase 41 clocks)
+placement 3 (seed 6) mode 0: OK (data phase 40 clocks)
+placement 3 (seed 6) mode 1: OK (data phase 41 clocks)
+placement 3 (seed 6) mode 3: OK (data phase 41 clocks)
+placement 3 (seed 6) mode 5: OK (data phase 43 clocks)
+placement 3 (seed 6) mode 7: OK (data phase 65 clocks)
+placement 3 (seed 6) mode 8: OK (data phase 40 clocks)
+placement 3 (seed 6) mode 9: OK (data phase 41 clocks)
+BRANCH STALL RESULT PASS bad=0
+
+real	5m4.287s
+user	4m59.216s
+sys	0m0.415s

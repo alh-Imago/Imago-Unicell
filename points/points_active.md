@@ -703,4 +703,9 @@ Alan (16:46): start with the placer/loader. New: wfplace_v4 (nodes that use thei
 Test (a stand-in manifest with fork cells 14,9,4, simulation only, no bitstream): `preload programs/add3_branch.wfp ... keep=3 tries=8`: seeds 2, 4, 6 right in all 6 input sets (header 81, 79, 81 clocks); seeds 1, 3, 5 gave status 4 (stalled, header about 480 clocks = refused headers, not investigated; the preload keeps only the ones right in all runs). `run br a=5 b=9 c=100 sim`: sink 0x72, second sink 0xfff1 (NOT of a+b), PASS; a=0xffff b=1 c=0x1234: sink 0x1234, second sink 0xffff, PASS; data phase 41, 8 headers.
 Not done: the real two-fork-cell build (started in the workspace; size and Fmax go in the next entry), a card run, stalling tests of the branch, the sink-side compute.
 
-Next entry: #2048.
+## #2048 (16 Dec): stalling tests of the branch in simulation; the branch build (fork cells 14,9,4) failed routing in the workspace on seeds 1 and 2
+wfbranch_v2 (results wfbranch_results_v2.txt): the three kept placements of add3_branch (seeds 2, 4, 6 of the stand-in plan), 8 input sets each, modes 0, 1, 3, 5, 7 (first sink stalling) and 8, 9 (slow second sink): all 21 groups right (sink = a+b+c, second sink = NOT(a+b)); data phase 40-43 clocks in modes 0, 1, 3, 5, 8, 9 and 65-67 in mode 7 (first sink stalling hardest). BRANCH STALL RESULT PASS bad=0 (5m04s).
+Build: `wffork_cli_v2.py build branch seed=1` and `seed=2` in the workspace (fork cells 14,9,4): both ended "Routing design failed". Placed size before routing (seed 1): 12,799 LUT4 (61 %), Fmax 67.7 MHz at that stage (the seed 2 log reports the same design). A bitstream was not made here; the build is left to Alan's machine (other seeds: seed=3, 4 ...), as with earlier builds that failed some seeds.
+Not done: the branch build on Alan's machine, its card run, the sink-side compute, seeds 1, 3, 5 of the branch placer gave stalled placements (not investigated).
+
+Next entry: #2049.
