@@ -708,4 +708,8 @@ wfbranch_v2 (results wfbranch_results_v2.txt): the three kept placements of add3
 Build: `wffork_cli_v2.py build branch seed=1` and `seed=2` in the workspace (fork cells 14,9,4): both ended "Routing design failed". Placed size before routing (seed 1): 12,799 LUT4 (61 %), Fmax 67.7 MHz at that stage (the seed 2 log reports the same design). A bitstream was not made here; the build is left to Alan's machine (other seeds: seed=3, 4 ...), as with earlier builds that failed some seeds.
 Not done: the branch build on Alan's machine, its card run, the sink-side compute, seeds 1, 3, 5 of the branch placer gave stalled placements (not investigated).
 
-Next entry: #2049.
+## #2049 (16 Dec): the BRANCH on the card: PASS
+Alan (18:20), his machine: `build branch` (fork cells 14,9,4) built `wfbranch5x4_20261216`: 12,799 LUT4 of 20,736 (61 %), Fmax 74.2 MHz (the same LUT4 count as the workspace placement; the workspace routing had failed on seeds 1 and 2). `preload programs/add3_branch.wfp wfbranch5x4_20261216 name=br keep=3`: seeds 2, 4, 6 right in all 6 simulated input sets (header 81, 79, 81 clocks), seeds 1, 3, 5 stalled (status 4, header 480-492 clocks, identical to the workspace result, cause still not investigated). `run br a=5 b=9 c=100` on the card (/dev/ttyUSB1): placement 1 (seed 2, cells 8, 9, 12, 13, 14, 18), status 3, sink word 0x72, second sink (cell 9) word 0xfff1 = NOT(a+b), header phase 81 clocks, data phase 41 clocks, 8 headers: RESULT PASS, identical to the simulation clock for clock. First card run of a core working through its fork output alone (wf_func_v8) and of a core feeding two cores.
+Not done: the sink-side compute, other input sets and the other two placements on the card, the branch with a stalling sink on the card.
+
+Next entry: #2050.
