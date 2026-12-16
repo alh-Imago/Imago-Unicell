@@ -1,0 +1,4 @@
+a and x in the same cell 14        status 3 words ['15b3', '1170'] expect ['15b3', '1170'] header 33 data 36
+a and x in the same cell, b too    status 5 words ['0000', '0000'] expect ['15b3', '1170'] header 228 data 41
+a next to x (cell 13)              status 3 words ['15b3', '1170'] expect ['15b3', '1170'] header 27 data 34
+a far from x (cell 0)              status 3 words ['15b3', '1170'] expect ['15b3', '1170'] header 39 data 39
