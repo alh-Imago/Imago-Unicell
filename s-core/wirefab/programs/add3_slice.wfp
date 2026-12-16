@@ -1,0 +1,10 @@
+# slices: a is incremented on the way in (slice inc at the source), the result is inverted on the way out (slice not), the tap after x is negated (slice negate)
+program add3_slice
+width 16
+source a slice inc
+source b
+source c
+core x = add a b
+core y = add x c
+sink y slice not
+sink2 x slice negate

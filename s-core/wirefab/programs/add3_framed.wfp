@@ -1,0 +1,11 @@
+# framed: the first 3 bits of every stream are a command; a carries "negate" and both sinks use it on the data bits (13 bits)
+program add3_framed
+width 16
+framed
+source a cmd negate
+source b
+source c
+core x = add a b
+core y = add x c
+sink y
+sink2 x

@@ -347,3 +347,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2051: the slice operation in the header word (wf_hdr_eng_v2, gen_grid_v17, wfprog_v8, wfgrid_sim_v15, wfslice_v2): simulation PASS.
 - #2052: in-band slice command (gen_grid_v18 --inband, wfgrid_sim_v16, wfinband_v1): first three bits of the source word, stripped; simulation PASS.
 - #2053: framed streams: 3-bit command through cores (wf_func_v9, wf_mut2_v17, gen_grid_v19, wfgrid_sim_v17, wfprog_v9, wfframed_v1): simulation PASS.
+- #2054: placer/loader/build command for slice and framed programs (wfplace_v5, wfload_cli_v5, wffork_cli_v3, build_wfgrid_v9.sh, programs/add3_slice.wfp, add3_framed.wfp): simulation PASS.
