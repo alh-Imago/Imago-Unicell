@@ -1,0 +1,23 @@
+A command 0 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 1 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 2 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 3 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 4 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 5 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 6 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+A command 7 on a (b, c carry other commands)             OK (data phase 40, header 63 clocks)
+B a: none, b: 3, c: 0                                    OK (data phase 40, header 63 clocks)
+B a: none, b: 0, c: 5                                    OK (data phase 40, header 63 clocks)
+B a: none, b: 6, c: 2                                    OK (data phase 40, header 63 clocks)
+C command 3, stall mode 1                                OK (data phase 41, header 63 clocks)
+C command 3, stall mode 3                                OK (data phase 42, header 63 clocks)
+C command 3, stall mode 5                                OK (data phase 52, header 63 clocks)
+C command 3, stall mode 7                                OK (data phase 72, header 63 clocks)
+C command 3, stall mode 8                                OK (data phase 40, header 63 clocks)
+C command 3, stall mode 9                                OK (data phase 41, header 63 clocks)
+D not framed, header slices (negate, not)                OK (data phase 40, header 63 clocks)
+FRAMED RESULT PASS bad=0
+
+real	4m3.312s
+user	4m0.111s
+sys	0m0.353s
