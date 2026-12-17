@@ -1,0 +1,6 @@
+# wfflag card results, 17 Dec 2026 11:43 (ledger #2060), Alan's OptiPlex, Tang Nano 20K, build wfflag5x4_20261217 (seed 2)
+build: 14377 LUT4 of 20736 = 69 %, Fmax 67.1 MHz (PASS at 27 MHz), routed first time
+preload add3_flagged: seeds 3 and 7 right (6 of 6), seeds 1,2,5 status 4 header 855, seeds 4,6 status 0 header ~465
+run fl a=5 b=9 c=100: placement 1 (seed 3, cells [1, 2, 5, 9]) card on /dev/ttyUSB1: status 3, sink word 0x78c, second sink (cell 5) word 0x7f1, header phase 75 clocks, data phase 47 clocks, 6 headers. RESULT: PASS (expected 0x78c)
+preload add3_flagged_one: seeds 3 and 4 right (seeds 1,2 status 4 header 448)
+run fo a=5 b=9 c=100: placement 1 (seed 3, cells [1, 2, 5, 9]) card: status 3, sink word 0x3f8d, header phase 65 clocks, data phase 47 clocks, 5 headers. RESULT: PASS (expected 0x3f8d)
