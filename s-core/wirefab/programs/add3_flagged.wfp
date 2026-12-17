@@ -1,0 +1,11 @@
+# add3_flagged.wfp: the add3 branch program with every slice operation carried IN THE STREAM (header flag build, wffork_cli_v4.py build flag)
+program add3_flagged
+flagged
+width 20
+source a slice inc          # source a: increment its stream on the way in (its own command group, first 3 bits of its word, taken by the source)
+source b
+source c
+core x = add a b
+core y = add x c
+sink y slice not            # the sink inverts the result (a command group that follows the first group in source a's stream)
+sink2 x slice negate        # the second sink negates the tapped core x (the first group, steered to the second sink only)

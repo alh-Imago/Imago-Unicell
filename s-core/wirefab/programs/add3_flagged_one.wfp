@@ -1,0 +1,10 @@
+# add3_flagged_one.wfp: one sink only (no fork output), two stages that each take their own command group: the in-slice of source a and the out-slice of the sink
+program add3_flagged_one
+flagged
+width 20
+source a slice inc
+source b
+source c
+core x = add a b
+core y = add x c
+sink y slice negate

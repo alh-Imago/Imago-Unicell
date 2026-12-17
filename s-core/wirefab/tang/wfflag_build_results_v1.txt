@@ -1,0 +1,16 @@
+# wfflag build results, 17 Dec 2026 (ledger #2059): workspace build (seed 1) and loader runs in simulation
+== build usage (nextpnr, seed 1)
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14377/  20736    69%
+	                 ALU:    1024/  15552     6%
+	                 DFF:    4008/  15552    25%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 66.15 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 68.86 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+
+== preload / run in simulation on the real manifest (store /tmp/flreal)
+plan fl (add3_flagged) on build wfflag5x4_20261217: sources a=0x5 b=0x9 c=0x64, expected sink word 0x78c, second sink (copy of core x) 0x7f1; 2 placement(s)
+placement 1 (seed 3, cells [1, 2, 5, 9]): RTL simulation: status 3, sink word 0x78c, second sink (cell 5) word 0x7f1, header phase 75 clocks, data phase 47 clocks, 6 headers
+RESULT: PASS (expected 0x78c)
