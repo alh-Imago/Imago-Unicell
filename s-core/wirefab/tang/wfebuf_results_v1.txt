@@ -1,0 +1,13 @@
+# wfebuf results, 17 Dec 2026 (ledger #2063)
+== simulation: wfebuf_check_v1.py (v21 design against v22 --ebuf design, corner-aware kinds, fork 7,12,6,13,8): 16 placements, every result field equal
+== workspace build, wffork_cli_v6.py build flag seed=1:
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14570/  20736    70%
+	                 ALU:    1024/  15552     6%
+	                 DFF:    3928/  15552    25%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 53.98 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 68.77 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+== loader chain in simulation on this build (wfload_cli_v7): preload add3_flagged seeds 1 and 2 right (headers 59 / 63 clocks); run: sink 0x78c, second 0x7f1, PASS
