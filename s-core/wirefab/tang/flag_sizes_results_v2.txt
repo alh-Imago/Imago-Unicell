@@ -1,0 +1,4 @@
+== gen_grid_v20
+LUT total 13039  DFF total 3967  ALU 749
+== gen_grid_v21
+LUT total 13340  DFF total 3997  ALU 821
