@@ -354,3 +354,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2058: marker steps 2 and 3: several command groups per frame, sources strip their own group, steer to the fork output (wf_func_v11, wf_mut2_v19, gen_grid_v21, wfgrid_sim_v19, wfstrip_v1, flag_sizes_v2): simulation PASS (29 groups); no card build yet.
 - #2059: build for the flag design (wffork_cli_v4 `build flag`, build_wfgrid_v10.sh, wfprog_v10 `flagged`, wfplace_v6, wfload_cli_v6, programs add3_flagged, add3_flagged_one): simulation PASS through the loader; workspace build routes, 14,377 LUT4 (69 %); card run not done yet.
 - #2060: flag build on the card: add3_flagged (0x78c / 0x7f1) and add3_flagged_one (0x3f8d) PASS, clocks equal the simulation; 14,377 LUT4 (69 %).
+- #2061: stalled preload seeds explained (cores need 3 faces, fork cores 4; cells 0, 19, fork cell 4 unusable): wfplace_v7, wfload_cli_v7, wfstall_diag_v1, wfstall_scan_v1, wfstall_scan_results_v1.txt.
