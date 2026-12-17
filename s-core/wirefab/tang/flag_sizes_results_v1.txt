@@ -1,0 +1,8 @@
+== gen_grid_v19
+LUT total 12295  DFF total 3883  ALU 661
+== gen_grid_v20f
+LUT total 13022  DFF total 3967  ALU 749
+
+real	1m37.676s
+user	3m1.366s
+sys	0m1.748s

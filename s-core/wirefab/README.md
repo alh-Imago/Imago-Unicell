@@ -350,3 +350,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2054: placer/loader/build command for slice and framed programs (wfplace_v5, wfload_cli_v5, wffork_cli_v3, build_wfgrid_v9.sh, programs/add3_slice.wfp, add3_framed.wfp): simulation PASS.
 - #2055: size of the slice + framed build: 13,136 LUT4 (63 %) before routing; routing failed on workspace seed 1.
 - #2056: slice + framed build PASS on the card (seed 4); the four routing failures all stopped on eng_src/eng_dst (header-engine address nets); cure not built.
+- #2057: header flag (marker step 1): a flag bit beside every data bit, framed streams by the flag (wf_cell_v8, wf_func_v10, wf_sinkp_v3, wf_mut2_v18, gen_grid_v20, wfgrid_sim_v18, wfframed_v2, flag_sizes_v1): simulation PASS; size +727 LUT, +84 DFF (yosys).
