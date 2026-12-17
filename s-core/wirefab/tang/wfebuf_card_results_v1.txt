@@ -1,0 +1,6 @@
+# wfflagb card results, 17 Dec 2026 23:25 (ledger #2064), Alan's OptiPlex, Tang Nano 20K, build wfflagb5x4_20261217 (seed 1, gen_grid_v22 --ebuf, corner-aware kinds, fork cells 7,12,6,13,8)
+build on the OptiPlex: done: 14570 LUT4 of 20736 = 70 %, Fmax 68.8 MHz (PASS at 27 MHz), routed on seed 1
+(first attempt: the load command was typed with the placeholder DATE and the run refused: card still carried wfflag5x4; no card run)
+run fb a=5 b=9 c=100: placement 1 (seed 1, cells [8, 9, 11, 13]): card on /dev/ttyUSB1: status 3, sink word 0x78c, second sink (cell 13) word 0x7f1, header phase 59 clocks, data phase 40 clocks, 6 headers. RESULT: PASS (expected 0x78c)
+run fo a=5 b=9 c=100: placement 1 (seed 1, cells [8, 9, 11, 13]): card: status 3, sink word 0x3f8d, header phase 49 clocks, data phase 40 clocks, 5 headers. RESULT: PASS (expected 0x3f8d)
+simulation (ledger #2063): fb header 59 / data 40, fo header 49 -> the card equals the simulation

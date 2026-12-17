@@ -357,3 +357,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2061: stalled preload seeds explained (cores need 3 faces, fork cores 4; cells 0, 19, fork cell 4 unusable): wfplace_v7, wfload_cli_v7, wfstall_diag_v1, wfstall_scan_v1, wfstall_scan_results_v1.txt.
 - #2062: wffork_cli_v5 corner-aware flag build; three seeds failed routing on eng_dst.
 - #2063: --ebuf group copies of engine address wires (gen_grid_v22, wf_ebuf_v1, wffork_cli_v6, build_wfgrid_v11, wfgrid_sim_v20); build routed seed 1, 14,570 LUT4.
+- #2064: --ebuf corner-aware build on the card: add3_flagged and add3_flagged_one PASS, clocks equal the simulation.
