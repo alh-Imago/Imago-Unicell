@@ -1,0 +1,6 @@
+Card test of the multi-plan boot build wfbootr5x4_20261218_2 (gen_grid_v25, 3 plans in a block RAM ROM, built in the workspace, seed 2), Alan's OptiPlex, Tang Nano 20K, 18 Dec 2026 18:58. Load is SRAM only. Loaded with wffork_cli_v9.py load, then wfbootcheck_v1.py (nothing else sent: the card ran the plans by itself at power-up).
+card on /dev/ttyUSB1: 3 plan(s) in the card, boot finished: yes
+  plan 1 q_ids (add3_flagged_ids): card says passed, sink word 0x216 (expected 0x216), second sink 0x68 (expected 0x68): PASS
+  plan 2 q_fan_core3 (fan_core3): card says passed, sink word 0x1ba (expected 0x1ba), second sink 0x2d1 (expected 0x2d1): PASS
+  plan 3 q_twof (two_progs_fan): card says passed, sink word 0x62fd1 (expected 0x62fd1), second sink 0x30208 (expected 0x30208): PASS
+RESULT: PASS (all 3 plans). LED3 lit (Alan, by eye). Equal to the simulation (#2076).
