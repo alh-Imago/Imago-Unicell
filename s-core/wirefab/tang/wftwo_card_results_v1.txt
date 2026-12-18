@@ -1,0 +1,4 @@
+Card test of two programs at once on wfflagr5x4_20261218 (SRAM only, build as before), Alan's OptiPlex, Tang Nano 20K, 18 Dec 2026 (pasted 16:37). Loader wfload_cli_v10.py.
+run t2 a=5 b=9 c=100 d=0x3c e=0x0f f=0x55 (programs/two_progs.wfp; cells [4, 8, 9, 13, 14, 18]): status 3, sink word 0x72, second sink (cell 13) word 0x11, header phase 103 clocks, data phase 47 clocks, 10 headers. RESULT: PASS (expected 0x72)
+run t3 (programs/two_progs_fan.wfp, fan-out copy a__2 in program 1; cells [2, 6, 7, 8, 9, 13, 14, 17, 18]): status 3, sink word 0x77, second sink (cell 17) word 0x11, header phase 125 clocks, data phase 47 clocks, 12 headers. RESULT: PASS (expected 0x77)
+Equal to the simulation (#2074) in words and clocks.
