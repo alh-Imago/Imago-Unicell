@@ -1,0 +1,16 @@
+# two_progs_fan.wfp: two independent programs side by side, and the first uses fan-out by copies. Program 1: p = (a + b) + (a + c) (the source a is used twice, so a__2 is made). Program 2: q = (d xor e) and f. First sink reads p, second sink reads q. (ledger #2074)
+program two_progs_fan
+width 20
+source a
+source b
+source c
+source d
+source e
+source f
+core x = add a b
+core y = add a c
+core p = add x y
+core w = xor d e
+core q = and w f
+sink p
+sink2 q

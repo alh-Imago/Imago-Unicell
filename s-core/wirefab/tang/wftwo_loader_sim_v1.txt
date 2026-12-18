@@ -1,0 +1,6 @@
+plan q_two (two_progs) on build wfflagr5x4_20261218: sources a=0x5 b=0x9 c=0x64 d=0x3c e=0xf f=0x55, expected sink word 0x72, second sink (copy of core q) 0x11; 3 placement(s)
+placement 1 (seed 1, cells [4, 8, 9, 13, 14, 18]): RTL simulation: status 3, sink word 0x72, second sink (cell 13) word 0x11, header phase 103 clocks, data phase 47 clocks, 10 headers
+RESULT: PASS (expected 0x72)
+plan q_twof (two_progs_fan) on build wfflagr5x4_20261218: sources a=0x5 b=0x9 c=0x64 d=0x3c e=0xf f=0x55 a__2=0x5, expected sink word 0x77, second sink (copy of core q) 0x11; 3 placement(s)
+placement 1 (seed 1, cells [2, 6, 7, 8, 9, 13, 14, 17, 18]): RTL simulation: status 3, sink word 0x77, second sink (cell 17) word 0x11, header phase 125 clocks, data phase 47 clocks, 12 headers
+RESULT: PASS (expected 0x77)

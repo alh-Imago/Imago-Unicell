@@ -1,0 +1,15 @@
+# two_progs.wfp: TWO independent programs in one file, side by side on the grid. Program 1: p = (a + b) + c, read at the first sink. Program 2: q = (d xor e) and f, read at the second sink (the result core q feeds only the second sink, through its fork output). (ledger #2074)
+program two_progs
+width 20
+source a
+source b
+source c
+source d
+source e
+source f
+core x = add a b
+core p = add x c
+core w = xor d e
+core q = and w f
+sink p
+sink2 q
