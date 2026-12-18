@@ -1,0 +1,9 @@
+Card run of wfsrcid_16x4_20261218 (gen_grid_v26 --srcid, workspace build seed 1), Alan's OptiPlex, 18 Dec 2026 19:51 (wfsrcid_card_v1, via wfsrcid_cli_v1 test) and 19:55 (wfsrcid_card_v2, run on the loaded card).
+19:51: A 64/64, B 24/24, E 8/8, D 3/3 as expected; C: 2..6 sources 10/10 runs; 7 sources 9/10; 8 sources 6/10. failures=5 (all group C).
+19:55 (v2, twin by port 6 added): same A, B, E, D. C by port 7: 7 sources 9/10, 8 sources 6/10. T twin by port 6 (ID in the entry, bit 14 clear): 2..6 sources 10/10, 7 sources 9/10, 8 sources 6/10. The five runs that did not lock are the same by both ports and refuse at the same header (index 6, the seventh):
+   7 sources [(12,4),(2,3),(14,2),(10,0),(0,5),(4,7),(8,1)]
+   8 sources [(8,5),(10,2),(4,3),(2,7),(12,0),(14,1),(6,6),(0,4)]
+   8 sources [(10,1),(2,7),(14,2),(4,6),(12,0),(6,5),(0,4),(8,3)]
+   8 sources [(4,5),(14,0),(12,3),(10,4),(8,7),(6,2),(2,6),(0,1)]
+   8 sources [(14,6),(4,2),(6,3),(8,1),(10,0),(2,5),(0,4),(12,7)]
+   (source cell, ID)

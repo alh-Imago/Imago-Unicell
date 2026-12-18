@@ -373,3 +373,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2077: multi-plan boot on the card: PASS; item 7 complete.
 - #2078: in-band addressing (gen_grid_v26 --srcid, wfsrcid_cli_v1, wfsrcid_card_v1): simulation PASS; card test to do.
 - #2079: in-band ID card run: A, B, D, E pass, C fails at 7 and 8 sources; twin run added (wfsrcid_card_v2).
+- #2080: in-band ID twin run on the card: C refusals equal by port 6 (routing); wfsrcid_card_v3, wfsrcid_cli_v2.
