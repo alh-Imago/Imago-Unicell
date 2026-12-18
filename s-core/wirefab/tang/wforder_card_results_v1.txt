@@ -1,0 +1,11 @@
+Header order test (wforder_card_v1.py) on the card, build wfsrcid_16x4_20261218, Alan's OptiPlex, 18 Dec 2026 19:58. Port 7 runs; the five group C runs the fabric refused in #2080, each with the original order, reversed, the 8 rotations and 30 random orders.
+case 1 (7 sources): 38 orders tried, 19 lock all headers, 19 of those with the right word and sink; failing header of the others {4: 1, 5: 6, 6: 12}; original order refused, reversed locks
+   first order that locks: [(8, 1), (4, 7), (0, 5), (10, 0), (14, 2), (2, 3), (12, 4)]
+case 2 (8 sources): 39 orders tried, 0 lock all headers, 0 of those with the right word and sink; failing header of the others {4: 2, 5: 7, 6: 16, 7: 14}; original order refused, reversed refused
+case 3 (8 sources): 39 orders tried, 0 lock all headers, 0 of those with the right word and sink; failing header of the others {4: 2, 5: 16, 6: 16, 7: 5}; original order refused, reversed refused
+case 4 (8 sources): 39 orders tried, 11 lock all headers, 11 of those with the right word and sink; failing header of the others {5: 2, 6: 5, 7: 21}; original order refused, reversed refused
+   first order that locks: [(10, 4), (8, 7), (6, 2), (2, 6), (0, 1), (4, 5), (14, 0), (12, 3)]
+case 5 (8 sources): 39 orders tried, 24 lock all headers, 24 of those with the right word and sink; failing header of the others {4: 1, 5: 3, 6: 6, 7: 5}; original order refused, reversed locks
+   first order that locks: [(12, 7), (0, 4), (2, 5), (10, 0), (8, 1), (6, 3), (4, 2), (14, 6)]
+ORDER TEST: 54 of 194 runs locked in total
+(source cell, ID)
