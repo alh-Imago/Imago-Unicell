@@ -375,3 +375,5 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2079: in-band ID card run: A, B, D, E pass, C fails at 7 and 8 sources; twin run added (wfsrcid_card_v2).
 - #2080: in-band ID twin run on the card: C refusals equal by port 6 (routing); wfsrcid_card_v3, wfsrcid_cli_v2.
 - #2081: header order test on the card (wforder_card_v1): the order decides for 3 of 5 refused runs.
+- #2082: retry after a refusal on the card (wfretry_card_v1): 43/45 and 41/45 within 12 tries.
+- #2083: scope of items 18 and 13 rest (ITEM18_SCOPE_v1.md), design only.
