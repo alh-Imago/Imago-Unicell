@@ -1,0 +1,13 @@
+# fan_core3.wfp: the core x feeds THREE places (the cores y and z and the second sink tap): more than its two outputs, so x is copied (x__2, with its own copy a__2 of the source a) (wfprog_v12.py, ledger #2072). Five cores: the flag build has five fork cells and every core of a flagged program sits on one. (The first try, seven cores, found no placement in 199 seeds for that reason.)
+program fan_core3
+flagged
+width 20
+source a
+source c
+source d
+core x = not a
+core y = add x c
+core z = xor x d
+core u = add y z
+sink u
+sink2 x

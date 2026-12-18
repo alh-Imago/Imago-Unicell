@@ -1,0 +1,9 @@
+plan q_fan_source (fan1) on build wfflagr5x4_20261218: sources a=0x5 b=0x9 c=0x64 a__2=0x5, expected sink word 0x77; 3 placement(s)
+placement 1 (seed 1, cells [7, 8, 9, 13, 18]): RTL simulation: status 3, sink word 0x77, header phase 78 clocks, data phase 42 clocks, 7 headers
+RESULT: PASS (expected 0x77)
+plan q_fan_core3 (fan_core3) on build wfflagr5x4_20261218: sources a=0x5 c=0x9 d=0x64 a__2=0x5, expected sink word 0x7a1, second sink (copy of core x) 0x7fa; 3 placement(s)
+placement 1 (seed 1, cells [2, 6, 7, 8, 9, 11, 12, 13, 18]): RTL simulation: status 3, sink word 0x7a1, second sink (cell 13) word 0x7fa, header phase 121 clocks, data phase 42 clocks, 12 headers
+RESULT: PASS (expected 0x7a1)
+plan q_ids (add3_flagged_ids) on build wfflagr5x4_20261218: sources a=0x5 b=0x9 c=0x64, expected sink word 0x78c, second sink (copy of core x) 0x7f1; 3 placement(s)
+placement 1 (seed 1, cells [8, 9, 11, 13]): RTL simulation: status 3, sink word 0x78c, second sink (cell 13) word 0x7f1, header phase 65 clocks, data phase 40 clocks, 6 headers
+RESULT: PASS (expected 0x78c)

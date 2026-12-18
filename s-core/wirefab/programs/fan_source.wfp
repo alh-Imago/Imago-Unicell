@@ -1,0 +1,11 @@
+# fan_source.wfp: the source a feeds TWO cores (x and y); the program text is expanded with a copy a__2 (wfprog_v12.py, ledger #2072)
+program fan1
+flagged
+width 20
+source a
+source b
+source c
+core x = add a b
+core y = add a c
+core z = add x y
+sink z

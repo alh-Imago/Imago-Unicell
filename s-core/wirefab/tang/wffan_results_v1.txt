@@ -1,0 +1,7 @@
+fan_source: copies {'a__2': 'a'}; cells needed 7
+fan_source: 12 of 12 placements right (independent calculation)
+fan_core3: copies {'x__2': 'x', 'a__2': 'a'}; cells needed 9
+fan_core3: 12 of 12 placements right (independent calculation)
+add3_flagged unchanged by the expansion: True
+add3_flagged_ids unchanged by the expansion: True
+RESULT: PASS 24 placements
