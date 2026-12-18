@@ -363,3 +363,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2067: tool versions equal on both machines (not the routing cause); checks left: Apycula, generated Verilog hash.
 - #2068: build date is inside the design (ID_REC), so same seed on different days is a different design; tool versions all equal.
 - #2069: routing repeatable across machines; build date acts as an extra seed.
+- #2070: registered group copies of the address wires (--ebufreg): routes the failed build; card test to do.

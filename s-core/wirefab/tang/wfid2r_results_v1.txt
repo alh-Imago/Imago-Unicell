@@ -1,0 +1,7 @@
+V1 both by ID: 6 of 6 placements right
+V2 one sink by ID: 6 of 6 placements right
+V3 sink by cell, second by ID: 6 of 6 placements right
+V4 sink by ID, second by cell: 6 of 6 placements right
+N1 unknown second-sink ID 77: status 0, failing header 5 -> refused (as it must)
+R no-ID programs, ids2 design against the earlier design: 8 of 8 placements equal in every field but the header clocks (setup, total)
+RESULT: PASS

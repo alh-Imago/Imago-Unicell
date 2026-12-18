@@ -1,0 +1,12 @@
+== nextpnr: /usr/local/bin/yowasp-nextpnr-himbaechel-gowin ==
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14363/  20736    69%
+	                 ALU:    1024/  15552     6%
+	                 DFF:    3958/  15552    25%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 69.87 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 72.94 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+bitstream: /tmp/flr/wfflagr5x4_20261218/wfgrid.fs
+

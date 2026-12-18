@@ -1,0 +1,18 @@
+add3_flagged seed 1: SAME (all fields but the header clocks) | v21 [(3, '0x216', 59, 40)] | v24 ebufreg [(3, '0x216', 65, 40)]
+add3_flagged seed 2: SAME (all fields but the header clocks) | v21 [(3, '0x216', 57, 41)] | v24 ebufreg [(3, '0x216', 63, 41)]
+add3_flagged seed 3: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 42)] | v24 ebufreg [(3, '0x216', 67, 42)]
+add3_flagged seed 4: SAME (all fields but the header clocks) | v21 [(3, '0x216', 63, 41)] | v24 ebufreg [(3, '0x216', 69, 41)]
+add3_flagged seed 5: SAME (all fields but the header clocks) | v21 [(3, '0x216', 63, 42)] | v24 ebufreg [(3, '0x216', 69, 42)]
+add3_flagged seed 6: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 41)] | v24 ebufreg [(3, '0x216', 67, 41)]
+add3_flagged seed 7: SAME (all fields but the header clocks) | v21 [(3, '0x216', 59, 41)] | v24 ebufreg [(3, '0x216', 65, 41)]
+add3_flagged seed 8: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 42)] | v24 ebufreg [(3, '0x216', 67, 42)]
+add3_flagged_one seed 1: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 40)] | v24 ebufreg [(3, '0x10b4', 54, 40)]
+add3_flagged_one seed 2: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 41)] | v24 ebufreg [(3, '0x10b4', 54, 41)]
+add3_flagged_one seed 3: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 42)] | v24 ebufreg [(3, '0x10b4', 56, 42)]
+add3_flagged_one seed 4: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 53, 41)] | v24 ebufreg [(3, '0x10b4', 58, 41)]
+add3_flagged_one seed 5: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 53, 42)] | v24 ebufreg [(3, '0x10b4', 58, 42)]
+add3_flagged_one seed 6: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 41)] | v24 ebufreg [(3, '0x10b4', 56, 41)]
+add3_flagged_one seed 7: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 41)] | v24 ebufreg [(3, '0x10b4', 54, 41)]
+add3_flagged_one seed 8: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 42)] | v24 ebufreg [(3, '0x10b4', 56, 42)]
+header clocks added by the registered copies (first run of each placement): min 5 max 6
+RESULT: PASS 16 placements compared
