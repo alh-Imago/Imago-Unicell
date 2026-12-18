@@ -361,3 +361,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2065: second sink by ID (gen_grid_v23 --ids2, wfprog_v11, wfplace_v8, wfload_cli_v8, wffork_cli_v7, wfgrid_sim_v21, wfid2_v1): simulation PASS, build routed seed 1; no card run yet.
 - #2066: second sink by ID on the card PASS (workspace bitstream); BUILD_NOTES_v1.md: routing differs between machines.
 - #2067: tool versions equal on both machines (not the routing cause); checks left: Apycula, generated Verilog hash.
+- #2068: build date is inside the design (ID_REC), so same seed on different days is a different design; tool versions all equal.
