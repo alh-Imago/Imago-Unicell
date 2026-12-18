@@ -1,0 +1,8 @@
+plan add3_flagged_ids: 30 RAM words, expect 0x216, expect2 0x68
+plan fan_core3: 24 RAM words, expect 0x1ba, expect2 0x2d1
+plan two_progs_fan: 25 RAM words, expect 0x62fd1, expect2 0x30208
+boot, nothing sent: nplans 3 flags 0x87 LED3 lit words ['0x216', '0x1ba', '0x62fd1'] words2 ['0x68', '0x2d1', '0x30208']
+(1) all three plans passed, words and LED3 as expected: PASS
+boot with plan 2 expected word flipped: flags 0x85 LED3 dark
+(2) the flipped plan fails, the others pass, LED3 dark: PASS
+RESULT: PASS

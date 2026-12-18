@@ -1,0 +1,40 @@
+# ledger #2076: the earlier simulation groups re-run on the design with --idgroup (WF_IDGROUP=1, wfgrid_sim_v23): a = wfebufr_check_v1 (16 placements against the unbuffered design), b = wfid2_v2, c = wffan_v1, d = wftwo_v1
+== a
+add3_flagged seed 1: SAME (all fields but the header clocks) | v21 [(3, '0x216', 59, 40)] | v24 ebufreg [(3, '0x216', 65, 40)]
+add3_flagged seed 2: SAME (all fields but the header clocks) | v21 [(3, '0x216', 57, 41)] | v24 ebufreg [(3, '0x216', 63, 41)]
+add3_flagged seed 3: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 42)] | v24 ebufreg [(3, '0x216', 67, 42)]
+add3_flagged seed 4: SAME (all fields but the header clocks) | v21 [(3, '0x216', 63, 41)] | v24 ebufreg [(3, '0x216', 69, 41)]
+add3_flagged seed 5: SAME (all fields but the header clocks) | v21 [(3, '0x216', 63, 42)] | v24 ebufreg [(3, '0x216', 69, 42)]
+add3_flagged seed 6: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 41)] | v24 ebufreg [(3, '0x216', 67, 41)]
+add3_flagged seed 7: SAME (all fields but the header clocks) | v21 [(3, '0x216', 59, 41)] | v24 ebufreg [(3, '0x216', 65, 41)]
+add3_flagged seed 8: SAME (all fields but the header clocks) | v21 [(3, '0x216', 61, 42)] | v24 ebufreg [(3, '0x216', 67, 42)]
+add3_flagged_one seed 1: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 40)] | v24 ebufreg [(3, '0x10b4', 54, 40)]
+add3_flagged_one seed 2: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 41)] | v24 ebufreg [(3, '0x10b4', 54, 41)]
+add3_flagged_one seed 3: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 42)] | v24 ebufreg [(3, '0x10b4', 56, 42)]
+add3_flagged_one seed 4: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 53, 41)] | v24 ebufreg [(3, '0x10b4', 58, 41)]
+add3_flagged_one seed 5: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 53, 42)] | v24 ebufreg [(3, '0x10b4', 58, 42)]
+add3_flagged_one seed 6: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 41)] | v24 ebufreg [(3, '0x10b4', 56, 41)]
+add3_flagged_one seed 7: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 49, 41)] | v24 ebufreg [(3, '0x10b4', 54, 41)]
+add3_flagged_one seed 8: SAME (all fields but the header clocks) | v21 [(3, '0x10b4', 51, 42)] | v24 ebufreg [(3, '0x10b4', 56, 42)]
+header clocks added by the registered copies (first run of each placement): min 5 max 6
+RESULT: PASS 16 placements compared
+== b
+V1 both by ID: 6 of 6 placements right
+V2 one sink by ID: 6 of 6 placements right
+V3 sink by cell, second by ID: 6 of 6 placements right
+V4 sink by ID, second by cell: 6 of 6 placements right
+N1 unknown second-sink ID 77: status 0, failing header 5 -> refused (as it must)
+R no-ID programs, ids2 design against the earlier design: 8 of 8 placements equal in every field but the header clocks (setup, total)
+RESULT: PASS
+== c
+fan_source: copies {'a__2': 'a'}; cells needed 7
+fan_source: 12 of 12 placements right (independent calculation)
+fan_core3: copies {'x__2': 'x', 'a__2': 'a'}; cells needed 9
+fan_core3: 12 of 12 placements right (independent calculation)
+add3_flagged unchanged by the expansion: True
+add3_flagged_ids unchanged by the expansion: True
+RESULT: PASS 24 placements
+== d
+two_progs: 12 of 12 placements right (both programs, independent calculation)
+two_progs_fan: 12 of 12 placements right (both programs, independent calculation)
+RESULT: PASS 24 placements
