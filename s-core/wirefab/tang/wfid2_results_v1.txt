@@ -1,0 +1,44 @@
+# wfid2 results, 17-18 Dec 2026 (ledger #2065): second sink by ID
+== simulation group tang/wfid2_v1.py (gen_grid_v23 --ids2 --ebuf, corner-aware kinds, fork cells 7,12,6,13,8):
+V1 both by ID: 6 of 6 placements right
+V2 one sink by ID: 6 of 6 placements right
+V3 sink by cell, second by ID: 6 of 6 placements right
+V4 sink by ID, second by cell: 6 of 6 placements right
+N1 unknown second-sink ID 77: status 0, failing header 5 -> refused (as it must)
+R no-ID programs, ids2 design against the earlier design: 8 of 8 placements equal in every field
+RESULT: PASS
+== without the ids2 hardware (wfgrid_sim_v21 Design without ids2) the same program cannot run: the simulation returns unknown (X) sink cells
+== workspace build, wffork_cli_v7.py build flag seed=1:
+== wfgrid resource usage (nextpnr, GW2AR-18, seed 1) ==
+	                 IOB:       7/    384     1%
+	                LUT4:   14535/  20736    70%
+	                 ALU:    1024/  15552     6%
+	                 DFF:    3928/  15552    25%
+	               BSRAM:       8/     46    17%
+Max frequency for clock 'clk': 58.79 MHz (PASS at 27.00 MHz)
+Max frequency for clock 'clk': 67.09 MHz (PASS at 27.00 MHz)
+cells in the grid: 20
+== loader chain in simulation (wfload_cli_v8), store /tmp/fli:
+  seed 1: cells x@13 y@8 a@9 b@13 c@8, sink cell 11, second sink 13: 6 of 6 runs right (status 3, header 59 clocks)
+  seed 2: cells x@7 y@12 a@0 b@7 c@12, sink cell 14, second sink 3: 6 of 6 runs right (status 3, header 63 clocks)
+saved plan fi for build wfflagi5x4_20261217: program add3_flagged_ids, 5 nodes, seed 1 (30 RAM words)  [/tmp/fli/wfflagi5x4_20261217/plans/fi.plan.json]
+  2 placement(s) kept, each right in all 6 simulated runs (seeds 1 2); the first is the plan, the others are used by `run` if a header is refused. `run fi a=.. b=.. sim` 
+placement 1 (seed 1, cells [8, 9, 11, 13]): RTL simulation: status 3, sink word 0x78c, second sink (cell 13) word 0x7f1, header phase 59 clocks, data phase 40 clocks, 6 headers
+RESULT: PASS (expected 0x78c)
+  seed 1: cells x@13 y@8 a@9 b@13 c@8, sink cell 11: 6 of 6 runs right (status 3, header 49 clocks)
+  seed 2: cells x@7 y@12 a@0 b@7 c@12, sink cell 14: 6 of 6 runs right (status 3, header 55 clocks)
+saved plan fj for build wfflagi5x4_20261217: program add3_flagged_id1, 5 nodes, seed 1 (29 RAM words)  [/tmp/fli/wfflagi5x4_20261217/plans/fj.plan.json]
+  2 placement(s) kept, each right in all 6 simulated runs (seeds 1 2); the first is the plan, the others are used by `run` if a header is refused. `run fj a=.. b=.. sim` 
+placement 1 (seed 1, cells [8, 9, 11, 13]): RTL simulation: status 3, sink word 0x3f8d, header phase 49 clocks, data phase 40 clocks, 5 headers
+RESULT: PASS (expected 0x3f8d)
+  seed 1: cells x@13 y@8 a@9 b@13 c@8, sink cell 11, second sink 13: 6 of 6 runs right (status 3, header 59 clocks)
+  seed 2: cells x@7 y@12 a@0 b@7 c@12, sink cell 14, second sink 3: 6 of 6 runs right (status 3, header 63 clocks)
+saved plan fk for build wfflagi5x4_20261217: program add3_flagged, 5 nodes, seed 1 (12 RAM words)  [/tmp/fli/wfflagi5x4_20261217/plans/fk.plan.json]
+  2 placement(s) kept, each right in all 6 simulated runs (seeds 1 2); the first is the plan, the others are used by `run` if a header is refused. `run fk a=.. b=.. sim` 
+placement 1 (seed 1, cells [8, 9, 11, 13]): RTL simulation: status 3, sink word 0x78c, second sink (cell 13) word 0x7f1, header phase 59 clocks, data phase 40 clocks, 6 headers
+RESULT: PASS (expected 0x78c)
+error: no build 'wfflag5x4_20261217' in /tmp/fli (`builds` lists them)
+	                LUT4:   14535/  20736    70%
+	                 DFF:    3928/  15552    25%
+== refusal on a build without ids2:
+error: add3_flagged_ids has a sink by ID: that needs a build made with wffork_cli_v7.py build flag (the second sink by ID)

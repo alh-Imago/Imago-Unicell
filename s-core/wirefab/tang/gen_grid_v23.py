@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""gen_grid_v23.py (ledger #2065): gen_grid_v22.py (left as is) plus `--ids2`: the SECOND SINK BY ID. A fork header (source role 3) with destination port 6 carries the second sink's ID in its destination field (the scout-carried ID of ledger #2035, until now only for the first sink); the answering sink is recorded in ksel2 (as ksel is for the first sink), marked taken at the clear, and the first-sink logic ignores role 3 as before. Needs --idcell and --fork. Without --ids2 the output is the same as gen_grid_v22.\ngen_grid_v22.py (ledger #2063): gen_grid_v21.py (left as is) plus `--ebuf`: the header engine's address wires (eng_arm/go/ab/dst/src/port/role, any_k, tfree, idc) and halt / clr_all are copied by LUT buffers (rtl/wf_ebuf_v1.v) once per GROUP of cells, a line along the shorter side of the grid (columns when H <= W), and each cell's decoder and the cell itself use its group's copy; the return selectors (got_sel, lk_sel) become AND-OR over per-cell hit wires. No clock, no timing change (the simulation sees plain wires): only the fan-out of the routed nets changes (the failing nets of ledger #2056 / #2062). Without --ebuf the output is the same as gen_grid_v21.
+gen_grid_v21.py (ledger #2058): gen_grid_v20.py (left as is) plus `--flag2` (implies --flag; --cmdw N as before): MORE THAN ONE COMMAND GROUP in a frame, each stage taking its own. Cells are wf_mut2_v19 (core wf_func_v11). The config word (RAM 0xC0) gets three fields: bits [11:9] NG = the number of command groups (CMDW bits each) that the emitted stream starts with (the sources set the flag on the first NG * CMDW bits), bit 12 STRIP = every source takes its own in-slice operation from the first CMDW bits of its word and does not send them (the stream it sends is the word from bit CMDW on, so the slice stage of a source no longer touches a command bit: a flagged bit always passes the stage unchanged), bit 13 STEER = at a core with both outputs in use the first command group goes to the fork output only and the command bits after it to the normal output only. The cores handle the command parts of their two inputs on their own, so inputs may have different numbers of command bits. With bits 9..13 clear a run is a v20 run. Without --flag2 the output is that of gen_grid_v20 (checked with cmp).
+gen_grid_v20.py (ledger #2056): gen_grid_v19.py (left as is) plus `--flag` (needs --fork, --sliceout and --framed): the HEADER FLAG. Every data bit carries one more bit through the whole fabric (wires dh): 1 = command part, 0 = data part. The sources set it on the first CMDW bits of a frame (`--cmdw N`, default 3, 3..8; a source word then starts with CMDW command bits), the cores (wf_func_v10) forward a command bit of input a with its flag and compute only on flag-0 bits (no counter), the sinks (wf_sinkp_v3, output k_h) take the flagged bits as their command and store only the data bits. All cells are wf_mut2_v18 (parameter FORK = 1 on the fork cells, 0 on the others, whose fork pins are tied off). With CMDW = 3 the words are those of v19. Without --flag the output is that of gen_grid_v19 (checked with cmp).
+gen_grid_v19.py (ledger #2053): gen_grid_v18.py (left as is) plus `--framed` (needs --fork and --sliceout): FRAMED streams. Bit 8 of the config word (RAM 0xC0) switches it on for a run. The first three bits of every frame are a COMMAND: the fork cells (wf_mut2_v17, core wf_func_v9) forward input a's command through the core and drop input b's; the sinks take the first three bits they see as the operation of their out-slice (instead of the header's) and keep only the data bits after them in the captured word (so the word is three bits shorter than the frame). Cores that are not fork cells do not forward commands: in a framed program every core must sit on a fork cell. Without --framed the logic is that of gen_grid_v18, but the text is NOT byte-identical (the out-slice stage goes through two helper wires); the in-band test of v18 is repeated on v19 to show the behaviour is the same.\ngen_grid_v18.py (ledger #2052): gen_grid_v17.py (left as is) plus `--inband` (needs --slicein): a source cell whose header carries slice operation 7 takes its operation FROM ITS OWN STREAM: the first three bits of the source word are the operation (1 not, 2 delay, 3 negate, 4 running xor, 5 running or, 6 increment, 0 or 7 none) and are stripped; the data follows from bit 3, and the three bits at the end of the frame are filled with zeros so the stream keeps its length (the cores need equal lengths) and the stage works on them like on the data. Without --inband the top is byte-identical to gen_grid_v17 (checked with cmp). Source side only: a command in the stream cannot pass through a compute core, so a stage behind a core would need the core to forward commands (not built).\ngen_grid_v17.py (ledger #2051): gen_grid_v16.py (left as is) with the slice operation carried by the HEADER instead of the cell's table word: header bits [24:22] (wf_hdr_eng_v2, output slop). `--slicein CELLS` as before (the in-slice of a source is set by the header of the route that starts at that source), `--sliceout` is now a flag without cells (one out-slice stage on the first sink and one on the second sink, set by the header of the route to that sink; the sink may be any cell, named by number or by ID). All operations are cleared at the start of every run, so no stale operation can stay behind. Without the options the top is byte-identical to gen_grid_v15.\nWas gen_grid_v16.py (ledger #2050): gen_grid_v15.py (left as is) plus the optional SLICE stages: `--slicein CELLS` puts a one-bit compute stage between the cell's source word and its source role (compute on the way IN), `--sliceout CELLS` between the sink role and the captured word (compute on the way OUT; it works on the sink cell that is selected, and on the second sink of a fork). The operation is chosen per run by the cell's table word (RAM 0x40 + cell): bits [27:25] the in-slice, bits [30:28] the out-slice; 0 = off (the bit passes unchanged), 1 not, 2 delay (shift up by one), 3 negate (two's complement), 4 running xor, 5 running or, 6 increment, 7 off. Streams go least significant bit first, one state bit per stage, cleared at the start of a run. Cells without the option are generated exactly as in gen_grid_v15 (checked with cmp).
+gen_grid_v15.py (ledger #2046): gen_grid_v13.py (left as is) with the fork cell wf_mut2_v16 (core wf_func_v8: fork-only cores). Otherwise the same.
+gen_grid_v13.py (ledger #2038): gen_grid_v12.py (left as is) plus --fork [CELLS] (needs --anysink --idcell): the FORK. Without CELLS every cell can fork; with CELLS (comma separated cell numbers, only cells that have a core) only those cells are the fork cell wf_mut2_v14 (about 40 LUT4 each in yosys), the others stay wf_mut2_v13: a program can fork only the result of a core placed on one of them. Cells are wf_mut2_v14 (the core wf_func_v6 has a second output). A header with source role 3 (field [17:16]) and port 2 makes the core of its source cell scout a SECOND path to the sink cell named in its dst field (named by cell number only, not id_mode); both sinks then receive every result bit (multicast: the slower sink sets the pace). The first sink stays the one the Q reply reports; the second sink word is read by the new serial command S -> S word2(4) sink2_cell(1) flags(1, bit0 = a fork header ran). The run ends when both sinks are done; status bit1 = both done. Without --fork the output is byte-identical to gen_grid_v12.
+gen_grid_v12.py (ledger #2035): gen_grid_v11.py (left as is) plus --idcell (needs --anysink, not with --idtab/--sinkids): the SCOUT-CARRIED ID. Cells are wf_mut2_v13: every sink holds its own ID (bit 8 valid, [7:0] the ID) in bits 24:16 of ITS table word (RAM 0x40 + cell, the word the sweep already visits; cores keep using bits 15:0), and arms itself when the ID on the scout-ID line equals it. A header entry with dst_port 6 puts the dst field [7:0] on the scout-ID line and raises the line for the header; no table and no arm decode in the top. A sink that already holds a path does not answer again, so a taken ID is refused by the cell itself (the header times out; fail_idx). To re-point an ID the host writes the new sink cell's table word (and clears the old one). Without --idcell the output is identical to gen_grid_v11.py.
+gen_grid_v11.py (ledger #2031): gen_grid_v10.py (left as is) plus --idtab N (needs --anysink, not with --sinkids): the sink ID table is held in the RAM, NOT in the logic. RAM word 0xC8 + ID (ID 0..N-1, N up to 56) = 0x100 | cell: bit 8 valid, [7:0] the sink cell the ID points to; 0 = ID not in use. The sweep at the start of every run copies the N words into a register table, so the host (or an external device through the host) can re-point an ID between runs by writing one RAM word, with no rebuild. A table entry that does not point at a sink-capable cell is refused like an unknown ID. Without --idtab the output is identical to gen_grid_v10.py EXCEPT that --sinkids builds put the by-ID write of ksel into the same always block as the any-sink write (gen_grid_v10 drove ksel from two always blocks: simulation takes the last writer, synthesis warns of conflicting drivers; ledger #2031 correction).
+gen_grid_v10.py (ledger #2030): gen_grid_v9.py (left as is) plus --sinkids LIST (needs --anysink): a sink named by an ID. LIST = comma separated ids, one per sink-capable cell (kinds F I K) in cell order, each 0..255 and distinct. A header entry with dst_port 5 names the sink by ID in the dst field [7:0]: the top looks the ID up (a constant table in logic), checks that the sink is FREE (not taken by an earlier header of this run: the resource record `ktaken`) and arms only that sink; an unknown or taken ID arms nothing and the header times out (fail_idx). The scout is not given a path, only the destination; the answer, the grant and the latch are as for any-sink. Without --sinkids the output is identical to gen_grid_v9.py.
+gen_grid_v9.py (ledger #2029): gen_grid_v8.py (left as is) plus --anysink: the ANY-SINK route. A header entry with bit 21 (id_mode) set and dst_port 2 arms EVERY free sink-capable cell except the source of that header; the wave is answered by whichever sink it reaches first; as soon as one has answered all others are disarmed in the same clock, and when two answer in the same clock (a tie) the lowest cell number is granted and only it sends its backtrace (cell wf_mut2_v12 with the input k_grant, sink wf_sinkp_v2). That cell becomes the collecting sink (sink_cell in Q); sinks taken by earlier headers of the run are not offered again. Only the card cell (lock slots 1+1) is supported with --anysink. Headers with bit 21 = 0 behave as in v8; WITHOUT --anysink the output is identical to gen_grid_v8.py (checked by diff). In simulation a clock with two sinks answering at once prints ANYSINK_DOUBLE.
+gen_grid_v8.py (ledger #2025): gen_grid_v7.py (left as is) plus --boot FILE: FILE is JSON {"words": [[addr, data], ...], "expect": N}. The words are written into the RAM at power-up by a small state machine (a ROM of the words in logic), the run starts by itself, and LED3 then shows whether the run locked, finished AND the sink word equals `expect` (LED3 is updated by every run, a serial G too). The serial commands work as before. Without --boot the output is identical to gen_grid_v7.py.
+gen_grid_v7.py (ledger #2014): gen_grid_v6.py (left as is) plus --lockmap STR: one character per cell (1 = the card cell, 1 lock per bank; 2 = 2+1 lock slots; 3 = 2+2), so lock slots can be given only to the cells that need them (a mixed grid). Without --lockmap the output is v6's (--locks A,B for all cells). Was gen_grid_v6.py (ledger #2012): gen_grid_v5.py (left as is) plus --locks A,B (lock slots in the bank A and bank B pass unit; default 1,1 = the card cell wf_mut2_v10; anything else = wf_mut2_v11 with NLA, NLB) so EVERY kind (F W I C S K) can be built with several lock slots. Was gen_grid_v5.py (ledger #2009): gen_grid_v4.py (left as is) with two more cell kinds, S = wire cell plus the SOURCE role only and K = wire cell plus the SINK role only (kinds F W I C S K), cells are wf_mut2_v10 (the card cell, 1 lock slot per bank, with the source and sink roles separate). --locks/--cellv are not used here. Was gen_grid_v4.py (ledger #2005): gen_grid_v3.py (left as is) plus --locks A,B (default 1,1): the cells are wf_mut2_v8 with A lock slots in the bank A pass unit and B in bank B (1,1 = the cell of v3). Was gen_grid_v3.py (ledger #1999): gen_grid_v2.py (left as proven on the card, #1998) plus --watch N: the DATA WATCH. In the data phase a counter counts the clocks in which the sink was ready to take a bit and none arrived; any bit at the sink clears it; at N the run is cut short (instead of waiting for the 4000 clock timeout) and status bit 4 is set = "stalled". A sink that itself holds back (mode bit0) is not counted, so back-pressure is not mistaken for a dead cell. Without --watch the output is the same as v2 (checked by diff).
+gen_grid_v2.py (ledger #1996): gen_grid_v1.py (left as proven on the card, #1995) plus --kinds (per-cell kind string, row by row, F full cell = core + source/sink, W plain wire cell, I source/sink only, C core only) and a simulation-only dead-cell mask (+dead=HEX plusarg with -DSIM: the listed cells never answer, as a failed cell; absent from card builds). No testbench is generated here: use wfgrid_sim_v1.py with tb_wfgrid_cmd_v1.v. The text below is v1's.
+gen_grid_v1.py (ledger #1994): the GENERAL GRID top for the Tang Nano 20K: a W x H hex grid of identical wirefab cells (wf_mut2_v7, C1=0 C2=1 IO=1: every cell can be a core, a source or a sink, one role at a time),
+the RAM (rtl/wf_ram_v1.v), the header engine (rtl/wf_hdr_eng_v1.v), a sweep that loads the core tables and source words from the RAM, the serial commands, LEDs.
+  python3 gen_grid_v1.py --out DIR [--w 5] [--h 3] [--name NAME] [--date YYYYMMDD] [--ram 1] [--n 8]
+writes DIR/board_top_wfgrid.v and DIR/tb_wfgrid.v (a testbench that plays the PC over the serial pins and loads the n-bit multiplier of wfgrid_prog_v1.py); the card build is build_wfgrid_v1.sh DIR.
+Cell index c = r * W + q (q across, r down), neighbours as in gen_tang_v2.py. RAM map and the program format: wfgrid_prog_v1.py. At most 64 cells.
+Run sequence for 'G' (the order of the multiplier tops): reset the cells 4 clocks, 2 idle, SWEEP (config word, then every cell's table word as cfg strobes, then every cell's source word), header engine runs the script (it ends with `done` = the start clock of the old loader), data phase until the selected sink is done (timeout 4000 clocks), 20 more clocks, result.
+The sink: the cell named as destination of a header with port 2 (sink) is the collecting sink (one sink collector).
+Serial protocol (115200 8N1):
+  (with --killable, test builds only:  'K' mask(8, bit k = cell k) delay(2) -> 'K'  arms a kill: `delay` clocks after the next run starts those cells stop answering for good;  'Z' -> 'Z'  revives every cell and disarms)
+  'V'          -> 'V' W H ncells ram_impl
+  'I'          -> 'I' name(16) date(4, YYYYMMDD big endian) type(2) W ncells H          (24 bytes after the 'I'; type 2 = general grid; for type 1 the fields are bits / cells / NB)
+  'W' a d(4)   -> 'W'       RAM word write (only when no run is active)
+  'R' a        -> 'R' d(4)  RAM word read
+  'G' mode     -> 'Q' status(1) word(4) t_set(2) t_dat(2) nhdr(1) fail_idx(1) sink_cell(1) clocks(2)       status bit0 all headers locked, bit1 sink done, bit2 leftover state in a cell, bit3 timeout in the data phase, bit4 (--watch builds) stalled: the data watch tripped
+                  mode: bit0 sink stalls, bits 2:1 stall rate (0 every clock, 1 every 2, 2 every 4, 3 every 16)
+"""
+import sys, os
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import wfgrid_prog_v1 as wp
+av = sys.argv[1:]; opt = {}
+KILL = '--killable' in av
+ANY = '--anysink' in av
+IDC = '--idcell' in av
+FORK = '--fork' in av
+FORKSET = None
+if FORK:
+    k = av.index('--fork'); del av[k]
+    if k < len(av) and not av[k].startswith('--'): FORKSET = set(int(v) for v in av[k].split(',')); del av[k]
+SLIN = set(); SLOUT = set()
+SLOUT = False
+FRAMED = '--framed' in av
+if FRAMED: av.remove('--framed')
+IDS2 = '--ids2' in av
+if IDS2: av.remove('--ids2')
+EBUF = '--ebuf' in av
+if EBUF: av.remove('--ebuf')
+FLAG2 = '--flag2' in av
+if FLAG2: av.remove('--flag2')
+FLAG = '--flag' in av or FLAG2
+if '--flag' in av: av.remove('--flag')
+INBAND = '--inband' in av
+if INBAND: av.remove('--inband')
+if '--sliceout' in av: av.remove('--sliceout'); SLOUT = True
+if '--slicein' in av:
+    k = av.index('--slicein'); SLIN.update(int(v) for v in av[k + 1].split(',')); del av[k:k + 2]
+if IDC: av.remove('--idcell')
+if ANY: av.remove('--anysink')
+if KILL: av.remove('--killable')
+for o in ('--idcell-unused-opt', '--idtab', '--sinkids', '--boot', '--out', '--name', '--date', '--w', '--h', '--ram', '--n', '--kinds', '--watch', '--locks', '--lockmap', '--cmdw'):
+    if o in av: k = av.index(o); opt[o] = av[k + 1]; del av[k:k + 2]
+BOOT = None
+if '--boot' in opt:
+    import json; BOOT = json.load(open(opt['--boot'])); assert BOOT['words'] and len(BOOT['words']) <= 400
+CMDW = int(opt.get('--cmdw', 3)); assert 3 <= CMDW <= 8
+W = int(opt.get('--w', 5)); H = int(opt.get('--h', 3)); NCELL = W * H; RAMI = int(opt.get('--ram', 1)); NTB = int(opt.get('--n', 8)); WATCH = int(opt.get('--watch', 0)); assert 0 <= WATCH < 1024
+NLA, NLB = (int(v) for v in opt.get('--locks', '1,1').split(',')); assert 1 <= NLA <= 3 and 1 <= NLB <= 3   # a unit has 7 ports and a path uses 2: more than 3 slots could never be filled
+CELLNAME = 'wf_mut2_v10' if (NLA, NLB) == (1, 1) else 'wf_mut2_v11'; LOCKP = '' if (NLA, NLB) == (1, 1) else '.NLA(%d), .NLB(%d), ' % (NLA, NLB)
+LMAP = opt.get('--lockmap')
+if LMAP is not None: assert len(LMAP) == NCELL and set(LMAP) <= set('123'), 'lockmap: one of 1 2 3 per cell'
+LOCKS = {'1': (1, 1), '2': (2, 1), '3': (2, 2)}
+def cell_of(k):
+    la, lb = LOCKS[LMAP[k]] if LMAP else (NLA, NLB)
+    if FLAG2: return ('wf_mut2_v19', '.CMDW(%d), .FORK(%d), ' % (CMDW, int(FORKSET is None or k in FORKSET)))
+    if FLAG: return ('wf_mut2_v18', '.FORK(%d), ' % int(FORKSET is None or k in FORKSET))
+    if ANY: assert (la, lb) == (1, 1), '--anysink: the card cell (lock slots 1+1) only'; return ((('wf_mut2_v17' if FRAMED else 'wf_mut2_v16') if (FORK and (FORKSET is None or k in FORKSET)) else 'wf_mut2_v13' if IDC else 'wf_mut2_v12'), '')
+    return ('wf_mut2_v10', '') if (la, lb) == (1, 1) else ('wf_mut2_v11', '.NLA(%d), .NLB(%d), ' % (la, lb))
+assert 1 <= NCELL <= 64 and RAMI in (0, 1)
+KINDS = opt.get('--kinds', 'F' * NCELL); assert len(KINDS) == NCELL and set(KINDS) <= set('FWICSK'), 'kinds: one of F W I C S K per cell, W*H characters'
+SIDS = None; IDT = int(opt['--idtab']) if '--idtab' in opt else 0
+assert not IDT or (ANY and '--sinkids' not in opt and 1 <= IDT <= 56), '--idtab N needs --anysink, 1 <= N <= 56, and not --sinkids'
+if '--sinkids' in opt:
+    assert ANY, '--sinkids needs --anysink'
+    SIDS = [int(v) for v in opt['--sinkids'].split(',')]
+BYID = SIDS is not None or IDT > 0
+assert not FORK or (ANY and IDC), '--fork needs --anysink --idcell'
+assert not IDC or (ANY and not BYID), '--idcell needs --anysink and not --idtab/--sinkids'
+HASC2 = [k in 'FC' for k in KINDS]; HASIO = [k in 'FI' for k in KINDS]; HASSRC = [k in 'FIS' for k in KINDS]; HASSNK = [k in 'FIK' for k in KINDS]
+out = os.path.abspath(opt['--out']) if '--out' in opt else os.path.join(here, 'wfgrid_%dx%d' % (W, H)); os.makedirs(out, exist_ok=True)
+ID_NAME = opt.get('--name', 'wfgrid%dx%d' % (W, H)); ID_DATE = int(opt.get('--date', '0'))
+assert 0 < len(ID_NAME) <= 16 and all(32 <= ord(ch) < 127 for ch in ID_NAME)
+assert ID_DATE == 0 or 20000101 <= ID_DATE <= 29991231
+ID_BYTES = ID_NAME.encode('ascii').ljust(16, b'\0') + ID_DATE.to_bytes(4, 'big') + bytes([2, W, NCELL, H]); assert len(ID_BYTES) == 24
+SIGS = ('wv', 'bt', 'dv', 'dd', 'dt', 'rdy') + (('dh',) if FLAG else ())
+DQR = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)]
+V = []; w = V.append
+w('// board_top_wfgrid.v -- GENERATED by s-core/wirefab/tang/gen_grid_v3.py (ledger #1999); do not hand-edit. kinds (row by row): %s.' % KINDS + ' build id: name %s, date %s, type 2 (general grid), %d x %d = %d cells, RAM impl %d' % (ID_NAME, ID_DATE or 'none', W, H, NCELL, RAMI))
+w('`default_nettype none\n`timescale 1ns / 1ps\n`include "wf_ports_v2.vh"\n`include "wf_ports12_v1.vh"')
+w('module board_top_wfgrid #(parameter integer CPB = 234) (')
+w('    input wire BOARD_CLK, input wire UART_RX, output wire UART_TX, output wire LED0_N, output wire LED1_N, output wire LED2_N, output wire LED3_N);')
+w('localparam integer NCELL = %d, W = %d, H = %d;' % (NCELL, W, H))
+w('wire clk = BOARD_CLK;')
+if KILL: w("reg [63:0] deadmask = 64'd0;   // TEST BUILD (--killable): serial K arms a kill (cell mask + clock after the run starts), Z revives every cell")
+else: w("`ifdef SIM\nreg [63:0] deadmask = 64'd0;   // simulation only: cells that never answer (+dead=HEX)\ninitial if (!$value$plusargs(\"dead=%h\", deadmask)) deadmask = 64'd0;\n`else\nwire [63:0] deadmask = 64'd0;\n`endif")
+w("reg [7:0] por_cnt = 8'h00; wire por = (por_cnt != 8'hFF); always @(posedge clk) if (por) por_cnt <= por_cnt + 8'd1;")
+w("reg crst_r = 1'b0; wire rst = por | crst_r;")
+w('// ---------------- cell control (decoded from the header engine outputs)')
+w('wire eng_halt, eng_clr, eng_arm, eng_go, eng_ab, eng_busy, eng_done, eng_own, eng_re, eng_hok, eng_idm; wire [7:0] eng_addr, eng_dst, eng_src, eng_nh, eng_fail; wire [2:0] eng_port; wire [1:0] eng_role; reg eng_start = 1\'b0;')
+w('wire halt = eng_halt, clr_all = eng_clr, start = eng_done;')
+if IDC: w('reg [NCELL-1:0] cfg_kid_we;')
+w('reg [NCELL-1:0] go_c2, ab_c2, arm_a2, arm_b2, go_s, ab_s, arm_k_v, cfg_we2; wire [NCELL-1:0] got_a2, got_b2, lk_c2, fl_c2, lk_s, fl_s, sadv_s, hdr_k, k_vld, k_bit, k_tail, k_done, leak;')
+w("reg [7:0] cfg_tto = 8'h00, cfg_ttn = 8'h00;")
+w('integer ci;')
+if SIDS is not None:
+    SC = [c for c in range(NCELL) if HASSNK[c]]
+    assert len(SIDS) == len(SC) and len(set(SIDS)) == len(SIDS) and all(0 <= v < 256 for v in SIDS), '--sinkids: one distinct id 0..255 per sink cell (%d)' % len(SC)
+if ANY:
+    w("localparam [NCELL-1:0] SNKM = %d'h%x;" % (NCELL, sum(1 << k for k in range(NCELL) if HASSNK[k])))
+    w("wire any_k = eng_idm && (eng_port == 3'd2);")
+    if IDC: w("wire idarm = eng_arm && (eng_port == 3'd6); wire [7:0] idbus = eng_dst;   // the scout-ID line (one header in flight)")
+    w("reg [NCELL-1:0] ktaken = 0; wire [NCELL-1:0] kfree = SNKM & ~ktaken;")
+    w("reg [7:0] kwin; integer cj; always @* begin kwin = 8'd0; for (cj = NCELL-1; cj >= 0; cj = cj - 1) if (hdr_k[cj] && kfree[cj]) kwin = cj; end")
+    w("wire kany = |(hdr_k & kfree); wire [NCELL-1:0] kone = {{(NCELL-1){1'b0}}, 1'b1} << kwin;   // the one sink that is granted")
+    w("wire [NCELL-1:0] karm = kany ? kone : kfree;   // as soon as one sink has answered, every other sink is disarmed in the same clock")
+    w("wire [NCELL-1:0] kgrant = any_k ? kone : {NCELL{1'b1}};")
+    if IDT:
+        w("wire [7:0] idc; wire idv; wire by_id = (eng_port == 3'd5); wire tfree = by_id && idv && kfree[idc] && (idc != eng_src);   // ID table from the RAM (assigned below the sweep declarations)")
+    if SIDS is not None:
+        w("// sink ID table (constant): ID in the dst field of a header with port 5 -> cell; unknown ID = no sink")
+        w("reg [7:0] idc; reg idv; always @* begin idv = 1'b0; idc = 8'd0; case (eng_dst)")
+        for i, c in zip(SIDS, SC): w("  8'd%d: begin idc = 8'd%d; idv = 1'b1; end" % (i, c))
+        w("  default: ; endcase end")
+        w("wire by_id = (eng_port == 3'd5); wire tfree = by_id && idv && kfree[idc] && (idc != eng_src);   // tfree: the resource record says this sink is free")
+w('always @* begin')
+w("  go_c2 = 0; ab_c2 = 0; arm_a2 = 0; arm_b2 = 0; go_s = 0; ab_s = 0; arm_k_v = 0;")
+w('  for (ci = 0; ci < NCELL; ci = ci + 1) begin')
+if ANY: w("    if (eng_arm && any_k && karm[ci] && eng_src != ci) arm_k_v[ci] = 1'b1;")
+if BYID: w("    if (eng_arm && tfree && idc == ci) arm_k_v[ci] = 1'b1;")
+w("    if (eng_arm && %seng_dst == ci) begin arm_a2[ci] = (eng_port == 3'd3); arm_b2[ci] = (eng_port == 3'd4); arm_k_v[ci] = (eng_port == 3'd2); end" % ("!any_k && " if ANY else ""))
+w("    if (eng_src == ci) begin go_s[ci] = eng_go && (eng_role == 2'd0); ab_s[ci] = eng_ab && (eng_role == 2'd0); go_c2[ci] = eng_go && (eng_role == 2'd2); ab_c2[ci] = eng_ab && (eng_role == 2'd2); end")
+w('  end')
+w('end')
+w("wire got_sel = (eng_port == 3'd3) ? got_a2[eng_dst] : (eng_port == 3'd4) ? got_b2[eng_dst] : %s(eng_port == 3'd2) ? %s : %s;" % ("(eng_port == 3'd6) ? (|(hdr_k & kfree)) : " if IDC else "", "(any_k ? (|(hdr_k & kfree)) : hdr_k[eng_dst])" if ANY else "hdr_k[eng_dst]", "(tfree && hdr_k[idc])" if BYID else "1'b0"))
+w("wire lk_sel = (eng_role == 2'd0) ? lk_s[eng_src] : (eng_role == 2'd2) ? lk_c2[eng_src] : 1'b0;")
+if ANY:
+    w("reg [7:0] ksel = 8'd0; reg kfix = 1'b0; always @(posedge clk) begin if (!eng_arm) kfix <= 1'b0; if (eng_arm && %s) begin if (%s) ksel <= eng_dst; else if (!kfix && kany) begin ksel <= kwin; kfix <= 1'b1; end end%s end" % ("(eng_port == 3'd2 || eng_port == 3'd6)" if IDC else "eng_port == 3'd2", "!any_k && eng_port == 3'd2" if IDC else "!any_k", " if (eng_arm && tfree) ksel <= idc;" if BYID else ""))
+    w("always @(posedge clk) begin if (rst || eng_start) ktaken <= 0; else if (eng_clr && eng_port == 3'd2 && (kfix || !any_k)) ktaken[ksel] <= 1'b1;%s%s end" % (" else if (eng_clr && eng_port == 3'd6 && kfix) ktaken[ksel] <= 1'b1;" if IDC else "", " else if (eng_clr && tfree && hdr_k[idc]) ktaken[idc] <= 1'b1;" if BYID else ""))
+
+    w("`ifdef SIM\nreg [NCELL-1:0] hkp = 0; always @(posedge clk) begin hkp <= hdr_k & kfree; if (eng_arm && any_k && ((hdr_k & kfree) != hkp)) $display(\"ANYSINK_HDR t=%0t %b\", $time, hdr_k & kfree); end\n`endif")
+else:
+    w("reg [7:0] ksel = 8'd0; always @(posedge clk) if (eng_arm && eng_port == 3'd2) ksel <= eng_dst;")
+w('wire k_vld_s = k_vld[ksel], k_bit_s = k_bit[ksel], k_done_s = k_done[ksel];')
+w("reg stall_en = 1'b0; reg [1:0] stall_sel = 2'd0; reg [4:0] tcn = 5'd0; always @(posedge clk) tcn <= tcn + 5'd1;")
+w("wire tog = (stall_sel == 2'd0) ? tcn[0] : (stall_sel == 2'd1) ? tcn[1] : (stall_sel == 2'd2) ? tcn[2] : tcn[4];")
+w("wire kready = stall_en ? tog : 1'b1;")
+w('// ---------------- source stream words, one per cell, loaded from the RAM by the sweep')
+w('wire [31:0] rdata; wire rv_h, rv_e; reg [5:0] slen = 6\'d0; reg [NCELL-1:0] ld_src = 0;')
+w('wire [NCELL-1:0] sbit, stail;')
+if FLAG: w("wire [NCELL-1:0] sflag, k_h; reg framed = 1'b0; localparam [5:0] CMDW = 6'd%d;   // the header flag: the first CMDW bits of a framed frame are command bits" % CMDW)
+if FLAG2: w("reg sstrip = 1'b0, steer = 1'b0; reg [2:0] ngrp = 3'd0; wire stp = framed && sstrip; wire [5:0] sstart = stp ? CMDW : 6'd0; wire [5:0] slen_e = slen + sstart; wire [5:0] ngc_e = {3'd0, ngrp} * CMDW + sstart;   // v21: number of command groups, sources strip their own group (a source starts at word bit CMDW: one global adder, no adder per cell), steer the first group to the fork output")
+for k in range(NCELL):
+    if HASSRC[k]:
+        w("reg [31:0] wsrc_%d = 32'd0; reg [5:0] sidx_%d = 6'd0;" % (k, k))
+        if FLAG2: w("assign sbit[%d] = (sidx_%d <= slen_e && !sidx_%d[5]) ? wsrc_%d[sidx_%d[4:0]] : 1'b0; assign stail[%d] = (sidx_%d == slen_e);" % ((k,) * 7))
+        else: w("assign sbit[%d] = (sidx_%d <= slen && !sidx_%d[5]) ? wsrc_%d[sidx_%d[4:0]] : 1'b0; assign stail[%d] = (sidx_%d == slen);" % (k, k, k, k, k, k, k))
+        if FLAG: w("assign sflag[%d] = framed && (sidx_%d < %s);" % (k, k, 'ngc_e' if FLAG2 else 'CMDW'))
+        w("always @(posedge clk) begin if (ld_src[%d]) wsrc_%d <= rdata; if (go_s[%d]) sidx_%d <= " % ((k,) * 4) + ("sstart" if FLAG2 else "6'd0") + "; else if (sadv_s[%d]) sidx_%d <= sidx_%d + 6'd1; end" % ((k,) * 3))
+    else:
+        w("assign sbit[%d] = 1'b0; assign stail[%d] = 1'b0;" % (k, k))
+        if FLAG: w("assign sflag[%d] = 1'b0;" % k)
+w("reg [31:0] word_s = 0; reg [5:0] cs = 6'd0;")
+w("always @(posedge clk) begin if (rst || start) begin cs <= 6'd0; word_s <= 0; end else if (k_vld_s) begin word_s[cs[4:0]] <= k_bit_s; cs <= cs + 6'd1; end end")
+w('// ---------------- the cells')
+for k in range(NCELL):
+    q, r = k % W, k // W; pre = 'c%d' % k
+    for sig in SIGS: w('wire [11:0] %s_o_%s, %s_i_%s;' % (pre, sig, pre, sig))
+    for f in range(12):
+        ff, bb = f % 6, f // 6; dq, dr = DQR[ff]; nq, nr = q + dq, r + dr; of = (ff + 3) % 6 + 6 * bb
+        for sig in SIGS:
+            w('assign %s_i_%s[%d] = %s;' % (pre, sig, f, ('(c%d_o_%s[%d] & ~deadmask[%d])' % (nr * W + nq, sig, of, nr * W + nq)) if (0 <= nq < W and 0 <= nr < H) else "1'b0"))
+    conn = ', '.join('.%s_i(%s_i_%s), .%s_o(%s_o_%s)' % (s, pre, s, s, pre, s) for s in SIGS)
+    w(cell_of(k)[0] + " #(" + cell_of(k)[1] + ".NB(0), .NOSELF(1), .C1(0), .C2(%d), .SRC(%d), .SNK(%d), .VIA(1)) u_c%d (.clk(clk), .rst(rst), .halt(halt), .clr_all(clr_all), %s, "
+      ".go_c2(go_c2[%d]), .abort_c2(ab_c2[%d]), .arm_a2(arm_a2[%d]), .arm_b2(arm_b2[%d]), .cfg_we2(cfg_we2[%d]), .cfg_tto2(cfg_tto), .cfg_ttn2(cfg_ttn), .got_a2(got_a2[%d]), .got_b2(got_b2[%d]), .c2_locked(lk_c2[%d]), .c2_failed(fl_c2[%d]), "
+      ".go_c(1'b0), .abort_c(1'b0), .arm_a(1'b0), .arm_b(1'b0), .cfg_we(1'b0), .cfg_tto(8'h00), .cfg_ttn(8'h00), .got_a(), .got_b(), .c_locked(), .c_failed(), "
+      ".go_s(go_s[%d]), .start(start), .abort_s(ab_s[%d]), .s_bit(sbit[%d]), .s_tail(stail[%d]), .s_adv(sadv_s[%d]), .s_locked(lk_s[%d]), .s_failed(fl_s[%d]), .s_done(), "
+      ".arm_k(arm_k_v[%d]), .k_hdr(hdr_k[%d]), .k_ready(kready), .k_vld(k_vld[%d]), .k_bit(k_bit[%d]), .k_tail(k_tail[%d]), .k_done(k_done[%d]), .leak(leak[%d]));" % ((int(HASC2[k]), int(HASSRC[k]), int(HASSNK[k]), k, conn) + (k,) * 9 + (k,) * 7 + (k,) * 7))
+w('// ---------------- RAM and header engine')
+w("reg [7:0] h_addr = 8'd0; reg h_we = 1'b0, h_re = 1'b0; reg [31:0] h_wd = 32'd0;")
+w("reg sw_act = 1'b0, sw_re = 1'b0; reg [7:0] sw_addr = 8'd0;")
+w("wire own_all = sw_act | eng_own; wire [7:0] r_addr = sw_act ? sw_addr : eng_addr; wire r_re = sw_act ? sw_re : eng_re;")
+w("wf_ram_v1 #(.IMPL(%d)) ram (.clk(clk), .own_eng(own_all), .h_addr(h_addr), .h_we(h_we), .h_wd(h_wd), .h_re(h_re), .e_addr(r_addr), .e_we(1'b0), .e_wd(32'd0), .e_re(r_re), .rdata(rdata), .rv_h(rv_h), .rv_e(rv_e));" % RAMI)
+w("wf_hdr_eng_v1 #(.TMO(199)) eng (.clk(clk), .rst(rst), .start(eng_start), .base(8'd0), .own_eng(eng_own), .e_addr(eng_addr), .e_re(eng_re), .rdata(rdata), .rv_e(rv_e), .got(got_sel), .lk(lk_sel),")
+w("  .dst_cell(eng_dst), .dst_port(eng_port), .src_cell(eng_src), .src_role(eng_role), .id_mode(eng_idm), .arm(eng_arm), .go(eng_go), .ab(eng_ab), .halt(eng_halt), .clr_all(eng_clr), .busy(eng_busy), .done(eng_done), .hok(eng_hok), .hdr_idx(eng_nh), .fail_idx(eng_fail));")
+w('// ---------------- run sequence')
+w("localparam [3:0] R_IDLE = 4'd0, R_RST = 4'd1, R_RW = 4'd2, SW_ISS = 4'd3, SW_APP = 4'd4, SW_GO = 4'd5, R_HDR = 4'd6, R_DATA = 4'd7, R_FIN = 4'd8, R_CHK = 4'd9, R_DONE = 4'd10;")
+w("reg [3:0] rs = R_IDLE; reg [7:0] cnt = 8'd0; reg [11:0] dcnt = 12'd0; reg [1:0] ph = 2'd0; reg [7:0] sci = 8'd0; reg run_go = 1'b0, run_done = 1'b0;")
+if WATCH: w("reg [9:0] wd = 10'd0; reg wst = 1'b0;   // data watch: clocks with the sink ready and no bit; wst = stalled")
+w("reg [15:0] t_set = 16'd0, t_dat = 16'd0, t_all = 16'd0; reg [3:0] status = 4'd0; reg tcnt_en = 1'b0; reg [31:0] word_r = 32'd0; reg [7:0] nh_r = 8'd0, fail_r = 8'd0, ksel_r = 8'd0;")
+if IDC: w("wire [8:0] cfg_kid = rdata[24:16];")
+if IDT:
+    w("reg [8:0] idt [0:%d];" % (IDT - 1))
+    w("always @(posedge clk) if (rs == SW_APP && ph == 2'd3) idt[sci] <= rdata[8:0];")
+    w("wire [8:0] idw = (eng_dst < %d) ? idt[eng_dst] : 9'd0; assign idv = idw[8]; assign idc = idw[7:0];" % IDT)
+    w("always @* begin sw_act = (rs == SW_ISS) || (rs == SW_APP); sw_re = (rs == SW_ISS); sw_addr = (ph == 2'd0) ? 8'hC0 : (ph == 2'd1) ? (8'h40 + sci) : (ph == 2'd2) ? (8'h80 + sci) : (8'hC8 + sci);")
+else:
+    w("always @* begin sw_act = (rs == SW_ISS) || (rs == SW_APP); sw_re = (rs == SW_ISS); sw_addr = (ph == 2'd0) ? 8'hC0 : (ph == 2'd1) ? (8'h40 + sci) : (8'h80 + sci);")
+w("  cfg_we2 = 0; ld_src = 0; %scfg_tto = rdata[7:0]; cfg_ttn = rdata[15:8]; eng_start = (rs == SW_GO);" % ("cfg_kid_we = 0; " if IDC else ""))
+if IDC: w("  if (rs == SW_APP && ph == 2'd1) cfg_kid_we[sci] = 1'b1;")
+w("  if (rs == SW_APP && ph == 2'd1) cfg_we2[sci] = 1'b1;")
+w("  if (rs == SW_APP && ph == 2'd2) ld_src[sci] = 1'b1; end")
+w("always @(posedge clk) begin")
+w("  run_done <= 1'b0; crst_r <= 1'b0;")
+w("  if (tcnt_en) t_set <= t_set + 16'd1; t_all <= (rs == R_IDLE) ? 16'd0 : t_all + 16'd1;")
+w("  if (rs == SW_APP && ph == 2'd0) slen <= rdata[5:0];")
+w("  case (rs)")
+w("    R_IDLE: if (run_go) begin crst_r <= 1'b1; cnt <= 8'd0; rs <= R_RST; t_set <= 16'd0; t_dat <= 16'd0; status <= 4'd0;" + (" wd <= 10'd0; wst <= 1'b0;" if WATCH else "") + " end")
+w("    R_RST:  begin cnt <= cnt + 8'd1; crst_r <= 1'b1; if (cnt == 8'd3) begin crst_r <= 1'b0; cnt <= 8'd0; rs <= R_RW; end end")
+w("    R_RW:   begin cnt <= cnt + 8'd1; if (cnt == 8'd1) begin cnt <= 8'd0; ph <= 2'd0; sci <= 8'd0; rs <= SW_ISS; end end")
+w("    SW_ISS: rs <= SW_APP;")
+w("    SW_APP: begin")
+w("      if (ph == 2'd0) begin ph <= 2'd1; sci <= 8'd0; rs <= SW_ISS; end")
+if IDT: w("      else if (sci == ((ph == 2'd3) ? %d : NCELL - 1)) begin sci <= 8'd0; if (ph == 2'd1) begin ph <= 2'd2; rs <= SW_ISS; end else if (ph == 2'd2) begin ph <= 2'd3; rs <= SW_ISS; end else rs <= SW_GO; end" % (IDT - 1))
+else: w("      else if (sci == NCELL - 1) begin sci <= 8'd0; if (ph == 2'd1) begin ph <= 2'd2; rs <= SW_ISS; end else rs <= SW_GO; end")
+w("      else begin sci <= sci + 8'd1; rs <= SW_ISS; end end")
+w("    SW_GO:  begin tcnt_en <= 1'b1; rs <= R_HDR; end")
+w("    R_HDR:  if (eng_done) begin dcnt <= 12'd0; t_dat <= 16'd0; tcnt_en <= 1'b0; rs <= R_DATA; end")
+if WATCH: w("    R_DATA: begin dcnt <= dcnt + 12'd1; t_dat <= t_dat + 16'd1; if (k_vld_s) wd <= 10'd0; else if (kready) wd <= wd + 10'd1; if (k_done_s) begin cnt <= 8'd0; rs <= R_FIN; end else if (wd == 10'd%d) begin wst <= 1'b1; rs <= R_CHK; end else if (dcnt == 12'd4000) begin status[3] <= 1'b1; rs <= R_CHK; end end" % WATCH)
+else: w("    R_DATA: begin dcnt <= dcnt + 12'd1; t_dat <= t_dat + 16'd1; if (k_done_s) begin cnt <= 8'd0; rs <= R_FIN; end else if (dcnt == 12'd4000) begin status[3] <= 1'b1; rs <= R_CHK; end end")
+w("    R_FIN:  begin cnt <= cnt + 8'd1; if (cnt == 8'd20) rs <= R_CHK; end")
+w("    R_CHK:  begin status <= {status[3], (|leak), k_done_s, eng_hok}; word_r <= word_s; nh_r <= eng_nh; fail_r <= eng_fail; ksel_r <= ksel; rs <= R_DONE; end")
+w("    R_DONE: begin run_done <= 1'b1; rs <= R_IDLE; end")
+w("    default: rs <= R_IDLE;")
+w("  endcase")
+w("end")
+w('// ---------------- serial link and frames')
+w("reg rx_pin_q = 1'b1; always @(posedge clk) rx_pin_q <= UART_RX;")
+w("wire rx_v; wire [7:0] rx_d; board_uart_rx #(.CPB(CPB)) urx (.clk(clk), .rx(rx_pin_q), .valid(rx_v), .data(rx_d));")
+w("wire tx_busy; reg tx_start = 1'b0; reg [7:0] tx_data = 8'h00;")
+w("board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(tx_start), .data(tx_data), .tx(UART_TX), .busy(tx_busy));")
+w("localparam [3:0] F_IDLE = 4'd0, F_W = 4'd1, F_WGO = 4'd2, F_R = 4'd3, F_RGO = 4'd4, F_RW = 4'd5, F_G = 4'd6, F_GRUN = 4'd7, F_REPLY = 4'd8;")
+if BOOT: w("localparam [3:0] F_B0 = 4'd10, F_B1 = 4'd11, F_B2 = 4'd12, F_B3 = 4'd13;")
+if BOOT:
+    n = len(BOOT['words']); w("reg [8:0] bidx = 9'd0; reg boot_pass = 1'b0, boot_done = 1'b0;")
+    w("function [39:0] rom(input [8:0] i); case (i)")
+    for i, (a_, d_) in enumerate(BOOT['words']): w("  9'd%d: rom = {8'h%02x, 32'h%08x};" % (i, a_, d_))
+    w("  default: rom = 40'd0;\nendcase endfunction\nwire [39:0] brom = rom(bidx);")
+    w("localparam [31:0] BOOT_EXPECT = 32'h%08x; localparam [8:0] BOOT_N = 9'd%d;" % (BOOT['expect'], n))
+if KILL: w("reg [79:0] kacc = 80'd0; reg [3:0] kc = 4'd0; reg [63:0] kill_mask = 64'd0; reg [15:0] kill_delay = 16'd0; reg kill_armed = 1'b0; localparam [3:0] F_K = 4'd9;")
+w("reg [3:0] fs = F_IDLE; reg [2:0] bc = 3'd0; reg [39:0] acc = 40'd0; reg [199:0] txq = 200'd0; reg [4:0] txn = 5'd0; reg [191:0] idq;")
+idhex = ID_BYTES.hex()
+w("localparam [191:0] ID_REC = 192'h%s;" % idhex)
+w("always @(posedge clk) begin")
+w("  tx_start <= 1'b0; run_go <= 1'b0; h_we <= 1'b0; h_re <= 1'b0;")
+if KILL: w("  if (kill_armed && rs != R_IDLE && t_all == kill_delay) begin deadmask <= deadmask | kill_mask; kill_armed <= 1'b0; end")
+w("  if (por) begin fs <= %s; txn <= 5'd0; end else case (fs)" % ("F_B0" if BOOT else "F_IDLE"))
+if BOOT:
+    w("    F_B0:   begin bidx <= 9'd0; fs <= F_B1; end")
+    w("    F_B1:   begin h_addr <= brom[39:32]; h_wd <= brom[31:0]; h_we <= 1'b1; bidx <= bidx + 9'd1; if (bidx == BOOT_N - 9'd1) fs <= F_B2; end")
+    w("    F_B2:   begin stall_en <= 1'b0; run_go <= 1'b1; fs <= F_B3; end")
+    w("    F_B3:   if (run_done) begin boot_done <= 1'b1; fs <= F_IDLE; end")
+w("    F_IDLE: if (rx_v) begin bc <= 3'd0;")
+w("               if (rx_d == 8'h56) begin txq <= {8'h56, 8'd%d, 8'd%d, 8'd%d, 8'd%d, 160'd0}; txn <= 5'd5; fs <= F_REPLY; end" % (W, H, NCELL, RAMI))
+w("               else if (rx_d == 8'h49) begin txq <= {8'h49, ID_REC}; txn <= 5'd25; fs <= F_REPLY; end")
+if KILL: w("               else if (rx_d == 8'h4B) begin kc <= 4'd0; fs <= F_K; end else if (rx_d == 8'h5A) begin deadmask <= 64'd0; kill_armed <= 1'b0; txq <= {8'h5A, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end")
+w("               else if (rx_d == 8'h57) fs <= F_W; else if (rx_d == 8'h52) fs <= F_R; else if (rx_d == 8'h47) fs <= F_G; end")
+w("    F_W:    if (rx_v) begin acc <= {acc[31:0], rx_d}; bc <= bc + 3'd1; if (bc == 3'd4) begin h_addr <= acc[31:24]; h_wd <= {acc[23:0], rx_d}; h_we <= 1'b1; fs <= F_WGO; end end")
+if KILL: w("    F_K:    if (rx_v) begin kacc <= {kacc[71:0], rx_d}; kc <= kc + 4'd1; if (kc == 4'd9) begin kill_mask <= kacc[71:8]; kill_delay <= {kacc[7:0], rx_d}; kill_armed <= 1'b1; txq <= {8'h4B, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end end")
+w("    F_WGO:  begin txq <= {8'h57, 192'd0}; txn <= 5'd1; fs <= F_REPLY; end")
+w("    F_R:    if (rx_v) begin h_addr <= rx_d; h_re <= 1'b1; fs <= F_RGO; end")
+w("    F_RGO:  fs <= F_RW;")
+w("    F_RW:   if (rv_h) begin txq <= {8'h52, rdata, 160'd0}; txn <= 5'd5; fs <= F_REPLY; end")
+w("    F_G:    if (rx_v) begin stall_en <= rx_d[0]; stall_sel <= rx_d[2:1]; run_go <= 1'b1; fs <= F_GRUN; end")
+w("    F_GRUN: if (run_done) begin txq <= {8'h51, %s, status, word_r, t_set, t_dat, nh_r, fail_r, ksel_r, t_all, 80'd0}; txn <= 5'd15; fs <= F_REPLY; end" % ("3'd0, wst" if WATCH else "4'd0"))
+w("    F_REPLY: begin if (txn == 5'd0) fs <= F_IDLE; else if (!tx_busy && !tx_start) begin tx_data <= txq[199:192]; tx_start <= 1'b1; txq <= {txq[191:0], 8'h00}; txn <= txn - 5'd1; end end")
+w("    default: fs <= F_IDLE;")
+w("  endcase")
+w("end")
+w("reg [23:0] hb = 24'd0; always @(posedge clk) hb <= hb + 24'd1;")
+w("reg sticky_err = 1'b0; always @(posedge clk) if (run_done && !(status[0] && status[1] && !status[3])) sticky_err <= 1'b1;")
+if BOOT:
+    w("always @(posedge clk) if (run_done) boot_pass <= status[0] && status[1] && !status[3] && (word_r == BOOT_EXPECT);")
+    w("assign LED0_N = ~hb[23]; assign LED1_N = ~(rs != R_IDLE); assign LED2_N = ~sticky_err; assign LED3_N = ~boot_pass;   // boot build: LED3 = the last run locked, finished and gave the expected word")
+else: w("assign LED0_N = ~hb[23]; assign LED1_N = ~(rs != R_IDLE); assign LED2_N = ~sticky_err; assign LED3_N = ~(status[0] & status[1]);")
+w('endmodule\n`default_nettype wire')
+if ANY:
+    import re
+    V = [re.sub(r'\.arm_k\(arm_k_v\[(\d+)\]\)', r'.arm_k(arm_k_v[\1]), .k_grant(kgrant[\1])' + (r', .k_idarm(idarm), .k_idbus(idbus), .cfg_kid_we(cfg_kid_we[\1]), .cfg_kid(cfg_kid)' if IDC else ''), l) for l in V]
+if FORK:
+    T = '\n'.join(V)
+    def tr(a, b):
+        global T
+        assert T.count(a) == 1, (a[:80], T.count(a)); T = T.replace(a, b)
+    tr("integer ci;", "integer ci; reg [NCELL-1:0] go_c2f, ab_c2f; wire [NCELL-1:0] lk_c2f, fl_c2f;")
+    tr("go_s = 0; ab_s = 0; arm_k_v = 0;", "go_s = 0; ab_s = 0; arm_k_v = 0; go_c2f = 0; ab_c2f = 0;")
+    tr("ab_c2[ci] = eng_ab && (eng_role == 2'd2); end", "ab_c2[ci] = eng_ab && (eng_role == 2'd2); go_c2f[ci] = eng_go && (eng_role == 2'd3); ab_c2f[ci] = eng_ab && (eng_role == 2'd3); end")
+    tr("(eng_role == 2'd2) ? lk_c2[eng_src] : 1'b0;", "(eng_role == 2'd2) ? lk_c2[eng_src] : (eng_role == 2'd3) ? lk_c2f[eng_src] : 1'b0;")
+    tr("reg [7:0] ksel = 8'd0; reg kfix", "reg [7:0] ksel2 = 8'd0; always @(posedge clk) if (eng_arm && eng_role == 2'd3) ksel2 <= eng_dst;   // second sink of a fork header (named by cell)\nreg [7:0] ksel = 8'd0; reg kfix")
+    tr("if (eng_arm && (eng_port == 3'd2 || eng_port == 3'd6)) begin", "if (eng_arm && eng_role != 2'd3 && (eng_port == 3'd2 || eng_port == 3'd6)) begin")
+    tr("else if (eng_clr && eng_port == 3'd2 && (kfix || !any_k)) ktaken[ksel] <= 1'b1;", "else if (eng_clr && eng_port == 3'd2 && eng_role == 2'd3) ktaken[ksel2] <= 1'b1; else if (eng_clr && eng_port == 3'd2 && (kfix || !any_k)) ktaken[ksel] <= 1'b1;")
+    tr("cs <= cs + 6'd1; end end", "cs <= cs + 6'd1; end end\nwire k_vld_s2 = k_vld[ksel2], k_bit_s2 = k_bit[ksel2], k_done_s2 = k_done[ksel2];\nreg fk_used = 1'b0; always @(posedge clk) begin if (eng_start) fk_used <= 1'b0; else if (eng_arm && eng_role == 2'd3) fk_used <= 1'b1; end\nreg [31:0] word_s2 = 0; reg [5:0] cs2 = 6'd0;\nalways @(posedge clk) begin if (rst || start) begin cs2 <= 6'd0; word_s2 <= 0; end else if (k_vld_s2 && fk_used) begin word_s2[cs2[4:0]] <= k_bit_s2; cs2 <= cs2 + 6'd1; end end\nwire both_done = k_done_s && (!fk_used || k_done_s2);")
+    tr("reg [31:0] word_r = 32'd0;", "reg [31:0] word_r = 32'd0; reg [31:0] word_r2 = 32'd0; reg [7:0] ksel2_r = 8'd0; reg fk_r = 1'b0;")
+    tr("if (k_done_s) begin cnt <= 8'd0; rs <= R_FIN; end", "if (both_done) begin cnt <= 8'd0; rs <= R_FIN; end")
+    tr("status <= {status[3], (|leak), k_done_s, eng_hok};", "status <= {status[3], (|leak), both_done, eng_hok};")
+    tr("ksel_r <= ksel; rs <= R_DONE;", "ksel_r <= ksel; word_r2 <= word_s2; ksel2_r <= ksel2; fk_r <= fk_used; rs <= R_DONE;")
+    tr("else if (rx_d == 8'h57) fs <= F_W;", "else if (rx_d == 8'h53) begin txq <= {8'h53, word_r2, ksel2_r, 7'd0, fk_r, 144'd0}; txn <= 5'd7; fs <= F_REPLY; end else if (rx_d == 8'h57) fs <= F_W;")
+    import re
+    def fk_conn(m):
+        k = int(m.group(1))
+        FRS = '.fr(framed), ' + ('.steer(steer), ' if FLAG2 else '')
+        if FORKSET is None or k in FORKSET: return (FRS if FRAMED else '') + '.go_c2(go_c2[%d]), .go_c2f(go_c2f[%d]), .abort_c2f(ab_c2f[%d]), .c2f_locked(lk_c2f[%d]), .c2f_failed(fl_c2f[%d])' % ((k,) * 5)
+        if FLAG: return FRS + ".go_c2(go_c2[%d]), .go_c2f(1'b0), .abort_c2f(1'b0), .c2f_locked(), .c2f_failed()" % k   # a plain cell of a flagged grid: the fork pins are tied off
+        return m.group(0)
+    T = re.sub(r'\.go_c2\(go_c2\[(\d+)\]\)', fk_conn, T)
+    if FORKSET is not None:
+        T = T.replace('endmodule\n`default_nettype wire', ''.join('assign lk_c2f[%d] = 1\'b0; assign fl_c2f[%d] = 1\'b0;\n' % (k, k) for k in range(NCELL) if k not in FORKSET) + 'endmodule\n`default_nettype wire')
+    if FLAG:
+        T = re.sub(r'\.s_bit\(sbit\[(\d+)\]\)', lambda m: '.s_h(sflag[%s]), .s_bit(sbit[%s])' % (m.group(1), m.group(1)), T)
+        T = re.sub(r'\.k_tail\(k_tail\[(\d+)\]\)', lambda m: '.k_tail(k_tail[%s]), .k_h(k_h[%s])' % (m.group(1), m.group(1)), T)
+    V = T.split('\n')
+if SLIN or SLOUT:
+    T = '\n'.join(V)
+    def tr(a, b):
+        global T
+        assert T.count(a) == 1, (a[:80], T.count(a)); T = T.replace(a, b)
+    for k in SLIN: assert HASSRC[k], 'slicein cell %d has no source role' % k
+    TAB = "function [7:0] slc_tab(input [2:0] op); case (op) 3'd1: slc_tab = 8'h03; 3'd2: slc_tab = 8'hCA; 3'd3: slc_tab = 8'hE6; 3'd4: slc_tab = 8'h66; 3'd5: slc_tab = 8'hEE; 3'd6: slc_tab = 8'hB9; default: slc_tab = 8'h00; endcase endfunction   // {next-state table, output table}, index {a, state}\n"
+    blk = TAB + "wire [2:0] eng_slop;\n"
+    for k in sorted(SLIN):
+        if INBAND:
+            blk += "reg [2:0] slin_op_%d = 3'd0; reg slin_st_%d = 1'b0; wire inb_%d = (slin_op_%d == 3'd7); wire [5:0] sidx3_%d = sidx_%d + 6'd3; wire sraw_%d = inb_%d ? ((sidx3_%d <= slen && !sidx3_%d[5]) ? wsrc_%d[sidx3_%d[4:0]] : 1'b0) : sbit[%d]; wire [2:0] opeff_%d = inb_%d ? wsrc_%d[2:0] : slin_op_%d;\n" % ((k,) * 17 + (k,) * 0)
+            blk += "wire [7:0] slin_t_%d = slc_tab(opeff_%d); wire [1:0] slin_i_%d = {sraw_%d, slin_st_%d}; wire slin_b_%d = (opeff_%d == 3'd0 || opeff_%d == 3'd7) ? sraw_%d : slin_t_%d[slin_i_%d];\n" % ((k,) * 11)
+        elif FLAG2:
+            blk += "reg [2:0] slin_op_%d = 3'd0; reg slin_st_%d = 1'b0; wire [2:0] opeff_%d = (framed && sstrip) ? wsrc_%d[2:0] : slin_op_%d; wire [7:0] slin_t_%d = slc_tab(opeff_%d); wire [1:0] slin_i_%d = {sbit[%d], slin_st_%d}; wire slin_b_%d = (sflag[%d] || opeff_%d == 3'd0 || opeff_%d == 3'd7) ? sbit[%d] : slin_t_%d[slin_i_%d];\n" % ((k,) * 17)
+        else:
+            blk += "reg [2:0] slin_op_%d = 3'd0; reg slin_st_%d = 1'b0; wire [7:0] slin_t_%d = slc_tab(slin_op_%d); wire [1:0] slin_i_%d = {sbit[%d], slin_st_%d}; wire slin_b_%d = (slin_op_%d == 3'd0 || slin_op_%d == 3'd7) ? sbit[%d] : slin_t_%d[slin_i_%d];\n" % ((k,) * 4 + (k, k, k) + (k,) * 6)
+        blk += "always @(posedge clk) begin if (go_s[%d]) slin_st_%d <= 1'b0; else if (sadv_s[%d]%s) slin_st_%d <= slin_t_%d[4 + slin_i_%d]; end\n" % (k, k, k, (' && !sflag[%d]' % k) if FLAG2 else '', k, k, k)
+        blk += "always @(posedge clk) begin if (eng_start) slin_op_%d <= 3'd0; else if (eng_arm && eng_role == 2'd0 && eng_src == 8'd%d) slin_op_%d <= eng_slop; end   // set by the header of the route that starts at this source\n" % (k, k, k)
+    if SLOUT:
+        assert not FRAMED or FORK, '--framed needs --fork'
+        blk += "reg [2:0] slo_op1 = 3'd0; always @(posedge clk) begin if (eng_start) slo_op1 <= 3'd0; else if (eng_arm && eng_role != 2'd3 && (eng_port == 3'd2 || eng_port == 3'd5 || eng_port == 3'd6)) slo_op1 <= eng_slop; end   // set by the header of the route to the first sink\n"
+        if FRAMED:
+            if FLAG: blk += "wire k_h_s = k_h[ksel]; reg [7:0] slo_cmd1 = 8'd0; reg [3:0] slo_pc1 = 4'd0; wire slo_inc1 = framed && k_h_s;\nalways @(posedge clk) begin if (rst || start) begin slo_pc1 <= 4'd0; slo_cmd1 <= 8'd0; end else if (k_vld_s && slo_inc1) begin slo_cmd1[slo_pc1[2:0]] <= k_bit_s; if (slo_pc1 != 4'd15) slo_pc1 <= slo_pc1 + 4'd1; end end   // flagged: the bits the flag marks at the first sink are its command (first three = the slice operation)\nwire [2:0] slo_opx1 = framed ? slo_cmd1[2:0] : slo_op1;\n"
+            else: blk += "reg framed = 1'b0; reg [2:0] slo_cmd1 = 3'd0; reg [1:0] slo_pc1 = 2'd0; wire slo_inc1 = framed && slo_pc1 != 2'd3;\nalways @(posedge clk) begin if (rst || start) begin slo_pc1 <= 2'd0; slo_cmd1 <= 3'd0; end else if (k_vld_s && slo_inc1) begin slo_cmd1[slo_pc1] <= k_bit_s; slo_pc1 <= slo_pc1 + 2'd1; end end   // framed: the first three bits at the first sink are its command\nwire [2:0] slo_opx1 = framed ? slo_cmd1 : slo_op1;\n"
+        else: blk += "wire [2:0] slo_opx1 = slo_op1; wire slo_inc1 = 1'b0;\n"
+        blk += "reg slo_st1 = 1'b0; wire [7:0] slo_t1 = slc_tab(slo_opx1); wire [1:0] slo_i1 = {k_bit_s, slo_st1}; wire slo_b1 = (slo_opx1 == 3'd0 || slo_opx1 == 3'd7) ? k_bit_s : slo_t1[slo_i1];\n"
+        blk += "always @(posedge clk) begin if (rst || start) slo_st1 <= 1'b0; else if (k_vld_s && !slo_inc1) slo_st1 <= slo_t1[4 + slo_i1]; end\n"
+        tr("word_s[cs[4:0]] <= k_bit_s;", "word_s[cs[4:0]] <= slo_b1;")
+        if FRAMED: tr("else if (k_vld_s) begin word_s[cs[4:0]] <= slo_b1;", "else if (k_vld_s && !slo_inc1) begin word_s[cs[4:0]] <= slo_b1;")
+    tr("reg [31:0] word_s = 0; reg [5:0] cs = 6'd0;", blk + "reg [31:0] word_s = 0; reg [5:0] cs = 6'd0;")
+    if SLOUT and FORK:
+        fr2 = ("wire k_h_s2 = k_h[ksel2]; reg [7:0] slo_cmd2 = 8'd0; reg [3:0] slo_pc2 = 4'd0; wire slo_inc2 = framed && k_h_s2;\nalways @(posedge clk) begin if (rst || start) begin slo_pc2 <= 4'd0; slo_cmd2 <= 8'd0; end else if (k_vld_s2 && fk_used && slo_inc2) begin slo_cmd2[slo_pc2[2:0]] <= k_bit_s2; if (slo_pc2 != 4'd15) slo_pc2 <= slo_pc2 + 4'd1; end end\nwire [2:0] slo_opx2 = framed ? slo_cmd2[2:0] : slo_op2;\n" if FLAG else "reg [2:0] slo_cmd2 = 3'd0; reg [1:0] slo_pc2 = 2'd0; wire slo_inc2 = framed && slo_pc2 != 2'd3;\nalways @(posedge clk) begin if (rst || start) begin slo_pc2 <= 2'd0; slo_cmd2 <= 3'd0; end else if (k_vld_s2 && fk_used && slo_inc2) begin slo_cmd2[slo_pc2] <= k_bit_s2; slo_pc2 <= slo_pc2 + 2'd1; end end\nwire [2:0] slo_opx2 = framed ? slo_cmd2 : slo_op2;\n") if FRAMED else "wire [2:0] slo_opx2 = slo_op2; wire slo_inc2 = 1'b0;\n"
+        tr("reg [31:0] word_s2 = 0; reg [5:0] cs2 = 6'd0;", "reg [2:0] slo_op2 = 3'd0; always @(posedge clk) begin if (eng_start) slo_op2 <= 3'd0; else if (eng_arm && eng_role == 2'd3 && eng_port == 3'd2) slo_op2 <= eng_slop; end\n" + fr2 + "reg slo_st2 = 1'b0; wire [7:0] slo_t2 = slc_tab(slo_opx2); wire [1:0] slo_i2 = {k_bit_s2, slo_st2}; wire slo_b2 = (slo_opx2 == 3'd0 || slo_opx2 == 3'd7) ? k_bit_s2 : slo_t2[slo_i2];\nalways @(posedge clk) begin if (rst || start) slo_st2 <= 1'b0; else if (k_vld_s2 && fk_used && !slo_inc2) slo_st2 <= slo_t2[4 + slo_i2]; end\nreg [31:0] word_s2 = 0; reg [5:0] cs2 = 6'd0;")
+        tr("word_s2[cs2[4:0]] <= k_bit_s2;", "word_s2[cs2[4:0]] <= slo_b2;")
+        if FRAMED: tr("else if (k_vld_s2 && fk_used) begin word_s2[cs2[4:0]] <= slo_b2;", "else if (k_vld_s2 && fk_used && !slo_inc2) begin word_s2[cs2[4:0]] <= slo_b2;")
+    if FRAMED: tr("reg run_go = 1'b0, run_done = 1'b0;", "reg run_go = 1'b0, run_done = 1'b0;\nalways @(posedge clk) if (rs == SW_APP && ph == 2'd0) " + ("begin framed <= rdata[8]; ngrp <= rdata[11:9]; sstrip <= rdata[12]; steer <= rdata[13]; end" if FLAG2 else "framed <= rdata[8];"))
+    tr("wf_hdr_eng_v1 #(.TMO(199)) eng (", "wf_hdr_eng_v2 #(.TMO(199)) eng (.slop(eng_slop), ")
+    for k in SLIN: tr(".s_bit(sbit[%d])" % k, ".s_bit(slin_b_%d)" % k)
+    V = T.split('\n')
+if IDS2:
+    assert IDC and FORK, '--ids2 needs --idcell and --fork'
+    T = '\n'.join(V)
+    def trr(a, b):
+        global T
+        assert T.count(a) == 1, (a[:90], T.count(a)); T = T.replace(a, b)
+    trr("reg [7:0] ksel2 = 8'd0; always @(posedge clk) if (eng_arm && eng_role == 2'd3) ksel2 <= eng_dst;", "reg [7:0] ksel2 = 8'd0;")
+    trr("reg [7:0] ksel = 8'd0; reg kfix = 1'b0; always @(posedge clk) begin if (!eng_arm) kfix <= 1'b0; if (eng_arm && eng_role != 2'd3 && (eng_port == 3'd2 || eng_port == 3'd6)) begin if (!any_k && eng_port == 3'd2) ksel <= eng_dst; else if (!kfix && kany) begin ksel <= kwin; kfix <= 1'b1; end end end",
+        "reg [7:0] ksel = 8'd0; reg kfix = 1'b0; always @(posedge clk) begin if (!eng_arm) kfix <= 1'b0; if (eng_arm && eng_role == 2'd3 && eng_port != 3'd6) ksel2 <= eng_dst; if (eng_arm && eng_role == 2'd3 && eng_port == 3'd6 && !kfix && kany) begin ksel2 <= kwin; kfix <= 1'b1; end if (eng_arm && eng_role != 2'd3 && (eng_port == 3'd2 || eng_port == 3'd6)) begin if (!any_k && eng_port == 3'd2) ksel <= eng_dst; else if (!kfix && kany) begin ksel <= kwin; kfix <= 1'b1; end end end   // v23: the second sink by cell (port 2) or by the scout-carried ID (port 6)")
+    trr("else if (eng_clr && eng_port == 3'd2 && eng_role == 2'd3) ktaken[ksel2] <= 1'b1;", "else if (eng_clr && eng_port == 3'd2 && eng_role == 2'd3) ktaken[ksel2] <= 1'b1; else if (eng_clr && eng_port == 3'd6 && eng_role == 2'd3 && kfix) ktaken[ksel2] <= 1'b1;")
+    V = T.split('\n')
+if EBUF:
+    import re
+    T = '\n'.join(V)
+    byrow = H > W
+    GI = (lambda c: c // W) if byrow else (lambda c: c % W); NG = (H if byrow else W)
+    sigs = [('eng_arm', 1), ('eng_go', 1), ('eng_ab', 1), ('eng_dst', 8), ('eng_src', 8), ('eng_port', 3), ('eng_role', 2), ('halt', 1), ('clr_all', 1)]
+    for nm in ('any_k', 'tfree'):
+        if re.search(r'wire %s\b|wire \w+ = .*\b%s =|wire %s =' % (nm, nm, nm), T) or ('wire any_k' in T if nm == 'any_k' else 'tfree =' in T): sigs.append((nm, 1))
+    if 'wire [7:0] idc' in T or 'reg [7:0] idc' in T: sigs.append(('idc', 8))
+    BW = sum(wd for _, wd in sigs)
+    a = T.index("always @* begin\n  go_c2 = 0;")
+    blk = "// ---- ebuf: one LUT-buffered copy of the engine address wires per group of cells (ledger #2063)\nwire [NCELL-1:0] dst_hit, src_hit;\n"
+    for g in range(NG):
+        off = 0; names = []
+        for nm, wd in sigs: names.append(nm); off += wd
+        blk += "wire [%d:0] eb_i%d = {%s}; wire [%d:0] eb_o%d; wf_ebuf_v1 #(.N(%d)) eb%d (.i(eb_i%d), .o(eb_o%d));\n" % (BW - 1, g, ', '.join(reversed(names)), BW - 1, g, BW, g, g, g)
+        off = 0
+        for nm, wd in sigs:
+            blk += "wire %s%s_g%d = eb_o%d[%d%s];\n" % ('' if wd == 1 else '[%d:0] ' % (wd - 1), nm, g, g, off + wd - 1, '' if wd == 1 else ':%d' % off); off += wd
+    for k in range(NCELL): blk += "assign dst_hit[%d] = (eng_dst_g%d == 8'd%d); assign src_hit[%d] = (eng_src_g%d == 8'd%d);\n" % (k, GI(k), k, k, GI(k), k)
+    st = T.index("  for (ci = 0; ci < NCELL; ci = ci + 1) begin\n", a); bd0 = st + len("  for (ci = 0; ci < NCELL; ci = ci + 1) begin\n"); bd1 = T.index("\n  end\nend", bd0)
+    body = T[bd0:bd1]; un = ''
+    names = [n for n, _ in sigs]
+    for k in range(NCELL):
+        b = re.sub(r'\bci\b', str(k), body)
+        b = re.sub(r'\b(%s)\b' % '|'.join(n for n in names if n not in ('halt', 'clr_all')), lambda m: '%s_g%d' % (m.group(1), GI(k)), b)
+        un += b + '\n'
+    T = T[:a] + blk + T[a:st] + un.rstrip('\n') + T[bd1 + len('\n  end'):]
+    for old, new in (('got_a2[eng_dst]', '(|(got_a2 & dst_hit))'), ('got_b2[eng_dst]', '(|(got_b2 & dst_hit))'), ('hdr_k[eng_dst]', '(|(hdr_k & dst_hit))'), ('lk_s[eng_src]', '(|(lk_s & src_hit))'), ('lk_c2[eng_src]', '(|(lk_c2 & src_hit))'), ('lk_c2f[eng_src]', '(|(lk_c2f & src_hit))')):
+        if old in T: T = T.replace(old, new)
+    cnt = [0]
+    def hc(m): cnt[0] += 1; k = int(m.group(1)); return 'u_c%d (.clk(clk), .rst(rst), .halt(halt_g%d), .clr_all(clr_all_g%d)' % (k, GI(k), GI(k))
+    T = re.sub(r'u_c(\d+) \(\.clk\(clk\), \.rst\(rst\), \.halt\(halt\), \.clr_all\(clr_all\)', hc, T); assert cnt[0] == NCELL, cnt
+    V = T.split('\n')
+open(os.path.join(out, 'board_top_wfgrid.v'), 'w').write('\n'.join(V) + '\n')
+
+print('wrote', out, '(%d cells, kinds %s)' % (NCELL, KINDS))

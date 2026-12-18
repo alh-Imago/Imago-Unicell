@@ -1,0 +1,10 @@
+# add3_flagged_one with its single sink found by ID 21 (ledger #2065)
+program add3_flagged_id1
+flagged
+width 20
+source a slice inc
+source b
+source c
+core x = add a b
+core y = add x c
+sink y id 21 slice negate

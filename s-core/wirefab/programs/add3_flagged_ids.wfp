@@ -1,0 +1,11 @@
+# add3_flagged with both sinks found by the scout-carried ID (ledger #2065): the first sink has ID 17, the second sink 33
+program add3_flagged_ids
+flagged
+width 20
+source a slice inc
+source b
+source c
+core x = add a b
+core y = add x c
+sink y id 17 slice not
+sink2 x id 33 slice negate
