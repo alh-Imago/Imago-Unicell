@@ -359,3 +359,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2063: --ebuf group copies of engine address wires (gen_grid_v22, wf_ebuf_v1, wffork_cli_v6, build_wfgrid_v11, wfgrid_sim_v20); build routed seed 1, 14,570 LUT4.
 - #2064: --ebuf corner-aware build on the card: add3_flagged and add3_flagged_one PASS, clocks equal the simulation.
 - #2065: second sink by ID (gen_grid_v23 --ids2, wfprog_v11, wfplace_v8, wfload_cli_v8, wffork_cli_v7, wfgrid_sim_v21, wfid2_v1): simulation PASS, build routed seed 1; no card run yet.
+- #2066: second sink by ID on the card PASS (workspace bitstream); BUILD_NOTES_v1.md: routing differs between machines.
