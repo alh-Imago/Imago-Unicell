@@ -371,3 +371,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2075: two programs at once on the card: PASS.
 - #2076: multi-plan boot (gen_grid_v25, wffork_cli_v9, wfbootcheck_v1): simulation PASS; card test to do.
 - #2077: multi-plan boot on the card: PASS; item 7 complete.
+- #2078: in-band addressing (gen_grid_v26 --srcid, wfsrcid_cli_v1, wfsrcid_card_v1): simulation PASS; card test to do.

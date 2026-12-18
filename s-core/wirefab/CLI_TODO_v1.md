@@ -21,7 +21,7 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 
 ## Switch experiments (Alan, 14 Dec 2026, 19:08)
 12. **Plugboard mode first (yes):** edge cells stand in for board pins; a table "input pin -> output pin" (the header engine's script is already that table); random tables on a grid of wire cells; measure how many connections are refused (output collisions, blocked paths) and the setup times. Simulation only, no new hardware beyond the edge-cell roles. Needs a placement step for the pins and the table format in `wfload`.
-13. **In-band addressing second (maybe):** the input port reads the first bits of its stream as the destination ID and sends the scout itself; needs the destination-ID match (header entry bit 21 reserved) and a port cell that issues scouts. Decide after 12.
+13. **(BUILT in simulation and as a card build, #2078; card test to do; the source does not scout by itself, the header engine still sequences)** **In-band addressing second (maybe):** the input port reads the first bits of its stream as the destination ID and sends the scout itself; needs the destination-ID match (header entry bit 21 reserved) and a port cell that issues scouts. Decide after 12.
 14. **Second card (not planned):** carrying a cell face across a board-to-board link so the wave continues onto a second card. Needs a second card (this one took weeks to arrive), a pin budget, clock-domain crossing. Parked.
 
 ## Monitor tap / two outputs (Alan, 14 Dec 2026, 19:10)
