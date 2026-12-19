@@ -378,3 +378,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2082: retry after a refusal on the card (wfretry_card_v1): 43/45 and 41/45 within 12 tries.
 - #2083: scope of items 18 and 13 rest (ITEM18_SCOPE_v1.md), design only.
 - #2084: held routes (wf_cell_v9, wf_srcp_v2, wf_sinkp_v4, wf_mut2_v20, tang/gen_grid_v27.py --hold, wfhold_v1.py, wfhold_card_v1.py, wfhold_cli_v1.py): simulation 17/17, card build wfhold_16x4 12,797 LUT4; card run pending.
+- #2085: held routes PASS on the card (51/51); wfhold_cli_v2.py fixes the result string; tang/wfhold_card_results_v1.txt.

@@ -893,4 +893,9 @@ Card build wfhold_16x4_20261218 (seed 1, build script tang/build_wfgrid_v13.sh =
 Correction of my own working: I overwrote the tracked tang/build_wfgrid_v7.sh while making the new script; restored from git (checkout) before the commit, the new script is build_wfgrid_v13.sh.
 Not shown / not done: the card run; the route table beyond the readout-sink byte and the resend flag (no route numbers yet); TOL; held sink named by cell number; held routes with cores, flags or forks (generator refuses); words over 31 bits with resend (bit 31 is the flag); an idle release.
 
-Next entry: #2085.
+## #2085 (19 Dec): held routes on the card: PASS, 51 of 51 runs (tang/wfhold_card_results_v1.txt)
+Alan ran `wfhold_cli_v1.py test wfhold_16x4_20261218` on the Tang Nano 20K (SRAM load, 19 Dec 00:30): the 17 runs of #2084 in 3 rounds, 51 runs, 0 bad. Shown on the card: a route held across runs (H1, H2, H4, H7: the same route carries a new word with no real header phase, 11 header clocks for the NOP against 29 for a real header); a second route held beside it (H3, H5, H10); a held sink refuses a second route to it (H6, refused, held routes unharmed); release by REL (H8) and reuse of the freed sink (H9); a plain run drops held routes (H11, H12); controls: a route that was not held cannot be re-sent (H14, H17: status 1, no word). Round 1 is in the results file; the suite prints only failures after round 1, and there were none. The run labels H4 to H10 still show the simulation cell numbers (19, 22, 6) in the suite text; the cells used are 55, 59 and source 4 (cosmetic).
+Bug found: wfhold_cli_v1.py recorded this passing run as "FAIL on the card" (it looked for 'HOLD TEST RESULT PASS', the suite prints 'HOLD CARD RESULT PASS'). Fixed in wfhold_cli_v2.py (v1 left as is); the card_test file in Alan's build folder says FAIL for this run and is wrong.
+Not shown: the route table (route numbers), TOL, idle release, the serial buffer; this is one routing of one build (seed 1).
+
+Next entry: #2086.

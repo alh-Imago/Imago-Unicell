@@ -1,0 +1,20 @@
+card run of tang/wfhold_card_v1.py on wfhold_16x4_20261218 (Tang Nano 20K, SRAM load), 2026-12-19 00:30, pasted by Alan; 3 rounds of 17 runs; round 1 shown, no failing run in rounds 2-3
+H1  HOLD: source 0 -> ID 3                                     status 3 sink 55 word 1111 header  29 fail 0  OK
+H2  KEEP + NOP: source 0 sends A2 on the held route            status 3 sink 55 word 1222 header  11 fail 0  OK
+H3  KEEP+HOLD: source 3 -> ID 9, source 0 resends A3           status 3 sink 59 word 2393 header  33 fail 0  OK
+H4  KEEP: source 0 word A4                                     status 3 sink 55 word 1444 header  11 fail 0  OK
+H5  KEEP: source 3 word B5                                     status 3 sink 59 word 25f5 header  11 fail 0  OK
+H6  KEEP+HOLD: source 6 -> ID 3 while its sink is held: refused status 0 sink 55 word 0000 header 410 fail 0  OK
+H7  KEEP: the held route 0 -> sink 55 still works             status 3 sink 55 word 1777 header  11 fail 0  OK
+H8  KEEP+REL: source 0 sends, its route is released           status 3 sink 55 word 1888 header  11 fail 0  OK
+H9  KEEP+HOLD: source 6 -> ID 3 (sink free now)                status 3 sink 55 word 43f9 header  21 fail 0  OK
+H10 KEEP: route 3 -> 59 still held, source 3 sends B10         status 3 sink 59 word 2bea header  11 fail 0  OK
+H11 plain run (cells reset): source 0 -> ID 3                  status 3 sink 55 word 1bbb header  29 fail 0  OK
+H12 plain run: source 3 -> ID 9                                status 3 sink 59 word 2e4c header  33 fail 0  OK
+H13 control: plain run (not held), source 0 -> ID 3            status 3 sink 55 word 1ddd header  29 fail 0  OK
+H14 control: KEEP, source 0 sends again: not delivered         status 1 sink 55 word 0000 header  11 fail 0  OK
+H15 control: HOLD, source 3 -> ID 9                            status 3 sink 59 word 31df header  33 fail 0  OK
+H16 control: plain run with a NOP script (cells reset)         status 1 sink 59 word 0000 header  11 fail 0  OK
+H17 control: KEEP, source 3 sends again: not delivered         status 1 sink 59 word 0000 header  11 fail 0  OK
+HOLD CARD RESULT PASS runs=51 bad=0
+(wfhold_cli_v1.py then printed "recorded: FAIL on the card": its own bug, it looked for 'HOLD TEST RESULT PASS'; fixed in wfhold_cli_v2.py)
