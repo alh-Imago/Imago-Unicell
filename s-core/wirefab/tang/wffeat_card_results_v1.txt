@@ -1,0 +1,7 @@
+wffeat_card_results_v1.txt (ledger #2096): wffeat_cli_v1.py test wffeat_16x4_20261219 on the Tang Nano 20K (SRAM load), 19 Dec 2026 14:35-14:36, port /dev/ttyUSB1
+Build: held routes + route table + serial buffer, NO time-out (build hold tol=off, seed 1): 14,737 LUT4 (71 %), Fmax 125.1 MHz
+Suites run by the CLI for this build: held routes, route table, serial buffer (no time-out suite, correctly)
+HOLD CARD RESULT PASS runs=51 bad=0
+ROUTES CARD RESULT PASS runs=24 bad=0
+STREAM CARD RESULT PASS checks=36 bad=0   (512 frames over route 0 in 24,064 clocks = 47.0 a frame, 574,468 frames a second at 27 MHz; 300 frames over route 1 in 14,700 clocks)
+recorded: PASS on the card
