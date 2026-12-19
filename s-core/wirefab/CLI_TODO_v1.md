@@ -48,3 +48,9 @@ Kept as a running list (started 14 Dec 2026, after ledger #1994). Nothing here i
 12d. (ledger #2005) Lock slots per bank: the cell can hold more than two through paths (wf_cell_v6/v7, `--locks A,B` in gen_grid_v4). Open: a card build and P&R at 2+1 (Alan's call whether 69 LUT4 per wire cell is worth it); kill/watch with several slots; a grid-side collector for several sinks.
 
 19. (ledger #2028) Built-in features to review before the final sizes are quoted: the dead-cell (kill) hardware costs about 770 LUT4 on the 5 x 4 all-F grid (6.9 %, about 38 per cell); remove it from builds that do not need it (`killable` off) and re-measure the placed sizes. The data watch costs about 0 LUT4. Boot costs about 70 LUT4 plus a few per RAM word.
+
+## Status note, 19 Dec 2026 evening (ledger #2119; the numbered list above is left as written)
+* Item 11 (fail-over): built in the form "the host rebuilds": `K` + a HOLD run (from the stored program, #2105/#2106) or from the route table alone (#2115/#2117); PASS on the card. The data watch (item 10) that would flag a stalled path is NOT built, so a dead cell is still noticed by the host (a failed run), not by the card.
+* Item 18 (time-out) and the serial buffer: on the card (#2096-#2100).
+* Items 12 to 17: not touched tonight (16 and 17 and the leftovers of 12 remain; 14 stays parked).
+* New tonight, not on this list: cell lists per route, the failure map, the cell states with the version number, the one-retry rule; see `STATUS_v1.md`.
