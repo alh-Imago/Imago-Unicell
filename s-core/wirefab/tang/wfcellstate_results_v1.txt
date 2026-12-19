@@ -1,0 +1,12 @@
+A1 run 1 fails; failure map blames the ring                            OK  {'event': 'region cut off', 'blamed': [13, 14, 18, 20], 'retire': [], 'suspects': [13, 14, 18, 20], 'dead': []}
+A2 the four cells are SUSPECT, none dead; the card mask holds them     OK  mask [13, 14, 18, 20] epoch 1
+A3 the cells come back (L), retry succeeds: suspects cleared           OK  epoch 1 -> 2, cells of the route [1, 7, 13]
+A4 the epoch counted up when the cells were revived                    OK  
+B1 retry fails again: two strikes = DEAD, the host retires them        OK  {'event': 'region cut off', 'blamed': [13, 14, 18, 20], 'retire': [13, 14, 18, 20], 'suspects': [], 'dead': [13, 14, 18, 20]}
+B2 the mask is unchanged by retiring them again, so the epoch does not move OK  epoch 1, 1
+C1 Z: mask 0; K after a run starts: the mask holds cells 13, 14 and the epoch is higher OK  [(0, 0), (0, 0), (24576, 1)]
+C2 L of cell 13 only: cell 14 stays retired, epoch up                  OK  (16384, 2)
+C3 Z clears all, epoch up                                              OK  (0, 3)
+C4 a cell dying in the MIDDLE of a run (cell 7): mask and epoch change OK  [(0, 0), (128, 1)]
+L  the log holds one entry per run (A: 2, B: 2)                        OK  4 entries in /tmp/wfcellstate_sim_log.jsonl
+CELLSTATE SIM RESULT PASS checks=11 bad=0

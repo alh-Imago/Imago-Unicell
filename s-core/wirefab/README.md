@@ -404,3 +404,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2108: decisions: host-side map history log; dead vs resting cell states (proposal).
 - #2109: failure map (tang/gen_grid_v35.py --failmap, rtl/wf_mut2_v26/v27.v, wffailmap_v1.py, wffailmap_card_v1.py, wffeat_cli_v6.py failmap=on): simulation 6/6, build 16,042 LUT4; card test pending.
 - #2110: failure map card test PASS (tang/wffailmap_card_results_v1.txt).
+- #2111: cell states, epoch and M/L commands (tang/gen_grid_v36.py, wfcellstate_v1.py, wfcellstate_sim_v1.py, wfcellstate_card_v1.py, wffeat_cli_v7.py); sim 11/11.
