@@ -1,0 +1,12 @@
+card run of tang/wfroutes_card_v1.py on wfroutes_16x4_20261219 (Tang Nano 20K, SRAM load), 2026-12-19 04:06, pasted by Alan; 3 rounds of 8 runs; round 1 shown, no failing run in rounds 2-3
+R1  HOLD: source 0 -> ID 3                          table {0: (0, 55, 1)} refused resend False (want False)  OK
+R2  KEEP+HOLD: source 3 -> ID 9 at route 1         table {0: (0, 55, 1), 1: (2, 59, 1)} refused resend False  OK
+R3  KEEP: source 0 resends                         table unchanged  OK
+R4  KEEP: source 6 resends (no route)              table unchanged, refused resend True (want True)  OK
+R5  KEEP: source 6 -> ID 5 not held at route 2     table {0: (0, 55, 1), 1: (2, 59, 1), 2: (4, 49, 0)}  OK
+R6  KEEP: next run drops the route that was not held  table {0: (0, 55, 1), 1: (2, 59, 1)}  OK
+R7  KEEP+REL: source 0 sends and releases route 0  table {1: (2, 59, 1)}  OK
+R8  plain run: source 3 -> ID 9                    table {0: (2, 59, 0)}  OK
+ROUTES CARD RESULT PASS runs=24 bad=0
+recorded: PASS on the card
+(table records are (source cell, sink cell, held); cells are the plugboard numbers: sim sources 0, 3, 6 -> 0, 2, 4; sinks 8, 19, 22 -> 49, 55, 59)

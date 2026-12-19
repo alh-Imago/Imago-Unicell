@@ -905,4 +905,8 @@ Card build wfroutes_16x4_20261219 (seed 1, build_wfgrid_v13.sh; routed first try
 On a dead cell (Alan's point): the table says which routes (source to sink) the host has to set up again; it does NOT record the cells a route passes through, so the card cannot say which route a dead cell broke. That is item 10 (fail-over), not done.
 Not done: the card run; route numbers chosen by the card (the host gives the base); one record per header, not per source (a second header from the same source adds a second record); TOL, idle release, serial buffer.
 
-Next entry: #2087.
+## #2087 (19 Dec): route table on the card: PASS, 24 of 24 runs (tang/wfroutes_card_results_v1.txt)
+Alan ran `wfroutes_cli_v1.py test wfroutes_16x4_20261219` (04:06, SRAM load): 3 rounds of the 8 runs of #2086, 24 runs, 0 bad, recorded PASS by the CLI. On the card the table matched every run: routes 0 and 1 held at their base numbers, a resend from a source with no route set the refused bit (R4) and changed nothing, a route that was not held was dropped by the next KEEP run (R5, R6), REL dropped one record (R7), a plain run left only its own route (R8). The table shows the cells actually used (source 0 to sink 55, source 2 to sink 59, source 4 to sink 49). Round 1 is in the results file; later rounds print only failures, none.
+Not shown: that the card, not the host, picks route numbers; fail-over; TOL; the serial buffer; one routing of one build.
+
+Next entry: #2088.
