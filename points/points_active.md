@@ -940,4 +940,8 @@ Alan ran `wfstream_cli_v1.py test wfstream_16x4_20261219` (05:30, SRAM load): 3 
 The 47 clocks a frame against 41 in simulation is not explained (not checked: host timing is not in the figure, which comes from the card's own clock count; the difference may be the card's stall or watch settings or the data phase length; no measurement was made).
 Not shown: frames of other lengths than 32 bits; two routes played at once; a play longer than TOL; the host-side rate over the serial line (the clocks are the card's); one routing of one build.
 
-Next entry: #2093.
+## #2093 (19 Dec): item 19, where the LUT4 go in the serial-buffer build (tang/wfspace_results_v1.txt)
+Measurement only, no RTL change. The kill hardware is already off in every card build (`killable` False), so the first part of item 19 has nothing left to recover. Yosys on the build's own files (flat 7,396 LUT4 and 576 ALU; the placed result is 15,896 LUT4, about 2.1 times the yosys figure, reason not examined): the 64 grid cells are about 73 % of the per-module total (about 84 LUT4 per cell flat), the top level (serial command, run control, route table, time-out counter, play engine) is the next largest at 2,072 LUT4 + 510 ALU per module, and the two serial-buffer RAMs are 329 each (the 16-to-1 select over their 16 blocks, which is the price of the one block-RAM shape proven on the chip). With all loads of the 200-bit reply register set to zero the flat result drops by 484 LUT4 and 64 ALU, an upper bound for what the reply path costs.
+Not built or measured: any saving. A byte-indexed reply, one shared buffer RAM instead of two, or dropping the route table / time-out counter from builds that do not need them would each be a separate build and a card run; the placed effect of each is unknown until built.
+
+Next entry: #2094.

@@ -1,0 +1,10 @@
+wfspace_results_v1.txt (ledger #2093, 19 Dec): where the LUT4 go in wfstream_16x4_20261219 (card build 15,896 LUT4 placed, 76 %)
+Method: yosys synth_gowin -nowidelut on the build's own board_top_wfgrid.v and rtl files (the file list of tang/build_wfgrid_v15.sh), once with -noflatten (per module) and once flat; one variant with every reply load of the serial reply register txq set to zero. Scratch runs in /tmp/hier and /tmp/txm, not kept.
+Flat yosys total: LUT4 7396, ALU 576 (placed result is 15,896 LUT4 + 678 ALU; the placed number is about 2.1 x the yosys LUT4; the reason was not examined)
+Per module, not flattened (upper bounds: the flat total is smaller, so cross-module simplification is lost here):
+  grid cells: 48 wire mut2_v21 = 102 each, 8 source = 205 each, 8 sink = 182 each: 7,992 of 10,920 (73 %); about 84 per cell in the flat figure
+  top (serial command, run control, route table, time-out counter, play engine): 2,072 LUT4 + 510 ALU
+  two serial-buffer RAMs (wf_bram_v1): 329 each = 658 (the 16-to-1 output select and write decode of the 16 blocks of 32 words)
+  header RAM 162, header engine 22, UART 14
+Kill hardware: already OFF in every card build (killable False); nothing to recover (item 19 first part).
+Reply register: with all 10 loads of txq set to 0 the flat result is LUT4 6,912, ALU 512 (against 7,396 / 576): the reply path costs up to 484 LUT4 + 64 ALU (upper bound: includes the logic that only feeds replies). Not built: a byte-indexed reply (counter picks one byte) would keep part of this; the saving is not measured.
