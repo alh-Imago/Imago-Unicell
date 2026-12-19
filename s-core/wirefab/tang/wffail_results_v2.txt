@@ -1,0 +1,7 @@
+dead cell  1: affected [0] of [0, 1, 2]; after: both tables ok True, dead cell in a list False, disjoint True, union = grid locks True, chains True, run status True, new path for the affected True; new lists {0: [6, 7, 13], 1: [4, 10, 16], 2: [7]}  OK
+   host wrote 31 words for the setup (5 bytes each); the rebuild sent K (11 bytes) and G (2 bytes) = 13 bytes
+dead cell  7: affected [0, 2] of [0, 1, 2]; after: both tables ok True, dead cell in a list False, disjoint True, union = grid locks True, chains True, run status True, new path for the affected True; new lists {0: [6, 12, 13], 1: [4, 10, 16], 2: [1, 2]}  OK
+   host wrote 31 words for the setup (5 bytes each); the rebuild sent K (11 bytes) and G (2 bytes) = 13 bytes
+dead cell 13: affected [0] of [0, 1, 2]; after: both tables ok True, dead cell in a list False, disjoint True, union = grid locks True, chains True, run status True, new path for the affected True; new lists {0: [6, 12, 18], 1: [4, 10, 16], 2: [7]}  OK
+   host wrote 31 words for the setup (5 bytes each); the rebuild sent K (11 bytes) and G (2 bytes) = 13 bytes
+FAILOVER2 RESULT PASS cases=3 bad=0

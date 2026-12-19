@@ -1,13 +1,13 @@
 # wffeat: building and testing the wirefab with the optional features switched on or off (v1, ledger #2099, 19 Dec 2026)
 
-`wffeat_cli_v3.py` builds the 16 x 4 plugboard for the Tang Nano 20K with held routes, and lets you leave out the three features that cost the most space. It then tests the build on the card with only the suites of the features that build has. It sits next to the older `wfab_cli_v2.py` (see `WFAB_MANUAL_v2.md`, which is not changed) and uses its store, loader and record format. Older CLIs (`wffeat_cli_v2.py` without `cells=`, `wfhold_cli_v2.py`, `wfroutes_cli_v1.py`, `wftol_cli_v1.py`, `wfstream_cli_v1.py`, `wffeat_cli_v1.py`) are left as they were; each hard-codes one combination.
+`wffeat_cli_v5.py` builds the 16 x 4 plugboard for the Tang Nano 20K with held routes, and lets you leave out the three features that cost the most space. It then tests the build on the card with only the suites of the features that build has. It sits next to the older `wfab_cli_v2.py` (see `WFAB_MANUAL_v2.md`, which is not changed) and uses its store, loader and record format. Older CLIs (`wffeat_cli_v2.py` without `cells=`, `wfhold_cli_v2.py`, `wfroutes_cli_v1.py`, `wftol_cli_v1.py`, `wfstream_cli_v1.py`, `wffeat_cli_v1.py`) are left as they were; each hard-codes one combination.
 
 ## 1 The commands
 
 ```
-python3 wffeat_cli_v3.py build hold [routes=off] [tol=off] [stream=off] [buffer=shared] [cells=on] [seed=N] [name=NAME] [note=TEXT]
-python3 wffeat_cli_v3.py test BUILD [sim] [port=/dev/ttyUSBn]
-python3 wffeat_cli_v3.py help
+python3 wffeat_cli_v5.py build hold [routes=off] [tol=off] [stream=off] [buffer=shared] [cells=on|offsets] [kill=on] [seed=N] [name=NAME] [note=TEXT]
+python3 wffeat_cli_v5.py test BUILD [sim] [port=/dev/ttyUSBn]
+python3 wffeat_cli_v5.py help
 ```
 
 Every other `wfab` command (`builds`, `design`, `load`, `id`, ...) works as in the manual. A build takes ten to twenty minutes (yosys, nextpnr, gowin_pack). `store=DIR` or the environment variable `WFAB_STORE` picks the build store (default `~/wfab_builds`).
@@ -25,6 +25,8 @@ Held routes are always in (a route can be kept for several words and released on
 | `stream=off` | the SERIAL BUFFER: frames loaded over the serial line, played over a held route, read back | `U`, `P`, `Y` | serial buffer | routes |
 | `buffer=shared` | ONE buffer RAM instead of two (see section 4) | same | same | stream |
 | `cells=on` | the CELL LIST of each route (section 4b): off unless asked | byte `0x80 + n` | cell lists | routes |
+| `cells=offsets` | the route record as OFFSETS instead of the bitmap (ledger #2103): same byte 0x80+n; LARGER at 64 cells (16,181 LUT4), not recommended | byte `0x80 + n` | route records | routes |
+| `kill=on` | the card KILL command (section 4c) for the fail-over test: off unless asked | `K`, `Z` | fail-over | cells=on |
 
 The first four defaults are the full build (everything on, two RAMs); `cells` is off unless you ask for it. `routes=off` turns the time-out and the serial buffer off too; asking for `tol=on` or `stream=on` together with `routes=off` is refused, and so is `buffer=shared` with `stream=off`. The features are chosen when the design is made, so a switched-off feature is not in the bitstream at all.
 
@@ -52,6 +54,9 @@ So the uploaded frames are **overwritten** by what was received. When the route 
 
 When a source's header has locked its path, the cells that became locked since the previous header are that route's cells. The card keeps them next to the route table (two lock bits per cell, because a cell has two lock slots). Read them with the single serial byte `0x80 + n` (n = route 0 to 7); the reply is `C` n flags(1 byte: bit 7 valid, bit 6 held) cells_a(8 bytes) cells_b(8 bytes), where bit k of the 64-bit big-endian number is cell k (slot a, then slot b). The source and sink cells do not lock themselves, so a list holds only the cells in between (a route from cell 0 to cell 19 in the 6 x 4 simulation locks 3 cells). A list stays while its route is held, and goes with the route (released, time-out, or a plain run). This is what fail-over needs: which routes use a cell that has died. Nothing uses the lists yet.
 
+## 4c Fail-over (`kill=on`, needs `cells=on`)
+A dead cell breaks every held route that passes through it, and a broken route cannot release itself (its tail bit stops at the dead cell), so the card rebuilds. The host (1) reads the table and the cell lists and finds the affected routes: the lists that hold the cell; (2) sends `K` + the mask of the dying cells (8 bytes, bit k = cell k) + a delay of 0 (2 bytes): the cells die at the first clock of the NEXT run; the card answers `K`; (3) sends `G` + the same mode as the first run (held, not KEEP): the cells are reset and the source words and the header script, still in the card's RAM, set every route up again, round the dead cell. Nothing else is written, so the rebuild is 13 bytes from the host. `Z` revives every cell. Suite `wffail_card_v1.py`: three routes, three dead cells (first, middle, last of route 0's list). Simulation: `wffail_v2.py` (3 of 3). The routes are rebuilt from the program in the RAM (all routes of the program in one run); rebuilding from the route table alone, for routes set up in separate runs, would need a sequencer on the card and is not built.
+
 ## 5 Sizes (16 x 4, Tang Nano 20K, nextpnr, seed 1, LUT4 placed)
 
 | build | LUT4 | % | block RAMs | Fmax | ledger |
@@ -64,6 +69,8 @@ When a source's header has locked its path, the cells that became locked since t
 | all three, one RAM (`buffer=shared`) | 15,552 | 75 | 24 | 110.4 | #2097 |
 | route table and serial buffer, one RAM (`tol=off buffer=shared`) | 14,415 | 69 | 24 | 113.5 | #2099 |
 | the same with cell lists (`tol=off buffer=shared cells=on`) | 15,020 | 72 | 24 | 108.9 | #2101 |
+| the same with route records as offsets (`cells=offsets`) | 16,181 | 78 | 24 | 116.4 | #2103 |
+| the same with cell lists and the kill command (`cells=on kill=on`) | 15,807 | 76 | 24 | 121.0 | #2105 |
 
 The working target is 80 % of the card (16,588 LUT4); routing gets hard above about 70 %. The Fmax is the placer's figure and moves with every routing; the card clock is 27 MHz. Other combinations are not measured; the build prints its own result when it finishes.
 
@@ -72,7 +79,8 @@ The working target is 80 % of the card (16,588 LUT4); routing gets hard above ab
 * `tol=off`, two RAMs: held routes 51/51, route table 24/24, serial buffer 36/36 (ledger #2096).
 * all on, one RAM: held routes 51/51, route table 24/24, serial buffer 36/36, time-out 24/24 (ledger #2098).
 * `tol=off buffer=shared`: held routes 51/51, route table 24/24, serial buffer 36/36 (ledger #2100).
-* Not run on the card with this CLI: `routes=off`, `stream=off`, `cells=on` (card result in #2100).
+* `tol=off buffer=shared cells=on`: all four suites PASS on the card (#2102).
+* Not run on the card with this CLI: `routes=off`, `stream=off`, `cells=offsets`, `kill=on` (fail-over suite, #2105).
 
 ## 7 Honest limits
 
@@ -83,4 +91,4 @@ The working target is 80 % of the card (16,588 LUT4); routing gets hard above ab
 
 ## 8 Files
 
-`wffeat_cli_v3.py` (this CLI), `wffeat_cli_v2.py` (without `cells=`), `wffeat_cli_v1.py` (without `buffer=`), `tang/gen_grid_v33.py` (the generator: `--hold --routes --tol --stream --sharedbuf --cells`), `rtl/wf_mut2_v22.v` and `v23.v` (the cell pair with the lock output), `tang/build_wfgrid_v16.sh` (yosys, nextpnr, gowin_pack), `tang/wfhold_card_v1.py`, `wfroutes_card_v1.py`, `wfstream_card_v1.py`, `wftol_card_v1.py`, `wfcells_card_v1.py` (the card suites), `tang/wfshared_v1.py`, `wfcells_v1.py`, `wfcellsreg_v1.py` and `tang/wfgrid_sim_v30.py`, `wfgrid_sim_v31.py` (the simulation suites on the shared-RAM and cell-list designs), `tang/wf*_results_v1.txt` (the card results).
+`wffeat_cli_v5.py` (this CLI), `wffeat_cli_v4.py` (without `kill=`), `wffeat_cli_v3.py` (without `cells=offsets`), `wffeat_cli_v2.py` (without `cells=`), `wffeat_cli_v1.py` (without `buffer=`), `tang/gen_grid_v33.py` (the generator: `--hold --routes --tol --stream --sharedbuf --cells`), `rtl/wf_mut2_v22.v` and `v23.v` (the cell pair with the lock output), `tang/build_wfgrid_v16.sh` (yosys, nextpnr, gowin_pack), `tang/wfhold_card_v1.py`, `wfroutes_card_v1.py`, `wfstream_card_v1.py`, `wftol_card_v1.py`, `wfcells_card_v1.py` (the card suites), `tang/wfshared_v1.py`, `wfcells_v1.py`, `wfcellsreg_v1.py` and `tang/wfgrid_sim_v30.py`, `wfgrid_sim_v31.py` (the simulation suites on the shared-RAM and cell-list designs), `tang/wf*_results_v1.txt` (the card results).
