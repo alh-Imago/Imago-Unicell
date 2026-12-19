@@ -1,0 +1,8 @@
+wfbyter_results_v1.txt (ledger #2094, 19 Dec): the byte-indexed serial reply (gen_grid_v31.py --bytereply) is NOT smaller. Not built for the card.
+Same design, same 16 x 4 kinds string, yosys synth_gowin -nowidelut, flat (the card build's own flow):
+  gen_grid_v30 (200-bit reply register):                         LUT4 7,390   ALU 576
+  gen_grid_v31 --bytereply, one shared reply vector then byte:   LUT4 7,489   ALU 586   (first version; its card build was stopped)
+  gen_grid_v31 --bytereply, each reply kind picks its byte first: LUT4 7,479   ALU 586   (final)
+So +89 LUT4 and +10 ALU against v30. The earlier upper bound (484 LUT4 + 64 ALU with all reply loads set to 0) was mostly the cost of the values the host can read back (counters, captured word, route table, ID record), which are removed when nothing reads them; it was not the cost of the shift register.
+Simulation of the byte-indexed design (RTL, wfbyter_v1.py runs the old scripts unchanged on it): wfstream_v1 PASS (41.0 clocks a frame, same as v30), wfroutes_v3 8/8, wfhold_v2 17/17, wftol_v1 8/8, wfhold_reg_v1 (scout ID 10/10, source ID 9/9) PASS. The first two were repeated on the final version.
+gen_grid_v31 without --bytereply writes a file identical (cmp) to gen_grid_v30.

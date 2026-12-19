@@ -387,3 +387,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2091: serial buffer (tang/gen_grid_v30.py --stream, rtl/wf_bram_v1.v, wfgrid_sim_v28.py, tb_wfgrid_cmd_v5.v, wfstream_v1.py, wfroutes_v3.py, wfstream_card_v1.py, wfstream_cli_v1.py, build_wfgrid_v15.sh): simulation 11/11, card build wfstream_16x4 15,896 LUT4; card run pending.
 - #2092: serial buffer PASS on the card (36/36); tang/wfstream_card_results_v1.txt.
 - #2093: item 19 measurement (where the LUT4 go; kill hardware already off); tang/wfspace_results_v1.txt.
+- #2094: byte-indexed serial reply (tang/gen_grid_v31.py --bytereply, wfgrid_sim_v29.py, wfbyter_v1.py): simulation passes, but 89 LUT4 larger in yosys; not built; tang/wfbyter_results_v1.txt.
