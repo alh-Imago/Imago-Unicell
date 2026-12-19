@@ -1,0 +1,8 @@
+failure map card test, wffeat_cli_v6.py test wffeat_16x4_20261219_7 (cells=on kill=on failmap=on, tol=off buffer=shared), Tang Nano 20K, 19 Dec 2026 21:19-21:20
+held routes 51/51, route table 24/24, serial buffer 36/36 (47.0 clocks a frame), cell lists 27/27, failure map 6/6, fail-over 3/3: all PASS
+S0 nothing dead              run status 3  X valid 0 (answered/src/marked fields are left over from an earlier failure and mean nothing when valid is 0)
+S1 sink 55 dead              run status 0  valid 1 answered 1 src 0 dst 3  marked 40 cells  pocket 23 cells  ring [11, 26, 39, 40, 41, 54, 56]
+S2 source 0 dead            run status 0  valid 1 answered 0  marked 0 cells  pocket 63 cells  ring []
+S3 sink 55 walled (39 40 54 56)  run status 0  valid 1 answered 0  marked 62 cells  pocket [55]  ring [39, 40, 54, 56]
+S4 cells 3 and 4 dead       run status 3  valid 0 (route goes round)
+S5 ID 7 does not exist      run status 0  valid 1 answered 0  marked 63 cells  pocket []  ring []
