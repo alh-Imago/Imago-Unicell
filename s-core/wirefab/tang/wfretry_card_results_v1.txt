@@ -1,6 +1,7 @@
-Retry test (wfretry_card_v1.py) on the card, build wfsrcid_16x4_20261218, Alan's OptiPlex, 18 Dec 2026 20:01. Up to 12 tries; 45 cases = the five refused runs of #2080/#2081 + 40 random permutations of 8 sources to 8 IDs (seed 7); port 7.
-FRONT  43 of 45 cases lock within 12 tries (first try: 26); tries of the locked ones: mean 2.0, largest 12; never: ['refused 2', 'refused 3']; locked with a wrong word or sink: none
-       the five refused runs: refused 1 4, refused 2 never, refused 3 never, refused 4 2, refused 5 2
-RANDOM 41 of 45 cases lock within 12 tries (first try: 26); tries of the locked ones: mean 1.8, largest 6; never: ['refused 2', 'refused 3', 'random 10', 'random 25']; locked with a wrong word or sink: none
-       the five refused runs: refused 1 3, refused 2 never, refused 3 never, refused 4 2, refused 5 2
-RETRY TEST DONE wrong=0
+== one-retry rule test, plugboard 16 x 4, card /dev/ttyUSB1, 2026-12-19 23:09 ==
+D1 first answered failure: action retry, nobody blamed, nothing retired      OK  {'event': 'destination answered, way back failed', 'blamed': [], 'retire': [], 'suspects': [], 'dead': [], 'action': 'retry once'}
+D2 the retry fails again: the sink is DEAD and retired, no other cell touched OK  {'event': 'sink dead (two answered failures)', 'blamed': [55], 'retire': [55], 'suspects': [], 'dead': [55], 'action': 'retire the sink, give the ID another sink'}
+E1 first failure answered: retry                                             OK  {'event': 'destination answered, way back failed', 'blamed': [], 'retire': [], 'suspects': [], 'dead': [], 'action': 'retry once'}
+E2 the sink comes back (L), the retry succeeds: sink alive, nobody blamed    OK  {'event': 'ok after an answered failure: sink alive, a cell on the way back died or rested', 'blamed': [], 'retire': [], 'suspects': [], 'dead': [], 'action': 'none'}
+F1 answered, then a dead source, then answered again: a FIRST failure again, not a dead sink OK  ['destination answered, way back', 'source dead', 'destination answered, way back']
+RETRY CARD RESULT PASS checks=5 bad=0
