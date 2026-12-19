@@ -1,0 +1,7 @@
+wfshared_card_results_v1.txt (ledger #2098): wffeat_cli_v2.py test wffeat_16x4_20261219_2 on the Tang Nano 20K (SRAM load), 19 Dec 2026 15:09, port /dev/ttyUSB1
+Build: all features (held routes, route table, time-out, serial buffer) with ONE shared buffer RAM (buffer=shared, gen_grid_v32 --sharedbuf, seed 1): 15,552 LUT4 (75 %), BSRAM 24 of 46, Fmax 110.4 MHz
+HOLD CARD RESULT PASS runs=51 bad=0
+ROUTES CARD RESULT PASS runs=24 bad=0
+STREAM CARD RESULT PASS checks=36 bad=0   (512 frames in 24,064 clocks = 47.0 a frame, 574,468 frames a second at 27 MHz; 300 frames in 14,700 clocks)
+TOL CARD RESULT PASS runs=24 bad=0   (TOL 13,500,000 clocks = 0.5 s)
+recorded: PASS on the card
