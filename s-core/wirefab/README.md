@@ -411,3 +411,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2115: rebuild from the route table alone, sim 3/3 (tang/wfreseq_v1.py).
 - #2116: rebuild-from-table card test written, not yet run (tang/wfreseq_card_v1.py, wffeat_cli_v8.py).
 - #2117: rebuild-from-table card test PASS (tang/wfreseq_card_results_v1.txt).
+- #2118: one-retry rule (tang/wfcellstate_v2.py, wfcellstate_retry_sim_v1.py, wfretry_card_v1.py), trimmed rebuild test (tang/wfreseq_card_v2.py), wffeat_cli_v9.py; card tests not yet run.

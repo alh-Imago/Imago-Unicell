@@ -1,42 +1,58 @@
 #!/usr/bin/env python3
-"""wfretry_card_v1.py (ledger #2082): RETRY AFTER A REFUSAL, host side, on the plugboard build wfsrcid_16x4 loaded on the card (item 12a). The run reports the header that failed (fail index k); the loader then tries again with the order changed. Two rules are compared on the same cases, each with at most T tries (default 12):
-  FRONT   the refused header moves to the front of the list (the path that could not be placed gets the empty grid), the rest keep their order;
-  RANDOM  a new random order each try (the baseline: what luck alone gives).
-Cases: the five refused runs of #2080 / #2081 and N random permutations of 8 sources to 8 IDs (default 40, seed 7), all by port 7. Per rule: runs that lock within T tries, mean and largest number of tries of those, and the runs that never lock. Every locked run is checked for the right word and sink.
-  python3 wfretry_card_v1.py PORT [--tries 12] [--n 40]"""
-import os, sys, random, datetime
+"""wfretry_card_v1.py (ledger #2118): the ONE-RETRY RULE on the 16 x 4 card (build with cells=on kill=on failmap=on cellstate=on, build 8) with the host library wfcellstate_v2.py. Source 0 -> ID 3 -> sink 55 (card cell numbers).
+  D dead sink: K retires sink 55; run 1 fails answered = 1 -> action retry; run 2 fails the same -> the sink is DEAD (retired).
+  E sink alive after a transient: run 1 with sink 55 retired fails (retry); L revives it; run 2 succeeds -> sink alive, no strikes.
+  F a different failure in between (dead source) resets the pending retry.
+  python3 wfretry_card_v1.py PORT
+  python3 wfretry_card_v1.py --sim                 the 6 x 4 simulation (wfcellstate_retry_sim_v1.py)
+Results are appended to wfretry_card_results.txt."""
+import os, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import wfsrcid_card_v3 as sc
-from wforder_card_v1 import FAILED
-def run_once(card, order):
-    prog = sc.Prog([(sc.BASEMAP, order, sc.B14)])
-    for ad, dt in prog.per_run(0, 0): card.w(ad, dt)
-    r = card.go(0); ok = bool(r['status'] == 3 and r['word'] == prog.expect(0, 0) and r['sink'] == sc.BASEMAP[order[-1][1]]); return r, ok
-def solve(card, L, rule, T, rnd):
-    order = [(s, i, 7) for s, i in L]
-    for t in range(1, T + 1):
-        r, ok = run_once(card, order)
-        if r['status'] & 1: return t, ok
-        if rule == 'FRONT': k = r['fail']; order = [order[k]] + order[:k] + order[k + 1:]
-        else: order = list(order); rnd.shuffle(order)
-    return None, False
+import wfroutes_v1 as rt, wfhold_card_v1 as hc, wfroutes_card_v1 as rc, wfcells_card_v1 as cc, wfcellstate_v2 as cs2
+W, H = 16, 4; CM = hc.CM; SINK = CM[19]
 def main():
-    a = sys.argv[1:]; T = int(a[a.index('--tries') + 1]) if '--tries' in a else 12; n = int(a[a.index('--n') + 1]) if '--n' in a else 40
-    port = next((x for x in a if not x.startswith('--') and not x.isdigit()), '/dev/ttyUSB1')
+    a = sys.argv[1:]
+    if '--sim' in a:
+        import wfcellstate_retry_sim_v1; wfcellstate_retry_sim_v1.main()
     import wfgrid_host_v1 as v1, wfgrid_host_v3 as v3
-    card = v3.Card(v1.Port(port)); v1.show_id(card); out = []
+    port = next((x for x in a if not x.startswith('--')), '/dev/ttyUSB1'); card = v3.Card(v1.Port(port)); v1.show_id(card)
+    out = []
     def say(s): print(s, flush=True); out.append(s)
-    say('== retry test, wfsrcid_16x4, card %s, up to %d tries, %s ==' % (port, T, datetime.datetime.now().strftime('%Y-%m-%d %H:%M')))
-    rnd = random.Random(7); cases = [('refused %d' % (k + 1), L) for k, L in enumerate(FAILED)]
-    for k in range(n):
-        I = list(range(0, 16, 2)); J = list(range(8)); rnd.shuffle(I); rnd.shuffle(J); cases.append(('random %d' % (k + 1), list(zip(I, J))))
-    bad = 0
-    for rule in ('FRONT', 'RANDOM'):
-        rr = random.Random(11); res = [(name, solve(card, L, rule, T, rr)) for name, L in cases]
-        okc = [(nm, t) for nm, (t, ok) in res if t is not None and ok]; wrong = [nm for nm, (t, ok) in res if t is not None and not ok]; never = [nm for nm, (t, ok) in res if t is None]
-        bad += len(wrong)
-        say('%-6s %d of %d cases lock within %d tries (first try: %d); tries of the locked ones: mean %.1f, largest %d; never: %s; locked with a wrong word or sink: %s' % (rule, len(okc), len(cases), T, sum(1 for _, t in okc if t == 1), sum(t for _, t in okc) / max(1, len(okc)), max([t for _, t in okc] or [0]), never or 'none', wrong or 'none'))
-        say('       the five refused runs: ' + ', '.join('%s %s' % (nm, t if t else 'never') for nm, (t, ok) in res[:5]))
-    say('RETRY TEST DONE wrong=%d' % bad)
-    open(os.path.join(HERE, 'wfretry_card_results.txt'), 'a').write('\n'.join(out) + '\n')
+    say('== one-retry rule test, plugboard %d x %d, card %s, %s ==' % (W, H, port, datetime.datetime.now().strftime('%Y-%m-%d %H:%M')))
+    words = {CM[0]: (rt.h.A(1), 1)}; script = [rt.h.ent(0, 6, 3, 1)]; key = (0, 3); bad = 0
+    def chk(name, ok, info=''):
+        nonlocal bad; bad += not ok; say('%-76s %s  %s' % (name, 'OK' if ok else 'FAIL', info))
+    def kmask(m, cmd=b'K'): assert card.ask(cmd + m.to_bytes(8, 'big') + (0).to_bytes(2, 'big'), 1, 5.0) == cmd
+    def setup():
+        assert card.ask(b'Z', 1, 5.0) == b'Z'
+        for ad, dt in rc.writes(words, script, 0, 0): card.w(ad, dt)
+    def go():
+        q = card.ask(b"G" + bytes([rt.h.HOLD]), 15, 10.0); assert q[0:1] == b"Q", q; return q[1] & 15
+    def probe():
+        x = card.ask(b'X', 21, 5.0); assert x[0:1] == b'X', x
+        xd = dict(valid=x[1] >> 7, ans=(x[1] >> 6) & 1, src=x[3], marked=cc.cells_of(int.from_bytes(x[5:13], 'big')), locked=cc.cells_of(int.from_bytes(x[13:21], 'big')))
+        m = card.ask(b'M', 11, 5.0); assert m[0:1] == b'M', m
+        c = card.ask(bytes([0x80]), 19, 5.0); assert c[0:1] == b'C', c
+        lst = cc.cells_of(int.from_bytes(c[3:11], 'big') | int.from_bytes(c[11:19], 'big')) if not xd['valid'] else set()
+        return xd, int.from_bytes(m[1:9], 'big'), int.from_bytes(m[9:11], 'big'), lst
+    ks = 1 << SINK
+    # D
+    st = cs2.CellStates(W, H, cc.nbrs, None); setup(); kmask(ks); go(); x, mk, ep, l = probe(); r1 = st.after_run(key, x, epoch=ep, mask=mk, sink=SINK)
+    kmask(ks); go(); x, mk, ep, l = probe(); r2 = st.after_run(key, x, epoch=ep, mask=mk, sink=SINK)
+    chk('D1 first answered failure: action retry, nobody blamed, nothing retired', r1['action'] == 'retry once' and not r1['blamed'] and not r1['retire'] and not r1['dead'], str(r1))
+    chk('D2 the retry fails again: the sink is DEAD and retired, no other cell touched', r2['retire'] == [SINK] and st.dead() == {SINK} and not st.suspect(), str(r2))
+    # E
+    st = cs2.CellStates(W, H, cc.nbrs, None); setup(); kmask(ks); go(); x, mk, ep, l = probe(); r1 = st.after_run(key, x, epoch=ep, mask=mk, sink=SINK)
+    kmask(ks, b'L'); s2 = go(); x, mk, ep, l = probe(); r2 = st.after_run(key, x, {0: l}, epoch=ep, mask=mk, sink=SINK)
+    chk('E1 first failure answered: retry', r1['action'] == 'retry once', str(r1))
+    chk('E2 the sink comes back (L), the retry succeeds: sink alive, nobody blamed', r2['event'].startswith('ok after an answered') and s2 == 3 and not st.dead() and not st.suspect() and st.strikes[SINK] == 0, str(r2))
+    # F
+    st = cs2.CellStates(W, H, cc.nbrs, None); rs = []
+    setup(); kmask(ks); go(); x, mk, ep, l = probe(); rs.append(st.after_run(key, x, epoch=ep, mask=mk, sink=SINK))
+    assert card.ask(b'Z', 1, 5.0) == b'Z'; kmask(1); go(); x, mk, ep, l = probe(); rs.append(st.after_run(key, x, epoch=ep, mask=mk, sink=SINK))
+    assert card.ask(b'Z', 1, 5.0) == b'Z'; kmask(ks); go(); x, mk, ep, l = probe(); rs.append(st.after_run(key, x, epoch=ep, mask=mk, sink=SINK))
+    chk('F1 answered, then a dead source, then answered again: a FIRST failure again, not a dead sink', rs[0]['action'] == 'retry once' and rs[1]['event'] == 'source dead' and rs[2]['action'] == 'retry once' and SINK not in st.dead(), str([r['event'][:30] for r in rs]))
+    assert card.ask(b'Z', 1, 5.0) == b'Z'
+    say('RETRY CARD RESULT %s checks=5 bad=%d' % ('PASS' if not bad else 'FAIL', bad))
+    open(os.path.join(HERE, 'wfretry_card_results.txt'), 'a').write('\n'.join(out) + '\n'); sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()

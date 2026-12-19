@@ -1,13 +1,13 @@
 # wffeat: building and testing the wirefab with the optional features switched on or off (v1, ledger #2099, 19 Dec 2026)
 
-`wffeat_cli_v8.py` builds the 16 x 4 plugboard for the Tang Nano 20K with held routes, and lets you leave out the three features that cost the most space. It then tests the build on the card with only the suites of the features that build has. It sits next to the older `wfab_cli_v2.py` (see `WFAB_MANUAL_v2.md`, which is not changed) and uses its store, loader and record format. Older CLIs (`wffeat_cli_v2.py` without `cells=`, `wfhold_cli_v2.py`, `wfroutes_cli_v1.py`, `wftol_cli_v1.py`, `wfstream_cli_v1.py`, `wffeat_cli_v1.py`) are left as they were; each hard-codes one combination.
+`wffeat_cli_v9.py` builds the 16 x 4 plugboard for the Tang Nano 20K with held routes, and lets you leave out the three features that cost the most space. It then tests the build on the card with only the suites of the features that build has. It sits next to the older `wfab_cli_v2.py` (see `WFAB_MANUAL_v2.md`, which is not changed) and uses its store, loader and record format. Older CLIs (`wffeat_cli_v2.py` without `cells=`, `wfhold_cli_v2.py`, `wfroutes_cli_v1.py`, `wftol_cli_v1.py`, `wfstream_cli_v1.py`, `wffeat_cli_v1.py`) are left as they were; each hard-codes one combination.
 
 ## 1 The commands
 
 ```
-python3 wffeat_cli_v8.py build hold [routes=off] [tol=off] [stream=off] [buffer=shared] [cells=on|offsets] [kill=on] [failmap=on] [cellstate=on] [seed=N] [name=NAME] [note=TEXT]
-python3 wffeat_cli_v8.py test BUILD [sim] [port=/dev/ttyUSBn]
-python3 wffeat_cli_v8.py help
+python3 wffeat_cli_v9.py build hold [routes=off] [tol=off] [stream=off] [buffer=shared] [cells=on|offsets] [kill=on] [failmap=on] [cellstate=on] [seed=N] [name=NAME] [note=TEXT]
+python3 wffeat_cli_v9.py test BUILD [sim] [port=/dev/ttyUSBn]
+python3 wffeat_cli_v9.py help
 ```
 
 Every other `wfab` command (`builds`, `design`, `load`, `id`, ...) works as in the manual. A build takes ten to twenty minutes (yosys, nextpnr, gowin_pack). `store=DIR` or the environment variable `WFAB_STORE` picks the build store (default `~/wfab_builds`).
@@ -76,8 +76,12 @@ A cell is ok, SUSPECT or DEAD. The card holds only the retired mask (the cells i
 * Every logged map carries the epoch it was built under; a map from an older epoch is to be re-checked, and its cell lists say at once which maps use a cell that has just died.
 Suite `wfcellstate_card_v1.py`; simulation `wfcellstate_sim_v1.py` (11 of 11).
 
+**The one-retry rule** (`wfcellstate_v2.py`, ledger #2118): when the destination answered but the route failed, nobody is blamed at first and the host retries the same header once. If the retry fails the same way, the SINK is dead and is retired; if it succeeds, the sink is alive and the fault was transient or a cell on the way back (a cell dead from the start is never on the way back, the wave goes round it); that cell is not named. A different failure in between resets the pending retry. Suite `wfretry_card_v1.py` (dead sink, resting sink, interrupted), simulation `wfcellstate_retry_sim_v1.py` (5 of 5).
+
 ## 4f Rebuild from the route table alone (no new hardware; runs with `kill=on`)
 Routes set up in separate runs can be rebuilt without a sequencer on the card: the host reads the table (`T`: source, sink cell, held flag of each route), sends `K` for the dead cell, writes ONE new script made only from the table (per held route a header with port 2, the sink named by its CELL number, destination = the table's sink) and runs it as a `HOLD` run, which resets the cells. About 5 bytes a route plus `K` and `G`. The table does not hold the source operation, role or port, so only plain source routes are rebuilt this way; the sink IDs stay the host's list. Suite `wfreseq_card_v1.py` (three routes in three runs, three dead cells); simulation `wfreseq_v1.py` (3 of 3, ledger #2115).
+
+The trimmed rebuild (`wfreseq_card_v2.py`) writes only the source words, the config word and the header entries (7 words); the sink ID table stays in the RAM from the setup runs. The first card result of the full-image rewrite was 0.43 s (ledger #2117).
 
 ## 5 Sizes (16 x 4, Tang Nano 20K, nextpnr, seed 1, LUT4 placed)
 
@@ -114,4 +118,4 @@ The working target is 80 % of the card (16,588 LUT4); routing gets hard above ab
 
 ## 8 Files
 
-`wffeat_cli_v8.py` (this CLI), `wffeat_cli_v7.py` (without the rebuild suite), `wffeat_cli_v6.py` (without `cellstate=`), `wffeat_cli_v5.py` (without `failmap=`), `wffeat_cli_v4.py` (without `kill=`), `wffeat_cli_v3.py` (without `cells=offsets`), `wffeat_cli_v2.py` (without `cells=`), `wffeat_cli_v1.py` (without `buffer=`), `tang/gen_grid_v33.py` (the generator: `--hold --routes --tol --stream --sharedbuf --cells`), `rtl/wf_mut2_v22.v` and `v23.v` (the cell pair with the lock output), `tang/build_wfgrid_v16.sh` (yosys, nextpnr, gowin_pack), `tang/wfhold_card_v1.py`, `wfroutes_card_v1.py`, `wfstream_card_v1.py`, `wftol_card_v1.py`, `wfcells_card_v1.py` (the card suites), `tang/wfshared_v1.py`, `wfcells_v1.py`, `wfcellsreg_v1.py` and `tang/wfgrid_sim_v30.py`, `wfgrid_sim_v31.py` (the simulation suites on the shared-RAM and cell-list designs), `tang/wf*_results_v1.txt` (the card results).
+`wffeat_cli_v9.py` (this CLI), `wffeat_cli_v8.py` (without the retry and trimmed suites), `wffeat_cli_v7.py` (without the rebuild suite), `wffeat_cli_v6.py` (without `cellstate=`), `wffeat_cli_v5.py` (without `failmap=`), `wffeat_cli_v4.py` (without `kill=`), `wffeat_cli_v3.py` (without `cells=offsets`), `wffeat_cli_v2.py` (without `cells=`), `wffeat_cli_v1.py` (without `buffer=`), `tang/gen_grid_v33.py` (the generator: `--hold --routes --tol --stream --sharedbuf --cells`), `rtl/wf_mut2_v22.v` and `v23.v` (the cell pair with the lock output), `tang/build_wfgrid_v16.sh` (yosys, nextpnr, gowin_pack), `tang/wfhold_card_v1.py`, `wfroutes_card_v1.py`, `wfstream_card_v1.py`, `wftol_card_v1.py`, `wfcells_card_v1.py` (the card suites), `tang/wfshared_v1.py`, `wfcells_v1.py`, `wfcellsreg_v1.py` and `tang/wfgrid_sim_v30.py`, `wfgrid_sim_v31.py` (the simulation suites on the shared-RAM and cell-list designs), `tang/wf*_results_v1.txt` (the card results).
