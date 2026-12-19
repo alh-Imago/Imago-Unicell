@@ -1,0 +1,3 @@
+cell list card test, wffeat_cli_v3.py test wffeat_16x4_20261219_4 (design wffeat_cells, tol=off buffer=shared cells=on), Tang Nano 20K, 19 Dec 2026 18:42
+held routes 51/51 PASS, route table 24/24 PASS, serial buffer 36/36 PASS (47.0 clocks a frame), cell lists 27/27 PASS (3 rounds of 9 runs incl. M1 two headers in one run)
+route 0 -> 19 list 9 cells, route 3 -> 22 list 11 cells, not-held route 6 -> ID 5 list 2 cells; lists stable, chains connected, disjoint
