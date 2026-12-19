@@ -1,0 +1,14 @@
+card run of tang/wfstream_card_v1.py on wfstream_16x4_20261219 (Tang Nano 20K, SRAM load), 2026-12-19 05:30, pasted by Alan; 3 rounds (36 checks), round 1 shown, later rounds print only failures, none.
+U 512 frames                                                             OK
+P route 0, 512 frames: status 0, 512 played                              OK clocks 24064 (47.0 a frame, 574468 frames a second at 27 MHz)
+Y 512: the receive RAM equals the frames sent                            OK
+U 300 frames                                                             OK
+P route 1, 300 frames: status 0, 300 played                              OK clocks 14700
+Y 300: equal                                                             OK
+P route 5 (no record): refused                                           OK
+P route 0 with n = 0: refused                                            OK
+P route 0 with n = 600: refused                                          OK
+U 5 frames, P after a plain run (route not held): refused                OK
+P after a fresh HOLD run: 5 frames, status 0                             OK
+Y 5: the frames uploaded before are played now                           OK
+STREAM CARD RESULT PASS checks=36 bad=0

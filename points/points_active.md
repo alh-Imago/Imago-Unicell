@@ -935,4 +935,9 @@ Card build wfstream_16x4_20261219 (seed 1, routed on the second attempt): 15,896
 Cost note: 41 clocks a frame is 27 MHz / 41 = about 650,000 frames a second (21 Mbit/s of payload) in simulation; the serial line is the limit (115,200 baud, about 11,500 bytes a second, 2,900 frames a second).
 Not shown: the card run (block RAM on the chip: the board probe found other shapes failing, this one is the proven one but 16 blocks per buffer is more than the 8 of that probe); holding a route past TOL while a long upload runs (TOL must exceed the upload time, 512 frames take 0.18 s); one frame length per route setup; frame ID bytes and a self-scouting source are not built.
 
-Next entry: #2092.
+## #2092 (19 Dec): serial buffer on the card: PASS, 36 of 36 checks (tang/wfstream_card_results_v1.txt)
+Alan ran `wfstream_cli_v1.py test wfstream_16x4_20261219` (05:30, SRAM load): 3 rounds, 36 checks, 0 bad, recorded PASS. Round 1: a full 512-frame upload played over route 0 (24,064 clocks, 47.0 a frame on the card against 41 in simulation: 574,468 frames a second at 27 MHz) and read back equal (including all-ones, zeros and 0x80000001 as the first frames of each round's random set); 300 frames over route 1 (14,700 clocks) equal; refusals (no record, n = 0, n = 600, route not held after a plain run); after a fresh HOLD run the frames still in the transmit RAM played again and read back equal. This shows the 16-block buffers of wf_bram_v1 (512 frames each way) work on the chip.
+The 47 clocks a frame against 41 in simulation is not explained (not checked: host timing is not in the figure, which comes from the card's own clock count; the difference may be the card's stall or watch settings or the data phase length; no measurement was made).
+Not shown: frames of other lengths than 32 bits; two routes played at once; a play longer than TOL; the host-side rate over the serial line (the clocks are the card's); one routing of one build.
+
+Next entry: #2093.
