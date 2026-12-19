@@ -402,3 +402,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2106: fail-over card test PASS (tang/wffail_card_results_v1.txt).
 - #2107: failure decisions; what the card reports for a dead source or sink (tang/wfdeadss_v1.py): same outward result, no reason given.
 - #2108: decisions: host-side map history log; dead vs resting cell states (proposal).
+- #2109: failure map (tang/gen_grid_v35.py --failmap, rtl/wf_mut2_v26/v27.v, wffailmap_v1.py, wffailmap_card_v1.py, wffeat_cli_v6.py failmap=on): simulation 6/6, build 16,042 LUT4; card test pending.

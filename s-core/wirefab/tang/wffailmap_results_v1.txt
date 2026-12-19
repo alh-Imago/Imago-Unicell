@@ -1,0 +1,7 @@
+S0 nothing dead                              run status 3  X valid 0 answered 0 src 0 dst 0  marked 0 cells  pocket []  ring []  OK
+S1 sink 19 dead                              run status 0  X valid 1 answered 1 src 0 dst 3  marked 16 cells  pocket [11, 16, 17, 19, 21, 22, 23]  ring [5, 10, 13, 14, 15, 18, 20]  OK
+S2 source 0 dead                             run status 0  X valid 1 answered 0 src 0 dst 3  marked 0 cells  pocket [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]  ring []  OK
+S3 neighbours of sink 19 dead (13 14 18 20)  run status 0  X valid 1 answered 0 src 0 dst 3  marked 22 cells  pocket [19]  ring [13, 14, 18, 20]  OK
+S4 cells 7 and 8 dead, route goes round      run status 3  X valid 0 answered 0 src 0 dst 0  marked 0 cells  pocket []  ring []  OK
+S5 the ID does not exist                     run status 0  X valid 1 answered 0 src 0 dst 7  marked 23 cells  pocket []  ring []  OK
+FAILMAP RESULT PASS scenarios=6 bad=0
