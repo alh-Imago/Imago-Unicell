@@ -1,0 +1,39 @@
+// tb_wfgrid_cmd_v3.v (ledger #2086): tb_wfgrid_cmd_v2.v (left as is) plus the command "T" (the route table of gen_grid_v28 --routes: "T" then 24 bytes, 8 records of flags, source, sink). Was tb_wfgrid_cmd_v2.v (ledger #2038): tb_wfgrid_cmd_v1.v plus the command "S" (reads the second sink word of a fork build: "S word2 sink2_cell flags"). Was: tb_wfgrid_cmd_v1.v (ledger #1996): generic serial-level testbench for any gen_grid design (any W x H, any kinds): plays the PC over the serial pins from a command file.
+//   vvp t.vvp +cmds=FILE [+dead=HEXMASK]      (compile with -DSIM; +dead = cells that never answer, bit k = cell k)
+// File lines: "g mm N maskhex" (like G, and N clocks after the run starts the cells in the mask die for good; simulation only), "W aa dddddddd" (RAM word write, hex), "G mm" (run with mode mm, hex), "V", "I". Output lines: "Q status word setup data headers fail sink total" (decimal), "V W H cells ram", "I name type W cells H".
+`timescale 1ns / 1ps
+module tb;
+  parameter CPB = 6;
+  reg clk = 0; always #5 clk = ~clk; reg rx = 1; wire tx, l0, l1, l2, l3;
+  board_top_wfgrid #(.CPB(CPB)) dut (.BOARD_CLK(clk), .UART_RX(rx), .UART_TX(tx), .LED0_N(l0), .LED1_N(l1), .LED2_N(l2), .LED3_N(l3));
+  reg [7:0] rb [0:31]; integer nrb = 0; integer fd, rc, errs = 0; reg [8*256-1:0] fname; reg [7:0] cmd; reg [31:0] a, d; integer i, kn; reg [63:0] km;
+  task sendb(input [7:0] v); integer j; begin rx = 0; repeat (CPB) @(posedge clk); for (j = 0; j < 8; j = j + 1) begin rx = v[j]; repeat (CPB) @(posedge clk); end rx = 1; repeat (CPB) @(posedge clk); end endtask
+  task recv(input integer nbytes); integer j, m; reg [7:0] v; begin nrb = 0; for (m = 0; m < nbytes; m = m + 1) begin wait (tx == 0); repeat (CPB + CPB / 2) @(posedge clk); for (j = 0; j < 8; j = j + 1) begin v[j] = tx; repeat (CPB) @(posedge clk); end rb[nrb] = v; nrb = nrb + 1; end end endtask
+  function [31:0] getv(input integer off, input integer len); integer j; begin getv = 0; for (j = 0; j < len; j = j + 1) getv = (getv << 8) | rb[off + j]; end endfunction
+  initial begin
+    if (!$value$plusargs("cmds=%s", fname)) begin $display("no +cmds"); $finish; end
+    fd = $fopen(fname, "r"); if (fd == 0) begin $display("cannot open command file"); $finish; end
+    repeat (400) @(posedge clk);
+    while (!$feof(fd)) begin
+      rc = $fscanf(fd, " %c", cmd);
+      if (rc == 1) begin
+        if (cmd == "W") begin rc = $fscanf(fd, " %h %h", a, d); sendb(8'h57); sendb(a[7:0]); sendb(d[31:24]); sendb(d[23:16]); sendb(d[15:8]); sendb(d[7:0]); recv(1); if (rb[0] != 8'h57) errs = errs + 1; end
+        else if (cmd == "G") begin rc = $fscanf(fd, " %h", a); sendb(8'h47); sendb(a[7:0]); recv(15);
+          $display("Q %0d %0d %0d %0d %0d %0d %0d %0d", rb[1], getv(2, 4), getv(6, 2), getv(8, 2), rb[10], rb[11], rb[12], getv(13, 2)); end
+        else if (cmd == "T") begin sendb(8'h54); recv(25); $display("T %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d", rb[1], rb[2], rb[3], rb[4], rb[5], rb[6], rb[7], rb[8], rb[9], rb[10], rb[11], rb[12], rb[13], rb[14], rb[15], rb[16], rb[17], rb[18], rb[19], rb[20], rb[21], rb[22], rb[23], rb[24]); end   // v3: the route table (ledger #2086)
+        else if (cmd == "S") begin sendb(8'h53); recv(7); $display("S %0d %0d %0d", getv(1, 4), rb[5], rb[6]); end   // v2: the second sink word of a fork (ledger #2038)
+        else if (cmd == "g") begin   // "g mm N maskhex": run like G, and N clocks after the mode byte the cells in maskhex die (stop answering) for good: a failure in the middle of a run
+          rc = $fscanf(fd, " %h %d %h", a, kn, km); sendb(8'h47); sendb(a[7:0]);
+          fork begin repeat (kn) @(posedge clk); dut.deadmask = dut.deadmask | km; end join_none
+          recv(15); $display("Q %0d %0d %0d %0d %0d %0d %0d %0d", rb[1], getv(2, 4), getv(6, 2), getv(8, 2), rb[10], rb[11], rb[12], getv(13, 2)); end
+        else if (cmd == "K") begin   // "K maskhex delay": the card's own kill command (a --killable build): arm a kill for the next run
+          rc = $fscanf(fd, " %h %d", km, kn); sendb(8'h4B); for (i = 7; i >= 0; i = i - 1) sendb(km[8*i +: 8]); sendb(kn[15:8]); sendb(kn[7:0]); recv(1); if (rb[0] != 8'h4B) errs = errs + 1; end
+        else if (cmd == "Z") begin sendb(8'h5A); recv(1); if (rb[0] != 8'h5A) errs = errs + 1; end
+        else if (cmd == "V") begin sendb(8'h56); recv(5); $display("V %0d %0d %0d %0d", rb[1], rb[2], rb[3], rb[4]); end
+        else if (cmd == "I") begin sendb(8'h49); recv(25); $display("I %0d %0d %0d %0d", rb[21], rb[22], rb[23], rb[24]); end
+      end
+    end
+    $display("DONE errs=%0d", errs); $finish;
+  end
+  initial begin #(64'd8000000000); $display("TIMEOUT"); $finish; end
+endmodule
