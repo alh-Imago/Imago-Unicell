@@ -384,3 +384,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2088: TOL cost measured (rtl/wf_cell_v10.v counter per cell: too big; wf_cell_v11.v shared tick, two flags: +300 sites).
 - #2089: time-out of held routes (rtl/wf_cell_v12.v, wf_srcp_v3.v, wf_sinkp_v5.v, wf_mut2_v21.v, tang/gen_grid_v29.py --tol, wftol_v1.py, wftol_card_v1.py, wftol_cli_v1.py): simulation 8/8, card build wftol_16x4 14,373 LUT4; card run pending.
 - #2090: time-out PASS on the card (24/24); tang/wftol_card_results_v1.txt.
+- #2091: serial buffer (tang/gen_grid_v30.py --stream, rtl/wf_bram_v1.v, wfgrid_sim_v28.py, tb_wfgrid_cmd_v5.v, wfstream_v1.py, wfroutes_v3.py, wfstream_card_v1.py, wfstream_cli_v1.py, build_wfgrid_v15.sh): simulation 11/11, card build wfstream_16x4 15,896 LUT4; card run pending.
