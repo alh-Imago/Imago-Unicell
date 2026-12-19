@@ -1,0 +1,8 @@
+wfshared_results_v1.txt (ledger #2097, 19 Dec): ONE serial-buffer RAM (gen_grid_v32.py --sharedbuf) against two
+Build wffeat_16x4_20261219_2 (all features: held routes, route table, time-out, serial buffer; seed 1; built with wffeat_cli_v2.py buffer=shared), placed by nextpnr:
+  LUT4 15,552 (75 %)   ALU 678   DFF 4,421   BSRAM 24 of 46   Fmax 110.4 MHz   routed on the first try
+Two-RAM full build wfstream_16x4_20261219 (#2091): LUT4 15,896 (76 %)  ALU 678  BSRAM 40 of 46  Fmax 117.5 MHz
+Difference: -344 LUT4, -16 BSRAM, Fmax 7 MHz lower (both far above the 27 MHz clock; the placer's Fmax moves with each routing).
+Simulation (RTL, wfshared_v1.py runs the old scripts unchanged): wfstream_v1 11/11 checks PASS (41.0 clocks a frame, same as two RAMs); wfroutes_v3 8/8 PASS.
+Meaning of the change: P overwrites frame i with the word received for it. With a route that only carries the word (these tests) the received word equals the sent one, so every check still passes; a second P replays the RECEIVED words, not the uploaded ones.
+Card run: pending.

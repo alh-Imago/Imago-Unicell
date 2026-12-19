@@ -390,3 +390,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2094: byte-indexed serial reply (tang/gen_grid_v31.py --bytereply, wfgrid_sim_v29.py, wfbyter_v1.py): simulation passes, but 89 LUT4 larger in yosys; not built; tang/wfbyter_results_v1.txt.
 - #2095: wffeat_cli_v1.py (route table / time-out / serial buffer switchable per build); build tol=off 14,737 LUT4; card test pending.
 - #2096: wffeat build (no time-out) PASS on the card, 51/51 + 24/24 + 36/36; tang/wffeat_card_results_v1.txt.
+- #2097: one shared serial-buffer RAM (tang/gen_grid_v32.py --sharedbuf, wfgrid_sim_v30.py, wfshared_v1.py, wffeat_cli_v2.py buffer=shared); full build 15,552 LUT4, 24 BSRAM; card test pending.
