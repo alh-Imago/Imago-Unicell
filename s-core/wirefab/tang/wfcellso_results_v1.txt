@@ -1,0 +1,8 @@
+route records as offsets (gen_grid_v34 --celloffs, cells wf_mut2_v24/v25), 19 Dec 2026
+simulation 6 x 4: wfcellso_v1 PASS runs=9 bad=0 (decoded records of the held routes = the real locked (cell, bank) slots of the grid, disjoint, chain from source to sink, not truncated, no overrun, table unchanged)
+old suites on the offset design (wfcellsreg_v2): wfroutes_v3 8/8, wfhold_v2 17/17, wftol_v1 8/8, wfstream_v1 PASS
+build wffeat_16x4_20261219_5 (tol=off buffer=shared cells=offsets), seed 1:
+  LUT4 16,181 (78 %)  ALU 664  DFF 4,869  RAM16SDP4 88  BSRAM 24/46  Fmax 116.4 MHz
+same without records (#2099, _3): 14,415 LUT4, 626 ALU, 4,213 DFF, RAM16SDP4 not listed in the record
+bitmap lists (#2101, _4): 15,020 LUT4, 626 ALU, 4,533 DFF, RAM16SDP4 32
+offsets vs bitmap: +1,161 LUT4, +336 DFF, +56 RAM16SDP4. Not run on the card.
