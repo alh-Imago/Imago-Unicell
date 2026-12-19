@@ -1042,4 +1042,8 @@ Alan: dead cell states, then the return path, then the resequencer. The question
 **What this means:** a card-side sequencer is NOT needed for the rebuild. The host writes about 5 bytes a route plus K and G. A sequencer would only save those bytes and some host time; it would also have to keep the source words (data), which the host owns anyway. **What the table does NOT hold:** the source operation, the role and the port of the original header (only plain role-0 source routes were rebuilt), and the ID of the sink (rebuilt by cell number; the host's ID list stays the host's job); the sink's ID is mapped by the 0x40 RAM words as before.
 Not run on the card (build `wffeat_16x4_20261219_8` has everything needed; a card test needs only a host script). Not shown: routes that are held with a source operation other than the default, a card run, more than 8 routes.
 
-Next entry: #2116.
+## #2116 (19 Dec): rebuild-from-table card test written, NOT yet run on the card
+`tang/wfreseq_card_v1.py` (same three routes as the simulation, set up in three runs at records 0, 1, 2; for the first, middle and last cell of route 0's list: read the table and lists, `K`, write a script made from the table alone (header port 2, sink cell, as in #2115), `HOLD` run, read again; checks: table equal, dead cell in no list, lists disjoint, chains, status 3 / 3 headers / no failure, affected routes moved) and `wffeat_cli_v8.py` (v7 plus the suite 'rebuild from table' when kill=on). Build `wffeat_16x4_20261219_8` (16,306 LUT4) already has everything needed, so no new tarball. I could only check that the script parses, that the helper functions it calls exist, and that the header remap works; the card flow itself is untested, and the simulation test has a different cell map (6 x 4).
+Next: Alan runs `python3 wffeat_cli_v8.py test wffeat_16x4_20261219_8` (all eight suites) and pastes the output.
+
+Next entry: #2117.
