@@ -394,3 +394,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2098: one-RAM full build PASS on the card, four suites (51/51, 24/24, 36/36, 24/24); tang/wfshared_card_results_v1.txt.
 - #2099: tol=off buffer=shared build 14,415 LUT4 (69 %); CLI manual WFFEAT_CLI_v1.md.
 - #2100: tol=off buffer=shared build PASS on the card (51/51, 24/24, 36/36); tang/wffeat_min_card_results_v1.txt.
+- #2101: route cell lists (tang/gen_grid_v33.py --cells, rtl/wf_mut2_v22/v23.v, wfcells_v1.py, wfcells_card_v1.py, wffeat_cli_v3.py cells=on): simulation 9/9, build 15,020 LUT4; card test pending.
