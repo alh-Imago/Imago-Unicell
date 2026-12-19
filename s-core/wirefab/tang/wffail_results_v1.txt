@@ -1,0 +1,7 @@
+dead cell  1: before lists {0: [1, 7, 13], 1: [4, 10, 16]}, affected [0] untouched [1]; after: table ok, dead cell in a list False, disjoint True, union = grid locks True, chains True, affected took another path True; new lists {0: [6, 7, 13], 1: [4, 10, 16]}  OK
+   run status (rebuild): {'status': 3, 'word': 8802, 'sink': 22, 'headers': 2, 'fail': 0}
+dead cell  7: before lists {0: [1, 7, 13], 1: [4, 10, 16]}, affected [0] untouched [1]; after: table ok, dead cell in a list False, disjoint True, union = grid locks True, chains True, affected took another path True; new lists {0: [6, 12, 13], 1: [4, 10, 16]}  OK
+   run status (rebuild): {'status': 3, 'word': 8802, 'sink': 22, 'headers': 2, 'fail': 0}
+dead cell 13: before lists {0: [1, 7, 13], 1: [4, 10, 16]}, affected [0] untouched [1]; after: table ok, dead cell in a list False, disjoint True, union = grid locks True, chains True, affected took another path True; new lists {0: [6, 12, 18], 1: [4, 10, 16]}  OK
+   run status (rebuild): {'status': 3, 'word': 8802, 'sink': 22, 'headers': 2, 'fail': 0}
+FAILOVER RESULT PASS cases=3 bad=0

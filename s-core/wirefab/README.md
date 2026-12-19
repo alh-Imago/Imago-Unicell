@@ -397,3 +397,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2101: route cell lists (tang/gen_grid_v33.py --cells, rtl/wf_mut2_v22/v23.v, wfcells_v1.py, wfcells_card_v1.py, wffeat_cli_v3.py cells=on): simulation 9/9, build 15,020 LUT4; card test pending.
 - #2102: cell lists card test PASS (tang/wfcells_card_results_v1.txt).
 - #2103: route records as offsets (tang/gen_grid_v34.py --celloffs, rtl/wf_mut2_v24/v25.v, wfcellso_v1.py, wffeat_cli_v4.py): simulation 9/9, build 16,181 LUT4 = larger than the bitmap; not run on the card.
+- #2104: fail-over by rebuild (tang/wffail_v1.py, wffail_results_v1.txt): simulation 3/3; card needs a runtime dead mask.
