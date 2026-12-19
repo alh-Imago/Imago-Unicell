@@ -1,0 +1,10 @@
+card run of tang/wftol_card_v1.py on wftol_16x4_20261219 (Tang Nano 20K, SRAM load), 2026-12-19 04:52, pasted by Alan; 3 rounds of 8 runs; round 1 shown, no failing run in rounds 2-3. TOL 13,500,000 clocks (0.5 s); the waits in the labels are simulation clocks, on the card they are 0.1 s (500) and 2.5 s (70000).
+T1  HOLD: source 0 -> ID 3                                    table {0: (0, 55, 1)} status 3  OK
+T2  wait 0.1 s, KEEP: source 0 resends                        table {0: (0, 55, 1)} status 3  OK
+T3  wait 0.1 s, KEEP: source 0 resends again                  table {0: (0, 55, 1)} status 3  OK
+T4  wait 2.5 s, KEEP: source 0 resends (given up)             table {} status 1  OK
+T5  HOLD again after the time-out                             table {0: (0, 55, 1)} status 3  OK
+T6  wait 2.5 s, resend both: nothing                          table {} status 1  OK
+T7  control TOL = 0: HOLD                                     table {0: (0, 55, 1)} status 3  OK
+T7b control TOL = 0: wait 2.5 s, KEEP resend works            table {0: (0, 55, 1)} status 3  OK
+TOL CARD RESULT PASS runs=24 bad=0

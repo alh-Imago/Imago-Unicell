@@ -923,4 +923,8 @@ Simulation 6x4 (RTL): tang/wftol_v1.py 8/8 PASS (TOL 30000 clocks; a route used 
 Card build wftol_16x4_20261219 (seed 1, routed first try): 14,373 LUT4 (69 %), 120.4 MHz; +1,024 LUT4 over wfroutes_16x4 (13,349), more than the +300 yosys estimate of #2088 (that was a difference of synthesis counts of a swapped cell with two flags; here the routed number includes the tick counter, the sources and sinks, and packing). Under the 80 % budget (16,588).
 Not shown: the card run; the time-out with a long data stream (a stream that pauses for more than TOL loses its route: the host or the serial buffer must keep sending or set TOL longer); wfhold on the --tol design; one routing of one build.
 
-Next entry: #2090.
+## #2090 (19 Dec): time-out on the card: PASS, 24 of 24 runs (tang/wftol_card_results_v1.txt)
+Alan ran `wftol_cli_v1.py test wftol_16x4_20261219` (04:52, SRAM load): 3 rounds of 8 runs, 0 bad, recorded PASS. With TOL = 0.5 s: a held route used again after 0.1 s stayed (T2, T3); after 2.5 s idle it was gone from the table and a resend was not delivered (T4, status 1); a new route could be held again after it (T5); with TOL = 0 a route survived 2.5 s idle (T7b). Round 1 is in the results file; later rounds print only failures, none.
+Scope: the 2.5 s wait is 2.5 to 5 TOL, so it shows the time-out happens, not that it falls in the window 0.5 to 1.0 s: no run waits between 0.5 s and 1.0 s, and none waited between 0.1 s and 2.5 s. The window edges are not measured on the card. Labels in the suite text show the simulation waits (500, 70000 clocks) and T6 is called "HOLD source 3" in the label but runs a NOP script (cosmetic, as in the simulation suite). One routing of one build.
+
+Next entry: #2091.
