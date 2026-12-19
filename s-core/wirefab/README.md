@@ -382,3 +382,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2086: route table (tang/gen_grid_v28.py --routes, wfgrid_sim_v26.py, tb_wfgrid_cmd_v3.v, wfroutes_v1.py, wfhold_v2.py, wfroutes_card_v1.py, wfroutes_cli_v1.py): simulation 8/8, card build wfroutes_16x4 13,349 LUT4; card run pending.
 - #2087: route table PASS on the card (24/24); tang/wfroutes_card_results_v1.txt.
 - #2088: TOL cost measured (rtl/wf_cell_v10.v counter per cell: too big; wf_cell_v11.v shared tick, two flags: +300 sites).
+- #2089: time-out of held routes (rtl/wf_cell_v12.v, wf_srcp_v3.v, wf_sinkp_v5.v, wf_mut2_v21.v, tang/gen_grid_v29.py --tol, wftol_v1.py, wftol_card_v1.py, wftol_cli_v1.py): simulation 8/8, card build wftol_16x4 14,373 LUT4; card run pending.
