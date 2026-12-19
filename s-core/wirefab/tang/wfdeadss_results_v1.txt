@@ -1,0 +1,5 @@
+wfdeadss_v1.py, 6 x 4 simulation, two routes in one run (0 -> ID 3 -> sink 19, 3 -> ID 9 -> sink 22), one cell dead from the first clock
+none               status 3 headers 2 fail 0 total 179  table: route 0 (0 -> 19), route 1 (3 -> 22)
+sink 19 dead       status 2 headers 2 fail 0 total 376  table: route 1 only
+source 0 dead      status 2 headers 2 fail 0 total 572  table: route 1 only
+sink 22 dead       status 0 headers 2 fail 1 total 376  table: route 0 only

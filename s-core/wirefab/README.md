@@ -400,3 +400,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2104: fail-over by rebuild (tang/wffail_v1.py, wffail_results_v1.txt): simulation 3/3; card needs a runtime dead mask.
 - #2105: fail-over with K + G rebuild (tang/wffail_v2.py, wffail_card_v1.py, wfgrid_sim_v33.py, wffeat_cli_v5.py kill=on): simulation 3/3, build 15,807 LUT4; card test pending.
 - #2106: fail-over card test PASS (tang/wffail_card_results_v1.txt).
+- #2107: failure decisions; what the card reports for a dead source or sink (tang/wfdeadss_v1.py): same outward result, no reason given.
