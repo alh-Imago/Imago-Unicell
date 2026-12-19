@@ -1022,4 +1022,7 @@ Alan: start with the dead cell states. **Card side** (`tang/gen_grid_v36.py --ce
 **Size** (`cells=on kill=on failmap=on cellstate=on`, build `wffeat_16x4_20261219_8`, `tang/wffeat_cli_v7.py`): **16,306 LUT4 (78 %)**, Fmax 116.0 MHz: +264 over the failure map build (16,042). About 280 LUT4 remain to the 80 % target.
 Card suite `tang/wfcellstate_card_v1.py` written, NOT yet run on the card (same two scenarios on the 16 x 4 with ring {39,40,54,56}). Not shown: the sim ran only the 6 x 4; several failures in one run; a dead sink told apart from a dead return cell (next, Alan's order: return path, then the resequencer).
 
-Next entry: #2112.
+## #2112 (19 Dec): cell states PASS on the card
+Build `wffeat_16x4_20261219_8` (16,306 LUT4, 78 %), `wffeat_cli_v7.py test`, 21:52-21:53, all seven suites PASS: held routes 51/51, route table 24/24, serial buffer 36/36 (47.0 clocks a frame, as before), cell lists 27/27, **cell states 11/11**, failure map 6/6, fail-over 3/3. Cell states on the 16 x 4 with ring {39, 40, 54, 56}: the first failed run blamed exactly the ring (four suspects, none dead, epoch 1); after `L` and a retry the route built (cells [1..7, 23, 39]), suspects cleared, epoch 1 to 2; with the ring retired again the second failure made all four DEAD and retiring them again left the mask and epoch alone (3, 3); Z/K/L moved the mask and epoch as expected (epochs 4 to 7); the log held 4 entries. No slowdown seen in the older suites. Result file `tang/wfcellstate_card_results_v1.txt` (copied from the pasted output, not the file the script wrote on the card machine). Not shown: a cell dying mid-run on the card (simulation only), several failures in one run, dead sink against dead return cell.
+
+Next entry: #2113.

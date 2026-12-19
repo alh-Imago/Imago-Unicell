@@ -1,0 +1,12 @@
+== cell state test, plugboard 16 x 4, card /dev/ttyUSB1, 2026-12-19 21:53 ==
+A1 run 1 fails; failure map blames the ring                            OK  {'event': 'region cut off', 'blamed': [39, 40, 54, 56], 'retire': [], 'suspects': [39, 40, 54, 56], 'dead': []}
+A2 the four cells are SUSPECT, none dead; the card mask holds them     OK  epoch 1
+A3 the cells come back (L), retry succeeds: suspects cleared           OK  epoch 1 -> 2, cells of the route [1, 2, 3, 4, 5, 6, 7, 23, 39]
+A4 the epoch counted up when the cells were revived                    OK  
+B1 retry fails again: two strikes = DEAD, the host retires them        OK  {'event': 'region cut off', 'blamed': [39, 40, 54, 56], 'retire': [39, 40, 54, 56], 'suspects': [], 'dead': [39, 40, 54, 56]}
+B2 the mask is unchanged by retiring them again, so the epoch does not move OK  epoch 3, 3
+C1 Z: mask 0; K after a run starts: cells 39 and 40 retired, epoch up  OK  (0, 4) (1649267441664, 5)
+C2 L of cell 39 only: cell 40 stays retired, epoch up                  OK  (1099511627776, 6)
+C3 Z clears all, epoch up                                              OK  (0, 7)
+L  the log holds one entry per run (A: 2, B: 2)                        OK  4 entries
+CELLSTATE CARD RESULT PASS checks=11 bad=0
