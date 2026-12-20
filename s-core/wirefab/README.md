@@ -435,4 +435,5 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2139: scope of the fused wirefab + S-Core test (`FUSED_WIREFAB_SCORE_SCOPE_v1.md`); a plan, nothing built (20 Dec).
 - #2140: the return route and its release in the fused test (options A/B/C); plan only (20 Dec).
 - #2141: fused test: A first; fixed S-Core attach point and a volatile destination table (idea); plan only (20 Dec).
+- #2143: fused test F1: adapter wf_sc_adapter_v1 (data in, data out) simulated, errs=0 (20 Dec).
 - #2142: fused test: three flagged adapter ports and the order of events; plan only (20 Dec).

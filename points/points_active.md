@@ -1222,4 +1222,12 @@ Alan (16:42): yes to the adapter; only the connections to S-Core matter (in and 
 
 Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (last section): three port-form cells (the existing `wf_sinkp` and `wf_srcp` hand bits to a 1-bit port: the adapter is their "RAM side"): CONFIG in (descriptor word arms a job), DATA in (words to far RAM, the tail starts `batch_seq_v2`), DATA out (result, tail supplied by the adapter, return header from the table entry the descriptor names); the five steps in order; F2 needs only DATA in and out with one job armed by the host; CONFIG with F3; loading S-Core CODE through the fabric would make the adapter the host bridge, left to the host. Generator: a flagged list of cells (`--ports`), no new cell kinds. Nothing built.
 
-Next entry: #2143.
+## #2143 (20 Dec): fused test F1: the adapter `wf_sc_adapter_v1` (data in, data out) simulated: one word in, one word out, with the real far_arb and far RAM
+
+Alan (16:50): yes, go ahead with the adapter. Correction found while reading `wf_srcp_v3`: a wirefab source streams only when a run starts (`start`), so a return route "held in advance, data sent when ready" does not happen by itself. For the first test the host starts a second short run after the S-Core has finished; nothing is held during the compute, so the time-out limit does not matter. (Corrects the option A wording of #2140.)
+
+Built: `rtl/wf_sc_adapter_v1.v` (the RAM side of a `wf_sinkp` / `wf_srcp` pair): received bits (LSB first, 32 a word) are written to far RAM at IN_BASE+n through a `far_arb` requester; the tail starts `batch_seq_v2` at SCRIPT_A; on done it reads OUTW words from OUT_BASE into a buffer, `res_ready` goes high, the next run's DATA OUT cell streams them (`out_rewind`, `out_adv`; the adapter supplies the tail bit). err_code: 1 not a whole number of words (padded), 3 sequencer never busy, 4+code sequencer error. Test `tang/tb_sc_adapter_v1.v` (real `far_arb` + `farram_bram_v2`, a behavioural stand-in for the sequencer that sums the input words): 1+2+3+4 = 10, 0xFFFFFFFF+1 = 0, one word 7, 40-bit stream err 1: DONE errs=0. Two test-bench bugs found and fixed on the way (ready was sampled before the clock edge; the readout drove on the edge) - the adapter itself needed no change.
+
+Not shown: the real `batch_seq_v2` / S-Core block (the stand-in replaces them), a second job while the first result is unread, the wirefab cells themselves, synthesis or timing, a second JTAG link. Nothing built for a card.
+
+Next entry: #2144.
