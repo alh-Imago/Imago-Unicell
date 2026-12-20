@@ -416,3 +416,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2120: one-retry rule and trimmed rebuild PASS on the card, ten suites (tang/wfretry_card_results_v1.txt, wfreseq_card_v2_results_v1.txt).
 - #2121: ten suites PASS again after a fresh load, wffeat_cli_v10.py (20 Dec).
 - #2122: Kintex port, first files in `k7/` (bridge, top, xdc, Vivado script); bridge PASS in simulation, no build yet (20 Dec).
+- #2123: first Vivado run failed on default_nettype; `k7/run_vivado_wfk7_v2.tcl` (20 Dec).

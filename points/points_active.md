@@ -1075,4 +1075,10 @@ Measured here: the bridge with an echo in place of the grid returns 40 of 40 byt
 
 NOT done / not known: no Vivado run (no Vivado in this workspace), so no LUT6 count, no Fmax, no timing result; the grid has never run at 50 MHz on a card (its time-out of 199 and the clocks per frame were measured at 27 MHz); the JTAG path is untested with the grid; the CLI (`wffeat_cli_v10.py`) is not yet switched to `JtagPort`; RXGAP spacing slows bulk commands (about 4,400 clocks per byte = 88 us at 50 MHz, similar to the serial line). Alan's rule stands: ephemeral SRAM load only, never a bitstream that failed timing, never flash. Alan's OptiPlex runs the Vivado build; the openXC7 route (nix repair) is separate and not used here.
 
-Next entry: #2123.
+## #2123 (20 Dec): first Vivado run of the Kintex wirefab stopped in synthesis (default_nettype); script v2
+
+Alan's first run of `run_vivado_wfk7_v1.tcl` (path given correctly; first try had the placeholder GRIDDIR, my slip) read the sources and failed in RTL elaboration, 21 errors `[Synth 8-6735] net type must be explicitly specified for 'clk' ... when default_nettype is none` at `rtl/wf_mut2_v10.v:12-13`: the port macro `WF12_PORTS` has `input clk, ...` without `wire`, which iverilog and yosys accept and Vivado does not. Nothing was placed or built, no bitstream. The licence line (BASIC, valid to 22 Nov 2027) and part load worked.
+
+Fix without touching the proven files: `k7/run_vivado_wfk7_v2.tcl` (v1 left as it is) copies every source into `vivado_out_NAME/src` with `` `default_nettype none`` turned into `` `default_nettype wire`` and reads the copies. NOT tested: no Vivado and no tclsh here; more Vivado-only complaints may follow the first one.
+
+Next entry: #2124.
