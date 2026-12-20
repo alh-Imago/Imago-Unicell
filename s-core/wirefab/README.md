@@ -429,3 +429,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2133: Kintex 16 x 8 with kill, failure map, cell lists, cell states: bank suite PASS on the card (20 Dec).
 - #2134: the six remaining kill suites mapped to 16 x 8 (`tang/*_16x8_v1.py`, `tang/run_kill_16x8_v1.sh`); not yet run on the card (20 Dec).
 - #2135: Kintex 16 x 8: all six kill suites PASS on the card (20 Dec).
+- #2136: time-out suite for 16 x 8; 256-cell 32 x 8 design (`tang/gen_grid_v39.py --ram10`, `rtl/wf_ram_v2.v`, `tang/wf256_card_v1.py`); simulated, not yet built (20 Dec).

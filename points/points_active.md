@@ -1164,4 +1164,20 @@ Build `wfk7_16x8f` (21,254 LUT6, timing met), run through the JTAG proxy with `r
 
 So with the bank suite (#2133) and held routes, route table and serial buffer (#2129/#2130) the full feature set except the time-out now passes on the card at 128 cells. Not done: time-out feature, cell offsets above 64 cells, more than 128 cells (new RAM map), CLI v10 on the Kintex.
 
-Next entry: #2136.
+## #2136 (20 Dec): the time-out on 16 x 8, and the 32 x 8 (256-cell) design with a 1024-word RAM and a page register; simulation PASS, NOT yet built or run on a card
+
+Alan (14:48): start on the time-out and the 256-cell design; more I/O; make it 32 x 8; hold off on the compute-cell design for now.
+
+**Time-out.** `--tol` already existed (#2089/#2090, card PASS on the Tang 16x4). Checked: `gen_grid_v38.py` with `--tol` and every other feature (hold, routes, stream, sharedbuf, cells, killable, failmap, cellstate) on 16 x 8 generates, and yosys `hierarchy -check; proc; check -assert` passes. New card suite `tang/wftol_card_16x8_v1.py` (the 16x4 suite on the 16 x 8 map; TOL = 25,000,000 clocks = 0.5 s at the 50 MHz Kintex clock; same 7 cases T1-T7). Build folder `wffeat_16x8_20261220_3` (v39 without --ram10, full features + --tol). Not built, not run on a card; its LUT cost on the Kintex is not known.
+
+**RAM map for more than 128 cells.** The old map (script from 0, sink table 0x40 + cell, source words 0x80 + cell, config 0xC0, TOL 0xC1, one address byte) collides above 64 sources and cannot hold 256 cells. New: `rtl/wf_ram_v2.v` (1024 words x 32, one array, block RAM; same interface and timing as v1) and `tang/gen_grid_v39.py --ram10` (v38 left as is; without the flag the output is byte-identical to v38, cmp on the 16 x 8 full-feature build): a PAGE register set by the new serial command 0x4F p (answer 0x4F p, page 0 at power-up); the RAM word address is {page, byte} for the serial W and R commands; the sweep reads page 1 (0x100 + cell) for the sink table and page 2 (0x200 + cell) for the source words; script, config 0xC0 and TOL 0xC1 stay on page 0 (the header engine is unchanged). Above 128 cells the generator now requires --ram10. The `V` identity reply stores the cell count modulo 256 (0 = 256). Cell numbers, IDs and the one-byte sink/source fields already fit 256.
+
+**Simulation** (`tang/wfram10_sim_v1.py`, `wfgrid_sim_v38.py`, `tb_wfgrid_cmd_v12.v` with the new command `H p`): 8 x 4 (32 cells) and 12 x 6 (72 cells; source cell 64, the cell that collided with the config word under the old map): H answers `H 79 p` for pages 1, 2, 0; the run gives status 3, word 0x1234, the sink cell (31 and 71), the route table shows the record (source 0 / 64, sink); errs=0, with --tol, cells, killable, failmap, cellstate and routes all on. Not simulated: 256 cells (too slow, see #2128).
+
+**The 32 x 8 plugboard** (more I/O, chosen by me for Alan's approval): top row all 32 cells source cells, left column rows 1-6 six more sources (38 sources); bottom row 32 sink cells, right column rows 1-6 six more sinks (38 sinks); 180 plain wire cells. Sink IDs: bottom row cell 224 + i = ID 1 + i, right column cell 32 r + 31 = ID 32 + r. Generated (`wffeat_32x8_20261220_1`: --hold --routes --tol --stream --sharedbuf --cells --killable --failmap --cellstate --anysink --idcell --srcid --ram10) and passes the same yosys check. 4 banks of 64 for the kill masks (the bank logic of v38 was simulated on 72 cells only, card-tested to 128).
+
+**Host side:** `tang/wfp256_v1.py` (cell lists, IDs, page-aware writes, PageCard), `tang/wf256_card_v1.py` (9 checks: page command, four single routes including the far corner and left-to-right, three headers in one run, a path-cell kill in the last bank, a sink kill with failure map, revive), `k7/run_vivado_wfk7_v4.tcl` (v3 plus rtl/wf_ram_v2.v). Smoke-tested against a dummy card only (no Python errors).
+
+Not done / not known: any Vivado run of either build (LUT count, timing, whether 32 x 8 routes at 50 MHz); any card result; the card suites other than wf256 on the 256-cell map; cell offsets above 64 cells; the CLI.
+
+Next entry: #2137.
