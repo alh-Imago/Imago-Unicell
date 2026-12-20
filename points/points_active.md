@@ -1274,4 +1274,14 @@ Card run (Alan, 18:00, `wffused_card_v1.py 12345678`, one OpenOCD session, both 
 
 So on the card: a word went through the routed wirefab into the S-Core, the S-Core ran its job, and the answer came back through the wirefab. One word, one run, one input value, one round. Not shown: other values, repeated rounds, the time the S-Core takes on the card, a second job after the first without reloading, the autonomous return, more than 32 bits, the contention case, the other link (S-Core tools) used after the wirefab link in the same session beyond this one run.
 
-Next entry: #2148.
+## #2148 (20 Dec): fused card test, 20 rounds with different input words: PASS 20 of 20; the second-session failure was the link, fixed in `wffused_card_v2.py`
+
+Alan (18:02): `wffused_card_v1.py 7ffffff0 --rounds 20` on the same loaded bitstream stopped at the start: "the card does not answer 'I'", then an AssertionError on the first W. Cause (read in `jtag_link_v2.v`: a reply window that has been shown stays until the host acknowledges it, and is shown again to the next host): the first session ended without acknowledging its last reply, so the new session's first answer was the old one. Not a fault of the fused design (the S-Core link answered normally in the failed run) and not proven by a measurement of the stale bytes: it is the explanation that fits the code and the fix worked. Fix: `tang/wffused_card_v2.py` (v1 left as it ran in #2147): flush the wirefab link and prove it with a V command before the first use, acknowledge both links at the end.
+
+Run (Alan, 18:02 to 18:03, same loaded bitstream, no reload): x from 0x7ffffff0 counting up one per round, 20 rounds, every round: run 1 status 3 and the word in equals the word sent; the answer in far RAM equals 2x+1 mod 2^32; job 0 state 3, no trap; run 2 status 3 and the word out equals the answer. Crossed 0x7fffffff (answer ffffffff) to 0x80000000 (answer 00000001, the wrap), 0x80000003 (answer 7). FUSED CARD RESULT PASS rounds=20 bad=0. (One round found its answer 0.01 s after run 1, the others at the first poll, so the S-Core's own time on the card is below the host's poll resolution and is not measured here.)
+
+Together with #2147: 21 of 21 rounds correct on the card, 21 different input words, no trap. Alan noted the rounds ran noticeably faster than expected; the host log gives no per-round time, so I do not state a figure.
+
+Not shown: more than one word per run, a longer S-Core job, a job that is not 2x+1, the autonomous return, the S-Core's compute time on the card, long runs (hours), the S-Core host tools used on their own after this build is loaded.
+
+Next entry: #2149.
