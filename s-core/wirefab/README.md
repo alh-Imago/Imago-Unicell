@@ -435,6 +435,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2139: scope of the fused wirefab + S-Core test (`FUSED_WIREFAB_SCORE_SCOPE_v1.md`); a plan, nothing built (20 Dec).
 - #2140: the return route and its release in the fused test (options A/B/C); plan only (20 Dec).
 - #2141: fused test: A first; fixed S-Core attach point and a volatile destination table (idea); plan only (20 Dec).
+- #2147: FIRST FUSED RUN ON THE CARD PASSES (wirefab + S-Core + adapter, one chip) (20 Dec).
 - #2146: the first fused build prepared for the card (wfk7_fused_top_v1, run_vivado_wfk7_fused_v1.tcl, wffused_card_v1.py); not built (20 Dec).
 - #2145: fused test F2: wirefab 16x8 + adapter + real S-Core in one simulation, word in / answer out correct (20 Dec).
 - #2144: fused test F1b: adapter + real S-Core block in simulation, sums of 1/4/8 words correct (20 Dec).

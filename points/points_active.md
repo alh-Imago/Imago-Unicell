@@ -1266,4 +1266,12 @@ Checks done here: the complete chip top elaborates (iverilog); the wirefab + rea
 
 Known limits of the first card test: one word per run (the grid source holds 32 bits); the host starts run 2 after the answer is in far RAM (nothing held during the compute); the answer word is checked in far RAM through the S-Core link AND through the grid; the adapter has no status port, so the host polls far RAM; the host tools of the two links must not run at the same time (one cable): wffused_card_v1.py is the single tool for this test.
 
-Next entry: #2147.
+## #2147 (20 Dec): THE FIRST FUSED RUN ON THE CARD: wirefab 16 x 8 + S-Core ht2s8u32n2i1024 + adapter on one Kintex chip: PASS
+
+Build `wfk7_fused` (run_vivado_wfk7_fused_v1.tcl, Alan, 17:5x): routed 47,096 LUT as Logic (15.77 %), 26,135 registers (4.38 %), setup slack WNS +1.951 ns, hold slack WHS +0.054 ns, 0 failing endpoints out of 69,924, `.bit` written (timing met, so it was safe to load; SRAM only, never flash). Compared with my estimate in #2146 (about 50,500) it came out 3,400 smaller; the estimate was a sum of the two measured builds and the joined design shares nothing, so the difference is not explained and I do not claim a reason. Setup slack is smaller than either part alone had (wirefab +4.5 to +5.1, S-Core +3.0).
+
+Card run (Alan, 18:00, `wffused_card_v1.py 12345678`, one OpenOCD session, both JTAG links): S-Core version 12, 8 slices; far-RAM image of 96 words written and the first script step read back ok; grid identity wfgrid16x8, 128 cells; wirefab run 1 (source 0 -> DATA IN sink 113): status 3, word 12345678 (sent 12345678); the S-Core answer word in far RAM 2468acf1 (expected 2468acf1; found at the first poll, i.e. within the host's own delay, the adapter time is not measured on the card); job 0 state 3, no trap; wirefab run 2 (DATA OUT source 16 -> answer sink 127): status 3, word 2468acf1 = expected. FUSED CARD RESULT PASS rounds=1 bad=0.
+
+So on the card: a word went through the routed wirefab into the S-Core, the S-Core ran its job, and the answer came back through the wirefab. One word, one run, one input value, one round. Not shown: other values, repeated rounds, the time the S-Core takes on the card, a second job after the first without reloading, the autonomous return, more than 32 bits, the contention case, the other link (S-Core tools) used after the wirefab link in the same session beyond this one run.
+
+Next entry: #2148.
