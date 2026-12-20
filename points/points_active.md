@@ -1106,4 +1106,12 @@ held routes 51/51 (26 s, with the first build); route table 24/24 (12 s, first b
 
 Not shown: the yellow LED was not watched in the failing run; the time-out feature (not in this build); grids larger than 16 x 4; the card commands of CLI v10 through the proxy; whether the grid works at higher clock rates than 50 MHz (the slack of the first build suggests about 90 MHz, not measured as a clock).
 
-Next entry: #2128.
+## #2128 (20 Dec): first steps above 64 cells: generator v37 (limit 256), a 16 x 8 plugboard (128 cells) with held routes, route table and serial buffer generated; nothing built or tested yet
+
+Question answered for Alan: the 16 x 4 plugboard has 8 source cells (top row, every other cell) and 8 sink cells (bottom row, every other cell) and 48 plain wire cells; with this pattern the count follows the width (16 wide: 8 and 8), more rows add only wire cells. Limits found in the files: `gen_grid_v36.py` asserts at most 64 cells; header fields for cell numbers and IDs are one byte (so at most 256 cells); the kill mask (`reg [63:0] deadmask`), the failure map and cell-list frames are 64 bits wide, so the kill, failure-map, cell-list and cell-state features are NOT usable above 64 cells until they are widened. The RAM map (sink IDs at 0x40 + cell, source words at 0x80 + cell, config at 0xC0) holds for a 16 x 8 plugboard only because its sinks are cells 113 to 127 (0xB1 to 0xBF) and its sources 0 to 14; it would collide for other layouts.
+
+New files (v36 files left as they are): `tang/gen_grid_v37.py` (limit 256), `tang/wfgrid_sim_v36.py` (uses v37; `_exec` time-out 7,200 s), `tang/tb_wfgrid_cmd_v10.v` (v6 without the `L` command that reads `dut.lkv`, which exists only with `--cells`), `tang/wfhold_16x8_v1.py` (the 17 held-route runs on a 16 x 8 grid with sources 0, 3, 6 and sinks 8, 19, 22, same cell numbers as the 6 x 4 test), `tang/wfhold_card_16x8_v1.py` (the card version on the 16 x 8 plugboard: sources 0, 2, 4; sinks 113, 119, 123 with IDs 5, 3, 9). Build folder `wffeat_16x8_20261220_1` (flags `--anysink --idcell --srcid --hold --routes --stream --sharedbuf`, watch 40, name `wffeat_16x8`, 128 cells) generated and read in by yosys (`hierarchy -check`: only a range warning on `deadmask`); not built with Vivado.
+
+Measured: the RTL simulation of the 17 held-route runs on 16 x 8 did NOT finish in the first 900 s time-out (about 15 minutes of CPU on this workspace); it is rerunning with a 7,200 s time-out and its result is not known yet. Not shown: any result on the card, size, timing, or that the base design works above 64 cells at all.
+
+Next entry: #2129.
