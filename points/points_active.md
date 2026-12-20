@@ -1284,4 +1284,25 @@ Together with #2147: 21 of 21 rounds correct on the card, 21 different input wor
 
 Not shown: more than one word per run, a longer S-Core job, a job that is not 2x+1, the autonomous return, the S-Core's compute time on the card, long runs (hours), the S-Core host tools used on their own after this build is loaded.
 
-Next entry: #2149.
+## #2149 (20 Dec): the STREAM job prepared and simulated (N words in, N results out through the 16x8 wirefab serial buffer and the REAL S-Core): N = 1, 3, 8 and 32 PASS in simulation; card build and card script prepared, NOT yet built or run on the card
+
+Alan (18:04, "yes if you can while i am out"): look at what a stream of many words needs. Not on the card: everything below is simulation (iverilog) and prepared files; no Vivado run, no timing figure for the new build.
+
+What was found (read in the RTL, then proved in the simulation): the wirefab already has a way to send many 32-bit frames over ONE held route, the serial buffer of gen_grid_v30 `--stream` (U n + frames loads a transmit RAM, P route n plays the frames, one frame per resend, each frame ends with its own tail bit, Y n reads the received words). What did not fit was the adapter: wf_sc_adapter_v1 treats every tail as "end of job" (it starts the S-Core at the first frame) and its output has one tail for all words. Also the grid gave `ad_run_start` as the data-phase pulse (`start`), which the serial buffer also gives for every played frame, so an output stream would have been rewound at each frame.
+
+New (all new files; v1 files left as they ran on the card in #2147 and #2148):
+- `rtl/wf_sc_adapter_v2.v`: every frame is one word (written to far RAM at IN_BASE + n); after each word the adapter reads the job window header word w1 (number of input words, far RAM address LEN_A) and starts the S-Core batch when it has that many; the output length is read from header word w3 (LEN_A + 2, at most OUTMAX = 32 words, more is err 5); the output has a tail at the end of EVERY 32-bit frame and the result stays available until the last bit of the last word has gone. Error codes: 1 a frame was not 32 bits, 2 more words than declared, 3 sequencer never busy, 4+ sequencer error, 5 out_len above OUTMAX.
+- `tang/gen_grid_v41.py`: gen_grid_v40 with one change, `ad_run_start = eng_start` (once per host G run) instead of `start`.
+- `fpga/make_fused_top_v2.py` makes `fpga/sc_top_k7_fused_v3.v` from the proven sc_top_k7_v23 (same change as v2 of #2146, with the stream adapter, parameters LEN_A and OUTMAX).
+- `fused_image_v2.py`: fused_image_v1 plus LEN_A (and a check that the header in the image holds N and the output count). For vscale the addresses are the same for every N from 1 to 32: SCRIPT_A 256, IN_BASE 570, LEN_A 563, OUT_BASE 4096 (vsum has other addresses, e.g. IN_BASE 566 for 4 words; not built for the card).
+- Card files: `k7/wfk7_fused_top_v2.v`, `k7/run_vivado_wfk7_fused_v2.tcl`, `tang/wffused_card_v3.py` (N words, `--n N`, `--rounds R`).
+
+Checks (all by simulation, in the order run):
+1. Adapter on its own with the real far_arb and far RAM and a stand-in sequencer (`tang/tb_sc_adapter_v2.v`): 1 in 1 out, 4 in 1 out, 4 in 4 out, 8 in 8 out, 3 in 2 out all correct, no early start (checked after every word but the last), a frame of 40 bits gives err 1. DONE errs=0.
+2. Complete system (`tang/wfused_stream_sim_v1.py`, `tb_wfused_v2.v`): the 16x8 grid (gen_grid_v41 --ports 113,16 --hold --routes --stream --sharedbuf --tol --anysink --idcell --watch 40) and the real S-Core (sc_top_k7_fused_v3, the proven recipe parameters) in one simulation, vscale job, random input words: run 1 (HOLD, route 0, source 0 to the DATA IN sink) sends word 0, U and P 0 send the other N-1 words over the held route; the adapter starts the S-Core when N have arrived; run 2 (KEEP+HOLD, route 1, DATA OUT source 16 to the answer sink 127) delivers result word 0, P 1 and Y return the rest. Every result equals 2x+1: N=1 PASS, N=3 PASS (2468acf1 1eb71e3f a1ce9571), N=8 PASS, N=32 PASS (32 words = OUTMAX), both runs status 3.
+
+Plain notes. The grid file for the card is `wfstreamf_16x8_20261220_1` (made with the options of check 2; byte-identical to the simulated grid). Error 2 (more words than declared) is in the code but cannot normally be reached: the adapter takes no word while the job runs, and it was not tested. Err 5 not tested. The new build's size and timing are unknown until Vivado has run; the added parts are the adapter's 32 x 32-bit result buffer and the grid's serial buffer RAM (two block RAMs of 512 frames). The S-Core's compute time and the contention on the shared block RAM are still not measured. The Vivado script writes the bitstream only when WNS >= 0, WHS >= 0 and no unrouted nets; nothing is loaded on any card without that.
+
+Not shown: the card (this build); more than 32 words; a job that is not vscale (vsum with N words should work the same, one output word, but is not simulated through the grid here); the autonomous return; overlap of input and compute; the contention case.
+
+Next entry: #2150.
