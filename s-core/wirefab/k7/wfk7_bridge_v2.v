@@ -9,15 +9,15 @@ module wfk7_bridge_v2 #(parameter integer CPB = 434) (
     input  wire [7:0] rb_data, input wire rb_valid,
     output reg  [7:0] tb_data, output reg tb_send, input wire tb_busy,
     output wire       ser_to_grid, input wire ser_from_grid,
-    output reg        lost
+    output wire       lost
 );
-    reg have = 1'b0; reg [7:0] hold = 8'h00; reg st = 1'b0; wire txb;
+    reg lost_rx = 1'b0, lost_tx = 1'b0; assign lost = lost_rx | lost_tx; reg have = 1'b0; reg [7:0] hold = 8'h00; reg st = 1'b0; wire txb;
     board_uart_tx #(.CPB(CPB)) utx (.clk(clk), .start(st), .data(hold), .tx(ser_to_grid), .busy(txb));
     always @(posedge clk) begin
         st <= 1'b0;
-        if (rst) begin have <= 1'b0; lost <= 1'b0; end
+        if (rst) begin have <= 1'b0; lost_rx <= 1'b0; end
         else begin
-            if (rb_valid) begin if (have) lost <= 1'b1; else begin hold <= rb_data; have <= 1'b1; end end
+            if (rb_valid) begin if (have) lost_rx <= 1'b1; else begin hold <= rb_data; have <= 1'b1; end end
             if (have && !txb && !st && !rb_valid) begin st <= 1'b1; have <= 1'b0; end
         end
     end
@@ -28,9 +28,9 @@ module wfk7_bridge_v2 #(parameter integer CPB = 434) (
     reg [7:0] fq = 8'h00; reg pend = 1'b0;
     always @(posedge clk) begin
         tb_send <= 1'b0;
-        if (rst) begin fw <= 13'd0; fr <= 13'd0; pend <= 1'b0; end
+        if (rst) begin lost_tx <= 1'b0; fw <= 13'd0; fr <= 13'd0; pend <= 1'b0; end
         else begin
-            if (rv) begin if (ff) lost <= 1'b1; else begin f[fw[11:0]] <= rd; fw <= fw + 13'd1; end end
+            if (rv) begin if (ff) lost_tx <= 1'b1; else begin f[fw[11:0]] <= rd; fw <= fw + 13'd1; end end
             // read one byte out (registered RAM read), then hand it to the link when it is not busy
             if (!pend && !fe && !tb_send) begin fq <= f[fr[11:0]]; pend <= 1'b1; end
             else if (pend && !tb_busy) begin tb_data <= fq; tb_send <= 1'b1; fr <= fr + 13'd1; pend <= 1'b0; end

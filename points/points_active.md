@@ -1095,4 +1095,8 @@ Serial buffer suite (`wfstream_card_v1.py`): `U 512 frames` OK, `P route 0, 512 
 
 Fix (untested on the card): `k7/wfk7_bridge_v2.v` (4,096-byte FIFO on the grid to PC side, v1 left as it is), `wfk7_top_v2.v`, `run_vivado_wfk7_v3.tcl`; the grid is unchanged and a rebuild is needed (the bitstream of #2124 has bridge v1). The other eight suites have not been run on the Kintex.
 
-Next entry: #2126.
+## #2126 (20 Dec): correction to #2125: bridge v2 had two drivers on `lost`; Vivado refused the build (no bitstream)
+
+Alan's run of `run_vivado_wfk7_v3.tcl` finished synthesis (0 errors) and stopped in `opt_design`'s DRC: `ERROR: [DRC MDRV-1] Multiple Driver Nets: Net br/lost has multiple drivers` (my slip: in `wfk7_bridge_v2.v` the old always block and the new FIFO block both assigned `lost`). iverilog and my yosys read-in did not flag it; no bitstream was written, nothing was loaded. Fixed in place in the same, never-yet-working file `wfk7_bridge_v2.v` (two flags `lost_rx`, `lost_tx`, `lost` is their OR); here: the 40-byte test PASS, the 2,100-byte burst PASS, and yosys `proc; check -assert` on the bridge reports no multiple drivers. The Vivado run is to be repeated (`run_vivado_wfk7_v3.tcl`, same command; the output folder name must be new or may be reused, the script overwrites).
+
+Next entry: #2127.
