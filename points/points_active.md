@@ -1196,4 +1196,12 @@ Card (Alan, 16:08 and 16:09, JTAG proxy): the identity line shows `32 x 8 = 0 ce
 
 Not shown: the other suites on 256 cells (held-route sequence, route table, serial buffer, cell states, retry, fail-over, rebuild, time-out); more than three routes or the 8-route table full; the data stream through the serial buffer on 256 cells; cell offsets; the time-out above its 0.335 s limit; any run at a clock above 50 MHz; Alan's compute cell on the grid.
 
-Next entry: #2139.
+## #2139 (20 Dec): scope of the first fused wirefab + S-Core test (a plan, nothing built)
+
+Alan (16:10-16:17): asked how comparable his compute-cell idea is to S-Core; wondered about fusing the wirefab (routing matrix), the UniCell nano at width 1 (logic) and S-Core (maths) into one unit, or whether the wirefab compute core already covers most of it; then: start with a small fused core of S-Core units, "say an 8x2", enough to fuse and compute and return the result to the wirefab.
+
+Findings from the files: the wirefab compute core does and, or, xor, nand, nor, xnor, not, pass, delay and serial add on one bit per clock (WFAB_MANUAL_v2, program file); the current nano (`sub/verilog/nano_cell_v4sa.v`) is a universal two-input bitwise gate with a held and a flowing operand, WIDTH-parameterised: so at width 1 the wirefab core covers the nano; the difference is width (bits per clock), not capability. S-Core adds what the fabric lacks: memory per slice, branching, wide integer arithmetic, fusion.
+
+Result: `s-core/wirefab/FUSED_WIREFAB_SCORE_SCOPE_v1.md`: "8x2" read as `ht2s8u32n2i1024` (2 blocks x 8 slices, built and card-proven: 28,514 LUT6, setup +3.049 ns, 500/500 jobs, #1718; Alan to confirm the reading); the interface is a sink and a source on the wirefab backed by an ADAPTER that writes the received words to the S-Core far RAM and starts `batch_seq_v2` (which already runs copy/submit/wait/copy-out steps with no host); the return route is a second host-started G run in the first version (headers are issued only in a host-started run); the two JTAG links both use user register 1 (the second needs user register 2 or a command prefix); phases F0 to F5; sum of measured sizes 76,864 LUT6 (32 x 8 + S-Core, 25.7 %) or 50,547 (16 x 8 + S-Core, 16.9 %), the joined design not built or timed. Nothing designed in RTL, nothing simulated, nothing built.
+
+Next entry: #2140.
