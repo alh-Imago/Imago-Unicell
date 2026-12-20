@@ -1148,4 +1148,14 @@ Card (Alan, 14:24, through the JTAG proxy): held routes `HOLD CARD RESULT PASS r
 
 Not shown: the 16 x 4 suites for cell states, one-retry rule, fail-over, rebuild and trimmed rebuild on 16 x 8 (they carry 16 x 4 cell numbers and have not been mapped); the time-out; cell offsets; more than 128 cells (the RAM map needs a new layout above that, see #2131).
 
-Next entry: #2134.
+## #2134 (20 Dec): the six remaining kill suites mapped to 16 x 8 (128 cells); written and smoke-tested, NOT yet run on the card
+
+Why: Alan (14:25) asked to run the test suites at the 128-cell level first, as a batch with a pause between. The 16x4 suites carry 16x4 cell numbers and 64-bit masks, so they could not be pointed at the 16x8 card as they were.
+
+What was made (new files in `s-core/wirefab/tang/`, the 16x4 originals are left as they are): `wfcells16_v1.py` (nbrs, chain_ok, cells_of for 16 x 8), `wfbank_host_v2.py` (wfbank_host_v1 plus `cell_list2`: the cell list over both banks, as the OR of the wave and lock halves and as the halves side by side for the disjointness check), and six suites made from the originals by a text transform that was checked for every replaced line: `wfcellstate_card_16x8_v1.py`, `wfretry_card_16x8_v1.py`, `wffailmap_card_16x8_v1.py`, `wffail_card_16x8_v1.py` (fail-over), `wfreseq_card_16x8_v1.py` (rebuild from the table), `wfreseq_card_v2_16x8_v1.py` (trimmed rebuild), and `run_kill_16x8_v1.sh` (runs them one at a time, stops at the first FAIL, waits for Enter between suites).
+
+Mapping: cell map and sink IDs from wfhold_card_16x8_v1 (sources 0, 2, 4; sinks 113, 119, 123 with IDs 5, 3, 9); the sink is cell 119, its four neighbours (the bottom row has four) are 103, 104, 118, 120; K, L, M, X and C go through the banked host calls (set bank, per-bank mask). In the cell-state suite part C the two cells are 40 (bank 0) and 103 (bank 1), so both banks are touched. Same checks, same pass criteria as the 16x4 suites.
+
+Checks run here: all six compile; each was run against a dummy card (answers all zero) only to find Python errors: none, the checks fail as they must against a dummy. This proves the scripts run; it does not prove them right: the real answers come from the card. Not run in the simulation: 128 cells takes too long (see #2128).
+
+Next entry: #2135.
