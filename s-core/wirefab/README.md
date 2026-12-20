@@ -443,3 +443,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2143: fused test F1: adapter wf_sc_adapter_v1 (data in, data out) simulated, errs=0 (20 Dec).
 - #2142: fused test: three flagged adapter ports and the order of events; plan only (20 Dec).
 - #2149: stream job (N words in, N out) simulated N=1,3,8,32 PASS with the real S-Core; wf_sc_adapter_v2, gen_grid_v41, sc_top_k7_fused_v3; card build and wffused_card_v3.py prepared, not run on the card (20 Dec).
+- #2150: stream job on the card PASS: 1, 4, 32 words (x3 rounds); build wfstreamf 46,337 LUT, WNS +2.175, WHS +0.013 (20 Dec).

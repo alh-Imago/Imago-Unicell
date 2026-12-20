@@ -1305,4 +1305,15 @@ Plain notes. The grid file for the card is `wfstreamf_16x8_20261220_1` (made wit
 
 Not shown: the card (this build); more than 32 words; a job that is not vscale (vsum with N words should work the same, one output word, but is not simulated through the grid here); the autonomous return; overlap of input and compute; the contention case.
 
-Next entry: #2150.
+## #2150 (20 Dec): STREAM job on the card PASSES: 1, 4 and 32 words (32 x 3 rounds), every result word = 2x+1; build wfstreamf 46,337 LUT, WNS +2.175, WHS +0.013
+
+Build (Alan, 22:13 to 22:43): first try stopped at once because the grid folder I sent lacked board_uart_rx.v, board_uart_tx.v and the three .vh files (my packaging error; the generator writes only board_top_wfgrid.v and I had copied the rest by hand the first time); fixed in the tarball, same name. Vivado `run_vivado_wfk7_fused_v2.tcl` on grid `wfstreamf_16x8_20261220_1`: LUT as Logic 46,337 (15.52 %), registers 26,368 (4.42 %), WNS +2.175 ns, WHS +0.013 ns (thin, not negative), 0 failing endpoints of 71,302, `.bit` written. Loaded to SRAM only (openFPGALoader -c ft232), nothing to flash.
+
+Card runs (`tang/wffused_card_v3.py`, stops at the first odd answer), all PASS, job state 3, trap 0:
+- --n 1, x 0x12345678: answer 2468acf1.
+- --n 4: results 2468acf1 266aaef3 286cb0f5 2a6eb2f7; U/P of 3 words over the held route, P reply 135 clocks.
+- --n 32 --rounds 3 (x 0x12345678, then +0x20 per round): in each round the host compared all 32 result words in far RAM and all 32 words read back through the grid (word 0 with run 2, 31 with P/Y) with 2x+1 of the 32 inputs: all equal. P of 31 frames took 1395 clocks (about 45 a frame, the serial buffer's own rate). The S-Core's results were in far RAM by the first poll (0.03 to 0.04 s after run 1, which includes the host's own read time; the S-Core's compute time is not measured separately).
+
+Same results as the simulation of #2149 (N = 1, 3, 8, 32). Not shown: a job that is not vscale; more than 32 words; the autonomous return; overlap of input and compute; the contention case; err codes 2 and 5 of the adapter; runs of hours. The 1-word fused design of #2147 is superseded by this build for streams (its files stay as they ran).
+
+Next entry: #2151.
