@@ -1120,4 +1120,10 @@ Build `wfk7_16x8` (grid `wffeat_16x8_20261220_1` of #2128, bridge v2, `run_vivad
 
 New: `tang/wfroutes_card_16x8_v1.py`, `tang/wfstream_card_16x8_v1.py` (clones for the 16 x 8 map; not run yet). The simulation of #2128 (17 held-route runs on 128 cells) is still running in the background here; result not known. Not shown above 64 cells: route table, serial buffer, any kill-related feature (their 64-bit masks are not widened).
 
-Next entry: #2130.
+## #2130 (20 Dec): Kintex 16 x 8 (128 cells): held routes, route table and serial buffer all PASS on the card
+
+Same loaded build as #2129 (`wfk7_16x8`, SRAM, JTAG proxy). Card results (Alan, 13:34): route table `wfroutes_card_16x8_v1.py` `ROUTES CARD RESULT PASS runs=24 bad=0` in 23.4 s; serial buffer `wfstream_card_16x8_v1.py` `STREAM CARD RESULT PASS checks=36 bad=0` in 14.9 s (the 4 KB bridge FIFO covered the 512-frame read-out); held routes 51/51 in 49 s (#2129). So the base design (held routes, route table, serial buffer) works on 128 cells. The background RTL simulation of #2128 was stopped with the end of that session turn and left an empty output file: it gave NO result, and none is claimed; the card run replaces it for this base design.
+
+Not shown: any feature with a 64-bit mask (kill, failure map, cell lists, cell states, one-retry rule, fail-over, rebuild suites): they are not in this build and the generator does not widen them yet; the time-out; sizes above 128 cells.
+
+Next entry: #2131.
