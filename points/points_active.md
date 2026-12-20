@@ -1210,4 +1210,10 @@ Alan (16:28): the 8x2 is the S-Core build `ht2s8u32n2i1024` (2 blocks x 8 slices
 
 Checked: the route can only be set up by the wirefab header engine, so it must exist before the result flows (Alan right). The adapter can supply the tail bit itself (it knows the word count), so release does not strictly need the time-out: the time-out is the safety net and the release for a route held without a tail. A held route is silent while S-Core computes, and the time-out is at most 0.335 s at 50 MHz (24-bit TOL, #2137): jobs longer than that would lose a pre-held return route. Options A (pre-held, short jobs, works now), B (adapter triggers the header engine after the compute: new generator feature), C (prescaler on the time-out tick: longer time-out, rebuild). Decision proposed, not yet Alan's: A for the first test, C in the next wirefab build, B for the autonomous return. Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (new last section). Nothing built.
 
-Next entry: #2141.
+## #2141 (20 Dec): fused test: option A first; the S-Core output tied to one fixed point, the destination a volatile table (Alan's idea, written down, not built)
+
+Alan (16:34): yes, A first; and for the return: the S-Core output stays tied to one fixed sink/point, and the route becomes the option: the arrival there triggers the saved values and starts either a saved path or the scout system; a table that is volatile, so destinations are not tied to the hardware.
+
+Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (last section): the table is the header script in the wirefab RAM (stored header with an ID = scout, stored header with a sink cell = saved path, no header = route already held, option A); the run already takes a first record (`base`, config word 0xC0) and a KEEP mode that leaves held routes standing, so the new part is a trigger pulse from the adapter to the run FSM. Open points listed in the doc (sweep cost at 256 cells, where the job's base comes from, no trigger during a host run). Nothing designed in RTL, nothing built.
+
+Next entry: #2142.
