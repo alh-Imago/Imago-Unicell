@@ -1126,4 +1126,14 @@ Same loaded build as #2129 (`wfk7_16x8`, SRAM, JTAG proxy). Card results (Alan, 
 
 Not shown: any feature with a 64-bit mask (kill, failure map, cell lists, cell states, one-retry rule, fail-over, rebuild suites): they are not in this build and the generator does not widen them yet; the time-out; sizes above 128 cells.
 
-Next entry: #2131.
+## #2131 (20 Dec): banked masks above 64 cells (generator v38, command 0x4E): checked in simulation on 72 cells
+
+Design: the kill, failure-map, cell-list and cell-state features use 64-bit masks; instead of changing every frame, the masks inside the grid are NBK x 64 bits (NBK = ceil(cells / 64)) and a new serial command `0x4E, bank byte` (reply `0x4E, bank`) chooses which 64 cells the existing commands K, L (revive), M, X and the cell-list command talk about (cells 64*bank .. 64*bank + 63). Frames, sizes and the 64-cell behaviour stay as they were. Z (revive all) clears every bank. The epoch counts every change of the whole mask. Files: `tang/gen_grid_v38.py` (v37 left as is; the bank logic is a post-pass over the generated text), `tang/wfgrid_sim_v37.py`, `tang/tb_wfgrid_cmd_v11.v` (v9 plus `N b`), `tang/wfbank_sim_v1.py`.
+
+Measured: (1) for 64 cells or fewer v38 writes the SAME file as v37 (diff of the full-feature 16 x 4 build: identical). (2) A 16 x 8 build with `--killable --failmap --cells --cellstate` (128 cells) generates and reads in under yosys `hierarchy -check` without errors; it was not built. (3) RTL simulation on a 12 x 6 grid (72 cells, source cell 64, sink cell 71 with ID 3, 2 banks): the bank command answers `0x4E` with the bank; the cell list of the route is empty in bank 0 and `7e` (cells 65 to 70) in bank 1; a kill of cell 71 set through bank 1 (`K 80`) shows `M` bank 1 = 0x80, bank 0 = 0, epoch 1, the failed run gives status 16, the failure map X (valid 1, answered 1, header 0, source 64, destination 3) shows marked cells 65-70 in bank 1 and cells 1-63 in bank 0; `R 80` through bank 1 revives it (epoch 2) and bank 0 stays 0. Earlier variant of the same test with a kill of cell 68 (a path cell): the route went round it, status 3, M bank 1 = 0x10. All `errs=0`.
+
+Found in the simulation: with the source in cell 64 the RAM address of its source word (0x80 + 64 = 0xC0) is the config word, so writing both collides (the run then streams the config value as data; the route itself works). The RAM map therefore holds only while source cells are below 64 and sink cells below 128 (plugboard 16 x 8: yes). A layout for 256 cells needs a new map; not done.
+
+Not done: host side (the card suites and the Card class know nothing of banks, so kill, failure map and cell lists above 64 cells cannot be driven from the host yet), a Vivado build of the full-feature 128-cell grid, any card result with them, the time-out, the cell-offset feature (asserts out above 64 cells).
+
+Next entry: #2132.
