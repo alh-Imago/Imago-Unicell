@@ -431,3 +431,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2135: Kintex 16 x 8: all six kill suites PASS on the card (20 Dec).
 - #2136: time-out suite for 16 x 8; 256-cell 32 x 8 design (`tang/gen_grid_v39.py --ram10`, `rtl/wf_ram_v2.v`, `tang/wf256_card_v1.py`); simulated, not yet built (20 Dec).
 - #2137: Kintex 16 x 8 with time-out: PASS 24/24 (TOL limit 0.335 s at 50 MHz found) (20 Dec).
+- #2138: Kintex 32 x 8 (256 cells): built, 9/9 PASS on the card (20 Dec).
