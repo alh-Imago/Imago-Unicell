@@ -1158,4 +1158,10 @@ Mapping: cell map and sink IDs from wfhold_card_16x8_v1 (sources 0, 2, 4; sinks 
 
 Checks run here: all six compile; each was run against a dummy card (answers all zero) only to find Python errors: none, the checks fail as they must against a dummy. This proves the scripts run; it does not prove them right: the real answers come from the card. Not run in the simulation: 128 cells takes too long (see #2128).
 
-Next entry: #2135.
+## #2135 (20 Dec): Kintex 16 x 8 (128 cells): all six kill suites PASS on the card
+
+Build `wfk7_16x8f` (21,254 LUT6, timing met), run through the JTAG proxy with `run_kill_16x8_v1.sh` (#2134), one suite at a time, no drop-out, from Alan's paste (14:38; he pasted the result lines, not every line): cell states `CELLSTATE CARD RESULT PASS checks=11 bad=0` (C3: Z clears all, mask 0, epoch 11); one-retry rule `RETRY CARD RESULT PASS checks=5 bad=0`; failure map `FAILMAP CARD RESULT PASS scenarios=6 bad=0`; fail-over `FAILOVER CARD RESULT PASS cases=3 bad=0`; rebuild from the table `RESEQ CARD RESULT PASS cases=3 bad=0`; trimmed rebuild `RESEQ TRIM CARD RESULT PASS cases=3 bad=0`. Script line: all six passed. Timings were not pasted.
+
+So with the bank suite (#2133) and held routes, route table and serial buffer (#2129/#2130) the full feature set except the time-out now passes on the card at 128 cells. Not done: time-out feature, cell offsets above 64 cells, more than 128 cells (new RAM map), CLI v10 on the Kintex.
+
+Next entry: #2136.

@@ -428,3 +428,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2132: host side of the banks, `tang/wfbank_host_v1.py`, `tang/wfbank_card_v1.py`; full-feature 16 x 8 build folder made (20 Dec).
 - #2133: Kintex 16 x 8 with kill, failure map, cell lists, cell states: bank suite PASS on the card (20 Dec).
 - #2134: the six remaining kill suites mapped to 16 x 8 (`tang/*_16x8_v1.py`, `tang/run_kill_16x8_v1.sh`); not yet run on the card (20 Dec).
+- #2135: Kintex 16 x 8: all six kill suites PASS on the card (20 Dec).
