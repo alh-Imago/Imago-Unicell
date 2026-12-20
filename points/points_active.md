@@ -1204,4 +1204,10 @@ Findings from the files: the wirefab compute core does and, or, xor, nand, nor, 
 
 Result: `s-core/wirefab/FUSED_WIREFAB_SCORE_SCOPE_v1.md`: "8x2" read as `ht2s8u32n2i1024` (2 blocks x 8 slices, built and card-proven: 28,514 LUT6, setup +3.049 ns, 500/500 jobs, #1718; Alan to confirm the reading); the interface is a sink and a source on the wirefab backed by an ADAPTER that writes the received words to the S-Core far RAM and starts `batch_seq_v2` (which already runs copy/submit/wait/copy-out steps with no host); the return route is a second host-started G run in the first version (headers are issued only in a host-started run); the two JTAG links both use user register 1 (the second needs user register 2 or a command prefix); phases F0 to F5; sum of measured sizes 76,864 LUT6 (32 x 8 + S-Core, 25.7 %) or 50,547 (16 x 8 + S-Core, 16.9 %), the joined design not built or timed. Nothing designed in RTL, nothing simulated, nothing built.
 
-Next entry: #2140.
+## #2140 (20 Dec): the return route of the fused test; Alan confirms "8x2" = ht2s8u32n2i1024
+
+Alan (16:28): the 8x2 is the S-Core build `ht2s8u32n2i1024` (2 blocks x 8 slices); and the result coming back is data only, with none of the routing detail the wirefab needs, so the route must be established before the data flows, and at the end the time-out is what releases it, since no commands pass through the S-Core side.
+
+Checked: the route can only be set up by the wirefab header engine, so it must exist before the result flows (Alan right). The adapter can supply the tail bit itself (it knows the word count), so release does not strictly need the time-out: the time-out is the safety net and the release for a route held without a tail. A held route is silent while S-Core computes, and the time-out is at most 0.335 s at 50 MHz (24-bit TOL, #2137): jobs longer than that would lose a pre-held return route. Options A (pre-held, short jobs, works now), B (adapter triggers the header engine after the compute: new generator feature), C (prescaler on the time-out tick: longer time-out, rebuild). Decision proposed, not yet Alan's: A for the first test, C in the next wirefab build, B for the autonomous return. Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (new last section). Nothing built.
+
+Next entry: #2141.

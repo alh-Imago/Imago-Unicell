@@ -5,7 +5,7 @@ Status: a PLAN. Nothing in it is built. Numbers marked (measured) come from buil
 ## What Alan asked (20 Dec, 16:15-16:17)
 Use the wirefab as the routing matrix and S-Core as the maths side, in one unit. Start with a small fused S-Core ("8x2"), enough to fuse, compute, and return the result to the wirefab. The UniCell nano at width 1 is already covered by the wirefab compute core (and, or, xor, nand, nor, xnor, not, pass, delay, serial add); a wide nano only becomes interesting if bit-serial speed is the limit.
 
-**Reading of "8x2" (to be confirmed by Alan):** the S-Core build `ht2s8u32n2i1024` = 2 blocks, 8 slices per block, fusion unit of 32 lanes (a job can ask for width 1, 2, 4 or 8 on 8 slices), 2 units per block, 1024 code words. It is built and proven on the card (measured: 28,514 LUT6, 18,349 registers, 8 DSP, setup +3.049 ns, hold +0.056 ns; 500 of 500 jobs correct, #1718).
+**Reading of "8x2" (confirmed by Alan, 20 Dec 16:28):** the S-Core build `ht2s8u32n2i1024` = 2 blocks, 8 slices per block, fusion unit of 32 lanes (a job can ask for width 1, 2, 4 or 8 on 8 slices), 2 units per block, 1024 code words. It is built and proven on the card (measured: 28,514 LUT6, 18,349 registers, 8 DSP, setup +3.049 ns, hold +0.056 ns; 500 of 500 jobs correct, #1718).
 
 ## The parts
 | part | what | size | state |
@@ -45,3 +45,15 @@ A 32 x 32 multiply (or a sum of N words and a table lookup): one S-Core operatio
 - whether `batch_seq_v2` can be started by a pulse from the adapter (it has `start` and `start_a`; the host normally pulses them);
 - clock: the S-Core build is proven at 50 MHz; the joined design is not;
 - the cost of the adapter (expected small: a deserialiser, a serialiser, a small state machine; a guess, not measured).
+
+## The return route and its release (Alan, 20 Dec 16:28; added by #2140)
+Alan's point: what comes back from S-Core is data only; it carries none of the wirefab's routing detail, and no command (header, tail, release) ever passes through the S-Core side. So (1) the route back must be established BEFORE the result flows, and (2) at the end something must release it, which is where the time-out comes in.
+Checked against the design:
+- (1) holds. Only the wirefab's header engine can set up a route; the S-Core never sees it.
+- (2) is partly right. The adapter, which sits on the wirefab side and knows how many words it sends, can supply the tail bit itself, and the tail releases the route as for any source. So a normal release does not need S-Core. The time-out is then the SAFETY NET (S-Core hangs, the adapter dies, the result never comes: a held route would otherwise stay locked for ever), and the release if the first version holds the route without a tail.
+- The catch: the time-out counts silence. A return route that is held while S-Core computes is silent. TOL is 24 bits, at most 0.335 s at 50 MHz (#2137), so a route held across a job that takes longer is dropped before the result arrives. Short jobs (milliseconds: eight small jobs took 8 ms in #1743) are fine; the heavy 500-job runs (2 s) are not.
+Three ways, to choose:
+  A. Return route pre-established and held, short jobs only (works with the hardware that exists; the first test).
+  B. The route is set up AFTER the compute: the adapter pulses a "start the next header" trigger at the header engine when the result is ready (a new small feature in the grid generator; nothing is held while S-Core works, no time-out dependence; the same engine run must not reset the held cells).
+  C. A prescaler in front of the time-out tick (a longer time-out; a hardware change, cheap, to be added to the next wirefab build in any case).
+Recommendation: A for F2, C added to the next wirefab build, B when the autonomous return is built (F5).
