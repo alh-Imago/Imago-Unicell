@@ -1316,4 +1316,20 @@ Card runs (`tang/wffused_card_v3.py`, stops at the first odd answer), all PASS, 
 
 Same results as the simulation of #2149 (N = 1, 3, 8, 32). Not shown: a job that is not vscale; more than 32 words; the autonomous return; overlap of input and compute; the contention case; err codes 2 and 5 of the adapter; runs of hours. The 1-word fused design of #2147 is superseded by this build for streams (its files stay as they ran).
 
-Next entry: #2151.
+## #2151 (20 Dec): the AUTONOMOUS RETURN (option B of #2140/#2141) built into the grid generator and simulated with the real S-Core: N = 1, 3, 8, 32 PASS; card build and script prepared, NOT yet built or run on the card
+
+Alan (22:48): "lets add the autonomous return, that can lead to the longer job sequencing". Simulation and prepared files only; no Vivado run, no timing figure.
+
+What it does. After the input words the host writes the return header into the wirefab RAM (script word 0 and config 0xC0, as for any run), sends `a n` (arm for n result words) and then does nothing. When the adapter's `res_ready` is high and the grid is idle, the grid starts a KEEP+HOLD run by itself with that header, takes result word 0 from the run, and plays the other n-1 frames over the held route of that run with the serial buffer's own machinery (the P path); the received words stay in the receive RAM. No serial reply is sent by the autonomous run. The host reads the record with `A` (flags armed/done/bad, run status, word 0, play count, play status) and the other words with `Y n-1`. One arm fires one return (the arm is cleared when it fires); the trigger is the LEVEL of res_ready, so arming before or after the S-Core finishes gives the same result. The destination is whatever the stored header names (a sink cell by number, port 2, here; a stored header with an ID would make the scout wave find the sink): the table is the wirefab RAM, volatile, rewritten by the host any time (the idea of #2141).
+
+New (v41/v2 files left as they ran): `tang/gen_grid_v42.py` (`--auto`, needs --ports --stream --routes --hold; new input port `ad_res_i`; commands `a` 0x61 and `A` 0x41; states F_AA, F_AR, F_AP, F_AP2), `tang/tb_wfused_v3.v` (commands `a`, `q`), `tang/wfused_auto_sim_v1.py`, `k7/wfk7_fused_top_v3.v`, `k7/run_vivado_wfk7_fused_v3.tcl`, `tang/wffused_card_v4.py`. The adapter and the S-Core top are unchanged (wf_sc_adapter_v2, sc_top_k7_fused_v3).
+
+Bug found and fixed in the run: the first simulation (N=3) returned the two played words correctly but my `A` record was shifted by one byte (the concatenation was 192 bits in a 200-bit register: padding 112 instead of 120), so word 0 and the count read wrong. Fixed in gen_grid_v42 (the file as committed has the fix); the earlier grid is not used anywhere.
+
+Simulation, real S-Core, grid `gen_grid_v42 --w 16 --h 8 --ports 113,16 --hold --routes --stream --sharedbuf --tol --anysink --idcell --watch 40 --auto`, run 1 = input words as in #2149, then header, `a N`, wait, `q`, `Y N-1`: N=1 PASS (count 0), N=3 PASS (count 2), N=8 PASS (count 7), N=32 PASS; in each the record says done 1, bad 0, run status 3, word 0 = 2x+1, and every word equals 2x+1.
+
+Plain notes. Bytes the host sends while the grid is busy with its own return run are not taken (the serial interpreter is not listening then); the card script waits 0.3 s after the S-Core results appear before it reads the record. A host run started while an autonomous return is armed and pending would be mixed with it: do not do that. If the stored header has no held route at the base (not HOLD) with n > 1 the record shows bad 1. The adapter's output is still ONE job's result; the return starts only after the whole result is buffered. Longer job sequencing (several jobs, the next one started from the previous result, no host between) is what this prepares and is not built.
+
+Not shown: the card (this build); a return by ID (scout) instead of by sink cell; two returns in a row without the host re-arming; a failing or lost return; long runs.
+
+Next entry: #2152.
