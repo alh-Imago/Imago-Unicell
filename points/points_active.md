@@ -1081,4 +1081,10 @@ Alan's first run of `run_vivado_wfk7_v1.tcl` (path given correctly; first try ha
 
 Fix without touching the proven files: `k7/run_vivado_wfk7_v2.tcl` (v1 left as it is) copies every source into `vivado_out_NAME/src` with `` `default_nettype none`` turned into `` `default_nettype wire`` and reads the copies. NOT tested: no Vivado and no tclsh here; more Vivado-only complaints may follow the first one.
 
-Next entry: #2124.
+## #2124 (20 Dec): Kintex 16x4 wirefab: Vivado build finished, timing met, loaded (SRAM) and alive; serial-port proxy written
+
+Alan ran `run_vivado_wfk7_v2.tcl` on the OptiPlex: the default_nettype fix worked (no further errors); synthesis, placement, routing and `write_bitstream` finished with 0 errors, the script printed `timing met, safe to load (SRAM only)`. Measured by Vivado (from Alan's paste): 11,975 LUT as Logic (4.01 % of 298,600), 6,033 slice registers, 12.5 block RAM tiles; WNS +8.934 ns, WHS +0.014 ns, 0 failing endpoints, at 20 ns (50 MHz); so the slowest setup path is about 11.1 ns (about 90 MHz, derived from the slack, not a separate Fmax run). Loaded by Alan with the nix openFPGALoader (-c ft232, no flash): red LED blinking, yellow off. That shows the grid's heartbeat runs; it does NOT show the JTAG link or any suite.
+
+New: `k7/wfk7_ptyproxy_v1.py` (a pseudo-terminal carried over `jtagport_v3.JtagSerial`, so the unchanged suites run with port=/dev/pts/N; self-test with a loop-back model PASS here; untested on the card). Alan warns that the earlier S-Core test core occasionally dropped off during test runs: first tests are therefore single, short and one at a time.
+
+Next entry: #2125.

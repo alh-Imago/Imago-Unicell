@@ -417,3 +417,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2121: ten suites PASS again after a fresh load, wffeat_cli_v10.py (20 Dec).
 - #2122: Kintex port, first files in `k7/` (bridge, top, xdc, Vivado script); bridge PASS in simulation, no build yet (20 Dec).
 - #2123: first Vivado run failed on default_nettype; `k7/run_vivado_wfk7_v2.tcl` (20 Dec).
+- #2124: Kintex 16x4 built (timing met), loaded, alive; `k7/wfk7_ptyproxy_v1.py` (20 Dec).
