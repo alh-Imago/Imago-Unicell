@@ -422,3 +422,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2126: correction: bridge v2 had two drivers on `lost` (Vivado DRC), fixed (20 Dec).
 - #2127: Kintex 16x4: all ten suites PASS on the card over JTAG (20 Dec).
 - #2128: above 64 cells: `tang/gen_grid_v37.py`, a 16 x 8 plugboard generated, not built or tested (20 Dec).
+- #2129: Kintex 16 x 8 (128 cells) built, held routes 51/51 PASS on the card (20 Dec).

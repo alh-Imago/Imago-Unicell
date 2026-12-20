@@ -1114,4 +1114,10 @@ New files (v36 files left as they are): `tang/gen_grid_v37.py` (limit 256), `tan
 
 Measured: the RTL simulation of the 17 held-route runs on 16 x 8 did NOT finish in the first 900 s time-out (about 15 minutes of CPU on this workspace); it is rerunning with a 7,200 s time-out and its result is not known yet. Not shown: any result on the card, size, timing, or that the base design works above 64 cells at all.
 
-Next entry: #2129.
+## #2129 (20 Dec): Kintex 16 x 8 plugboard (128 cells): Vivado build met timing; held routes 51/51 PASS on the card
+
+Build `wfk7_16x8` (grid `wffeat_16x8_20261220_1` of #2128, bridge v2, `run_vivado_wfk7_v3.tcl`), numbers from Alan's paste: 18,151 LUT as Logic (6.08 % of 298,600), 8,065 slice registers, 13.5 block RAM tiles; WNS +6.911 ns, WHS +0.022 ns at 50 MHz, 0 failing endpoints (slowest path about 13.1 ns, about 76 MHz by arithmetic from the slack; 16 x 4 gave +8.934 ns). Compared with the 16 x 4 build (11,975 LUT6): +6,176 LUT6 for 64 more cells, about 97 LUT6 a wire cell; a 256-cell grid with the same features would come to about 30,000 LUT6 by that rate (an extrapolation, not a measurement). Loaded into SRAM by Alan (13:29-13:31). Card: held routes `wfhold_card_16x8_v1.py` `HOLD CARD RESULT PASS runs=51 bad=0` in 49 s (through the JTAG proxy; the header line of the run was not pasted, only its end).
+
+New: `tang/wfroutes_card_16x8_v1.py`, `tang/wfstream_card_16x8_v1.py` (clones for the 16 x 8 map; not run yet). The simulation of #2128 (17 held-route runs on 128 cells) is still running in the background here; result not known. Not shown above 64 cells: route table, serial buffer, any kill-related feature (their 64-bit masks are not widened).
+
+Next entry: #2130.
