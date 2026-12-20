@@ -19,8 +19,9 @@ d = FI.build(1, 'vscale'); img = os.path.join(tmp, 'img.txt')
 with open(img, 'w') as f:
     for a in sorted(d['image']): f.write('%x %x\n' % (a, d['image'][a]))
 vvp = os.path.join(tmp, 'w.vvp'); RTL = os.path.join(HERE, '..', 'rtl'); FP = os.path.join(S, 'fpga')
-subprocess.run(['iverilog', '-g2012', '-DSIM', '-s', 'tb', '-o', vvp, '-I' + gdir, '-I' + RTL, '-P', 'tb.IN_BASE=%d' % d['in_base'], '-P', 'tb.OUTW=%d' % d['outw'], '-y', FP, '-y', S, '-y', RTL, '-I', FP, '-I', S,
-    os.path.join(HERE, 'tb_wfused_v1.v'), os.path.join(gdir, 'board_top_wfgrid.v'), os.path.join(HERE, 'wfram', 'board_uart_rx.v'), os.path.join(HERE, 'wfram', 'board_uart_tx.v'), os.path.join(FP, 'sc_top_k7_fused_v1.v'), os.path.join(RTL, 'wf_sc_adapter_v1.v'), os.path.join(FP, 'bscane2_stub_v1.v')]
+REAL = os.environ.get('WF_REALSC') == '1'   # the real S-Core of the build (sc_top_k7_fused_v2: 2 blocks x 8 slices, 32-lane units, 1024 code words) instead of the small one
+subprocess.run(['iverilog', '-g2012', '-DSIM'] + (['-DREALSC', '-y', S] if REAL else []) + [ '-s', 'tb', '-o', vvp, '-I' + gdir, '-I' + RTL, '-P', 'tb.IN_BASE=%d' % d['in_base'], '-P', 'tb.OUTW=%d' % d['outw'], '-y', FP, '-y', S, '-y', RTL, '-I', FP, '-I', S,
+    os.path.join(HERE, 'tb_wfused_v1.v'), os.path.join(gdir, 'board_top_wfgrid.v'), os.path.join(HERE, 'wfram', 'board_uart_rx.v'), os.path.join(HERE, 'wfram', 'board_uart_tx.v'), os.path.join(FP, 'sc_top_k7_fused_v2.v' if REAL else 'sc_top_k7_fused_v1.v'), os.path.join(RTL, 'wf_sc_adapter_v1.v'), os.path.join(FP, 'bscane2_stub_v1.v')]
     + [os.path.join(RTL, f) for f in simm.FILES], check=True)
 lines = ['W c0 0000001f', 'W c1 00000000', 'W %02x %08x' % (0x80 + SRC, X), 'W 00 %08x' % ent(SRC, 2, IN, 1), 'G 00', 'A', 'W 00 %08x' % ent(OUT, 2, ANS, 1), 'G 00']
 cf = os.path.join(tmp, 'cmds.txt'); open(cf, 'w').write('\n'.join(lines) + '\n')

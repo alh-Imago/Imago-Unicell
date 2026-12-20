@@ -1254,4 +1254,16 @@ Mistake found on the way, mine: the first run wrote the source word to RAM addre
 
 This is the option A of #2140 as corrected in #2143: a second host run fetches the result; nothing is held while the S-Core computes. Not shown: the autonomous return (trigger + volatile destination table), a CONFIG port, more than one word per run (the grid source holds 32 bits; --stream sources are not used), the contention with a second job, the joined build (size, timing, second JTAG link), anything on a card.
 
-Next entry: #2146.
+## #2146 (20 Dec): the FIRST FUSED BUILD prepared for the card: wirefab 16 x 8 + S-Core ht2s8u32n2i1024 + adapter on one Kintex chip (not built yet, not loaded)
+
+Alan (17:18): try this on the card; the first time two of the builds are fused into one.
+
+Correction to #2145: its third case (x = 0xFFFFFFFF) had not finished when I logged it; it did finish afterwards: run 1 word ffffffff, run 2 word ffffffff = 2x+1 mod 2^32, PASS. So the simulation passed for x = 0x12345678, 7 and 0xFFFFFFFF.
+
+Made (all new files, nothing proven edited): `fpga/make_fused_top_v1.py` and its output `fpga/sc_top_k7_fused_v2.v` (the same adapter change as v1 but made from the PROVEN `sc_top_k7_v23`, the top of the card-proven ht2s8u32n2i1024 build; the block and dispatcher stay sc_block_v11 / sc_sys_v30); `wirefab/k7/wfk7_fused_top_v1.v` (the wirefab on JTAG user register 2 with its own jtag_link_v2 and bridge, the S-Core on user register 1 as before, three LEDs: heartbeat / a link in use or a block done / a fault: grid error flag, byte lost, S-Core error or trap, adapter error code); `wirefab/k7/run_vivado_wfk7_fused_v1.tcl` (the v4 script with the S-Core files added, top wfk7_fused_top_v1; writes the .bit ONLY when WNS >= 0, WHS >= 0 and no unrouted nets); `tang/wffused_card_v1.py` (one OpenOCD session for both links: switches IR 0x02 / 0x03; loads the far-RAM image and the copy window through the S-Core link, runs the two wirefab runs through the other link, polls the answer word in far RAM, compares with 2x+1; writes `wffused_card_results.txt`). `tang/wfused_sim_v1.py` now also runs with the REAL S-Core (env WF_REALSC=1; `tb_wfused_v1.v` -DREALSC): 2 blocks x 8 slices, 32-lane units, 1024 code words, top sc_top_k7_fused_v2: x = 0x12345678 PASS (answer ready 6,055 clocks after run 1).
+
+Checks done here: the complete chip top elaborates (iverilog); the wirefab + real S-Core simulation passes; the host script runs as far as the S-Core version read against a dummy scanner (it cannot go further without a card). NOT possible here: yosys accepts neither the proven top nor mine without extra files (it asks for uc_unity4 for a generate branch that is off for ULW 5; same error on the unchanged proven top), so the structural check was done with iverilog; no Vivado here, so size and timing are unknown. Estimate from the parts: about 50,500 LUT6 (17 %), not a measurement.
+
+Known limits of the first card test: one word per run (the grid source holds 32 bits); the host starts run 2 after the answer is in far RAM (nothing held during the compute); the answer word is checked in far RAM through the S-Core link AND through the grid; the adapter has no status port, so the host polls far RAM; the host tools of the two links must not run at the same time (one cable): wffused_card_v1.py is the single tool for this test.
+
+Next entry: #2147.

@@ -7,6 +7,11 @@
 //   vvp t.vvp +cmds=FILE [+dead=HEXMASK]      (compile with -DSIM; +dead = cells that never answer, bit k = cell k)
 // File lines: "g mm N maskhex" (like G, and N clocks after the run starts the cells in the mask die for good; simulation only), "W aa dddddddd" (RAM word write, hex), "G mm" (run with mode mm, hex), "V", "I". Output lines: "Q status word setup data headers fail sink total" (decimal), "V W H cells ram", "I name type W cells H".
 `timescale 1ns / 1ps
+`ifdef REALSC
+ `define FARHI 15
+`else
+ `define FARHI 13
+`endif
 module tb;
   parameter CPB = 6;
   reg clk = 0; always #5 clk = ~clk; reg rx = 1; wire tx, l0, l1, l2, l3;
@@ -14,16 +19,20 @@ module tb;
   wire k_vld, k_bit, k_tail, in_ready, o_bit, o_tail, o_adv, run_start; wire [2:0] sled; wire ad_busy, ad_res_ready; wire [3:0] ad_err; wire [15:0] ad_in_words;
   board_top_wfgrid #(.CPB(CPB)) dut (.BOARD_CLK(clk), .UART_RX(rx), .UART_TX(tx), .LED0_N(l0), .LED1_N(l1), .LED2_N(l2), .LED3_N(l3),
      .ad_k_vld(k_vld), .ad_k_bit(k_bit), .ad_k_tail(k_tail), .ad_in_ready(in_ready), .ad_out_bit(o_bit), .ad_out_tail(o_tail), .ad_out_adv(o_adv), .ad_run_start(run_start));
+`ifdef REALSC
+  sc_top_k7_fused_v2 #(.IN_BASE(IN_BASE), .OUT_BASE(OUT_BASE), .SCRIPT_A(SCRIPT_A), .OUTW(OUTW), .NB(2), .S(8), .QD(16), .IMEM_WORDS(1024), .DMW(16), .DSH(256), .SHL(14), .FZ(1), .ULW(5), .NU(2), .MULU(6), .FAR_AW(16), .JK(32), .RXGAP(512))
+`else
   sc_top_k7_fused_v1 #(.IN_BASE(IN_BASE), .OUT_BASE(OUT_BASE), .SCRIPT_A(SCRIPT_A), .OUTW(OUTW), .NB(1), .S(2), .FZ(1), .ULW(2), .NU(2), .QD(16), .IMEM_WORDS(256), .DMW(16), .DSH(256), .SHL(14), .JK(32), .RXGAP(64), .FAR_AW(14))
+`endif
      sc (.SYS_CLK(clk), .led(sled), .in_vld(k_vld), .in_bit(k_bit), .in_tail(k_tail), .in_ready(in_ready), .out_rewind(run_start), .out_adv(o_adv), .out_bit(o_bit), .out_tail(o_tail),
          .ad_busy(ad_busy), .ad_res_ready(ad_res_ready), .ad_err(ad_err), .ad_in_words(ad_in_words));
   reg [1023:0] imgname; reg [31:0] ia, iv; integer fi, ii, cyc = 0;
   always @(posedge clk) cyc <= cyc + 1;
   initial begin
     if (!$value$plusargs("img=%s", imgname)) begin $display("need +img"); $finish; end
-    for (ii = 0; ii < 8192; ii = ii + 1) begin sc.ctl.mem_lo[ii] = 0; sc.ctl.mem_hi[ii] = 0; end
+    for (ii = 0; ii < 16384; ii = ii + 1) begin sc.ctl.mem_lo[ii] = 0; sc.ctl.mem_hi[ii] = 0; end
     fi = $fopen(imgname, "r");
-    while (!$feof(fi)) begin rc = $fscanf(fi, "%h %h\n", ia, iv); if (rc == 2) begin if (ia[13]) sc.ctl.mem_hi[ia[12:0]] = iv; else sc.ctl.mem_lo[ia[12:0]] = iv; end end
+    while (!$feof(fi)) begin rc = $fscanf(fi, "%h %h\n", ia, iv); if (rc == 2) begin if (ia[`FARHI]) sc.ctl.mem_hi[ia[`FARHI-1:0]] = iv; else sc.ctl.mem_lo[ia[`FARHI-1:0]] = iv; end end
     $fclose(fi);
     wait (sc.por_done && sc.init_done); repeat (20) @(posedge clk);
     sc.blocks[0].b.lim_b = 21'h200; sc.blocks[0].b.lim_l = 22'h1000;
