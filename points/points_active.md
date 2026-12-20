@@ -1230,4 +1230,16 @@ Built: `rtl/wf_sc_adapter_v1.v` (the RAM side of a `wf_sinkp` / `wf_srcp` pair):
 
 Not shown: the real `batch_seq_v2` / S-Core block (the stand-in replaces them), a second job while the first result is unread, the wirefab cells themselves, synthesis or timing, a second JTAG link. Nothing built for a card.
 
-Next entry: #2144.
+## #2144 (20 Dec): fused test F1b: the adapter joined to the REAL S-Core block in simulation: sum of 1, 4 and 8 words correct
+
+Alan (17:01): make the connection; (17:03) the block RAM used by both systems will be the real point of contention.
+
+Built: `s-core/fpga/sc_top_k7_fused_v1.v` (clone of `sc_top_k7_v25`, which is left as proven): `wf_sc_adapter_v1` is one more far-RAM requester on `far_arb` (index NB, lowest priority, so it never delays the S-Core) and ORs its start into block 0's `hs_start` / `hs_addr`; the wirefab data in / data out bit ports are top-level ports. `s-core/fused_image_v1.py` builds the far-RAM image of a one-job batch (vsum over N words: library, region, window, load code, load window with ZERO input words, submit, wait, save, end). `fpga/tb_fused_v1.v` loads the image through the back door, opens the copy window (the host's D command, done by deposit), sends N words bit by bit, waits for `res_ready`, reads the result bit by bit.
+
+Result (real sc_block_v12 / sc_sys_v31, S=2, NB=1, far RAM 2 banks x 8192): sum of 1 word = 1000, of 4 words = 7102, of 8 words = 7128, all equal to the Python sum; adapter err_code 0, no trap. Clocks (50 MHz clock, simulation): send 64 / 259 / 519 clocks (one bit a clock plus gaps), result ready at clock 6478 / 9282 / 13022 from the start of the stream (this includes loading the code and the window from far RAM, the job and the save).
+
+Found on the way, my mistakes (not hardware bugs): the first image left out the LIBRARY step (job trapped, cause 1 = code region; fixed by adding it as batch_demo does); the copy window must be opened by the host (copy error 1 otherwise, adapter showed err_code 5 = 4 + 1).
+
+Contention (Alan's point): the far RAM is ONE block RAM behind ONE `far_arb` (one transaction at a time, fixed priority). The adapter is the lowest priority. Not measured yet: how much the adapter's writes slow a running job, and the reverse. Not shown: more than one block, a wirefab in front, timing/size of the joined build, the second JTAG link.
+
+Next entry: #2145.
