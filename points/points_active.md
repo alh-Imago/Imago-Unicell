@@ -1087,4 +1087,12 @@ Alan ran `run_vivado_wfk7_v2.tcl` on the OptiPlex: the default_nettype fix worke
 
 New: `k7/wfk7_ptyproxy_v1.py` (a pseudo-terminal carried over `jtagport_v3.JtagSerial`, so the unchanged suites run with port=/dev/pts/N; self-test with a loop-back model PASS here; untested on the card). Alan warns that the earlier S-Core test core occasionally dropped off during test runs: first tests are therefore single, short and one at a time.
 
-Next entry: #2125.
+## #2125 (20 Dec): Kintex 16x4 on the card over JTAG: held routes 51/51 and route table 24/24 PASS; serial buffer suite fails at the Y read-out, cause found, bridge v2
+
+Card results (Alan, 20 Dec 12:25-12:27, build `wffeat_16x4_20261219_8` through the Vivado Kintex build `wfk7_16x4`, port `/dev/pts/3` = `k7/wfk7_ptyproxy_v1.py` over JTAG): `wfgrid_host_v1.py` read `I` (name, date, 16 x 4 = 64 cells) and `V`; held routes `HOLD CARD RESULT PASS runs=51 bad=0` in 26 s; route table `ROUTES CARD RESULT PASS runs=24 bad=0` in 12 s. Same numbers as on the Tang. (`wfgrid_host_v1.py` is the old multiplier test: its run printed WRONG for this plugboard and then crashed on a `%04b` in its message, a bug of that old script; not a card fault, not fixed.)
+
+Serial buffer suite (`wfstream_card_v1.py`): `U 512 frames` OK, `P route 0, 512 frames` OK (24,064 clocks, 47.0 a frame, the same as the Tang), then the `Y` read-out of the 512 frames (about 2,060 bytes) returned an incomplete answer: FAIL after 31 s. Cause, from the files and reproduced in simulation: the bridge v1 hands each byte from the grid to the link at once and DROPS it when the link's transmit FIFO (512 bytes, `jtag_link_v2.v` FAW 9) is full; the grid sends at 115,200 baud (11.5 kB/s) while the host drains the link far slower, so a 2 KB burst overruns it. Simulation `tb_wfk7_burst_v1.v` (2,100-byte burst, slow link): bridge v1 FAIL (`lost` 1), bridge v2 PASS 2,100/2,100, lost 0. Whether the yellow LED lit on the card was not reported.
+
+Fix (untested on the card): `k7/wfk7_bridge_v2.v` (4,096-byte FIFO on the grid to PC side, v1 left as it is), `wfk7_top_v2.v`, `run_vivado_wfk7_v3.tcl`; the grid is unchanged and a rebuild is needed (the bitstream of #2124 has bridge v1). The other eight suites have not been run on the Kintex.
+
+Next entry: #2126.
