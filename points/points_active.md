@@ -1099,4 +1099,11 @@ Fix (untested on the card): `k7/wfk7_bridge_v2.v` (4,096-byte FIFO on the grid t
 
 Alan's run of `run_vivado_wfk7_v3.tcl` finished synthesis (0 errors) and stopped in `opt_design`'s DRC: `ERROR: [DRC MDRV-1] Multiple Driver Nets: Net br/lost has multiple drivers` (my slip: in `wfk7_bridge_v2.v` the old always block and the new FIFO block both assigned `lost`). iverilog and my yosys read-in did not flag it; no bitstream was written, nothing was loaded. Fixed in place in the same, never-yet-working file `wfk7_bridge_v2.v` (two flags `lost_rx`, `lost_tx`, `lost` is their OR); here: the 40-byte test PASS, the 2,100-byte burst PASS, and yosys `proc; check -assert` on the bridge reports no multiple drivers. The Vivado run is to be repeated (`run_vivado_wfk7_v3.tcl`, same command; the output folder name must be new or may be reused, the script overwrites).
 
-Next entry: #2127.
+## #2127 (20 Dec): Kintex 16x4 wirefab: all ten suites PASS on the card over JTAG (build wfk7_16x4b)
+
+Build `wfk7_16x4b`: `run_vivado_wfk7_v3.tcl` (bridge v2 with the 4,096-byte FIFO, the grid `wffeat_16x4_20261219_8` unchanged), 12:43 run, `timing met, safe to load`, DRC 0 errors; its utilisation and slack numbers were not pasted (the first build `wfk7_16x4` measured 11,975 LUT6 = 4.01 %, WNS +8.934 ns, WHS +0.014 ns at 50 MHz). Loaded by Alan into SRAM only, 12:47; the suites ran one at a time through `k7/wfk7_ptyproxy_v1.py` (port /dev/pts/3), no drop-out of the link in any of them:
+held routes 51/51 (26 s, with the first build); route table 24/24 (12 s, first build); serial buffer 36/36 (9 s; clocks per frame 47.0, same as the Tang; the Y read-out passes now); cell lists 27/27 (15 s); cell states 11/11 (1.3 s); one-retry rule 5/5 (1.9 s); failure map 6/6 (3.3 s); fail-over 3/3 (2.0 s); rebuild from table 3/3 (6.5 s); trimmed rebuild 3/3 (5.1 s). Held routes and route table were run on the first build (bridge v1), the other eight on `wfk7_16x4b`; the first two were not repeated on the second build. The times include the JTAG link (rebuild 6.5 s against 0.43 s on the serial line); the grid's own results are identical to the Tang.
+
+Not shown: the yellow LED was not watched in the failing run; the time-out feature (not in this build); grids larger than 16 x 4; the card commands of CLI v10 through the proxy; whether the grid works at higher clock rates than 50 MHz (the slack of the first build suggests about 90 MHz, not measured as a clock).
+
+Next entry: #2128.

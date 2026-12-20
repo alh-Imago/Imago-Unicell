@@ -420,3 +420,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2124: Kintex 16x4 built (timing met), loaded, alive; `k7/wfk7_ptyproxy_v1.py` (20 Dec).
 - #2125: Kintex card: held routes and route table PASS over JTAG; serial buffer failed (bridge drop), `k7/wfk7_bridge_v2.v` (20 Dec).
 - #2126: correction: bridge v2 had two drivers on `lost` (Vivado DRC), fixed (20 Dec).
+- #2127: Kintex 16x4: all ten suites PASS on the card over JTAG (20 Dec).
