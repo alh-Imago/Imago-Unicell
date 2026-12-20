@@ -1136,4 +1136,8 @@ Found in the simulation: with the source in cell 64 the RAM address of its sourc
 
 Not done: host side (the card suites and the Card class know nothing of banks, so kill, failure map and cell lists above 64 cells cannot be driven from the host yet), a Vivado build of the full-feature 128-cell grid, any card result with them, the time-out, the cell-offset feature (asserts out above 64 cells).
 
-Next entry: #2132.
+## #2132 (20 Dec): host side of the banked masks and a 16 x 8 full-feature build ready (nothing run on the card)
+
+New: `tang/wfbank_host_v1.py` (functions set_bank, kill, revive, dead, failmap, cell_list over `card.ask`), `tang/wfbank_card_v1.py` (card suite on the 16 x 8 plugboard, route source 0 -> ID 3 -> sink 119: B1 cell list in both banks, B2 a path cell of bank 1 killed (the route goes round), B3 the sink killed (failure map valid), B4 revive with L), and the build folder `wffeat_16x8_20261220_2` made by `gen_grid_v38.py` with `--hold --routes --stream --sharedbuf --cells --killable --failmap --cellstate` (128 cells; no time-out, no cell offsets). The host functions and the suite have only been syntax-checked (no card, no card model here); the grid commands they use were checked in simulation on 72 cells (#2131). The existing kill suites of the 16 x 4 (failure map, cell states, retry, fail-over, rebuild) have the 16 x 4 cell numbers in them and are not yet mapped to 16 x 8.
+
+Next entry: #2133.
