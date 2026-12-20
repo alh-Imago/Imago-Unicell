@@ -414,3 +414,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2118: one-retry rule (tang/wfcellstate_v2.py, wfcellstate_retry_sim_v1.py, wfretry_card_v1.py), trimmed rebuild test (tang/wfreseq_card_v2.py), wffeat_cli_v9.py; card tests not yet run (PASS on the card in #2120).
 - #2119: STATUS_v1.md (baseline before the Kintex build), wffeat_cli_v10.py card commands (tang/wfcardcmd_v1.py), WFFEAT_CLI_v1.md and CLI_TODO_v1.md corrected.
 - #2120: one-retry rule and trimmed rebuild PASS on the card, ten suites (tang/wfretry_card_results_v1.txt, wfreseq_card_v2_results_v1.txt).
+- #2121: ten suites PASS again after a fresh load, wffeat_cli_v10.py (20 Dec).
