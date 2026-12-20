@@ -1216,4 +1216,10 @@ Alan (16:34): yes, A first; and for the return: the S-Core output stays tied to 
 
 Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (last section): the table is the header script in the wirefab RAM (stored header with an ID = scout, stored header with a sink cell = saved path, no header = route already held, option A); the run already takes a first record (`base`, config word 0xC0) and a KEEP mode that leaves held routes standing, so the new part is a trigger pulse from the adapter to the run FSM. Open points listed in the doc (sweep cost at 256 cells, where the job's base comes from, no trigger during a host run). Nothing designed in RTL, nothing built.
 
-Next entry: #2142.
+## #2142 (20 Dec): fused test: three special ports (config in, data in, data out) and the order of events; plan only
+
+Alan (16:42): yes to the adapter; only the connections to S-Core matter (in and out); S-Core can be set up in advance; a second port tied to its configuration system as a precursor to the data; order = S-Core set-up, wirefab header, data stream, return; the S-Core in and out flagged as special ports so actions can be ascribed to them.
+
+Written into `FUSED_WIREFAB_SCORE_SCOPE_v1.md` (last section): three port-form cells (the existing `wf_sinkp` and `wf_srcp` hand bits to a 1-bit port: the adapter is their "RAM side"): CONFIG in (descriptor word arms a job), DATA in (words to far RAM, the tail starts `batch_seq_v2`), DATA out (result, tail supplied by the adapter, return header from the table entry the descriptor names); the five steps in order; F2 needs only DATA in and out with one job armed by the host; CONFIG with F3; loading S-Core CODE through the fabric would make the adapter the host bridge, left to the host. Generator: a flagged list of cells (`--ports`), no new cell kinds. Nothing built.
+
+Next entry: #2143.
