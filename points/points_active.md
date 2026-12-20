@@ -1332,4 +1332,14 @@ Plain notes. Bytes the host sends while the grid is busy with its own return run
 
 Not shown: the card (this build); a return by ID (scout) instead of by sink cell; two returns in a row without the host re-arming; a failing or lost return; long runs.
 
-Next entry: #2152.
+## #2152 (20 Dec): AUTONOMOUS RETURN on the card PASSES: 1, 4 and 32 words (32 x 3 rounds); build wfautof 47,368 LUT, WNS +2.442, WHS +0.016
+
+Build (Alan, 23:50): `run_vivado_wfk7_fused_v3.tcl` on grid `wfautof_16x8_20261220_1`: LUT as Logic 47,368 (15.86 %), registers 26,429 (4.43 %), WNS +2.442 ns, WHS +0.016 ns (thin, not negative), 0 failing endpoints of 71,627, `.bit` written; loaded to SRAM only.
+
+Card (`tang/wffused_card_v4.py`, 23:53 to 23:54): the host writes the return header and arms the grid (`a n`) right after the input words and before the S-Core finishes; it then reads the S-Core's results from far RAM and later the record (`A`) and the words (`Y`). PASS in every case, job state 3, trap 0: --n 1 (word 0 2468acf1, play count 0); --n 4 (2468acf1 266aaef3 286cb0f5 2a6eb2f7, count 3, status 0); --n 32 --rounds 3 (x 0x12345678 then +0x20 per round): each round the record said done, not bad, run status 3, play count 31, play status 0, and all 32 words equalled 2x+1. The grid's own return (run plus 31 played frames) was complete by the host's first look 0.01 to 0.02 s after the 0.3 s wait; its real length was not measured separately.
+
+With #2150 this is the full path on the card: words in through the wirefab, S-Core job, results back out through the wirefab started by the grid itself, no host command between the arm and the read.
+
+Not shown: a return by ID (scout) instead of a sink cell; a second return without re-arming; jobs in sequence (the next job started from the previous result) which is the next step this prepares; a failing or lost return; long runs.
+
+Next entry: #2153.
