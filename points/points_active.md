@@ -1180,4 +1180,12 @@ Alan (14:48): start on the time-out and the 256-cell design; more I/O; make it 3
 
 Not done / not known: any Vivado run of either build (LUT count, timing, whether 32 x 8 routes at 50 MHz); any card result; the card suites other than wf256 on the 256-cell map; cell offsets above 64 cells; the CLI.
 
-Next entry: #2137.
+## #2137 (20 Dec): Kintex 16 x 8 with the time-out: build numbers and card PASS 24/24; the TOL register limit found (24 bits = 0.335 s at 50 MHz)
+
+Build `wfk7_16x8t` (grid `wffeat_16x8_20261220_3`: v39 without --ram10, full features + --tol; bridge v2; `run_vivado_wfk7_v3.tcl`), Alan's paste 15:19: 22,033 LUT as Logic (7.38 % of 298,600), 9,428 slice registers, 13.5 block RAM tiles; WNS +5.070 ns, WHS +0.066 ns, 0 failing endpoints; the `.bit` was written (timing met). The time-out costs +779 LUT6 over the same build without it (21,254 in #2133). Slack is 1.2 ns lower than without it (+6.233).
+
+Card (Alan, 15:23-15:27, JTAG proxy): `wftol_card_16x8_v1.py` FAIL 24 runs, bad 6 (T2 and T3 in all three rounds: the route was already given up before the resend); `wftol_card_16x8_v2.py` the same 6; **cause found in the generator, not a hardware fault**: `tolr` is `reg [23:0]` (gen_grid_v29 and later), so the largest TOL is 16,777,215 clocks = 0.335 s at 50 MHz (0.62 s at 27 MHz). My v1 value 25,000,000 became 8,222,784 clocks (0.16 s) and v2's 150,000,000 became 15,782,272 (0.32 s) when the card kept the low 24 bits; with a gap of about 1 s between two runs (the suite rewrote 128 sink-table words each run over JTAG) the route timed out. My first explanation (the host delay alone) was wrong: the 3 s value did not help because it was cut to 24 bits too. `wftol_card_16x8_v3.py`: TOL = 16,000,000 clocks (0.32 s, a route is given up after 0.32 to 0.64 s), the sink table written once, long wait 2.5 s: **TOL CARD RESULT PASS runs=24 bad=0** (Alan pasted round 1 and the result line). T1-T7b as on the Tang: held, renewed by use, given up after the long wait, set up again afterwards, two routes given up together, control with TOL = 0 never given up.
+
+Limits: at 50 MHz the time-out cannot be longer than 0.335 s (a prescaler would be a hardware change: not made); the time-out is checked on the 16 x 8 only, with a margin of about 0.2 s between two runs over JTAG; the interaction of time-out with kill (a killed held route) not tested.
+
+Next entry: #2138.
