@@ -1242,4 +1242,16 @@ Found on the way, my mistakes (not hardware bugs): the first image left out the 
 
 Contention (Alan's point): the far RAM is ONE block RAM behind ONE `far_arb` (one transaction at a time, fixed priority). The adapter is the lowest priority. Not measured yet: how much the adapter's writes slow a running job, and the reverse. Not shown: more than one block, a wirefab in front, timing/size of the joined build, the second JTAG link.
 
-Next entry: #2145.
+## #2145 (20 Dec): fused test F2 in simulation: the 16 x 8 wirefab, the adapter and the real S-Core block in ONE simulation: a word goes through the grid, the S-Core computes 2x+1, the answer comes back through the grid
+
+Alan (17:04): yes, wirefab in front of the adapter.
+
+Built: `tang/gen_grid_v40.py` (v39 + `--ports IN,OUT`: sink cell IN hands each received bit to the outside, with flow control `ad_in_ready`; source cell OUT takes its bits from `ad_out_bit` / `ad_out_tail`, `ad_out_adv` = a bit was taken, `ad_run_start` = the data-phase start; without `--ports` identical to v39, cmp checked on 16x8). `fpga/bscane2_stub_v1.v` (idle BSCANE2 for simulations), `tang/tb_wfused_v1.v` (tb_wfgrid_cmd_v12 + `sc_top_k7_fused_v1` + the far-RAM back-door image + new command `A` = wait for the adapter result), `tang/wfused_sim_v1.py` (generates the grid, builds the image with `fused_image_v1.py` (now takes a kind: vsum or vscale), compiles, runs). Layout: source cell 0 (word from RAM 0x80), DATA OUT source cell 16, DATA IN sink cell 113, answer sink cell 127, rest wires.
+
+Test (job vscale, one word, answer 2x+1): run 1 = header source 0 -> sink 113 by cell number (config SLEN 31 = 32 bits), the adapter writes the word to far RAM and the tail starts the batch; the test waits for the adapter (command A: result ready 6,005 clocks after run 1 ended, err 0); run 2 = header source 16 -> sink 127, the host reads the word. x = 0x12345678: run 1 word 12345678, run 2 word 2468acf1 = expected, both status 3: PASS. x = 7: answer 0xF: PASS. (x = 0xFFFFFFFF started but was not waited for: the simulation takes over a minute per run; not shown.)
+
+Mistake found on the way, mine: the first run wrote the source word to RAM address 0 (the script) instead of 0x80+cell; the answer 1 = 2*0+1 was itself right.
+
+This is the option A of #2140 as corrected in #2143: a second host run fetches the result; nothing is held while the S-Core computes. Not shown: the autonomous return (trigger + volatile destination table), a CONFIG port, more than one word per run (the grid source holds 32 bits; --stream sources are not used), the contention with a second job, the joined build (size, timing, second JTAG link), anything on a card.
+
+Next entry: #2146.
