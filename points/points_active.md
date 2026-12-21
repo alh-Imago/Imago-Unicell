@@ -21,4 +21,14 @@ for continued work, and add the sealed file's own row to `points/INDEX.md`.
 
 Alan (23:56): "seal the log and start fresh". `points_active.md` was 365 KB (the status test notes "time to seal" above 350 KB; its limit is 450 KB). It is now `points/points_18_1974-2152.md` (entries #1974-#2152, none edited; only the file's own header block was changed to the sealed-part form, as for part 17); the open file restarts at #2153. Also changed: the rows in `points/INDEX.md` (part 18 and the open file), the reading list in `CLAUDE.md` and `current/START.md` (the newest sealed part is now part 18), and the header line of `current/latest.md`. The status test passes after the change (run before the commit). Next work, Alan's choice: the autonomous return by ID (the scout wave finds the sink; header port 6) instead of a fixed sink cell.
 
-Next entry: #2154.
+## #2154 (21 Dec): the autonomous return BY ID (scout wave, header port 6) simulated with the real S-Core: N = 3 PASS; card script prepared, same bitstream, NOT yet run on the card
+
+Alan (23:56): move on to the ID scout. Nothing new in the hardware was needed: the autonomous return of #2151 runs whatever header is stored in the wirefab RAM, and the sink ID table (`--idcell`, RAM 0x40 + cell) and port 6 already exist in the grid. Only the host's writes differ: the answer sink 127 gets ID 9 (RAM 0xBF = (0x100 | 9) << 16) and the return header is `ent(16, 6, 9, 1)` (port 6: the scout wave looks for the sink with that ID) instead of `ent(16, 2, 127, 1)` (port 2: the sink cell by number).
+
+Simulation (`tang/wfused_auto_sim_v2.py`, same grid gen_grid_v42 --auto, same test bench, real S-Core, 3 words): record armed 0, done 1, bad 0, run status 3, play count 2, word 0 2468acf1, and the other two words (1eb71e3f, a1ce9571) equal 2x+1: PASS. So the destination of the autonomous return is now a table entry (the ID) that the host can rewrite at any time; no cell number is tied to the hardware.
+
+Prepared: `tang/wffused_card_v5.py` (v4 left as it ran, #2152) with `--id`. It uses the bitstream already built (wfautof); no Vivado run needed.
+
+Not shown: the card with the ID return; more than one sink answering to the same ID or an ID that no sink has (the scout finds nothing: what the record then says is not tested); the ID return for N = 8 and 32 in simulation (the path after the first word is the same stream play as in #2151, but I have not run it); jobs in sequence.
+
+Next entry: #2155.
