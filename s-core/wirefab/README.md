@@ -467,3 +467,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2172: detector in front on the card PASS, 42/42 windows, bad 0 (wfdet: 47,133 LUT, WNS +2.205, WHS +0.036) (21 Dec).
 - #2173: run-time bank for the detector in front (wf_det_adapter_v2.v, wfdet_teach_v2.py, wfk7_fused_top_v6.v, wffused_card_v12.py); adapter and grid sims PASS; card build written, not run (21 Dec).
 - #2174: run-time bank on the card PASS, 45/45 windows, bad 0 (wfdetrt: 47,812 LUT, WNS +2.514, WHS +0.017); plan WIREFAB_DETECTOR_FRONT_PLAN_v1.md (21 Dec).
+- #2175: step 2 first form, stream of data words sorted by the detector (wffused_card_v13.py); written, not run on the card (21 Dec).

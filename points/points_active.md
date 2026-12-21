@@ -246,4 +246,15 @@ Shown: the host teaches (in Python, by counting) and sends nine setup frames thr
 
 Plan (Alan's ideas of 20:39 to 20:55, written down as the next steps, nothing built): route memory (the grid saves a found path per key and replays it), sink-defined rules (the host says where each kind of data ends up, not where it comes from), sink groups as a logical destination (test first: two sinks with the same ID in simulation); order: stream, route memory, S-Core route, Hex-N core, sink-defined rules, groups. See `s-core/wirefab/WIREFAB_DETECTOR_FRONT_PLAN_v1.md`.
 
-Next entry: #2175.
+
+## #2175 (21 Dec): STEP 2, first form: a stream of data words sorted by the detector, card script written (no new build; not run yet)
+
+Alan (20:59): start on step 2 (a stream of windows in a row). I chose to do it in two forms and said so: (a) first the host-run form, which needs NO rebuild because the card already holds the wfdetrt build (#2174); (b) then, with measured numbers, a grid-side loop (a new command, a new build) that sorts a stream by itself without the host in the loop. This entry is (a).
+
+Written: `s-core/wirefab/tang/wffused_card_v13.py` (new; v12 left as is). The data word IS the payload: word = (16 random bits << 12) | 12 coded wires (bits 31:28 = 0, the window type); it goes into the detector input and is also the word delivered, so each word of the stream lands at the sink of its class (0, 1, 2 to sinks 100, 101, 102; NONE to the reject sink 103). Four noise levels (0.00, 0.10, 0.20, 0.30 flip probability per wire), `--n N` words per level (default 50), true classes in turn. Per word it checks the word arrived intact at the sink of the model's class (bad must be 0) and tallies where the word LANDED against its TRUE class: right stream, wrong stream, reject stream. This is Alan's original question of 12:16 (does noisy data land in the right stream) answered on the card. It also prints the wall-clock time per word (host-link bound: one word is several serial exchanges; not a fabric measurement). Still one decision per window, the same commands as v11 and v12.
+
+Checked here: the script runs against a Python model card (`--selftest --n 30`: 120 words, right-stream counts 30, 30, 28 and 19 at the four noise levels, bad 0): this checks the script's logic and tally only, it is not a card result and the counts are the model's. Expected on the card, from the model table of wfdet_teach_v1.py: about 100 %, 99 %, 90 % and 69 % in the right stream, the rest in the reject or a wrong stream (the card should follow the model word for word: bad 0).
+
+Not shown: anything on the card (not run); no autonomous stream (the host is in the loop for every word); the time per word measures the serial link, not the fabric. Form (b) is designed after this run: the card number gives the baseline to beat.
+
+Next entry: #2176.
