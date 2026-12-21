@@ -160,4 +160,10 @@ Card (`tang/wffused_card_v10.py 12345678 --rounds 3`, 12:10): per round the sele
 
 Not shown: the grid doing the S-Core return by itself after a data-chosen route (the host arms it), streams of several words through a core or by route choice, an unused key (a route with no stored table), two sinks with one ID.
 
-Next entry: #2168.
+## #2168 (21 Dec): DOCS TIDY: scope document v2, open-items list, status files
+
+Alan (12:12): "have a break ... tidy up some bits, and lets wrap up all the docs too". Written, nothing run: `s-core/wirefab/FUSED_WIREFAB_SCORE_SCOPE_v2.md` (v1 left as is; v2 = v1 plus a first section "Where it stands": the steps #2143 to #2167 with ledger numbers, build numbers (wfstreamf, wfautof, wfseqf, wfselc, wfselh, wfroute; wfcoref's numbers were not logged), card results, files, host usage, what is not shown yet, the rules kept) and a section at the end of `s-core/S_CORE_TODO.md` (open items of the fused build, including the watch on the shrinking setup and thin hold margins). The wirefab README has a line per entry; latest.md header at #2168.
+
+Checked while doing it: the numbers in the table come from the ledger entries (#2150, #2152, #2158, #2163, #2165, #2167), not from memory; the first fused steps (#2143 to #2148) are given as "see ledger" because their build numbers are not repeated here. Not done: `docs/manual.html` (the manual build lists no fused-wirefab document, so no regeneration was needed); the `.onion` archives were not touched.
+
+Next entry: #2169.

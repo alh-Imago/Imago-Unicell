@@ -157,3 +157,13 @@ Alan's point: inside one block the widest fused group is limited by the slices o
 - [x] `loop`: (printing and wording done in #1757; measured in #1758: 1.35 s a round) was: measure a loop on the card for the per-round time (#1756)
 - [x] Find where the 1.35 s of a loop round goes (#1760: checks 0.45 s, scblocks 0.9 s)
 - [ ] `loop`: the `time:` line says each round includes the checks even under `quick` (fix wording); split scblocks (build / load / run / read) to see what the 0.9 s is; look at the one-time ~2 s of the first loop in a session (#1760)
+
+## Fused wirefab + S-Core: open items (ledger #2168, 21 Dec; state in `s-core/wirefab/FUSED_WIREFAB_SCORE_SCOPE_v2.md`)
+Done and on the card (#2143 to #2167): one word, N-word stream, autonomous return, return by ID, job sequencing (K up to 8), compute cores in the fabric, data-chosen path (by ID, held multi-word payload, four stored routes).
+- [ ] The grid does the S-Core return by itself after a data-chosen route (the return header uses RAM word 0, which the route copy overwrites; give the route copy another target or the return its own slot).
+- [ ] A stream of several words through a core, and through a key-chosen route.
+- [ ] A core -> S-Core -> core chain; different jobs in one chain (the adapter starts SCRIPT_A only).
+- [ ] A second input port on the adapter, so the S-Core return does not share the DATA IN sink; interleave source and sink points along the edges (a `--kinds` placement experiment).
+- [ ] An unused key (a route with no stored table); contention on the shared block RAM; S-Core compute time on the card; long runs; adapter err codes 2 and 5.
+- [ ] Watch the timing margins (setup +2.833 down to +1.465 ns and hold +0.011 to +0.043 ns over the last builds); if they shrink further, look at the critical path before adding more.
+
