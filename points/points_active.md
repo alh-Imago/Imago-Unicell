@@ -144,4 +144,12 @@ Card (`tang/wffused_card_v9.py 12345678 --rounds 3`): per round, the unknown ID 
 
 Not shown: a normal select straight after the rejected one for the held `e` command (the card script ran unknown, then `d` ID 3, which passed, each round), two sinks sharing one ID, the data choosing between a core and the S-Core input.
 
-Next entry: #2166.
+## #2166 (21 Dec): DATA CHOOSES BETWEEN CORES, A SINK AND THE S-CORE, simulated (four stored routes picked by the key)
+
+Alan: "yes" to the data choosing between a core and the S-Core. The by-ID select (#2161) only picks a sink, and a core is not a sink, so the choice is now between four STORED ROUTES: `tang/gen_grid_v47.py` (v46 left as is) adds command `f` (0x66, reply `f 00`): after the key run the low two bits of the key word select a table of three header words at RAM 0x20 + 4*sel; the grid copies them to RAM 0, 1, 2 and runs them as a HOLD run (the last header has its own last bit). The state register had no free 5-bit code left, so it is widened to 6 bits (all state constants `localparam [5:0]`). `d` and `e` are unchanged. Bench `tb_wfused_v8.v` (+ `f`).
+
+Simulation with the REAL S-Core (`tang/wfsel_sim_v3.py`; grid: sources 0 (key), 2 and 4 (operands), cores add 18 and xor 19, sinks 100, 113 DATA IN, 127; routes: 0 = add core -> 127, 1 = xor core -> 127, 2 = source 2 -> sink 100, 3 = source 2 -> DATA IN 113): six selects 0, 1, 2, 3, 1, 0 with random 30-bit upper key bits: add and xor results correct at sink 127, the plain word at sink 100, and for key 3 the word went to the S-Core input (113, status 3) and after the host armed the return (`b 1 1`) the answer was 2a+1, correct. `errs=0`. PASS: one source, one grid, the destination (core, plain sink, or the S-Core) chosen by the data.
+
+Note: for the S-Core route the data chooses the destination, the host still arms the return (the return header uses RAM 0, which the route copy overwrites, so the grid cannot yet do the return by itself after a data-chosen route; a later change). Written, not run: card script `tang/wffused_card_v10.py` and grid `wfroute_16x8_20261221_1`.
+
+Next entry: #2167.
