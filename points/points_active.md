@@ -69,4 +69,19 @@ Plain notes. It is the same S-Core script (vscale) run K times, not different jo
 
 Not shown: the card (this build); different jobs in a chain; N = 8 and 32 through K > 1; compute cores inside the fabric (next stage, Alan's plan above); the edge interleaving experiment.
 
-Next entry: #2158.
+## #2158 (21 Dec): JOB SEQUENCING on the card PASSES: K jobs in a row after ONE arm, K = 1, 2, 3 and 8 (the table limit), up to 32 words; build wfseqf 46,568 LUT, WNS +2.690, WHS +0.042
+
+Build (Alan, overnight, results 07:25): `run_vivado_wfk7_fused_v4.tcl` on grid `wfseqf_16x8_20261221_1` (gen_grid_v44 --auto, adapter v3, sc_top_k7_fused_v4): LUT as Logic 46,568 (15.60 %), registers 26,459 (4.43 %), WNS +2.690 ns, WHS +0.042 ns, 0 failing endpoints of 71,723, `.bit` written; loaded to SRAM only.
+
+Card (`tang/wffused_card_v6.py`, 07:25 to 07:27), the host writes the input words, all K return headers (RAM 0x38 + j) and the arm `b N K`, then only reads; PASS in every run, run status 3, play count N-1, play status 0, every final word compared by the script:
+- --n 1 --jobs 1: 2468acf1.
+- --n 3 --jobs 2: flags 41 (last return index 1), words 48d159e3 ..., (2x+1) twice.
+- --n 32 --jobs 3 --rounds 3 (x 0x12345678, +0x20 per round): flags 42 (last return index 2), word 0 91a2b3c7 / 91a2b4c7 / 91a2b5c7 = 8x+7, all 32 words correct each round.
+- --n 32 --jobs 8 --rounds 2: flags 47 (last return index 7, the table limit), word 0 345678ff and 345698ff = 256x+255 (mod 2^32), all 32 words correct both rounds. Job state 3, no trap.
+The grid's whole return (K jobs' last return) was complete by the host's look 0.02 s after its 0.3 s wait for 32 words; the 8 jobs' total time was not measured separately.
+
+Corrections to what I told Alan: (1) for the 8-job test I said word 0 would be "34567807"; the right value is 0x12345678 * 256 + 255 mod 2^32 = 0x345678ff, which is what the card returned; my number was an arithmetic slip, the script compares against its own computation (the check is sound). (2) In v6 the line "S-Core results in far RAM ... ok" is NOT a check of the chain: it only reads the far RAM at that moment, which holds the result of whichever job ran last at that moment (for K = 8 the words differ from the final ones), and its `ok` means only that the 32 words were read; the checks are the record and the final words.
+
+Same as the simulation of #2157 (K = 2 and 3). Not shown: different jobs in one chain (the adapter starts SCRIPT_A only), the chain with a non-vscale job, compute cores inside the fabric (next stage), the second input port, the edge interleaving experiment, long runs.
+
+Next entry: #2159.
