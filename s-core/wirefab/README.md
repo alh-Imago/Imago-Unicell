@@ -480,3 +480,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2185: grid-side stream loop on the card PASS, 200 words, bad 0, under about 1.1 ms per word (upper bound) (21 Dec).
 - #2186: route memory step 1: gen_grid_v50 --loopclk (clocks per loop word), sim PASS, 1870 clocks per word (21 Dec).
 - #2187: design of route memory (WIREFAB_ROUTE_MEMORY_DESIGN_v1.md), design only (21 Dec).
+- #2188: route memory in gen_grid_v51 (--rmem), fabric sim PASS; replay 3 clocks slower than the search (21 Dec).

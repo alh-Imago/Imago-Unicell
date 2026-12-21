@@ -333,4 +333,12 @@ Plan: gen v51 `--rmem` (empty-slot test, search by ID, write-back, fallback when
 
 `s-core/wirefab/WIREFAB_ROUTE_MEMORY_DESIGN_v1.md`. Built from the existing `d` flow (search by ID) and the loop's stored-route slots. My choice, flagged: the search ID is a base plus the class, because the key's low 8 bits contain the confidence and are not a clean ID. Per-word record gets a first-arrival bit. Open and unchecked: whether replay is faster at all (1870 clocks for every word in #2186), collision of the new states with the loop, release of held routes on a failed stored route. Nothing is built.
 
-Next entry: #2188.
+## #2188 (21 Dec): ROUTE MEMORY built into the generator (gen_grid_v51 `--rmem`); fabric sim of 6 words PASS: first arrivals searched, repeats replayed, replay NOT faster
+
+`tang/gen_grid_v51.py` = v50 plus `--rmem BASE` (needs `--loop`, `--loopclk`): the loop reads the slot word 0 of the word's class (RAM 0x20 + 4*sel); zero = first arrival: the template at RAM 0x37 gets the ID BASE + sel, runs as a search by ID (port 6), and the sink cell found is written into the slot as `ent(OUT2,2,cell,1,0)`; a non-zero slot is replayed as before. A stored route that fails is cleared and the word redone once as a first arrival; a failed search stops the loop (bad). Frame n+i = first-bit(31) | clocks(23:8) | sink cell. Without `--rmem` the generated file is identical to v50's (diff). The failure fallback is written but NOT exercised in any simulation yet.
+
+`tang/wfdet_sim_v5.py` (fabric only, stub S-Core, about 25 minutes): the host writes NO routes, only RAM 0x37 = `ent(DOUT,6,0,1,0)` and the sink IDs 0x10 + class into the sink table words (bit 8 valid). Six words, classes 0,1,2,0,1,2: record done, not bad, count 6; every word delivered intact at the sink of its class; words 0-2 flagged FIRST (searched), words 3-5 flagged repeat (replayed), as required. "ROUTE MEMORY SIM: PASS".
+
+Clocks: first arrivals 1867, repeats 1870. So in the fabric the replay is 3 clocks SLOWER than the search, not faster (the earlier guess in #2186/#2187 that the saving might be small was right; there is no saving here). Why: not analysed; the repeat does extra reads of the slot words 1 and 2 (F_D6), which the search path does not, which would fit 3 clocks but is NOT checked. What the memory does give: the host no longer writes any routes (the grid learns them), which is the base for sink-defined rules (plan item 6). Not measured: anything on the card; a blocked route.
+
+Next entry: #2189.
