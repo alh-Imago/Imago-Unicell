@@ -471,3 +471,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2176: stream sort on the card PASS, 200 words, bad 0; noisy words land mostly in the right stream; correction: time per word is mostly a fixed 0.3 s wait in the script (21 Dec).
 - #2177: card script v14, stream sort with the record polled at once (baseline for the grid-side loop); written, not run (21 Dec).
 - #2178: stream sort on the card with the record polled at once PASS, 17.6 ms per word with the host in the loop (21 Dec).
+- #2179: design of the grid-side stream loop, option B (WIREFAB_STREAM_LOOP_DESIGN_v1.md); design only (21 Dec).

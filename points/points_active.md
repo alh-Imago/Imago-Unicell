@@ -283,4 +283,13 @@ Card test (Alan, 21:05, build wfdetrt, no rebuild): `wffused_card_v14.py --n 50`
 
 The 17.6 ms per word is the cost of one word with the host in the loop: about 8 serial exchanges (write the window and the payload, write the header, plain run, write the key header, `g`, poll the record) through the JTAG link and the host. It is not a fabric time and it is not the best the link could do. It is the baseline for the grid-side loop (step 2, second form). v13's 320 ms was almost all the fixed 0.3 s wait (correction in #2176); 320 minus 300 is about 20 ms, which agrees with 17.6.
 
-Next entry: #2179.
+
+## #2179 (21 Dec): DESIGN: the grid-side stream loop (option B: the detector tags the word); design written, nothing built
+
+Alan (21:08): option B is the better choice, continue with the read. I read `gen_grid_v48.py` (command decode, the d/e/f/g flow states F_D1 to F_D6 and F_AC1/F_AC2, the stream engine, the shared buffer) and wrote `s-core/wirefab/WIREFAB_STREAM_LOOP_DESIGN_v1.md`: adapter v3 hands back two frames (key, then the word); a new grid command `h n` does for each buffered word what the host does today (write the source word and the window header, plain run, write the key header, then the existing `g` flow) and writes the delivered word and the sink cell back into the buffer; the host reads with `Y 2n`; stop at the first bad window. The stream engine is not used (it always restarts at frame 0 and overwrites frame i with the received word, which would destroy the data for a port-form sink); the loop writes the RAM words itself as the d/g flow already does.
+
+Correction of my own wording: earlier I called the read "about an hour"; it took a few minutes because the relevant code is one flow of about ten states. That estimate was a guess and was wrong.
+
+Open points kept in the document (UNCHECKED, to be settled while building): that `Y` reads frames from 0 in order up to 2n = 512; that the loop's use of the shared buffer port does not collide with the engine; the timing margin after the extra logic; the size. Nothing is built or simulated for this step yet.
+
+Next entry: #2180.
