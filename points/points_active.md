@@ -257,4 +257,18 @@ Checked here: the script runs against a Python model card (`--selftest --n 30`: 
 
 Not shown: anything on the card (not run); no autonomous stream (the host is in the loop for every word); the time per word measures the serial link, not the fabric. Form (b) is designed after this run: the card number gives the baseline to beat.
 
-Next entry: #2176.
+
+## #2176 (21 Dec): STREAM SORT on the card PASS: 200 data words sorted by the detector, every word at the sink of the model's class, bad 0; noisy words landed in the right stream as the model predicts; and a correction to the timing claim of #2175
+
+Card test (Alan, 21:01, same build wfdetrt as #2174, no rebuild): `wffused_card_v13.py --n 50`: 4 noise levels x 50 words. Where the words landed against their TRUE class (right stream / a wrong stream / the reject stream):
+- noise 0.00: 50 / 0 / 0
+- noise 0.10: 49 / 1 / 0
+- noise 0.20: 46 / 2 / 2
+- noise 0.30: 33 / 5 / 12
+"DETECTOR STREAM SORT CARD RESULT PASS words=200 bad=0": every word arrived intact at the sink of the class the Python model of the same bank gave (that part is exact, 200 of 200). The right-stream counts follow the model table of #2170 (about 100 %, 99 %, 90 %, 69 %) within what 50 words per level can show: 100, 98, 92 and 66 %. At 0.30 noise the reject stream took 24 % of the words (model: 19 %) and a wrong stream 10 % (model: 12 %), a small sample, no conclusion about the difference. This answers Alan's question of 12:16 on the card: noisy data does land mostly in the right stream, a little in a wrong one, and what the detector cannot decide goes to the reject stream, so the wirefab sorts the stream by data, not just routes it.
+
+CORRECTION to #2175: the script said the time per word (64.0 s for 200 words = 320 ms, 3.1 words per second) is "host link bound". That was wrong as a statement about the link: `wait_rec` in the script has a FIXED 0.3 s sleep before it reads the record, so about 300 of the 320 ms per word is my sleep, and about 20 ms is everything else. The 3.1 words per second is therefore an upper bound on the time, not a measurement of the link and not of the fabric. A fair baseline needs the fixed wait replaced by polling (v14, not written). Nothing else in #2175 changes.
+
+Shown: the card sorts a stream of real data words by their coded wires, including noisy ones, through the wirefab with a detector on the chip; the host is still in the loop for every word. Not shown: speed (see correction); a grid-side loop with no host in it (the second form of step 2, not designed or built); the toy detector only (3 classes, 12 wires).
+
+Next entry: #2177.
