@@ -472,3 +472,6 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2177: card script v14, stream sort with the record polled at once (baseline for the grid-side loop); written, not run (21 Dec).
 - #2178: stream sort on the card with the record polled at once PASS, 17.6 ms per word with the host in the loop (21 Dec).
 - #2179: design of the grid-side stream loop, option B (WIREFAB_STREAM_LOOP_DESIGN_v1.md); design only (21 Dec).
+- #2180: detector adapter v3 (key frame then word frame), unit test PASS (21 Dec).
+- #2181: grid-side stream loop in gen_grid_v49 (command `h n`), fabric sim 8 words PASS (21 Dec).
+- #2182: card build for the loop (top v7, tcl v7, grid wfloop, card script v15) written, selftest PASS; not built yet (21 Dec).
