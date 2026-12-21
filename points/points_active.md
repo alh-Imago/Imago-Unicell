@@ -192,4 +192,19 @@ Not shown: no Vivado build, no card (the card top would be a new `wfk7_fused_top
 
 Process note: the first launch of the simulation was killed with the end of its turn and produced an empty log; I said it was still running when it was not, and told Alan when I found out. The re-run is the PASS above. Also on 21 Dec Alan's root drive filled up during a system update (nix store plus a Timeshift snapshot holding the deleted data); it is fixed on his side (16 GB free), nothing in the repo changed for it.
 
-Next entry: #2171.
+
+## #2171 (21 Dec): DETECTOR IN FRONT, card build written (not built, not run): top v5, Vivado script v5, card script v11, grid wfdet_16x8_20261221_1
+
+Alan (18:35): "lets test what you have, then we can expand into the rest as it develops ... the card build will provide the answer."
+
+Written (new files; proven ones untouched):
+- `s-core/wirefab/k7/wfk7_fused_top_v5.v`: clone of `wfk7_fused_top_v4.v` with the detector adapter `wf_det_adapter_v1` (12 wires, 3 classes, weights `WP 36'hf000f000f`, `WN 36'hfff0fff0`, thresholds 0 = the wfdet_teach_v1 seed 2170 result) on the grid's second port pair (ad2_*); the S-Core and its adapter are kept as in v4.
+- `s-core/wirefab/k7/run_vivado_wfk7_fused_v5.tcl`: clone of v4 reading `wf_det_adapter_v1.v` and the v5 top; same safety rule (.bit only if WNS >= 0, WHS >= 0, no unrouted nets).
+- `s-core/wirefab/tang/wffused_card_v11.py`: per window the host writes the window word and a payload word, a plain run sends the window into the detector input (cell 10), then `g` runs the key (detector output cell 9 -> answer sink 127) when the detector result is ready and runs the stored route of the class; the record must show done, not bad, status 3, word = payload and sink = 100 + the model's class (NONE = 103). 14 windows per round (the same kinds as the simulation); `--rounds N`; uses the wirefab link only.
+- Grid folder (not in the repo, in /tmp/send): `wfdet_16x8_20261221_1.tar.gz`, made by `gen_grid_v48.py --w 16 --h 8 --ports 113,16 --ports2 10,9 --hold --routes --stream --sharedbuf --tol --anysink --idcell --watch 40 --auto --sel` with kinds S at 0, 2, 9, 16 and K at 10, 100 to 103, 113, 127.
+
+Checked here: `wfk7_fused_top_v5` with the generated grid, the S-Core top and both adapters elaborates in iverilog with no errors or warnings printed (a port-consistency check, not a timing or area result); the card script imports and parses (no card here, so it has not run). Not checked: the LUT count and timing (no Vivado here); expect about the wfroute size plus a few hundred LUT for the adapter, to be measured.
+
+Not shown: any behaviour on the card. The first test is exactly "does the card agree with the simulation" (#2170). The honest limits of #2170 stand: toy bank, fixed weights, my own classifier, 3 classes.
+
+Next entry: #2172.

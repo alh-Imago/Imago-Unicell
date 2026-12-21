@@ -463,3 +463,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2168: docs tidy: FUSED_WIREFAB_SCORE_SCOPE_v2.md (state of the fused build) and open items in S_CORE_TODO.md (21 Dec).
 - #2169: scope of the Hex-N detector in front of the wirefab (WIREFAB_DETECTOR_FRONT_SCOPE_v1.md); a plan, nothing built (21 Dec).
 - #2170: detector in front of the wirefab, fabric-only simulation PASS (gen_grid_v48 --ports2 and command g, wf_det_adapter_v1.v, wfdet_teach_v1.py, wfdet_sim_v1.py); 14/14 windows to the right sink; no build or card yet (21 Dec).
+- #2171: detector in front, card build written (wfk7_fused_top_v5.v, run_vivado_wfk7_fused_v5.tcl, wffused_card_v11.py); not built, not run (21 Dec).
