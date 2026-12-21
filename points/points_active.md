@@ -31,4 +31,12 @@ Prepared: `tang/wffused_card_v5.py` (v4 left as it ran, #2152) with `--id`. It u
 
 Not shown: the card with the ID return; more than one sink answering to the same ID or an ID that no sink has (the scout finds nothing: what the record then says is not tested); the ID return for N = 8 and 32 in simulation (the path after the first word is the same stream play as in #2151, but I have not run it); jobs in sequence.
 
-Next entry: #2155.
+## #2155 (21 Dec): the autonomous return BY ID on the card PASSES: 4 words and 32 words (3 rounds), same bitstream (wfautof), sink ID 9
+
+Alan (00:04), `wffused_card_v5.py --id` on the already loaded wfautof bitstream (no reload, no new build): the answer sink 127 given ID 9 (RAM 0xBF), the return header `ent(16, 6, 9, 1)` (port 6, the scout wave finds the sink by its ID). --n 4: PASS, 4 words equal 2x+1 (2468acf1 266aaef3 286cb0f5 2a6eb2f7), play count 3, status 0. --n 32 --rounds 3 (x 0x12345678 then +0x20): PASS, every round done, run status 3, play count 31, play status 0, all 32 words equal 2x+1; job state 3, no trap in every round. Same as the return by cell number of #2152 in every figure the script prints (the grid's return was complete by the host's look 0.01 to 0.02 s after its 0.3 s wait; not measured finer).
+
+So the return destination is now a table entry (a sink ID) that the host writes into the wirefab RAM; the S-Core output is tied to one fixed source cell (16) and no destination cell number is built into the hardware or the host script for this path.
+
+Not shown: an ID that no sink answers to (what the record says then), two sinks with the same ID, the ID chosen differently per job in one session, jobs in sequence, long runs.
+
+Next entry: #2156.

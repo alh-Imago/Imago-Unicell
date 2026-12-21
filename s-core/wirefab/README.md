@@ -447,3 +447,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2151: autonomous return (gen_grid_v42 --auto) simulated N=1,3,8,32 PASS with the real S-Core; card build and wffused_card_v4.py prepared, not run on the card (20 Dec).
 - #2152: autonomous return on the card PASS: 1, 4, 32 words (x3 rounds); build wfautof 47,368 LUT, WNS +2.442, WHS +0.016 (20 Dec).
 - #2154: autonomous return by ID (port 6) simulated N=3 PASS; wffused_card_v5.py --id prepared, same bitstream wfautof, not run on the card (21 Dec).
+- #2155: autonomous return by ID on the card PASS: 4 and 32 words (x3 rounds), same bitstream wfautof (21 Dec).
