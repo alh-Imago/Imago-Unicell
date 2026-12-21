@@ -455,3 +455,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2160: compute cores on the card PASS (add, xor, sub, and; core -> S-Core -> answer), 3 rounds, bad 0 (21 Dec).
 - #2161: data-chosen path simulated (gen_grid_v45 --sel, command d): a key word's low byte picks the sink by ID, 6/6 PASS; card script v8 and grid wfselc ready (21 Dec).
 - #2162: data-chosen path on the card PASS, 3 rounds x 6 selects, bad 0 (21 Dec).
+- #2163: correction to #2162: wfselc 47,105 LUT, WNS +2.833, WHS +0.033 (21 Dec).

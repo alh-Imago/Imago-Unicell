@@ -118,4 +118,8 @@ Card (`tang/wffused_card_v8.py 12345678 --rounds 3`, 09:15): per round six selec
 
 Not shown: an ID with no sink, two sinks with one ID, a payload of several words, the data choosing between a core and the S-Core input, the cores of #2160 on this bitstream.
 
-Next entry: #2163.
+## #2163 (21 Dec): correction to #2162: the build numbers of wfselc (pasted by Alan 09:16)
+
+#2162 said the numbers were not pasted; they were, one message later. Build wfselc (gen_grid_v45 --sel, cores kept): LUT as Logic 47,105 (15.78 % of 298,600), registers 26,684 (4.47 %), WNS +2.833 ns, WHS +0.033 ns, 0 failing setup endpoints of 71,957 and 0 failing hold endpoints; the card load and the tests of #2162 are unchanged.
+
+Next entry: #2164.
