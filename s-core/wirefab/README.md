@@ -478,3 +478,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2183: wfloop built (timing met); card run v15: no answer to first A poll; diagnostic script wffused_loopdiag_v1.py (21 Dec).
 - #2184: loop works on the card for 1-8 words; card script v16 (tolerant poll) (21 Dec).
 - #2185: grid-side stream loop on the card PASS, 200 words, bad 0, under about 1.1 ms per word (upper bound) (21 Dec).
+- #2186: route memory step 1: gen_grid_v50 --loopclk (clocks per loop word), sim PASS, 1870 clocks per word (21 Dec).
