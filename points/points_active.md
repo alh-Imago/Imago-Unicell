@@ -100,4 +100,14 @@ Build (Alan, 08:18): `run_vivado_wfk7_fused_v4.tcl` on grid `wfcoref_16x8_202612
 
 Card (`tang/wffused_card_v7.py 12345678 --rounds 3`, 08:20): per round the four core-only runs (add and sub on cell 18, xor and and on cell 19; status 3, word equal to the host's value) and the two core -> S-Core runs (add, xor: the core result went into the DATA IN sink, status 3, then the autonomous return gave 2*(a op b)+1, flags 40, run status 3). All 3 rounds PASS, 18 core-only plus 6 chain checks (the S-Core answers and the core words are separate lines), bad = 0, as in the simulation of #2159. Not shown: streams of several words through a core, core -> S-Core -> core, the data-chosen path (Alan's next idea).
 
-Next entry: #2161.
+## #2161 (21 Dec): DATA-CHOSEN PATH, simulated: the first word of a stream picks the sink (key byte -> ID -> route by ID)
+
+Alan's idea (07:57): the ID that sets the path should come from the data itself, so the data switches the path. UniCell cells choose by path, not by data, so there was no cell to reuse (Alan agreed); the new logic is a small step in the grid top, modelled on the return table (#2157).
+
+`tang/gen_grid_v45.py` (v44 left as is) with `--sel` (needs --auto): serial command `d` (0x64, reply `d 00`) arms one select. The grid then (1) runs the header at RAM 0 (plain run: key source -> key sink, one word), (2) takes the low 8 bits of the key word as the ID, reads the template at RAM 0x37, puts the ID in its destination field, writes it to RAM 0 and (3) runs it (plain run: payload source -> sink BY ID, header port 6). Record `A`: done, bad (key run status not 3), run status, payload word, and in the count field the cell number of the sink that took it. New states F_D1 = 9, F_D4 = 30, F_D5 = 31; F_AC2 shared with the return table through a flag.
+
+Simulation (`tang/wfsel_sim_v1.py`, bench `tb_wfused_v6.v`, fabric only, stub S-Core): sinks at cells 100, 110, 120 with IDs 3, 5, 9; key source 0 -> key sink 127; payload source 2; six selects with keys 3, 5, 9, 5, 3, 9 (upper key bits random, only the low byte is the ID): every payload arrived at the sink with that ID (cells 100, 110, 120), status 3, done, not bad, `errs=0`. PASS: the same source and grid, the route switched by the data alone.
+
+Written, not run: card script `tang/wffused_card_v8.py` and grid `wfselc_16x8_20261221_1` (cores of #2159 kept: C at 18, 19; K at 100, 110, 120, 113, 127). Not shown: the simulation had no cores or S-Core in the loop; an ID with no sink, two sinks with one ID, payload of several words, and a data-chosen choice between the S-Core input and a core.
+
+Next entry: #2162.
