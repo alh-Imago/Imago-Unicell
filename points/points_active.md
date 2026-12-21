@@ -174,4 +174,22 @@ Written: `s-core/wirefab/WIREFAB_DETECTOR_FRONT_SCOPE_v1.md` (a plan; nothing bu
 
 The reading of "low byte" is mine and is asked of Alan in the document (question 1).
 
-Next entry: #2170.
+## #2170 (21 Dec): DETECTOR IN FRONT, fabric-only simulation PASS: a window of 12 coded wires is classified on chip and the class steers the data to one of four routes (class 0, 1, 2 or NONE)
+
+Alan chose (AskUserQuestion, 21 Dec): sort whole windows, a small toy bank, keep the S-Core in the same build. This is steps 2 and 3 of #2169, simulated only; nothing is on a card yet.
+
+Built (all new files, nothing proven was edited):
+- `s-core/wirefab/tang/gen_grid_v48.py` (clone of v47): a second port pair `--ports2 IN2,OUT2` (ad2_k_vld/bit/tail out, ad2_in_ready in, ad2_out_bit/tail in, ad2_out_adv out, ad2_res_i in) and command `g` (0x67, reply `g 00`): like `f`, but the key run waits for `ad2_res_i` (detector result ready). The bench uses `j` for 0x67 because its own `g` is the kill test.
+- `s-core/wirefab/rtl/wf_det_adapter_v1.v`: port-form detector adapter. It collects a 32-bit frame LSB first, scores the low 12 bits against K = 3 detectors (net = sum of weight-on-wires, margin = net - threshold, largest margin wins, ties lowest, NONE if no margin is 0 or more), and returns the key word `{16'd0, conf[7:0], cls[7:0]}`. It is my own combinational classifier using the det_v4 arithmetic, PL = 1; `hexn_core_v1` (the byte-command JTAG device) is NOT used in this version.
+- `s-core/wirefab/tang/wfdet_teach_v1.py`: teaches the toy bank by counting (patterns on wires 0-3, 4-7, 8-11 for classes 0, 1, 2); result with seed 2170: weight +1 on the own 4 wires, -1 on the other 8, thresholds 0. Model accuracy per 1000 windows per class: noise 0.00 100 % right; 0.05 99.9 %; 0.10 99.2 % (0.4 % wrong, 0.3 % NONE); 0.20 90.3 % (3.9 % wrong, 5.8 % NONE); 0.30 69.0 % (11.6 % wrong, 19.4 % NONE); random windows NONE 45.6 %.
+- Benches `tb_wf_det_adapter_v1.v` (adapter alone) and `tb_wfdet_v1.v` (grid plus adapter), and `wfdet_sim_v1.py` (grid level).
+
+Results (measured):
+- Adapter unit test: 24 windows (clean, noisy, random, NONE cases), errs = 0.
+- Grid simulation `wfdet_sim_v1.py` (fabric only, stub S-Core, a window source, a payload source, route sinks 100 to 103): 14 windows (classes 0, 1, 2 at noise 0, 0.10, 0.20, plus 5 random 12-bit windows). Every window's payload reached the sink of the model's class (class 0, 1, 2 to sinks 100, 101, 102; NONE to the reject sink 103), run status 3, word equal to the payload: "DETECTOR FRONT SIM: PASS (14 windows, 14 records; classes 0,1,2,NONE: {0: 5, 1: 4, 2: 3, 3: 2})".
+
+Not shown: no Vivado build, no card (the card top would be a new `wfk7_fused_top_v5` with the adapter on the ad2 ports; not written); the weights are parameters in the RTL, not loaded at run time; the real Hex-N core is not in the path; only 3 classes and 12 wires (the key's low 2 bits pick the route, so more classes need `f` widened and the route table moved); no S-Core compute in this simulation; step 4 (bit-by-bit placement) is not designed.
+
+Process note: the first launch of the simulation was killed with the end of its turn and produced an empty log; I said it was still running when it was not, and told Alan when I found out. The re-run is the PASS above. Also on 21 Dec Alan's root drive filled up during a system update (nix store plus a Timeshift snapshot holding the deleted data); it is fixed on his side (16 GB free), nothing in the repo changed for it.
+
+Next entry: #2171.
