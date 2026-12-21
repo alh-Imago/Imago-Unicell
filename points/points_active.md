@@ -136,4 +136,12 @@ Simulation (`tang/wfsel_sim_v2.py`, fabric only; sinks at 100, 110, 120 with IDs
 
 Written, not run: `tang/wffused_card_v9.py` (adds 32 words to sink 110, not simulated beyond 8) and grid `wfselh_16x8_20261221_1` (gen_grid_v46, cores kept).
 
-Next entry: #2165.
+## #2165 (21 Dec): DATA-CHOSEN PATH edge cases on the card PASS: unknown ID rejected, multi-word payloads of 1, 3, 4, 8 and 32 words reach the sink with the ID in the key (build wfselh)
+
+Build (Alan, pasted 10:53): `run_vivado_wfk7_fused_v4.tcl` on grid `wfselh_16x8_20261221_1` (gen_grid_v46, cores kept): LUT as Logic 47,817 (16.01 %), registers 26,692 (4.47 %), WNS +1.894 ns, WHS +0.011 ns, 0 failing endpoints of 72,157; `.bit` loaded to SRAM only ("Open file DONE", "Parse file DONE").
+
+Card (`tang/wffused_card_v9.py 12345678 --rounds 3`): per round, the unknown ID 7 was rejected (run status 0, word 0), then ID 3 (1 word -> sink 100), ID 5 (4 words -> 110), ID 9 (3 words -> 120), ID 3 (8 words -> 100) and ID 5 (32 words -> 110): every sink was the right one, status 3, and all words equal what was sent. 3 rounds, 18 of 18, bad = 0, as in the simulation of #2164. The 32-word case was not simulated and passes on the card. WHS +0.011 ns is the thinnest margin of the builds of this day (timing is met; it is positive).
+
+Not shown: a normal select straight after the rejected one for the held `e` command (the card script ran unknown, then `d` ID 3, which passed, each round), two sinks sharing one ID, the data choosing between a core and the S-Core input.
+
+Next entry: #2166.
