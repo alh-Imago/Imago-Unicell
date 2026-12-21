@@ -475,3 +475,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2180: detector adapter v3 (key frame then word frame), unit test PASS (21 Dec).
 - #2181: grid-side stream loop in gen_grid_v49 (command `h n`), fabric sim 8 words PASS (21 Dec).
 - #2182: card build for the loop (top v7, tcl v7, grid wfloop, card script v15) written, selftest PASS; not built yet (21 Dec).
+- #2183: wfloop built (timing met); card run v15: no answer to first A poll; diagnostic script wffused_loopdiag_v1.py (21 Dec).
