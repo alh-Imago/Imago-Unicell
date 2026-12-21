@@ -465,3 +465,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2170: detector in front of the wirefab, fabric-only simulation PASS (gen_grid_v48 --ports2 and command g, wf_det_adapter_v1.v, wfdet_teach_v1.py, wfdet_sim_v1.py); 14/14 windows to the right sink; no build or card yet (21 Dec).
 - #2171: detector in front, card build written (wfk7_fused_top_v5.v, run_vivado_wfk7_fused_v5.tcl, wffused_card_v11.py); not built, not run (21 Dec).
 - #2172: detector in front on the card PASS, 42/42 windows, bad 0 (wfdet: 47,133 LUT, WNS +2.205, WHS +0.036) (21 Dec).
+- #2173: run-time bank for the detector in front (wf_det_adapter_v2.v, wfdet_teach_v2.py, wfk7_fused_top_v6.v, wffused_card_v12.py); adapter and grid sims PASS; card build written, not run (21 Dec).

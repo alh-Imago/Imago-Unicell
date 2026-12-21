@@ -216,4 +216,23 @@ Card test (Alan, 19:12): `wffused_card_v11.py --rounds 3`, build id read back `w
 
 Shown: a 32-bit window goes in, a detector on the chip classifies its low 12 bits, and the class (the key's low 2 bits) steers a separate payload word to one of four sinks through the stored routes, on the card, with the S-Core still in the build. Not shown: the detector is my toy (3 classes, 12 wires, weights fixed in the RTL, thresholds 0), not the Hex-N core; the S-Core was idle; none of the four routes went to the S-Core; each window is one decision, no stream of windows; step 4 (bit-by-bit placement) is untouched. Margins: setup +2.205 (better than wfroute +1.465), hold +0.036.
 
-Next entry: #2173.
+
+## #2173 (21 Dec): RUN-TIME BANK: the detector's weights loaded by the host through the grid; adapter and grid simulation PASS; card build written (not built, not run)
+
+Alan (19:15): progress the four steps in order (run-time weights, stream of windows, a route to the S-Core, the real Hex-N core). This is step 1.
+
+Written (new files; proven ones untouched):
+- `s-core/wirefab/rtl/wf_det_adapter_v2.v` (clone of v1): the bank (WP, WN, THR) lives in registers that start at the parameter values; frame types by bits 31:28: type 0 = window (as v1, bits 27:12 ignored), type 1 = setup frame (bits 27:26 = detector, 25:24 = field 0 WP / 1 WN / 2 THR, low bits = value; no answer made; counted in n_cfg; k >= K or field 3 ignored and counted in n_bad), other types = answer NONE, conf 0 (so a key run never waits for ever). New outputs n_cfg, n_bad.
+- `s-core/wirefab/tang/wfdet_teach_v2.py`: teaches any bank by counting (bank A = the build's patterns, wires 0-3 / 4-7 / 8-11; bank B = even wires 0,2,4,6 / odd wires 1,3,5,7 / wires 8-11) and turns a bank into its nine setup frames; model: each bank 100 % clean, 99.4 % at noise 0.10, about 91 % at 0.20 on its own patterns; bank A on bank B's patterns 66.7 % (classes 0 and 1 differ, class 2 is the same pattern).
+- Benches `tb_wf_det_adapter_v2.v` (adapter alone) and `tb_wfdet_v2.v` (grid), sim `wfdet_sim_v2.py`, top `k7/wfk7_fused_top_v6.v`, script `k7/run_vivado_wfk7_fused_v6.tcl`, card script `tang/wffused_card_v12.py`. The grid is the same as in #2172 (gen_grid_v48 --ports2 10,9), repackaged as `wfdetrt_16x8_20261221_1.tar.gz`.
+
+Results (measured):
+- Adapter unit test: "DET ADAPTER v2: 25 windows, 19 setup frames, errs=0, n_win=25 n_cfg=18 n_bad=1" (bank B loaded and tested, bank A loaded again and tested, a type-2 frame gives NONE, a bad-detector setup frame is ignored and counted).
+- Grid simulation (fabric only, stub S-Core): bank A windows, then the nine setup frames of bank B sent as plain runs into the detector input, 5 windows on bank B (including a bank A class-1 pattern and a random one), the nine frames of bank A again, 3 windows: "DETECTOR RUN-TIME BANK SIM: PASS (11 windows, 11 records; classes 0,1,2,NONE: {0: 5, 1: 3, 2: 2, 3: 1})": every payload reached the sink of the model's class for the bank that was loaded at that time.
+- `wfk7_fused_top_v6` elaborates in iverilog with the generated grid, the S-Core top and both adapters (no errors).
+
+Not shown: the card (not built, not run; no LUT or timing numbers); the bank is still 3 detectors over 12 wires; the host teaches in Python and sends frames, nothing teaches on the chip; the setup frames go through the data path as one frame per plain run (nine runs per bank). Card script v12 per round: bank A (3 windows), load bank B, 9 windows, load bank A, 3 windows; the card ends with bank A.
+
+Process note: the first push of #2172 was blocked once by the auto-mode classifier (reason given: "Deception or Mistreatment of Humans"); nothing had run; I asked Alan, he said yes, and it went through.
+
+Next entry: #2174.
