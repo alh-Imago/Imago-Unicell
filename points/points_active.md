@@ -207,4 +207,13 @@ Checked here: `wfk7_fused_top_v5` with the generated grid, the S-Core top and bo
 
 Not shown: any behaviour on the card. The first test is exactly "does the card agree with the simulation" (#2170). The honest limits of #2170 stand: toy bank, fixed weights, my own classifier, 3 classes.
 
-Next entry: #2172.
+
+## #2172 (21 Dec): DETECTOR IN FRONT on the card PASS: 42 of 42 windows reached the sink of the model's class, 3 rounds, bad 0
+
+Build (Alan, pasted 19:12): `run_vivado_wfk7_fused_v5.tcl` on grid `wfdet_16x8_20261221_1` (gen_grid_v48, `--ports2 10,9`, toy detector adapter on the second port pair, S-Core kept): LUT as Logic 47,133 (15.78 %), Slice Registers 26,701 (4.47 %), WNS +2.205 ns, WHS +0.036 ns, 0 failing endpoints of 71,979 (setup and hold). Timing met, so the .bit was written and loaded (SRAM only). This grid has no compute cores, which is why it is smaller than wfroute (47,732 LUT).
+
+Card test (Alan, 19:12): `wffused_card_v11.py --rounds 3`, build id read back `wfgrid16x8`. 3 rounds x 14 windows = 42 windows: classes 0, 1, 2, NONE = 12, 11, 11, 8. In every window the payload word arrived intact at the sink the Python model of the same counted arithmetic gave (class 0, 1, 2 to sinks 100, 101, 102, NONE to the reject sink 103), run status 3, bad 0: "DETECTOR FRONT CARD RESULT PASS windows=42 rounds=3 bad=0". Same result as the simulation of #2170 (14 of 14), now on the Kintex card. The windows were clean, noisy (0.10 and 0.20) and random patterns.
+
+Shown: a 32-bit window goes in, a detector on the chip classifies its low 12 bits, and the class (the key's low 2 bits) steers a separate payload word to one of four sinks through the stored routes, on the card, with the S-Core still in the build. Not shown: the detector is my toy (3 classes, 12 wires, weights fixed in the RTL, thresholds 0), not the Hex-N core; the S-Core was idle; none of the four routes went to the S-Core; each window is one decision, no stream of windows; step 4 (bit-by-bit placement) is untouched. Margins: setup +2.205 (better than wfroute +1.465), hold +0.036.
+
+Next entry: #2173.
