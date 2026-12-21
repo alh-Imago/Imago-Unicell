@@ -329,4 +329,8 @@ Alan (22:28): start on route memory; it should be an extension of the current mo
 
 Plan: gen v51 `--rmem` (empty-slot test, search by ID, write-back, fallback when a stored route fails) built together with this counter into ONE card build, so Alan needs one Vivado run, not two.
 
-Next entry: #2187.
+## #2187 (21 Dec): DESIGN of route memory (`--rmem`): empty-slot test, first arrival by ID search that writes the found sink cell into the slot, replay afterwards; design only
+
+`s-core/wirefab/WIREFAB_ROUTE_MEMORY_DESIGN_v1.md`. Built from the existing `d` flow (search by ID) and the loop's stored-route slots. My choice, flagged: the search ID is a base plus the class, because the key's low 8 bits contain the confidence and are not a clean ID. Per-word record gets a first-arrival bit. Open and unchecked: whether replay is faster at all (1870 clocks for every word in #2186), collision of the new states with the loop, release of held routes on a failed stored route. Nothing is built.
+
+Next entry: #2188.
