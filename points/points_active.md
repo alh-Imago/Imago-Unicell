@@ -166,4 +166,12 @@ Alan (12:12): "have a break ... tidy up some bits, and lets wrap up all the docs
 
 Checked while doing it: the numbers in the table come from the ledger entries (#2150, #2152, #2158, #2163, #2165, #2167), not from memory; the first fused steps (#2143 to #2148) are given as "see ledger" because their build numbers are not repeated here. Not done: `docs/manual.html` (the manual build lists no fused-wirefab document, so no regeneration was needed); the `.onion` archives were not touched.
 
-Next entry: #2169.
+## #2169 (21 Dec): SCOPE: the Hex-N detector in front of the wirefab (data sorted by class)
+
+Alan (12:16, 12:22): put the Hex-N detector at the front instead of the S-Core, so incoming data is sorted by the wirefab; for noisy data some bits should land in the right out streams; "scope that out for now ... the low byte values may come into play". I fetched the Hex-N branch (it was not in this clone; only read, nothing changed on it) and read `FRONT_END_v1`, `HEXN_DETECTOR_ON_BASE_SCOPING_v1`, `MODEL_2_DETECTOR_v1`, `LAYER_INTERFACES_v4` and the header of `rtl/hexn_core_v1.v`.
+
+Written: `s-core/wirefab/WIREFAB_DETECTOR_FRONT_SCOPE_v1.md` (a plan; nothing built or simulated). Findings: the detector says WHAT the data is (counted pattern fit over a window of 12 to 20 wires, class or NONE, hold counter), the wirefab says WHERE it goes (key -> route, card-proven #2162 to #2167); the detector does not place single bits. The class (5 bits, 12 used) is the low byte of the key. Steps: (1) host in the middle, (2) an on-chip detector adapter in port form like the S-Core adapter, class returned as the key through the autonomous return and `f`, (3) a reject route for NONE or low confidence (as for the unknown ID), (4) bit-by-bit placement left as an open design (one detector per stream, a faster steer, or short windows). Size by arithmetic: removing the S-Core frees about 28,500 LUT, hex19 adds about 10,100 (October figures). Open: the Hex-N core version, a third JTAG chain, where a 16- or 32-route table lives in the wirefab RAM (`f` uses 2 bits and 4 routes today), the confidence measure.
+
+The reading of "low byte" is mine and is asked of Alan in the document (question 1).
+
+Next entry: #2170.

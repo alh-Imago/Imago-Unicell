@@ -461,3 +461,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2166: data chooses between cores, a sink and the S-Core (gen_grid_v47 command f, four stored routes), simulated PASS; card script v10 and grid wfroute ready (21 Dec).
 - #2167: data chooses between cores, a sink and the S-Core on the card PASS (18/18); wfroute 47,732 LUT, WNS +1.465, WHS +0.015 (21 Dec).
 - #2168: docs tidy: FUSED_WIREFAB_SCORE_SCOPE_v2.md (state of the fused build) and open items in S_CORE_TODO.md (21 Dec).
+- #2169: scope of the Hex-N detector in front of the wirefab (WIREFAB_DETECTOR_FRONT_SCOPE_v1.md); a plan, nothing built (21 Dec).
