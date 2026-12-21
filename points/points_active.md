@@ -84,4 +84,14 @@ Corrections to what I told Alan: (1) for the 8-job test I said word 0 would be "
 
 Same as the simulation of #2157 (K = 2 and 3). Not shown: different jobs in one chain (the adapter starts SCRIPT_A only), the chain with a non-vscale job, compute cores inside the fabric (next stage), the second input port, the edge interleaving experiment, long runs.
 
-Next entry: #2159.
+## #2159 (21 Dec): COMPUTE CORES in the fused grid, simulated: two existing function cores (add/sub at cell 18, xor/and at cell 19) work alone and in front of the S-Core
+
+Alan (07:28): "use the current function cores already in the design, just a couple will do for now". Nothing new in hardware: the cores are the existing `wf_func_v5` cores inside the existing cell `wf_mut2_v21` (the generator's kind letter C = core only; the plain cells W are the same cell with the roles switched off in the kinds). Only the `--kinds` string of the 16 x 8 build changes: S at 0, 2 (new source) and 16, K at 113 and 127 as before, C at 18 and 19, W elsewhere. Same options as wfseqf (`gen_grid_v44 --ports 113,16 --hold --routes --stream --sharedbuf --tol --anysink --idcell --watch 40 --auto`). A core is set by its two 8-bit tables in RAM 0x40 + cell (output table | next-state table << 8, from `wfprog_v4.OPS`); headers: source -> core port 3 (a), source -> core port 4 (b), core (role 2) -> sink port 2.
+
+Simulation (`tang/wfcore_sim_v1.py`, fabric only, stub S-Core, plain runs, 32-bit words, random operands): add, xor, sub, and, two runs each, all 8 correct, status 3, `errs=0`. `tang/wfcore_sim_v2.py` (real S-Core): core only (add, xor) correct; core -> S-Core: source 0 + source 2 through the core into the DATA IN sink 113 (HOLD run), the S-Core job vscale (1 word), autonomous return `b 1 1` to the answer sink: add and xor both give 2*(a op b)+1, done 1, bad 0. PASS.
+
+Card script `tang/wffused_card_v7.py` (written, not run: needs the build): per round the four core-only runs, then the two core -> S-Core runs; stops at the first wrong answer. Grid for the build: `wfcoref_16x8_20261221_1` (Vivado script `k7/run_vivado_wfk7_fused_v4.tcl` unchanged, same top and S-Core; grid file only). The `.bit` is written only if timing is met.
+
+Scope: one word per core run (a stream of N words through a core was not tested), cores only in the plain/HOLD runs as shown, no core -> S-Core -> core chain, and the S-Core path of #2155/#2158 itself was not re-run on this grid. Alan's second experiment is still to be described.
+
+Next entry: #2160.
