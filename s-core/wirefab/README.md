@@ -459,3 +459,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2164: data-chosen path edge cases simulated (unknown ID rejected, multi-word payloads, gen_grid_v46 command e); card script v9 and grid wfselh ready (21 Dec).
 - #2165: data-chosen path edge cases on the card PASS (unknown ID rejected, 1 to 32 words), wfselh 47,817 LUT, WNS +1.894, WHS +0.011 (21 Dec).
 - #2166: data chooses between cores, a sink and the S-Core (gen_grid_v47 command f, four stored routes), simulated PASS; card script v10 and grid wfroute ready (21 Dec).
+- #2167: data chooses between cores, a sink and the S-Core on the card PASS (18/18); wfroute 47,732 LUT, WNS +1.465, WHS +0.015 (21 Dec).

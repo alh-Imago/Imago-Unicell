@@ -152,4 +152,12 @@ Simulation with the REAL S-Core (`tang/wfsel_sim_v3.py`; grid: sources 0 (key), 
 
 Note: for the S-Core route the data chooses the destination, the host still arms the return (the return header uses RAM 0, which the route copy overwrites, so the grid cannot yet do the return by itself after a data-chosen route; a later change). Written, not run: card script `tang/wffused_card_v10.py` and grid `wfroute_16x8_20261221_1`.
 
-Next entry: #2167.
+## #2167 (21 Dec): DATA CHOOSES between cores, a sink and the S-Core on the card PASS: 18 of 18 selects (build wfroute)
+
+Build (Alan, pasted 11:41): `run_vivado_wfk7_fused_v4.tcl` on grid `wfroute_16x8_20261221_1` (gen_grid_v47, 6-bit state register): LUT as Logic 47,732 (15.99 %), registers 26,680 (4.47 %), WNS +1.465 ns, WHS +0.015 ns, 0 failing endpoints of 71,955. The first load stopped at 45 % (an interrupted SRAM load, not a timing fault: timing was met); Alan reset the card and loaded again (12:10 test ran on the loaded design, "loaded" 11:42). SRAM only. Note: WNS +1.465 is the lowest setup margin of this day's builds (wfseqf +2.690, wfcoref met, wfselc +2.833, wfselh +1.894).
+
+Card (`tang/wffused_card_v10.py 12345678 --rounds 3`, 12:10): per round the selects 0, 1, 2, 3, 1, 0 (key low two bits; the upper 30 bits random): add core and xor core words correct at sink 127, the plain word at sink 100, and for key 3 the word at the S-Core input (113) and the S-Core answer 2a+1 correct after the host armed the return. 3 rounds, 18 of 18, bad = 0, as in the simulation of #2166. One source and bitstream, the destination chosen by the data.
+
+Not shown: the grid doing the S-Core return by itself after a data-chosen route (the host arms it), streams of several words through a core or by route choice, an unused key (a route with no stored table), two sinks with one ID.
+
+Next entry: #2168.
