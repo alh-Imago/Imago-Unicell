@@ -122,4 +122,18 @@ Not shown: an ID with no sink, two sinks with one ID, a payload of several words
 
 #2162 said the numbers were not pasted; they were, one message later. Build wfselc (gen_grid_v45 --sel, cores kept): LUT as Logic 47,105 (15.78 % of 298,600), registers 26,684 (4.47 %), WNS +2.833 ns, WHS +0.033 ns, 0 failing setup endpoints of 71,957 and 0 failing hold endpoints; the card load and the tests of #2162 are unchanged.
 
-Next entry: #2164.
+## #2164 (21 Dec): DATA-CHOSEN PATH, edge cases simulated: an unknown ID is rejected, a normal select works straight after it, and multi-word payloads (4, 3, 8 words) follow the chosen route
+
+Alan (09:18): an ID with no sink should be rejected; two sinks with one ID should not happen unless the numbering of sinks and sources gets out of step (not tested: it is a numbering fault, not a case for the hardware); and the multi-word payload.
+
+`tang/gen_grid_v46.py` (v45 left as is) adds command `e` (0x65, reply `e 00`): the same select as `d`, but the payload run is a HOLD run (`d_h`), so the route to the sink with that ID stays up and the host sends words 1..N-1 with `U` and `P 0 N-1` and reads them with `Y`, as for the stream into DATA IN. `d` is unchanged. Bench `tb_wfused_v7.v` (+ command `e`).
+
+Simulation (`tang/wfsel_sim_v2.py`, fabric only; sinks at 100, 110, 120 with IDs 3, 5, 9):
+- unknown ID 7: the run ends with run status 0 and no word, done 1: rejected (about 1,000 clocks after the key run; no sink took anything).
+- then ID 3 with `d`: sink 100, status 3, correct word (the grid recovers).
+- `e` ID 5 with 4 words -> sink 110; `e` ID 9 with 3 words -> sink 120; `e` ID 3 with 8 words -> sink 100: status 3, all words equal. `errs=0`. PASS.
+(The first try with all five in one run was too slow to finish in the workspace, so the run was split: [unknown], [unknown, ID 3], [4, 3, 8 words]; the three parts were run separately, not as one sequence, so the "recovery after unknown" is shown only before ID 3 `d`, not before `e`.)
+
+Written, not run: `tang/wffused_card_v9.py` (adds 32 words to sink 110, not simulated beyond 8) and grid `wfselh_16x8_20261221_1` (gen_grid_v46, cores kept).
+
+Next entry: #2165.
