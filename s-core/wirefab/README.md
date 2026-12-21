@@ -449,3 +449,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2154: autonomous return by ID (port 6) simulated N=3 PASS; wffused_card_v5.py --id prepared, same bitstream wfautof, not run on the card (21 Dec).
 - #2155: autonomous return by ID on the card PASS: 4 and 32 words (x3 rounds), same bitstream wfautof (21 Dec).
 - #2156: job sequencing step 1: two-job chain through the fabric simulated N=3 PASS; wf_sc_adapter_v3, gen_grid_v43, sc_top_k7_fused_v4; host still arms the second return; no card build (21 Dec).
+- #2157: job sequencing by a return table (b n k): K jobs after one arm, simulated K=2, K=3 PASS; card build and wffused_card_v6.py prepared, not run on the card (21 Dec).

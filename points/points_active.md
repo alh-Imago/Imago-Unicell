@@ -55,4 +55,18 @@ Alan's suggestions (00:28), recorded, not built: (a) the S-Core return should co
 
 Not shown: the card; automatic stepping (a header table in the RAM that the grid walks through, one entry per return, a repeat count); two different jobs; N = 8 and 32 through the loop; what happens if the loop's sink is busy.
 
-Next entry: #2157.
+## #2157 (21 Dec): JOB SEQUENCING by a RETURN TABLE: the grid does K jobs in a row after ONE arm; simulated with the real S-Core, K = 2 (3 words) and K = 3 (2 words) PASS; card build and script prepared, NOT yet built or run on the card
+
+Alan (01:02): "start on that" (the grid stepping through the jobs by itself), and the plan after it: add a few compute cores into the build and run streams independently through both the internal cores and the S-Core, to show the fabric routes to an external system and computes with its own cells (written down here as the next stage; nothing built for it).
+
+Built: `tang/gen_grid_v44.py` (v43 left as it ran in the simulation): new serial command `b n k` (0x62; n = 1..32 result words, k = 1..8 returns): the grid does k autonomous returns in a row; before return j (j >= 1) it reads the header word from wirefab RAM 0x38 + j and writes it to RAM word 0 (the host wrote return 0's header at word 0 as before), re-arms, and the next return starts when the adapter has the next result. The record `A` keeps its layout; its flags byte now holds the number of the last return done in the low 3 bits, and `done` means all k are done. `a n` (one return) is unchanged. Table RAM 0x38..0x3F is below the sink table (0x40) and above the script (one entry used).
+
+Simulation (real S-Core, adapter v3, tb_wfused_v5.v with command `b`, `tang/wfused_chain_sim_v2.py N K`; the host writes the input words, ALL return headers and the arm, then waits and reads; the return j < K-1 loops into the DATA IN sink 113, the last goes to the answer sink 127): N = 3, K = 2: record done 1, bad 0, last return index 1, words 48d159e3 3d6e3c7f 439d2ae3 = (2x+1) applied twice, PASS. N = 2, K = 3: done, bad 0, last return index 2, words 91a2b3c7 7adc78ff = (2x+1) applied three times, PASS. With one arm and no host command between the input words and the final read.
+
+Prepared for the card: `k7/wfk7_fused_top_v4.v`, `k7/run_vivado_wfk7_fused_v4.tcl`, `tang/wffused_card_v6.py` (`--jobs K`, `--n N`, `--rounds R`; checks the record (done, not bad, last return index K-1, run status 3, play count N-1) and every final word), grid folder `wfseqf_16x8_20261221_1` (made with the options of the simulation, byte-identical to the simulated grid). No Vivado run yet; no timing figure.
+
+Plain notes. It is the same S-Core script (vscale) run K times, not different jobs; a chain of different jobs needs the adapter to start different scripts (it starts SCRIPT_A only). The loop-back shares the single DATA IN sink with the input (the contention found in #2156 is avoided by the plain-run return, not removed). The host's arm (`b`) can fire before or after the first result: the trigger is the level of res_ready. K = 8 is the table limit. Ordering hazards not tested: a host serial command while the grid is doing its returns (ignored, as in #2151).
+
+Not shown: the card (this build); different jobs in a chain; N = 8 and 32 through K > 1; compute cores inside the fabric (next stage, Alan's plan above); the edge interleaving experiment.
+
+Next entry: #2158.
