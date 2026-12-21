@@ -271,4 +271,9 @@ CORRECTION to #2175: the script said the time per word (64.0 s for 200 words = 3
 
 Shown: the card sorts a stream of real data words by their coded wires, including noisy ones, through the wirefab with a detector on the chip; the host is still in the loop for every word. Not shown: speed (see correction); a grid-side loop with no host in it (the second form of step 2, not designed or built); the toy detector only (3 classes, 12 wires).
 
-Next entry: #2177.
+
+## #2177 (21 Dec): card script v14 written: the stream sort with the record POLLED at once (fixes the timing of #2175/#2176); not run yet
+
+`s-core/wirefab/tang/wffused_card_v14.py` (new; v13 left as is): same test and checks as v13 (200 words at four noise levels, word intact at the sink of the model's class, tally against the true class), but `wait_rec` has no fixed 0.3 s wait: it polls the record at once with a 2 ms sleep between polls. A stale record from the previous word would show as a wrong word or sink (bad above 0), so a too-early read cannot pass. Checked here only against the Python model card (`--selftest --n 20`: 80 words, bad 0), which says nothing about speed. Not run on the card: the per-word time it will print is the real cost of one word with the host and serial link in the loop, not the fabric alone, and is the baseline for the grid-side loop (step 2, second form).
+
+Next entry: #2178.
