@@ -39,4 +39,20 @@ So the return destination is now a table entry (a sink ID) that the host writes 
 
 Not shown: an ID that no sink answers to (what the record says then), two sinks with the same ID, the ID chosen differently per job in one session, jobs in sequence, long runs.
 
-Next entry: #2156.
+## #2156 (21 Dec): JOB SEQUENCING, first step: a chain of TWO jobs through the fabric simulated with the real S-Core, N = 3 words PASS (answer 2*(2x+1)+1 = 4x+3); the host still writes the second return header and arms it; card build NOT made
+
+Alan (00:05): "yes if you can" (start on job sequencing). Design used: the autonomous return of job 1 is sent from the S-Core's output cell (16) into the DATA IN sink (cell 113), so the result of job 1 is the input of job 2 with no host between; the return of job 2 goes to the answer sink (127). Same S-Core script is run twice (vscale), so the chain computes x -> 2x+1 -> 4x+3.
+
+What had to change (all found by the simulation, none by reasoning alone):
+1. Adapter `rtl/wf_sc_adapter_v3.v` (v2 left as it ran on the card): `in_ready` no longer waits for `res_ready` (v2 refused input until the previous result had been sent out, which would deadlock the loop; the result is in the adapter's own buffer and the input goes to far RAM, so they share no data). Top `sc_top_k7_fused_v4.v` from `fpga/make_fused_top_v3.py`; bench `tang/tb_wfused_v4.v` (also prints event lines EV for the adapter and the tails).
+2. Grid `tang/gen_grid_v43.py` (v42 left as it ran on the card): the autonomous return is a PLAIN HOLD run (mode_keep 0), because with KEEP the return into the DATA IN sink failed (run status 0: the sink was still held by the input run's route from source 0; first chain run, log: record 1 status 0, record 2 delivered job 1's old result again). With a plain run the cells are reset first. BUT then the played frames after the run did not go out (the second word never reached the adapter although the grid reported the play done): the resend needs KEEP, which the serial P command sets and my autonomous path did not; v43 sets mode_keep to 1 again before the frames are played. (A wrong first guess of mine, a 40-clock wait before the frames, did nothing and was removed.)
+
+Simulation trace (N = 2, STOP1): job 1 bs_start 4643, result ready 13007, return run delivers word 0 at 13590, frame 1 at 13657, job 2 bs_start 13664, result ready 22031 (8,367 clocks after its start, the same as job 1). Full chain N = 3 (`tang/wfused_chain_sim_v1.py`): record 1 (the loop-back return) done, bad 0, run status 3, count 2; after the host's second header and `a 3`: record 2 done, run status 3, word 0 48d159e3, words 48d159e3 3d6e3c7f 439d2ae3 = the wanted 2*(2x+1)+1 for every word. PASS.
+
+Plain notes. The grid does not yet step through jobs by itself: after the first return the HOST rewrote word 0 of the wirefab RAM (header to the answer sink) and armed again; the S-Core script is the same one run twice, not two different jobs; only N = 3 (and N = 2 up to the first return) was run. The v43 grid also changes the autonomous return of #2151 (plain run instead of KEEP); it passed the chain sim, it has not been run on the card and the #2152 card results belong to v42. No Vivado run.
+
+Alan's suggestions (00:28), recorded, not built: (a) the S-Core return should come back to a separate point, not the sink the input uses: here the loop-back reuses the single DATA IN sink (the contention found above); a second input port on the adapter would remove it. (b) interleave the source and sink points along the edges to make the routing easier: the cell roles are a generator option (`--kinds`), so it is a cheap experiment (compare route lengths and run times), not a hardware change.
+
+Not shown: the card; automatic stepping (a header table in the RAM that the grid walks through, one entry per return, a repeat count); two different jobs; N = 8 and 32 through the loop; what happens if the loop's sink is busy.
+
+Next entry: #2157.
