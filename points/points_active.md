@@ -235,4 +235,15 @@ Not shown: the card (not built, not run; no LUT or timing numbers); the bank is 
 
 Process note: the first push of #2172 was blocked once by the auto-mode classifier (reason given: "Deception or Mistreatment of Humans"); nothing had run; I asked Alan, he said yes, and it went through.
 
-Next entry: #2174.
+
+## #2174 (21 Dec): RUN-TIME BANK on the card PASS: the host loaded two banks through the grid, 45 of 45 windows to the sink of the model's class, 3 rounds, bad 0; plan written (WIREFAB_DETECTOR_FRONT_PLAN_v1.md)
+
+Build (Alan, pasted 20:58): `run_vivado_wfk7_fused_v6.tcl` on grid `wfdetrt_16x8_20261221_1` (the #2172 grid with `wf_det_adapter_v2`): LUT as Logic 47,812 (16.01 %), Slice Registers 26,802 (4.49 %), WNS +2.514 ns, WHS +0.017 ns, 0 failing endpoints of 72,277 (setup and hold). Timing met; loaded SRAM only ("Load SRAM 100 %, Done", done 1).
+
+Card test (Alan, 20:58): `wffused_card_v12.py --rounds 3`, build id read back `wfgrid16x8`. Per round: bank A (the build's own) 3 windows, the host loaded bank B through the grid (9 setup frames), 9 windows classified by bank B, loaded bank A again (9 frames), 3 windows. 45 windows (classes 0, 1, 2, NONE = 19, 12, 11, 3): every payload reached the sink the Python model of the loaded bank gave, run status 3, bad 0: "DETECTOR RUN-TIME BANK CARD RESULT PASS windows=45 rounds=3 bad=0". The test windows that differ between the banks came out as each bank's model said (for example a bank A class 1 pattern, wires 4-7, was class 1 under bank A and gave a different answer under bank B), so the weights really are the loaded ones, not the built-in ones. Same result as the grid simulation of #2173 (11 of 11), now on the card.
+
+Shown: the host teaches (in Python, by counting) and sends nine setup frames through the data path, one plain run each, and the detector on the chip changes behaviour with no rebuild, and back. Not shown: the detector is still the toy (3 classes, 12 wires, my own classifier, thresholds as taught); no stream of windows; no route to the S-Core; no Hex-N core; the clock cost of loading a bank was not measured. Margins: setup +2.514, hold +0.017 (the thinnest of the detector builds; hold margins stay in the +0.01 to +0.04 range as before).
+
+Plan (Alan's ideas of 20:39 to 20:55, written down as the next steps, nothing built): route memory (the grid saves a found path per key and replays it), sink-defined rules (the host says where each kind of data ends up, not where it comes from), sink groups as a logical destination (test first: two sinks with the same ID in simulation); order: stream, route memory, S-Core route, Hex-N core, sink-defined rules, groups. See `s-core/wirefab/WIREFAB_DETECTOR_FRONT_PLAN_v1.md`.
+
+Next entry: #2175.
