@@ -454,3 +454,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2159: compute cores in the fused grid simulated: add/sub (cell 18) and xor/and (cell 19) alone and in front of the S-Core PASS; card script v7 and grid wfcoref ready (21 Dec).
 - #2160: compute cores on the card PASS (add, xor, sub, and; core -> S-Core -> answer), 3 rounds, bad 0 (21 Dec).
 - #2161: data-chosen path simulated (gen_grid_v45 --sel, command d): a key word's low byte picks the sink by ID, 6/6 PASS; card script v8 and grid wfselc ready (21 Dec).
+- #2162: data-chosen path on the card PASS, 3 rounds x 6 selects, bad 0 (21 Dec).

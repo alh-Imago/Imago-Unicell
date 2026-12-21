@@ -110,4 +110,12 @@ Simulation (`tang/wfsel_sim_v1.py`, bench `tb_wfused_v6.v`, fabric only, stub S-
 
 Written, not run: card script `tang/wffused_card_v8.py` and grid `wfselc_16x8_20261221_1` (cores of #2159 kept: C at 18, 19; K at 100, 110, 120, 113, 127). Not shown: the simulation had no cores or S-Core in the loop; an ID with no sink, two sinks with one ID, payload of several words, and a data-chosen choice between the S-Core input and a core.
 
-Next entry: #2162.
+## #2162 (21 Dec): DATA-CHOSEN PATH on the card PASSES: 18 of 18 selects reached the sink with the ID in the key (build wfselc)
+
+Build (Alan, finished before 09:15): `run_vivado_wfk7_fused_v4.tcl` on grid `wfselc_16x8_20261221_1` (gen_grid_v45 --sel, cores kept); loaded to SRAM only; the build numbers were not pasted, so none are logged (Alan's lines said timing met for the load to be made; the first lines of the output were not shown to me).
+
+Card (`tang/wffused_card_v8.py 12345678 --rounds 3`, 09:15): per round six selects, keys with low byte 3, 5, 9, 5, 3, 9 (upper 24 bits random): every payload word reached the sink with that ID (cells 100, 110, 120), the word equal to what was sent, status 3, not bad. 3 rounds, 18 of 18 PASS, bad = 0, same as the simulation of #2161. The route was switched by the data alone, on the same bitstream as the compute cores (#2160's tests were not repeated on this bitstream).
+
+Not shown: an ID with no sink, two sinks with one ID, a payload of several words, the data choosing between a core and the S-Core input, the cores of #2160 on this bitstream.
+
+Next entry: #2163.
