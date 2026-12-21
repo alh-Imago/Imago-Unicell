@@ -276,4 +276,11 @@ Shown: the card sorts a stream of real data words by their coded wires, includin
 
 `s-core/wirefab/tang/wffused_card_v14.py` (new; v13 left as is): same test and checks as v13 (200 words at four noise levels, word intact at the sink of the model's class, tally against the true class), but `wait_rec` has no fixed 0.3 s wait: it polls the record at once with a 2 ms sleep between polls. A stale record from the previous word would show as a wrong word or sink (bad above 0), so a too-early read cannot pass. Checked here only against the Python model card (`--selftest --n 20`: 80 words, bad 0), which says nothing about speed. Not run on the card: the per-word time it will print is the real cost of one word with the host and serial link in the loop, not the fabric alone, and is the baseline for the grid-side loop (step 2, second form).
 
-Next entry: #2178.
+
+## #2178 (21 Dec): STREAM SORT with the record polled at once, on the card PASS: 200 words, bad 0, 17.6 ms per word (56.9 words per second) with the host in the loop
+
+Card test (Alan, 21:05, build wfdetrt, no rebuild): `wffused_card_v14.py --n 50`: 200 words in 3.5 s = 17.6 ms per word = 56.9 words per second; "DETECTOR STREAM SORT FAST CARD RESULT PASS words=200 bad=0". The tally is the same as in #2176 (right stream 50, 49, 46, 33 of 50 at noise 0, 0.10, 0.20, 0.30; wrong 0, 1, 2, 5; reject 0, 0, 2, 12). That is expected and is NOT independent evidence: the script uses a fixed random seed, so v13 and v14 sent the same 200 words and the card gave the same answers (it did so with the fixed wait and without it, which does show the fast read returns the right record each time: no stale record, bad 0).
+
+The 17.6 ms per word is the cost of one word with the host in the loop: about 8 serial exchanges (write the window and the payload, write the header, plain run, write the key header, `g`, poll the record) through the JTAG link and the host. It is not a fabric time and it is not the best the link could do. It is the baseline for the grid-side loop (step 2, second form). v13's 320 ms was almost all the fixed 0.3 s wait (correction in #2176); 320 minus 300 is about 20 ms, which agrees with 17.6.
+
+Next entry: #2179.
