@@ -94,4 +94,10 @@ Card script `tang/wffused_card_v7.py` (written, not run: needs the build): per r
 
 Scope: one word per core run (a stream of N words through a core was not tested), cores only in the plain/HOLD runs as shown, no core -> S-Core -> core chain, and the S-Core path of #2155/#2158 itself was not re-run on this grid. Alan's second experiment is still to be described.
 
-Next entry: #2160.
+## #2160 (21 Dec): COMPUTE CORES on the card PASS: add, xor, sub, and alone, and core -> S-Core -> answer, 3 rounds, 24 of 24 correct (build wfcoref)
+
+Build (Alan, 08:18): `run_vivado_wfk7_fused_v4.tcl` on grid `wfcoref_16x8_20261221_1`: Vivado reported "timing met, safe to load", `.bit` written (`k7/vivado_out_wfcoref/wfcoref.bit`); the LUT, WNS and WHS numbers were not pasted, so they are not logged here. Loaded to SRAM only. My first load command had the wrong path (the output is in `k7/`, not in the grid folder): the load failed ("Open file FAIL"), the card kept the old wfseqf bitstream, and v7 correctly failed on the first core run (word 0, status 0) because that build has no cores; nothing was damaged.
+
+Card (`tang/wffused_card_v7.py 12345678 --rounds 3`, 08:20): per round the four core-only runs (add and sub on cell 18, xor and and on cell 19; status 3, word equal to the host's value) and the two core -> S-Core runs (add, xor: the core result went into the DATA IN sink, status 3, then the autonomous return gave 2*(a op b)+1, flags 40, run status 3). All 3 rounds PASS, 18 core-only plus 6 chain checks (the S-Core answers and the core words are separate lines), bad = 0, as in the simulation of #2159. Not shown: streams of several words through a core, core -> S-Core -> core, the data-chosen path (Alan's next idea).
+
+Next entry: #2161.

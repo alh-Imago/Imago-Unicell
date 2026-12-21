@@ -452,3 +452,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2157: job sequencing by a return table (b n k): K jobs after one arm, simulated K=2, K=3 PASS; card build and wffused_card_v6.py prepared, not run on the card (21 Dec).
 - #2158: job sequencing on the card PASS: K=1,2,3,8 jobs after one arm, up to 32 words; build wfseqf 46,568 LUT, WNS +2.690, WHS +0.042 (21 Dec).
 - #2159: compute cores in the fused grid simulated: add/sub (cell 18) and xor/and (cell 19) alone and in front of the S-Core PASS; card script v7 and grid wfcoref ready (21 Dec).
+- #2160: compute cores on the card PASS (add, xor, sub, and; core -> S-Core -> answer), 3 rounds, bad 0 (21 Dec).
