@@ -506,4 +506,8 @@ Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 88c2ad4). The lower-number
 
 Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 30fbfe7). New adapter wf_hexn_adapter_v3.v (GRP parameter) and bench; 16 words, two classes of four sinks, every word intact at the member its rotation names, first eight searched and next eight replayed, all eight sinks used. A rotation, not whichever-is-free; plain sinks only, so no time gain; simulation only.
 
-Next entry: #2225.
+### #2225 (22 Dec): pointer: card build of steps 6 and 7 prepared as build wfgps6 (wfgps6-2): rotating groups in front end v4, whole-chip simulation PASS (12 fixes), not built, not on the card; second S-Core input scoped (SCOPE_S2_v1.md)
+
+Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6e18d1d). Files in Imago-FPGA-Explorations: front end wf_hexn_gps_v4.v (MB 1), top wfk7_fused_top_v12.v, Vivado script v12 (reads core files from this repository, this build's own files from the new one), card script v22 (selftest PASS against the model), grid package wfgps6_16x8_20261222_1 (gen_grid_v53, two more sink cells). Whole-chip simulation of 12 fixes: S-Core answers equal to the model, suspect, garbage and none fixes delivered to their groups in turn. A routing test: the filter sees only the plausible fixes. The scope of a second S-Core input (wfgrp7, SCOPE_S2_v1.md) found about +18,100 LUTs (estimate) and that any speed-up needs the loop rewritten to keep several words in flight: not built.
+
+Next entry: #2226.
