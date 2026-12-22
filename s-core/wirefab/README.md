@@ -1,5 +1,7 @@
 # wirefab - wire-by-data cell fabric (offshoot of S-Core)
 
+Applications built on the wirefab and the S-Core (the GPS cleaning chain first) are kept in their own repository, [alh-Imago/Imago-FPGA-Explorations](https://github.com/alh-Imago/Imago-FPGA-Explorations), one folder per design. The ledger of record stays in this repository.
+
 Working name. An idea from Alan (12 Dec 2026): a field of identical **1-bit cells** (S-Core style) in which the wiring is itself found by the fabric, with no central router and no addresses. A request sends a **scout wave** outward; the first arrival claims each cell; a **backtrace** locks the winning path; data then streams bit by bit; the **last bit (tail) releases the path** as it passes. Compute cells hold a tiny **truth table**, so a few cells plus the wires the fabric finds between them make a working circuit.
 
 Status: a **Python model** (cycle-level; ledger #1928) and a first **Verilog version in `rtl/`** (ledger #1929) simulated with iverilog and synthesized with yosys. Nothing has been placed and routed, timed or run on a card, so whether it fits and runs on the Tang Nano 20K or the Kintex is not known. Everything below is **measured** (in the model or in the simulation and synthesis logs named) unless marked *plan*. Branch: `S-Core_go`.
@@ -489,6 +491,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2216: GPS chain copied to the new repository Imago-FPGA-Explorations; links added (22 Dec).
 - #2215: time codes in the chip: bench, interpreter and full-chip sim PASS; build pending (22 Dec).
 - #2214: GPS chain built and run on the card, PASS 120/120 (22 Dec).
 - #2213: time codes + probation after a gap, model v9 on real runs (22 Dec).
