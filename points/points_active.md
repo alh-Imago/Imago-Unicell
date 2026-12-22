@@ -383,4 +383,8 @@ Vivado build wfsc (Alan, 09:37): 49,535 LUT as logic (16.59 %), 26,998 registers
 
 Scope stated plainly: the detector is the toy one (12 coded wires, 3 classes) and the S-Core job is the toy 2x+1; the unit that does real work (Hex-N core, plan step 5) is not in yet. Not tried: an S-Core job that fails or never finishes (the 16 M clock timeout path), a longer stream than 200 words, `--fail` with this build.
 
-Next entry: #2197.
+## #2197 (22 Dec): SCOPE of the real Hex-N detector (layer 1) in front of the wirefab; scoping only, nothing built
+
+Alan (09:50, 09:52): the detector layer of Hex-N is the part to take, not the upper layers (inference, prediction, the neural design); look at core v9 and see what it needs. I read the headers, ports and some bodies of `hexn_core_v9.v`, `hexn_bank_v9.v`, `hexn_bank_v19.v`, `hexn_cfgbank_v2.v`, and the Hex-N documents HEXN_DETECTOR_ON_BASE_SCOPING_v1 and LAYER_INTERFACES_v1 (not every line of RTL). Result in `s-core/wirefab/WIREFAB_HEXN_DETECTOR_SCOPE_v1.md`. Short: v9 is a byte-command shell around layer 1 (the bank of K detectors with the on-chip trainer, a settings loader, the hold counter) and layer 2 (the store); only the bank and the hold counter are wanted, with the host training and loading the settings through setup frames (ld_start / ld_wp / ld_wn / ld_thr, one detector at a time in order). The wires (18) fit the existing 32-bit frame; the new part is an adapter (window, setup frames, hold counter, key with confidence) and a wirefab change: the stored-route select is 2 bits (4 slots), Hex-N classes are up to 5 bits, and the slots have to move because RAM 0x34 to 0x3F is taken. Size is arithmetic from the October figures only (about 450 LUT per detector). Open: the exact file list, the confidence rule, NC (cells) 0 or 1, which settings to use first. Nothing is built or simulated.
+
+Next entry: #2198.
