@@ -489,6 +489,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2211: GPS chain through the whole simulated chip PASS (4 fixes); card package prepared (22 Dec).
 - #2210: GPS filter as an S-Core job (programs/gps_filter_v1.s), equals model v8 on 1,800 jobs (22 Dec).
 - #2209: GPS front end in front of the Hex-N bank, bench PASS (22 Dec).
 - #2208: correction of the GPS plan, front-end speed wires modelled (22 Dec).
