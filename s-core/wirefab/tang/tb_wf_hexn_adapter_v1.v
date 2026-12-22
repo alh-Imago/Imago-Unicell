@@ -40,7 +40,7 @@ module tb;
     if (!rr) begin errs = errs + 1; $display("res_ready dropped after the key frame"); end
     rdframe; if (got != w) begin errs = errs + 1; $display("BAD data frame %08h want %08h", got, w); end
     if (rr) begin errs = errs + 1; $display("res_ready did not drop after the data frame"); end
-    n = n + 1; if (rcls == 0) cls0 = cls0 + 1; else if (rcls == 1) cls1 = cls1 + 1; else if (rcls == 2) cls2 = cls2 + 1; else cnone = cnone + 1;
+    $display("WIN %05h %0d %02h", b, rcls, rconf); n = n + 1; if (rcls == 0) cls0 = cls0 + 1; else if (rcls == 1) cls1 = cls1 + 1; else if (rcls == 2) cls2 = cls2 + 1; else cnone = cnone + 1;
   end endtask
   initial begin
     errs = 0; n = 0; cls0 = 0; cls1 = 0; cls2 = 0; cnone = 0; seed = 7;

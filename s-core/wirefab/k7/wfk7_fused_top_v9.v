@@ -1,4 +1,4 @@
-// wfk7_fused_top_v9.v (ledger #2200): wfk7_fused_top_v8.v (left as it ran) with the REAL Hex-N detector layer (wf_hexn_adapter_v2: 3 detectors over 18 wires, power-up settings: class 0 = wires 0-3, class 1 = wires 4-7, class 2 = wires 8-11, threshold 3, no negative weights; NONE = 15). Grid from tang/gen_grid_v53.py ... --ram10 --rsel 4 --rmem 0x10 --scret --loop 0 --ports 113,16 --ports2 10,9. Hex-N files: rtl/hexn_l1/*.v.
+// wfk7_fused_top_v9.v (ledger #2200): wfk7_fused_top_v8.v (left as it ran) with the REAL Hex-N detector layer (wf_hexn_adapter_v2: 3 detectors over 18 wires, power-up settings: class 0 = wires 0-3, class 1 = wires 4-7, class 2 = wires 8-11, threshold 25 (a detector reaches with 3 of its 4 wires set; 4 of 4 gives the longer burst), no negative weights; NONE = 15). Grid from tang/gen_grid_v53.py ... --ram10 --rsel 4 --rmem 0x10 --scret --loop 0 --ports 113,16 --ports2 10,9. Hex-N files: rtl/hexn_l1/*.v.
 // wfk7_fused_top_v8.v (ledger #2191): wfk7_fused_top_v7.v (left as it ran on the card, #2185) with wf_det_adapter_v4 (a new window is always taken) for the ROUTE MEMORY build: grid from tang/gen_grid_v51.py ... --ports2 10,9 --loop 0 --loopclk --rmem 0x10.
 // wfk7_fused_top_v8.v (ledger #2182): wfk7_fused_top_v6.v (left as it ran on the card, #2174) for the GRID-SIDE STREAM LOOP build: grid from tang/gen_grid_v49.py ... --ports2 10,9 --loop 0 (command h) and the detector adapter wf_det_adapter_v4 (key frame, then the word frame).
 // wfk7_fused_top_v8.v (ledger #2173): wfk7_fused_top_v5.v (left as it ran on the card, #2172) with the detector adapter wf_det_adapter_v4: the bank can be loaded at run time by setup frames through the grid (same grid as v5: gen_grid_v48 --ports2 10,9).
@@ -10,7 +10,7 @@
 // the tail starts the batch, the answer comes out of the grid's DATA OUT source). Two JTAG byte links, because there is one cable: the S-Core stays on USER1 (IR 0x02, its tools unchanged), the wirefab is on USER2 (IR 0x03).
 // 50 MHz clock, three LEDs: led0 = heartbeat, led1 = a link in use or an S-Core block done, led2 = a fault (the grid's error flag, a byte lost in the bridge, an S-Core error or trap, or an adapter error code).
 `default_nettype none
-module wfk7_fused_top_v8 #(parameter integer CPB = 434, parameter integer RXGAP = 4400, parameter integer JK = 32,
+module wfk7_fused_top_v9 #(parameter integer CPB = 434, parameter integer RXGAP = 4400, parameter integer JK = 32,
     parameter [20:0] IN_BASE = 21'd570, parameter [20:0] LEN_A = 21'd563, parameter [20:0] OUT_BASE = 21'd4096, parameter [20:0] SCRIPT_A = 21'd256, parameter integer OUTMAX = 32) (
     input  wire       SYS_CLK,
     output wire [2:0] led
@@ -30,7 +30,7 @@ module wfk7_fused_top_v8 #(parameter integer CPB = 434, parameter integer RXGAP 
     wire l0n, l1n, l2n, l3n;
     // ---- the detector (toy bank, 3 classes over 12 wires), on the second port pair
     wire d_vld, d_bit, d_tail, d_in_ready, d_o_bit, d_o_tail, d_o_adv, d_res; wire [15:0] d_nwin, d_ncfg, d_nbad;
-    wf_hexn_adapter_v2 #(.K(3), .NB(18), .AW(7), .PRE(1), .PWP({18'h00F00, 18'h000F0, 18'h0000F}), .PWN(54'd0), .PTHR({7'd3, 7'd3, 7'd3}))
+    wf_hexn_adapter_v2 #(.K(3), .NB(18), .AW(7), .PRE(1), .PWP({18'h00F00, 18'h000F0, 18'h0000F}), .PWN(54'd0), .PTHR({7'd25, 7'd25, 7'd25}))
         det (.clk(clk), .rst(!por_done), .in_vld(d_vld), .in_bit(d_bit), .in_tail(d_tail), .in_ready(d_in_ready), .out_rewind(run_start), .out_adv(d_o_adv), .out_bit(d_o_bit), .out_tail(d_o_tail), .res_ready(d_res), .n_win(d_nwin), .n_cfg(d_ncfg), .n_bad(d_nbad));
     board_top_wfgrid #(.CPB(CPB)) grid (.BOARD_CLK(clk), .UART_RX(to_grid), .UART_TX(from_grid), .LED0_N(l0n), .LED1_N(l1n), .LED2_N(l2n), .LED3_N(l3n),
         .ad_k_vld(k_vld), .ad_k_bit(k_bit), .ad_k_tail(k_tail), .ad_in_ready(in_ready), .ad_out_bit(o_bit), .ad_out_tail(o_tail), .ad_out_adv(o_adv), .ad_run_start(run_start), .ad_res_i(ad_res_ready),

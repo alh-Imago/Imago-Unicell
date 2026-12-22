@@ -489,6 +489,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2201: wfhex card build for the Hex-N detector (top v9, tcl v9, card v19), sim PASS (22 Dec).
 - #2200: Hex-N detector layer through the wirefab in simulation, PASS (adapter v2, top v9, 22 Dec).
 - #2199: gen_grid_v53 --rsel (16 stored routes, --ram10), sim PASS (22 Dec).
 - #2198: real Hex-N detector (bank v19 + hold) behind wf_hexn_adapter_v1, bench PASS (22 Dec).

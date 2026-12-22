@@ -24,7 +24,7 @@ module tb;
      .ad2_k_vld(d_vld), .ad2_k_bit(d_bit), .ad2_k_tail(d_tail), .ad2_in_ready(d_inr), .ad2_out_bit(d_obit), .ad2_out_tail(d_otail), .ad2_out_adv(d_oadv), .ad2_res_i(d_rr));
   wire d_vld, d_bit, d_tail, d_inr, d_obit, d_otail, d_oadv, d_rr; wire [15:0] d_nw;
   reg rst_h = 1'b1; initial begin #300 rst_h = 1'b0; end
-  wf_hexn_adapter_v2 #(.K(3), .NB(18), .AW(7), .PRE(1), .PWP({18'h00F00, 18'h000F0, 18'h0000F}), .PWN(54'd0), .PTHR({7'd3, 7'd3, 7'd3})) det (.clk(clk), .rst(rst_h), .in_vld(d_vld), .in_bit(d_bit), .in_tail(d_tail), .in_ready(d_inr), .out_rewind(run_start), .out_adv(d_oadv), .out_bit(d_obit), .out_tail(d_otail), .res_ready(d_rr), .n_win(d_nw), .n_cfg(), .n_bad());
+  wf_hexn_adapter_v2 #(.K(3), .NB(18), .AW(7), .PRE(1), .PWP({18'h00F00, 18'h000F0, 18'h0000F}), .PWN(54'd0), .PTHR({7'd25, 7'd25, 7'd25})) det (.clk(clk), .rst(rst_h), .in_vld(d_vld), .in_bit(d_bit), .in_tail(d_tail), .in_ready(d_inr), .out_rewind(run_start), .out_adv(d_oadv), .out_bit(d_obit), .out_tail(d_otail), .res_ready(d_rr), .n_win(d_nw), .n_cfg(), .n_bad());
   sc_top_k7_fused_v4 #(.IN_BASE(IN_BASE), .LEN_A(LEN_A), .OUT_BASE(OUT_BASE), .SCRIPT_A(SCRIPT_A), .OUTMAX(OUTMAX), .NB(2), .S(8), .QD(16), .IMEM_WORDS(1024), .DMW(16), .DSH(256), .SHL(14), .FZ(1), .ULW(5), .NU(2), .MULU(6), .FAR_AW(16), .JK(32), .RXGAP(512))
      sc (.SYS_CLK(clk), .led(sled), .in_vld(k_vld), .in_bit(k_bit), .in_tail(k_tail), .in_ready(in_ready), .out_rewind(run_start), .out_adv(o_adv), .out_bit(o_bit), .out_tail(o_tail),
          .ad_busy(ad_busy), .ad_res_ready(ad_res_ready), .ad_err(ad_err), .ad_in_words(ad_in_words));
