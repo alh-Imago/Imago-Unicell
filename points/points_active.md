@@ -373,4 +373,8 @@ Alan's step 4. I read `wf_sc_adapter_v3.v` and the earlier #2166 test (one store
 
 Not checked: a card build (size and timing after the extra states), the S-Core on the real card inside the loop (job image loaded over its own JTAG, job count 1), a longer stream, an S-Core job that fails or never ends (the timeout path), the stream of 200 words.
 
-Next entry: #2195.
+## #2195 (22 Dec): CARD BUILD for the S-Core route written (grid wfsc, card script v18; top v8 and tcl v8 unchanged); not built, not run on the card
+
+No new top or Vivado script is needed: top v8 already holds both adapters (S-Core and detector v4); only the grid changes: `wfsc_16x8_20261222_1` = `gen_grid_v52.py --loop 0 --loopclk --rmem 0x10 --scret` with the usual flags and kinds. iverilog elaboration of top v8 with this grid: no error. Card script `tang/wffused_card_v18.py`: as v17 (host writes only the search template RAM 0x37, the S-Core return header RAM 0x36 = ent(16,2,127,1,0), the sink IDs 0x10 + class with class 2 in the table word of cell 113, and empty slots), plus the S-Core job image (vscale, 1 word in, 1 out) written over the S-Core's own JTAG register and read back as in wffused_card_v10, then batches of N words: a class 2 word must come back as 2x+1 of the word sent at sink 127 with the via-S-Core flag; classes 0, 1 and reject as before; prints clocks for S-Core words and sink words. `--fail` as in v17. The selftest model uses made-up clock numbers (9500 / 1870) and checks only the script's plumbing. Note on scope, as Alan asked: the detector here is still the TOY one (12 coded wires, 3 classes, counted weights) and the S-Core job is the toy `2x+1`; the real Hex-N core is plan step 5.
+
+Next entry: #2196.

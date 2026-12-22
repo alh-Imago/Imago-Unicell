@@ -487,3 +487,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2192: route memory on the card PASS, 200 words, 4 searched / 196 replayed, 1867 vs 1870 clocks (22 Dec).
 - #2193: route memory failure fallback on the card PASS (--fail), 200 words, bad 0 (22 Dec).
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
+- #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
