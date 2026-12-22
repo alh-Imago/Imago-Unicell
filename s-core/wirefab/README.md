@@ -489,6 +489,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2205: GPS chain model v3, S-Core filter plus rejection-type rates (22 Dec).
 - #2204: GPS chain model v2, tuned wire edges, long outages (22 Dec).
 - #2203: Python model of the GPS cleaning chain (gps_chain_model_v1.py), no hardware (22 Dec).
 - #2202: Hex-N detector layer on the card (wfhex), 200 words PASS, 16.10 % LUT (22 Dec).
