@@ -502,4 +502,8 @@ Full entry and document: gps-chain/builds/wfgrp7/LEDGER.md and SCOPE_v1.md (comm
 
 Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 88c2ad4). The lower-numbered cell of the pair won in all four pairs, also where it is the farther cell if cells are numbered along rows of 16 from the source (assumed, not checked); cause not analysed. Simulation only, 8 words.
 
-Next entry: #2224.
+### #2224 (22 Dec): pointer: step 7 test T2, a group of four sinks per class by rotating the member in the key, simulation PASS, no grid change (wfgrp7-4), in Imago-FPGA-Explorations
+
+Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 30fbfe7). New adapter wf_hexn_adapter_v3.v (GRP parameter) and bench; 16 words, two classes of four sinks, every word intact at the member its rotation names, first eight searched and next eight replayed, all eight sinks used. A rotation, not whichever-is-free; plain sinks only, so no time gain; simulation only.
+
+Next entry: #2225.
