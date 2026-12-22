@@ -73,4 +73,4 @@ def main():
         cnt = [cls.count(k) for k in range(4)]
         est = sum(100.0 * (q[1] + q[2] + q[3]) / 32 for q in qual[32:]) / max(1, N - 32); tb = 100.0 * len(bad) / N
         print('%-26s %8.1f %8.1f %8.1f | %6d %6d | %9d %9.1f | %s   est %.1f %%  reacq %d' % (name, rms, mx, jump, len(harm), caught, fa, tb, '/'.join(map(str, cnt)), est, nre[0])); nre[0] = 0
-main()
+if __name__ == "__main__": main()
