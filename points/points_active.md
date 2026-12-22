@@ -490,4 +490,8 @@ Alan (22 Dec, 18:30): archive the build-specific files here with a pointer to th
 
 Full entry: https://github.com/alh-Imago/Imago-FPGA-Explorations, gps-chain/builds/wfgps6/LEDGER.md (commit 227c9e8). Whole chip in simulation, 8 fixes, each at the sink its detector class was given to by the sink table words, answer words equal to the model: PASS. Not built, not on the card. Convention from now (Alan, 22 Dec 19:13): each entry in a build's own ledger there gets a one-line pointer entry here.
 
-Next entry: #2221.
+### #2221 (22 Dec): pointer: step 7 first experiment (same ID on several sinks) in simulation as build wfgrp7, entry wfgrp7-1 in Imago-FPGA-Explorations
+
+Full entry: https://github.com/alh-Imago/Imago-FPGA-Explorations, gps-chain/builds/wfgrp7/LEDGER.md (commit 193a545). Result: with two sinks holding the same ID the scout found one (the lower-numbered of the pair in all three runs, 100/101, 101/102, 102/103), all six words went there and the route memory kept using it; the other sink received nothing. A group does not spread the words with this grid; it would need a choice per word (new hardware). Simulation only, one class, 6 words per run, not on the card.
+
+Next entry: #2222.

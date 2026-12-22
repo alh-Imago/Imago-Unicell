@@ -491,6 +491,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2221: pointer to wfgrp7-1 (step 7, same ID on several sinks, simulation) in Imago-FPGA-Explorations (22 Dec).
 - #2220: pointer to wfgps6-1 (step 6, sink-defined rules, simulation PASS) in Imago-FPGA-Explorations (22 Dec).
 - #2219: GPS chain files archived (s-core/archive/gps-chain/), pointer to Imago-FPGA-Explorations (22 Dec).
 - #2218: time-code GPS chain built and run on the card, PASS 120/120 (22 Dec).
