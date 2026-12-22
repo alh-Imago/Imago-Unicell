@@ -482,3 +482,5 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2187: design of route memory (WIREFAB_ROUTE_MEMORY_DESIGN_v1.md), design only (21 Dec).
 - #2188: route memory in gen_grid_v51 (--rmem), fabric sim PASS; replay 3 clocks slower than the search (21 Dec).
 - #2189: route memory failure-fallback sim (wfdet_sim_v6.py) FAILED; suspected adapter v3 blocking (21-22 Dec).
+- #2190: adapter v4 (in_ready = 1), route memory fallback sim PASS (22 Dec).
+- #2191: card build for route memory (top v8, tcl v8, grid wfmem, card script v17) written, not built (22 Dec).
