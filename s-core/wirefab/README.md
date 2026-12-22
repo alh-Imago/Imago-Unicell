@@ -485,3 +485,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2190: adapter v4 (in_ready = 1), route memory fallback sim PASS (22 Dec).
 - #2191: card build for route memory (top v8, tcl v8, grid wfmem, card script v17) written, not built (22 Dec).
 - #2192: route memory on the card PASS, 200 words, 4 searched / 196 replayed, 1867 vs 1870 clocks (22 Dec).
+- #2193: route memory failure fallback on the card PASS (--fail), 200 words, bad 0 (22 Dec).
