@@ -494,4 +494,12 @@ Full entry: https://github.com/alh-Imago/Imago-FPGA-Explorations, gps-chain/buil
 
 Full entry: https://github.com/alh-Imago/Imago-FPGA-Explorations, gps-chain/builds/wfgrp7/LEDGER.md (commit 193a545). Result: with two sinks holding the same ID the scout found one (the lower-numbered of the pair in all three runs, 100/101, 101/102, 102/103), all six words went there and the route memory kept using it; the other sink received nothing. A group does not spread the words with this grid; it would need a choice per word (new hardware). Simulation only, one class, 6 words per run, not on the card.
 
-Next entry: #2222.
+### #2222 (22 Dec): pointer: scope of the per-word sink choice for step 7 (wfgrp7-2, document only), in Imago-FPGA-Explorations
+
+Full entry and document: gps-chain/builds/wfgrp7/LEDGER.md and SCOPE_v1.md (commit 88c2ad4). Resolution found without a grid change: rotate the key in the front end so {class, member} picks the slot and the sink (option O3); a true whichever-is-free choice needs several words in flight and a second S-Core input (O2, large). Nothing built.
+
+### #2223 (22 Dec): pointer: step 7 second experiment, a different same-ID pair per class, simulation (wfgrp7-3), in Imago-FPGA-Explorations
+
+Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 88c2ad4). The lower-numbered cell of the pair won in all four pairs, also where it is the farther cell if cells are numbered along rows of 16 from the source (assumed, not checked); cause not analysed. Simulation only, 8 words.
+
+Next entry: #2224.
