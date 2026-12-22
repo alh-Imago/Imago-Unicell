@@ -341,4 +341,10 @@ Plan: gen v51 `--rmem` (empty-slot test, search by ID, write-back, fallback when
 
 Clocks: first arrivals 1867, repeats 1870. So in the fabric the replay is 3 clocks SLOWER than the search, not faster (the earlier guess in #2186/#2187 that the saving might be small was right; there is no saving here). Why: not analysed; the repeat does extra reads of the slot words 1 and 2 (F_D6), which the search path does not, which would fit 3 clocks but is NOT checked. What the memory does give: the host no longer writes any routes (the grid learns them), which is the base for sink-defined rules (plan item 6). Not measured: anything on the card; a blocked route.
 
-Next entry: #2189.
+## #2189 (21-22 Dec): ROUTE MEMORY FAILURE FALLBACK simulation FAILED: the loop stopped bad at word 0, count 0 (wfdet_sim_v6.py)
+
+`tang/wfdet_sim_v6.py` = sim v5 with a BAD stored route in the slot of class 0 (RAM 0x20 = route to cell 50, not a sink), words of classes 0,1,0,1. Wanted: word 0 fails its replay, the slot is cleared, the word is searched and delivered (FIRST), word 1 searched, words 2 and 3 replayed. Got (about 50 minutes of simulation): record done, BAD, status 0, count 0, no Y frame written. "ROUTE MEMORY FALLBACK SIM: FAIL". So the fallback did not work in this build.
+
+Cause: NOT proven (no trace was taken). Reading the code: the record shows status 0 and count 0, which fits the loop stopping in H_G2 (the window run of a word did not end with status 3), where a_st is not written. A reading that fits: the failed route run never reads the data frame of the detector adapter v3 out; `res_ready` stays high; v3 has `in_ready = ~res_ready`, so the next window frame is refused, the window run of the redo does not finish, and the loop stops. If that is right, the same wedge would follow ANY failed route run in the v3 loop build, on the card too, not only with route memory. Not verified.
+
+Next entry: #2190.
