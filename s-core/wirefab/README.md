@@ -489,6 +489,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2215: time codes in the chip: bench, interpreter and full-chip sim PASS; build pending (22 Dec).
 - #2214: GPS chain built and run on the card, PASS 120/120 (22 Dec).
 - #2213: time codes + probation after a gap, model v9 on real runs (22 Dec).
 - #2212: chain model on real recorded bicycle GPS data; gaps and range weaknesses (22 Dec).
