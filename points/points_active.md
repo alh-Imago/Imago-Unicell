@@ -518,4 +518,8 @@ Full entry: sensorpack/LEDGER.md (commit e9e5d9e). Alan asked for a PC-side sour
 
 Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6daf657). WNS +2.296, WHS +0.016, unrouted nets 0, 74,101 endpoints; card test v22: every fix at the sink its class rule names, S-Core answers equal to the model, suspect 4/3 and garbage 8/8 at the two members in turn, none group used once; clocks equal the simulation (41,078 against 41,076). Routing test, not a cleaning test.
 
-Next entry: #2228.
+### #2228 (23 Dec): pointer: id-keyed front end for the sensorpack words made as build wfsens1 (wfsens1-1): whole-chip simulation PASS 24 of 24, card build prepared, not built
+
+Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit e489a9d). New front end wf_id_front_v1 keys each word by its channel id (bits 31:28; 16 ids fill the 16 route slots, no grid change), top v13 and Vivado script v13 made, 16 sinks placed on the grid; simulation of 24 words (8 from the sensorpack scenario, one synthetic per id): every word at the sink of its id, all 16 ids, none via the S-Core, repeats replayed. Not built, not on the card, no size or timing figure yet. No rotation over several sinks per id in this version.
+
+Next entry: #2229.
