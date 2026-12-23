@@ -558,4 +558,8 @@ Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 13d7329). 86 job words (i
 
 Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit f5d90bd, repository Imago-FPGA-Explorations). A 64-word table (16 id entries, job addresses) the host fills over a byte link on user register 3 (not yet tried on the card; chains 1 and 2 are the proven ones); every id entry is "drop" after reset. Simulation: 64 words written and read back, bad bytes counted, a deliberately broken write path is caught. No word is routed by the table yet. Scope: wfsens3/SCOPE_IDTABLE_v1.md.
 
-Next entry: #2238.
+### #2238 (23 Dec): pointer: wfsens4 step 1 on the card, PASS: JTAG user register 3 carries the id table link (wfsens4-2)
+
+Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit d6d5143). Small test design 1,477 LUT, WNS +10.581, WHS +0.057, unrouted 0. Card: unloaded table reads "drop", 64 random words and the wfsens3 table written and read back with 0 differences, bad bytes ignored. Two earlier host-script failures (a wrong read call; a stale reply left by a run that stopped early) were script faults, not card faults, and are logged in the entry. No word is routed by the table yet; step 2 is the front end and adapter reading it.
+
+Next entry: #2239.
