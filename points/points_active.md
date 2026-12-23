@@ -530,4 +530,8 @@ Alan (23 Dec 07:28): the reference to the new repository was only in the wirefab
 
 Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit b1dc8dd), notes SCOPE_ROUTEMEM_v1.md and SCOPE_JOBTABLE_v1.md. Route memory: gen_grid_v54 with --rsel 5 (32 stored routes, slots 0x40..0xBF, the free range to be shown), front end v2 with member bits; round robin, not true balancing. Jobs: stage 1 a job per id (adapter table), stage 2 several jobs per batch (needs the loop to overlap), stage 3 more blocks; the feed, not the compute, is the limit today. Nothing built or run.
 
-Next entry: #2231.
+### #2231 (23 Dec): pointer: wfsens1 built (timing met, 48,927 LUT, 16.39 %) and card test PASS 120 of 120: sensorpack words routed by channel id (wfsens1-3)
+
+Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit 6aeb91b). WNS +1.988, WHS +0.046, unrouted nets 0, 72,531 endpoints; card test: 120 of 120 words unchanged at the sink of their id, all 16 ids, none via the S-Core, first arrivals searched and repeats replayed, clocks equal the simulation. Correction of a guess in wfsens1-1: the build is NOT smaller than wfgps6 (341 LUTs more, 379 registers fewer; reason not checked). One sink per id; sensorpack words are simulated.
+
+Next entry: #2232.
