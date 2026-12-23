@@ -528,3 +528,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2199: gen_grid_v53 --rsel (16 stored routes, --ram10), sim PASS (22 Dec).
 - #2198: real Hex-N detector (bank v19 + hold) behind wf_hexn_adapter_v1, bench PASS (22 Dec).
 - #2197: scope of the real Hex-N detector layer in front of the wirefab (WIREFAB_HEXN_DETECTOR_SCOPE_v1.md), scoping only (22 Dec).
+- #2234 (23 Dec): pointer to build wfsens3 in Imago-FPGA-Explorations: a job per id (adapter id table, two sensor jobs), whole-chip simulation PASS, not built.

@@ -542,4 +542,8 @@ Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 932ec46). The slot area 0
 
 Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 7a1962a). WNS +2.583, WHS +0.032, unrouted nets 0, 73,299 endpoints; card test: 120 of 120 words unchanged at the sink their id and member name, all 32 sinks used, busy ids split evenly, clocks equal the simulation. +1,600 LUTs over wfsens1 for 16 more sink cells (about 100 per cell if the cells account for all of it: not separated from the counters and the fifth select bit). Round robin, not load balancing; MB 2 (4 sinks for 8 ids) simulated only.
 
-Next entry: #2234.
+### #2234 (23 Dec): pointer: build wfsens3 (a job per id): adapter with an id-to-job table, two sensor jobs, whole-chip simulation PASS; not built (wfsens3-1)
+
+Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 4aeba90, repository Imago-FPGA-Explorations). The S-Core adapter picks the job from the id of the arriving word (table fixed at build time); ids 0 to 3 run a peak-hold and three low-pass jobs, each with its own window and state. Job code against a Python model 0 differences on 400 words; front end and adapter unit tests pass (a wrong table is caught); whole-chip simulation with the real S-Core, 9 words in two runs, all answers equal the model with the state carried, plain ids still reach their sinks. Not built, not on the card, no size or timing; the table is not yet loaded by the host.
+
+Next entry: #2235.
