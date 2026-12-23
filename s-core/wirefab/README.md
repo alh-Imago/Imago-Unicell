@@ -491,6 +491,7 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2194: route to the S-Core inside the loop (gen_grid_v52 --scret), sim with the real S-Core PASS (22 Dec).
 - #2195: card build for the S-Core route (grid wfsc, card script v18) written, not built (22 Dec).
 - #2196: route to the S-Core inside the loop on the card PASS, 200 words, 56 through the S-Core (22 Dec).
+- #2229: the new repository is linked from the S-Core page, the documentation index and the session start page (docs only, 23 Dec).
 - #2228: pointer to wfsens1-1 (id-keyed front end, simulation PASS, card build prepared) in Imago-FPGA-Explorations (23 Dec).
 - #2227: pointer to wfgps6-3 (built, timing met, card test PASS 120 of 120) in Imago-FPGA-Explorations (23 Dec).
 - #2226: pointer to sensorpack-1 (host-side sensor and protocol source, tests PASS) in Imago-FPGA-Explorations (23 Dec).

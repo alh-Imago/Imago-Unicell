@@ -175,3 +175,9 @@ proposals with nothing yet built to verify against. Each entry there
 says so plainly at its own top, so the distinction from the rest of
 `docs/` stays honest rather than diluting what "verified" means
 everywhere else.
+
+## Related repositories
+
+- [alh-Imago/Imago-FPGA-Explorations](https://github.com/alh-Imago/Imago-FPGA-Explorations): applications built on the wirefab and the S-Core (GPS cleaning chain, sensor and protocol source, id routing), one folder per build with its own ledger.
+- [alh-Imago/Onion](https://github.com/alh-Imago/Onion): the archive and compression tool (prior art is checked there before a new construction; the `.onion` kit format).
+- [alh-Imago/Aether](https://github.com/alh-Imago/Aether): event-driven cells influenced by the path history of data.

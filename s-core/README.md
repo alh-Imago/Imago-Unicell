@@ -98,6 +98,8 @@ Inside the shell (`help` lists everything; the generated list is `SHELL_v49.md`)
 | `FILE_MAP_v2.md` | every numbered family, newest version, in `s-core/` and `s-core/archive/` (made by `make_file_map_v1.py`) | current |
 | `archive/README.md` | what was retired, when, and how to bring it back | current |
 
+**Applications built on the S-Core and the wirefab** (the GPS cleaning chain, the sensor and protocol source, sink-defined routing) live in their own repository, [alh-Imago/Imago-FPGA-Explorations](https://github.com/alh-Imago/Imago-FPGA-Explorations), one folder per build with its own ledger. This repository is pinned there as a submodule (branch `S-Core_go`). The archive pointer is in [`archive/README.md`](archive/README.md); the one-line pointers to each build entry are in the ledger and in [`wirefab/README.md`](wirefab/README.md).
+
 ## The current files
 
 Files are cloned and numbered, never edited once proven; the newest version of each family is the one to use.

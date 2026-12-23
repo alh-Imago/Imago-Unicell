@@ -12,6 +12,8 @@
 
 ## Current line (2026-10, ledger #886 onward) -- read these first
 
+Applications built on the wirefab and S-Core are NOT in this repository: they are in alh-Imago/Imago-FPGA-Explorations (one folder per build, own ledger per build; each new-repo ledger entry has a one-line pointer in this ledger).
+
 **S-Core_go work: also read `s-core/S_CORE_TODO.md` (living to-do list; tick items off as they are done, ledger #1525).**
 
 Active work is on the **Tang Nano 20K** with the **sub (v4s) and flex

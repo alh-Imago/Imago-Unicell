@@ -522,4 +522,8 @@ Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6daf657). WNS +2.296, WHS 
 
 Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit e489a9d). New front end wf_id_front_v1 keys each word by its channel id (bits 31:28; 16 ids fill the 16 route slots, no grid change), top v13 and Vivado script v13 made, 16 sinks placed on the grid; simulation of 24 words (8 from the sensorpack scenario, one synthetic per id): every word at the sink of its id, all 16 ids, none via the S-Core, repeats replayed. Not built, not on the card, no size or timing figure yet. No rotation over several sinks per id in this version.
 
-Next entry: #2229.
+### #2229 (23 Dec): docs: the new repository Imago-FPGA-Explorations is now linked from the S-Core page, the documentation index and the session start page; the new repository has a Related repositories section
+
+Alan (23 Dec 07:28): the reference to the new repository was only in the wirefab page; spread it to the other read-me files so they tie together. Done: s-core/README.md (a paragraph after the What to read table), docs/README.md (Related repositories: the new repository, Onion, Aether), current/START.md (applications are not in this repository, pointers go to the ledger); the core root README (since #2216), wirefab/README.md, archive/README.md, Onion and Aether already had it. In the new repository (commit 83e6f4b): a Related repositories table (core, Onion, Aether) in the root README and a line in gps-chain and sensorpack. Docs only, no design or measurement. The repository description and topics could not be set from here (GitHub settings writes are refused by the proxy): Alan sets them.
+
+Next entry: #2230.
