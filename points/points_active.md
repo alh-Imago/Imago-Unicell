@@ -514,4 +514,8 @@ Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6e18d1d). Files in Imago-F
 
 Full entry: sensorpack/LEDGER.md (commit e9e5d9e). Alan asked for a PC-side source of simulated sensors with protocols (CAN, Modbus RTU, NMEA) and feedback, many at once, ids for the wirefab; route 1 first (host link), then UART, then PCI with the new PC. Made: protocols, five sensor models plus replay, mixer, recorder, routing model, runner; 17 tests OK, every single-bit wire error in over 10,000 flips rejected, published CRC and checksum vectors matched. Not on the card: the built front ends key by GPS class, so an id-keyed front end is still to make.
 
-Next entry: #2227.
+### #2227 (23 Dec): pointer: wfgps6 built (timing met, 48,586 LUT, 16.27 %) and card test PASS 120 of 120 (wfgps6-3)
+
+Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6daf657). WNS +2.296, WHS +0.016, unrouted nets 0, 74,101 endpoints; card test v22: every fix at the sink its class rule names, S-Core answers equal to the model, suspect 4/3 and garbage 8/8 at the two members in turn, none group used once; clocks equal the simulation (41,078 against 41,076). Routing test, not a cleaning test.
+
+Next entry: #2228.
