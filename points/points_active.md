@@ -538,4 +538,8 @@ Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit 6aeb91b). WNS +1.988, WHS
 
 Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 932ec46). The slot area 0x40 to 0xBF was shown unused by the generator's own logic (listed from the generated grid) and the generator asserts it ends before the config word 0xC0. v54 writes byte-identical grids to v53 for --rsel 2, 3, 4; the new front end with MB 0 equals v1 on 400 random words; rotation unit test MB 1, 2, 3 passes (and fails with a wrong expectation); simulation of 40 words each with all 32 sinks used passes. Round robin, not load balancing. Not built, not on the card, no size or timing yet.
 
-Next entry: #2233.
+### #2233 (23 Dec): pointer: wfsens2 built (timing met, 50,527 LUT, 16.92 %) and card test PASS 120 of 120: two sinks per id by 32 stored routes (wfsens2-2)
+
+Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 7a1962a). WNS +2.583, WHS +0.032, unrouted nets 0, 73,299 endpoints; card test: 120 of 120 words unchanged at the sink their id and member name, all 32 sinks used, busy ids split evenly, clocks equal the simulation. +1,600 LUTs over wfsens1 for 16 more sink cells (about 100 per cell if the cells account for all of it: not separated from the counters and the fifth select bit). Round robin, not load balancing; MB 2 (4 sinks for 8 ids) simulated only.
+
+Next entry: #2234.
