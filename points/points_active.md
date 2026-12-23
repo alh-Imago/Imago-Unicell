@@ -510,4 +510,8 @@ Full entry: gps-chain/builds/wfgrp7/LEDGER.md (commit 30fbfe7). New adapter wf_h
 
 Full entry: gps-chain/builds/wfgps6/LEDGER.md (commit 6e18d1d). Files in Imago-FPGA-Explorations: front end wf_hexn_gps_v4.v (MB 1), top wfk7_fused_top_v12.v, Vivado script v12 (reads core files from this repository, this build's own files from the new one), card script v22 (selftest PASS against the model), grid package wfgps6_16x8_20261222_1 (gen_grid_v53, two more sink cells). Whole-chip simulation of 12 fixes: S-Core answers equal to the model, suspect, garbage and none fixes delivered to their groups in turn. A routing test: the filter sees only the plausible fixes. The scope of a second S-Core input (wfgrp7, SCOPE_S2_v1.md) found about +18,100 LUTs (estimate) and that any speed-up needs the loop rewritten to keep several words in flight: not built.
 
-Next entry: #2226.
+### #2226 (23 Dec): pointer: sensorpack v1 (host-side sensor and protocol source, route 1) made in Imago-FPGA-Explorations as sensorpack-1, tests PASS, not on the card
+
+Full entry: sensorpack/LEDGER.md (commit e9e5d9e). Alan asked for a PC-side source of simulated sensors with protocols (CAN, Modbus RTU, NMEA) and feedback, many at once, ids for the wirefab; route 1 first (host link), then UART, then PCI with the new PC. Made: protocols, five sensor models plus replay, mixer, recorder, routing model, runner; 17 tests OK, every single-bit wire error in over 10,000 flips rejected, published CRC and checksum vectors matched. Not on the card: the built front ends key by GPS class, so an id-keyed front end is still to make.
+
+Next entry: #2227.
