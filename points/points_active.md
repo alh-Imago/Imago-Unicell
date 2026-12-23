@@ -546,4 +546,8 @@ Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 7a1962a). WNS +2.583, WHS
 
 Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 4aeba90, repository Imago-FPGA-Explorations). The S-Core adapter picks the job from the id of the arriving word (table fixed at build time); ids 0 to 3 run a peak-hold and three low-pass jobs, each with its own window and state. Job code against a Python model 0 differences on 400 words; front end and adapter unit tests pass (a wrong table is caught); whole-chip simulation with the real S-Core, 9 words in two runs, all answers equal the model with the state carried, plain ids still reach their sinks. Not built, not on the card, no size or timing; the table is not yet loaded by the host.
 
-Next entry: #2235.
+### #2235 (23 Dec): pointer: wfsens3 built, timing met (51,310 LUT, 17.18 %); card test pending (wfsens3-2)
+
+Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 24648ac). WNS +2.440, WHS +0.055, unrouted nets 0, 73,291 endpoints; +783 LUTs over wfsens2 (not split between the id table, the job mask and the address muxes). Not yet on the card.
+
+Next entry: #2236.
