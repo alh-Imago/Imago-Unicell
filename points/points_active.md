@@ -562,4 +562,8 @@ Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit f5d90bd, repository Imago
 
 Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit d6d5143). Small test design 1,477 LUT, WNS +10.581, WHS +0.057, unrouted 0. Card: unloaded table reads "drop", 64 random words and the wfsens3 table written and read back with 0 differences, bad bytes ignored. Two earlier host-script failures (a wrong read call; a stale reply left by a run that stopped early) were script faults, not card faults, and are logged in the entry. No word is routed by the table yet; step 2 is the front end and adapter reading it.
 
-Next entry: #2239.
+### #2239 (23 Dec): pointer: wfsens4 step 2 simulated: front end and adapter read the host-loaded id table (wfsens4-3)
+
+Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 125694d, repository Imago-FPGA-Explorations). The key of a word and the S-Core job with its addresses now come from the table the host writes over JTAG user register 3; a "drop" word goes to a counted catch-all sink because the grid flags an error for a word without a result. Simulation only: unit tests equal the wfsens3 front end and adapter at every clock, and a whole-chip run with the real S-Core passes with two different tables and no rebuild (5 and 6 words). Not built in Vivado, not on the card; a card with an unloaded table sends words to key slot 0 (the S-Core route), so the host must load the table first.
+
+Next entry: #2240.

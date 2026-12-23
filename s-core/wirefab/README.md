@@ -533,3 +533,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2236 (23 Dec): pointer to wfsens3-3: card test PASS 120 of 120, a job per id.
 - #2237 (23 Dec): pointer to wfsens4-1: host-loaded id table, step 1 (table, byte protocol, chain 3 test build), simulation PASS, not built.
 - #2238 (23 Dec): pointer to wfsens4-2: id table step 1 on the card, PASS (JTAG user register 3).
+- #2239 (23 Dec): pointer to wfsens4-3: id table step 2 simulated: front end and adapter read the host-loaded table, two tables in the whole-chip sim, not built.
