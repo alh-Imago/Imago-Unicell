@@ -554,4 +554,8 @@ Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 24648ac). WNS +2.440, WHS
 
 Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 13d7329). 86 job words (ids 0 to 3) answered via the S-Core and equal to the Python model with state carried; 34 plain words unchanged at their sinks; job words 10,685 to 11,822 clocks (simulation 10,686 to 11,829). Simulated sensor words; the id table is still fixed at build time.
 
-Next entry: #2237.
+### #2237 (23 Dec): pointer: build wfsens4 step 1: host-loaded id table (table, byte protocol, JTAG user register 3 test build); simulation PASS, not built (wfsens4-1)
+
+Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit f5d90bd, repository Imago-FPGA-Explorations). A 64-word table (16 id entries, job addresses) the host fills over a byte link on user register 3 (not yet tried on the card; chains 1 and 2 are the proven ones); every id entry is "drop" after reset. Simulation: 64 words written and read back, bad bytes counted, a deliberately broken write path is caught. No word is routed by the table yet. Scope: wfsens3/SCOPE_IDTABLE_v1.md.
+
+Next entry: #2238.

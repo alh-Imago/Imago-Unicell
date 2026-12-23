@@ -531,3 +531,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2234 (23 Dec): pointer to build wfsens3 in Imago-FPGA-Explorations: a job per id (adapter id table, two sensor jobs), whole-chip simulation PASS, not built.
 - #2235 (23 Dec): pointer to wfsens3-2: built, timing met, 51,310 LUT; card test pending.
 - #2236 (23 Dec): pointer to wfsens3-3: card test PASS 120 of 120, a job per id.
+- #2237 (23 Dec): pointer to wfsens4-1: host-loaded id table, step 1 (table, byte protocol, chain 3 test build), simulation PASS, not built.
