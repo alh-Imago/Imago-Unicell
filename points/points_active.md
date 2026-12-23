@@ -526,4 +526,8 @@ Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit e489a9d). New front end w
 
 Alan (23 Dec 07:28): the reference to the new repository was only in the wirefab page; spread it to the other read-me files so they tie together. Done: s-core/README.md (a paragraph after the What to read table), docs/README.md (Related repositories: the new repository, Onion, Aether), current/START.md (applications are not in this repository, pointers go to the ledger); the core root README (since #2216), wirefab/README.md, archive/README.md, Onion and Aether already had it. In the new repository (commit 83e6f4b): a Related repositories table (core, Onion, Aether) in the root README and a line in gps-chain and sensorpack. Docs only, no design or measurement. The repository description and topics could not be set from here (GitHub settings writes are refused by the proxy): Alan sets them.
 
-Next entry: #2230.
+### #2230 (23 Dec): pointer: two scope notes for the id build (wfsens1-2): several sinks per id by a wider route memory, and an id table with a job per id and more than one S-Core job; scope only
+
+Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit b1dc8dd), notes SCOPE_ROUTEMEM_v1.md and SCOPE_JOBTABLE_v1.md. Route memory: gen_grid_v54 with --rsel 5 (32 stored routes, slots 0x40..0xBF, the free range to be shown), front end v2 with member bits; round robin, not true balancing. Jobs: stage 1 a job per id (adapter table), stage 2 several jobs per batch (needs the loop to overlap), stage 3 more blocks; the feed, not the compute, is the limit today. Nothing built or run.
+
+Next entry: #2231.
