@@ -550,4 +550,8 @@ Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 4aeba90, repository Imago
 
 Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 24648ac). WNS +2.440, WHS +0.055, unrouted nets 0, 73,291 endpoints; +783 LUTs over wfsens2 (not split between the id table, the job mask and the address muxes). Not yet on the card.
 
-Next entry: #2236.
+### #2236 (23 Dec): pointer: wfsens3 on the card, PASS 120 of 120: a job per id (wfsens3-3)
+
+Full entry: gps-chain/builds/wfsens3/LEDGER.md (commit 13d7329). 86 job words (ids 0 to 3) answered via the S-Core and equal to the Python model with state carried; 34 plain words unchanged at their sinks; job words 10,685 to 11,822 clocks (simulation 10,686 to 11,829). Simulated sensor words; the id table is still fixed at build time.
+
+Next entry: #2237.
