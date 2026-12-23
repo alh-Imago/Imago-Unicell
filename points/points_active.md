@@ -534,4 +534,8 @@ Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit b1dc8dd), notes SCOPE_ROU
 
 Full entry: gps-chain/builds/wfsens1/LEDGER.md (commit 6aeb91b). WNS +1.988, WHS +0.046, unrouted nets 0, 72,531 endpoints; card test: 120 of 120 words unchanged at the sink of their id, all 16 ids, none via the S-Core, first arrivals searched and repeats replayed, clocks equal the simulation. Correction of a guess in wfsens1-1: the build is NOT smaller than wfgps6 (341 LUTs more, 379 registers fewer; reason not checked). One sink per id; sensorpack words are simulated.
 
-Next entry: #2232.
+### #2232 (23 Dec): pointer: 32 stored routes made as build wfsens2 (wfsens2-1): generator gen_grid_v54 (--rsel 5, identical to v53 at the old settings), front end with member bits, whole-chip simulation PASS (16 ids x 2 sinks and 8 ids x 4 sinks); card build prepared, not built
+
+Full entry: gps-chain/builds/wfsens2/LEDGER.md (commit 932ec46). The slot area 0x40 to 0xBF was shown unused by the generator's own logic (listed from the generated grid) and the generator asserts it ends before the config word 0xC0. v54 writes byte-identical grids to v53 for --rsel 2, 3, 4; the new front end with MB 0 equals v1 on 400 random words; rotation unit test MB 1, 2, 3 passes (and fails with a wrong expectation); simulation of 40 words each with all 32 sinks used passes. Round robin, not load balancing. Not built, not on the card, no size or timing yet.
+
+Next entry: #2233.
