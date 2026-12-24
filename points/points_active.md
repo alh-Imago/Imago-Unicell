@@ -570,4 +570,8 @@ Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 125694d, repository Imago
 
 Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 41d1514). Chip 53,688 LUT (17.98 %), WNS +2.587, WHS +0.013 (thin), unrouted 0. Table A 120 of 120; table B (id 4 a job, id 0 a plain sink group, id 5 catch-all) 120 of 120 after a fresh load. A first run of B straight after A showed 8 first-arrival flag mismatches (values and sinks right), traced to learned grid routes left by A and confirmed by the fresh-load rerun; a test-script assumption, not a routing fault. Simulated sensor words.
 
-Next entry: #2241.
+### #2241 (24 Dec): pointer: wfsens5 step 1: Modbus RTU parser for the UART side, simulated (wfsens5-1)
+
+Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 12b113d, repository Imago-FPGA-Explorations). One protocol per port: a parser takes bytes (address 1 to 16, function 3 or 4, byte count 2 or 4, CRC-16) and makes the sensorpack word; bad frames are reported (CRC, format, address, truncated) and the parser waits for line silence. Simulation: equals its Python model on 16,190 events, a broken copy is caught, words equal sensorpack's own. A test run found and fixed an event queue that lost events. Test chip uses JTAG user register 4 (not used before) as the "wire"; not built, not on the card, no UART pin yet.
+
+Next entry: #2242.
