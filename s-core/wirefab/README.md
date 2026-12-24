@@ -536,3 +536,4 @@ Mixed plugboard (#2014): `sh tang/build_wfgrid_v4.sh wfplug_16x4_M24 1`, `sh tan
 - #2239 (23 Dec): pointer to wfsens4-3: id table step 2 simulated: front end and adapter read the host-loaded table, two tables in the whole-chip sim, not built.
 - #2240 (24 Dec): pointer to wfsens4-4: id table step 2 on the card, PASS with two tables.
 - #2241 (24 Dec): pointer to wfsens5-1: UART side step 1: Modbus RTU parser, simulated.
+- #2242 (24 Dec): pointer to wfsens5-2: Modbus RTU parser on the Kintex card, PASS.

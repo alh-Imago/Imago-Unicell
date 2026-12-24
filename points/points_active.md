@@ -574,4 +574,8 @@ Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 41d1514). Chip 53,688 LUT
 
 Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 12b113d, repository Imago-FPGA-Explorations). One protocol per port: a parser takes bytes (address 1 to 16, function 3 or 4, byte count 2 or 4, CRC-16) and makes the sensorpack word; bad frames are reported (CRC, format, address, truncated) and the parser waits for line silence. Simulation: equals its Python model on 16,190 events, a broken copy is caught, words equal sensorpack's own. A test run found and fixed an event queue that lost events. Test chip uses JTAG user register 4 (not used before) as the "wire"; not built, not on the card, no UART pin yet.
 
-Next entry: #2242.
+### #2242 (24 Dec): pointer: wfsens5-2: Modbus RTU parser on the Kintex card, PASS
+
+Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 9918d4d, repository Imago-FPGA-Explorations). Test chip wfsens5t4 built (987 LUT, WNS +12.494, WHS +0.059, none failing), loaded to SRAM only. Card test 0 wrong: good frames for all 16 ids, bad and edge frames, three frames in one write, a bad frame then a good one, 100 sensorpack workshop words equal to sensorpack's own. JTAG user register 4 now proven on the card. Scope: bytes come from the host through the link, so this is the parser, not UART timing. The Kintex card has no free header pin (JTAG and PCIe only); next a simulated UART receiver, a host bridge from a serial source (ESP32 fake sensor), and possibly the receiver on a Tang Nano 20K pin.
+
+Next entry: #2243.
