@@ -578,4 +578,8 @@ Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 12b113d, repository Imago
 
 Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 9918d4d, repository Imago-FPGA-Explorations). Test chip wfsens5t4 built (987 LUT, WNS +12.494, WHS +0.059, none failing), loaded to SRAM only. Card test 0 wrong: good frames for all 16 ids, bad and edge frames, three frames in one write, a bad frame then a good one, 100 sensorpack workshop words equal to sensorpack's own. JTAG user register 4 now proven on the card. Scope: bytes come from the host through the link, so this is the parser, not UART timing. The Kintex card has no free header pin (JTAG and PCIe only); next a simulated UART receiver, a host bridge from a serial source (ESP32 fake sensor), and possibly the receiver on a Tang Nano 20K pin.
 
-Next entry: #2243.
+### #2243 (24 Dec): pointer: wfsens5-3: ESP32 as a fake Modbus sensor into the card parser over a real serial line, simulated
+
+Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 2586584, repository Imago-FPGA-Explorations). The Kintex card has no free header pin, so Alan's ESP32 kit (WROOM-32E, CP2102) stands in for a USB-serial adapter: an Arduino sketch sends Modbus RTU frames, a host bridge feeds them to the parser on the card over JTAG user register 4 and compares every event with the model. Checked here: sketch compiled against a stand-in header equals the Python frame rule (40 of 40); bridge selftest 125 frames, 12 damaged CRCs reported, 0 differences, six passes in a row. A selftest harness fault (first frame lost) was found and fixed. Not run on the ESP32 or the card yet.
+
+Next entry: #2244.
