@@ -566,4 +566,8 @@ Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit d6d5143). Small test desi
 
 Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 125694d, repository Imago-FPGA-Explorations). The key of a word and the S-Core job with its addresses now come from the table the host writes over JTAG user register 3; a "drop" word goes to a counted catch-all sink because the grid flags an error for a word without a result. Simulation only: unit tests equal the wfsens3 front end and adapter at every clock, and a whole-chip run with the real S-Core passes with two different tables and no rebuild (5 and 6 words). Not built in Vivado, not on the card; a card with an unloaded table sends words to key slot 0 (the S-Core route), so the host must load the table first.
 
-Next entry: #2240.
+### #2240 (24 Dec): pointer: wfsens4 step 2 on the card, PASS: the host-loaded id table routes words, two tables on one bitstream (wfsens4-4)
+
+Full entry: gps-chain/builds/wfsens4/LEDGER.md (commit 41d1514). Chip 53,688 LUT (17.98 %), WNS +2.587, WHS +0.013 (thin), unrouted 0. Table A 120 of 120; table B (id 4 a job, id 0 a plain sink group, id 5 catch-all) 120 of 120 after a fresh load. A first run of B straight after A showed 8 first-arrival flag mismatches (values and sinks right), traced to learned grid routes left by A and confirmed by the fresh-load rerun; a test-script assumption, not a routing fault. Simulated sensor words.
+
+Next entry: #2241.
