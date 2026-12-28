@@ -646,4 +646,8 @@ Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit eb0e2a1, repository
 
 Full entry: bridges/builds/brg1/LEDGER.md (commit 3763f64, repository Imago-FPGA-Explorations). First step of the translation bridges (#2256): `wf_modbus_rx_v2` and `wf_modbus_tx_v1`, a table each, only the word between them. Good frames byte for byte the same, damaged ones refused with a reason; whole test chip simulated with the card script. No wirefab in it. Build and card test pending. Of use here: bytes sent over JTAG arrive with pauses between scans, so anything timed by silence must wait until its data is whole.
 
-Next entry: #2260.
+### #2260 (28 Dec): pointer: brg1-2 (card PASS) and brg2-1 (NMEA out and several outs, simulated)
+
+Full entries: bridges/builds/brg1/LEDGER.md and bridges/builds/brg2/LEDGER.md (commit 09b91ac, repository Imago-FPGA-Explorations). brg1, Modbus to word to Modbus, passed on the Kintex card (WNS +12.410, WHS +0.056). brg2 sends each reading to up to four places as Modbus or NMEA text; simulated, card pending. Of use here: Alan wants the split to different outputs done by the wirefab's fork (#2038, #2042); the Kintex grid of the wfsens builds has no fork cells, so they are needed when the bridges join it. Plan for CAN with his buffer for several outs: bridges/docs/SCOPE_v2_CAN.md there.
+
+Next entry: #2261.
