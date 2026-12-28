@@ -606,4 +606,8 @@ Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 1a64a85, repository
 
 Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 1a64a85, repository Imago-FPGA-Explorations). Follows #1937 and #1938: 32 bits x 32 words is the only shape known right; deeper ones at that width were never tried. A small design tries 64, 128, 256 and 512 words, with controls and one unit broken on purpose. Built (1,479 LUT4, 6 block RAMs); card run pending. Of use to every Tang build with block RAM if it passes.
 
-Next entry: #2250.
+### #2250 (28 Dec): pointer: xmem3-3: explorable memory with the SD card, card test PASS
+
+Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 44553e7, repository Imago-FPGA-Explorations). Alan's run with a 63.9 GB SD card: 15.8 s logged with nobody reading the blocks, 5,504 readings in 29 sectors, no row lost, 0 wrong; 40 random moments looked up on the SD card, all right, 9 sector reads at most; three runs found again. Slowest of the 29 writes 4.4 ms. `sd_spi_v1.v` (#1036) therefore also works with a 64 GB card.
+
+Next entry: #2251.
