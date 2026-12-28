@@ -638,4 +638,8 @@ Full entry: bridges/LEDGER.md and bridges/docs/SCOPE_v1.md (commit 7827403, repo
 
 Alan removed the openXC7 nix environment to save disk space, so the store path in `s-core/S_CORE_MANUAL_v4.md` and `NIX_LOADER` in `score_store_v6.py` no longer exists, and `nix develop github:openxc7/toolchain-nix` rebuilds everything: do not use it there. In use since the wfsens builds: `nix shell nixpkgs#openfpgaloader -c openFPGALoader -c ft232 FILE.bit` (SRAM only). The system's `/usr/bin/openFPGALoader` does not know the chip (#1190, #1535). The manual and `score_store_v6.py` are not changed.
 
-Next entry: #2258.
+### #2258 (28 Dec): pointer: xmem6-2 and 3: explorable memory in the Kintex wirefab chip, card test PASS
+
+Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit eb0e2a1, repository Imago-FPGA-Explorations). WNS +1.386, WHS +0.049. 120 of 120 words right at the sinks, and the same words right in the memory (value, row, link, order), read over JTAG user register 4. The grid's clock counts are those of wfsens4. Four JTAG user registers in use in one design.
+
+Next entry: #2259.
