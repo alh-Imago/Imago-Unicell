@@ -582,4 +582,12 @@ Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 9918d4d, repository Imago
 
 Full entry: gps-chain/builds/wfsens5/LEDGER.md (commit 2586584, repository Imago-FPGA-Explorations). The Kintex card has no free header pin, so Alan's ESP32 kit (WROOM-32E, CP2102) stands in for a USB-serial adapter: an Arduino sketch sends Modbus RTU frames, a host bridge feeds them to the parser on the card over JTAG user register 4 and compares every event with the model. Checked here: sketch compiled against a stand-in header equals the Python frame rule (40 of 40); bridge selftest 125 frames, 12 damaged CRCs reported, 0 differences, six passes in a row. A selftest harness fault (first frame lost) was found and fixed. Not run on the ESP32 or the card yet.
 
-Next entry: #2244.
+### #2244 (28 Dec): pointer: xmem1-1: explorable memory, live rows and row freezing, simulated
+
+Full entry: explorable-memory/builds/xmem1/LEDGER.md (commit 1de0a48, repository Imago-FPGA-Explorations). A new design from Alan (28 Dec): sensor readings held one row per sensor, full rows only passed on, 8 rows (64 readings) to a block, times kept as differences. 20.5 bits a reading against 43 for a plain list. Six simulation runs, every time, value and link equal to the events that went in. Not on a card; not to be built for the Tang (block RAM shape, #1937 and #1992).
+
+### #2245 (28 Dec): pointer: xmem2-1: explorable memory on the Tang Nano 20K with a PC link, simulated and built
+
+Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit 1f6623e, repository Imago-FPGA-Explorations). The same memory with the proven block RAM shape, a serial link and a PC program (test, watch, record, show). The PC program against the whole simulated chip: 0 wrong, including a full buffer and the PC away; five broken copies caught. Built: 2,545 LUT4 (12 %), 31 of 46 block RAMs, 81.3 MHz against 27, no hold violations. The first build stopped on 120 hold violations at the block RAM address pins (the finding of #2076); cured by handing the RAM its address and data on the falling clock edge, which is new and not yet proven on the card. Card test pending.
+
+Next entry: #2246.
