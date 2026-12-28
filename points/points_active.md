@@ -642,4 +642,8 @@ Alan removed the openXC7 nix environment to save disk space, so the store path i
 
 Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit eb0e2a1, repository Imago-FPGA-Explorations). WNS +1.386, WHS +0.049. 120 of 120 words right at the sinks, and the same words right in the memory (value, row, link, order), read over JTAG user register 4. The grid's clock counts are those of wfsens4. Four JTAG user registers in use in one design.
 
-Next entry: #2259.
+### #2259 (28 Dec): pointer: brg1-1: Modbus in, 32-bit word, Modbus out, simulated
+
+Full entry: bridges/builds/brg1/LEDGER.md (commit 3763f64, repository Imago-FPGA-Explorations). First step of the translation bridges (#2256): `wf_modbus_rx_v2` and `wf_modbus_tx_v1`, a table each, only the word between them. Good frames byte for byte the same, damaged ones refused with a reason; whole test chip simulated with the card script. No wirefab in it. Build and card test pending. Of use here: bytes sent over JTAG arrive with pauses between scans, so anything timed by silence must wait until its data is whole.
+
+Next entry: #2260.
