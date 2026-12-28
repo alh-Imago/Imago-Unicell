@@ -654,4 +654,8 @@ Full entries: bridges/builds/brg1/LEDGER.md and bridges/builds/brg2/LEDGER.md (c
 
 Full entries: bridges/builds/brg2/LEDGER.md and bridges/builds/brg3/LEDGER.md (commit cc05611, repository Imago-FPGA-Explorations). brg2, Modbus to NMEA text and to several places, passed on the Kintex card. brg3, Modbus to CAN frames on two buses: Alan's buffer keeps a reading once with a mark for each out. Every reading was sent or reported, also with a stopped bus. Of use for the fork (#2038): one slot is enough while the slower path keeps up; otherwise a slot for each out covers about three words in a row. Card pending.
 
-Next entry: #2262.
+### #2262 (28 Dec): pointer: brg3-2: Modbus to CAN with the buffer for several outs, card test PASS
+
+Full entry: bridges/builds/brg3/LEDGER.md (commit 54bc013, repository Imago-FPGA-Explorations). WNS +10.345, WHS +0.029; the slots needed on the card equal the simulation. The three bridges without the wirefab are done. Next is joining them to the wirefab, S-Core and explorable memory of xmem6: bridges/docs/PLAN_JOIN_v1.md there, step 1 = a live way in to the grid.
+
+Next entry: #2263.
