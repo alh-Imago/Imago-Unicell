@@ -626,4 +626,8 @@ Full entry: explorable-memory/builds/xmem4/LEDGER.md (commit 4c74209, repository
 
 Full entry: explorable-memory/builds/xmem5/LEDGER.md (commit 869a9dd, repository Imago-FPGA-Explorations). 16 port-form sinks (`wf_sinkp_v5`, unchanged) into a double buffer each and a memory with 24-bit values; the row is the low four bits of the sink's ID (`cfg_kid`). sensorpack words and a busy random run, 0 wrong; the ready line holds the path when both buffers are full. About 2,200 LUTs on the Kintex-7 by yosys. No grid around the sinks, not on a card.
 
-Next entry: #2255.
+### #2255 (28 Dec): pointer: xmem6-1: explorable memory in the Kintex wirefab chip, whole chip simulated
+
+Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit 1e00cee, repository Imago-FPGA-Explorations). The wfsens4 chip with the memory listening at the selected sink (output ports added to the generated grid, nothing fed back) and its blocks read over JTAG user register 4. The real grid and S-Core with the card script, 0 wrong. Of use here: the front end's slot numbers and the S-Core's answers both arrive at sink 127 and only the source cell tells them apart; and Verilator runs this whole chip at about 45,000 clocks a second (Icarus: about 78), see `tests/chip_sim_v1.py` there. Vivado build and card test pending.
+
+Next entry: #2256.
