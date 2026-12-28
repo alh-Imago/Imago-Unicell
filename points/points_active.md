@@ -614,4 +614,8 @@ Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 44553e7, repository
 
 Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 8116638, repository Imago-FPGA-Explorations). Widens what #1937 and #1992 allowed (32 bits x 32 words only): Alan's card run gives 64, 128, 256 and 512 words of 32 bits right, 0 wrong in 8 to 10 million reads each, controls right, a cut address bit caught. One address for read and write, address, data and write enable fed at the falling clock edge (`rtl/xram_shapes_v1.v`, `xram_block_v1`). The narrower shapes stay wrong and two-address shapes are untried. The banks of 32 words in the Tang builds here (`wf_ram_v1`, `wf_bram_v1`, the S-Core register files) could therefore be much denser; not changed.
 
-Next entry: #2252.
+### #2252 (28 Dec): pointer: xmem4-1: explorable memory with full-depth block RAM, simulated and built
+
+Full entry: explorable-memory/builds/xmem4/LEDGER.md (commit 3f367c7, repository Imago-FPGA-Explorations). First use of #2251: 5 of 46 block RAMs instead of 35, with twice the buffer (49 blocks), 4,509 LUT4, 104 MHz against 27. Also times every SD write and can log at about 7,000 changes a second, to size the buffer from real figures. Whole chip and a simulated SD card 0 wrong. Card test pending.
+
+Next entry: #2253.
