@@ -594,4 +594,8 @@ Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit 1f6623e, repository
 
 Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit abe7d2d, repository Imago-FPGA-Explorations). Alan's own build, loaded to SRAM: 13,568 replayed readings 0 wrong, a full buffer keeps 24 blocks and counts the 104 dropped rows, PC away for 2 s loses nothing, for 8 s loses 163 rows, counted, the rest right. Also proves on this card a block RAM fed with its address and data on the falling clock edge, the cure used for the hold violations of #2245 (same finding as #2076).
 
-Next entry: #2247.
+### #2247 (28 Dec): pointer: xmem3-1: explorable memory with the SD card as its disk, simulated and built
+
+Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 1c2a105, repository Imago-FPGA-Explorations). Three blocks and a label fill one 512-byte sector; logging runs with the PC away, and runs and past moments are found on the card by halving, with no index. Uses `sd_spi_v1.v` of this repository unchanged (#1036 addendum 8). Whole chip and a simulated SD card: 0 wrong, refused writes tried again, four broken copies caught. A fault in the PC's look-back after block numbers start again (8,191 blocks) was found and fixed before any card run. Built: 4,581 LUT4 (22 %), 35 of 46 block RAMs, 95.4 MHz against 27. Card test pending.
+
+Next entry: #2248.
