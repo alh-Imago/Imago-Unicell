@@ -634,4 +634,8 @@ Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit 1e00cee, repository
 
 Full entry: bridges/LEDGER.md and bridges/docs/SCOPE_v1.md (commit 7827403, repository Imago-FPGA-Explorations). Alan's idea: an IN half strips an outside protocol to the 32-bit word, an OUT half rebuilds one from it after the wirefab. A plan only. Noted there: the grid has no live way in yet (the host uploads a list of words); PCIe stays as in #1721.
 
-Next entry: #2257.
+### #2257 (28 Dec): how the Kintex card is loaded now (the full openXC7 environment is gone from Alan's PC)
+
+Alan removed the openXC7 nix environment to save disk space, so the store path in `s-core/S_CORE_MANUAL_v4.md` and `NIX_LOADER` in `score_store_v6.py` no longer exists, and `nix develop github:openxc7/toolchain-nix` rebuilds everything: do not use it there. In use since the wfsens builds: `nix shell nixpkgs#openfpgaloader -c openFPGALoader -c ft232 FILE.bit` (SRAM only). The system's `/usr/bin/openFPGALoader` does not know the chip (#1190, #1535). The manual and `score_store_v6.py` are not changed.
+
+Next entry: #2258.
