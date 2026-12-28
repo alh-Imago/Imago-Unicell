@@ -590,4 +590,8 @@ Full entry: explorable-memory/builds/xmem1/LEDGER.md (commit 1de0a48, repository
 
 Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit 1f6623e, repository Imago-FPGA-Explorations). The same memory with the proven block RAM shape, a serial link and a PC program (test, watch, record, show). The PC program against the whole simulated chip: 0 wrong, including a full buffer and the PC away; five broken copies caught. Built: 2,545 LUT4 (12 %), 31 of 46 block RAMs, 81.3 MHz against 27, no hold violations. The first build stopped on 120 hold violations at the block RAM address pins (the finding of #2076); cured by handing the RAM its address and data on the falling clock edge, which is new and not yet proven on the card. Card test pending.
 
-Next entry: #2246.
+### #2246 (28 Dec): pointer: xmem2-2: explorable memory on the Tang Nano 20K, card test PASS
+
+Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit abe7d2d, repository Imago-FPGA-Explorations). Alan's own build, loaded to SRAM: 13,568 replayed readings 0 wrong, a full buffer keeps 24 blocks and counts the 104 dropped rows, PC away for 2 s loses nothing, for 8 s loses 163 rows, counted, the rest right. Also proves on this card a block RAM fed with its address and data on the falling clock edge, the cure used for the hold violations of #2245 (same finding as #2076).
+
+Next entry: #2247.
