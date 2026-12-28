@@ -598,4 +598,12 @@ Full entry: explorable-memory/builds/xmem2/LEDGER.md (commit abe7d2d, repository
 
 Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 1c2a105, repository Imago-FPGA-Explorations). Three blocks and a label fill one 512-byte sector; logging runs with the PC away, and runs and past moments are found on the card by halving, with no index. Uses `sd_spi_v1.v` of this repository unchanged (#1036 addendum 8). Whole chip and a simulated SD card: 0 wrong, refused writes tried again, four broken copies caught. A fault in the PC's look-back after block numbers start again (8,191 blocks) was found and fixed before any card run. Built: 4,581 LUT4 (22 %), 35 of 46 block RAMs, 95.4 MHz against 27. Card test pending.
 
-Next entry: #2248.
+### #2248 (28 Dec): pointer: xmem3-2: first card run of the SD build: memory right, PC program fault fixed
+
+Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 1a64a85, repository Imago-FPGA-Explorations). Alan's run: 13,568 replayed readings and the full buffer 0 wrong; the SD part stopped on a Python error (one name used for two things) before the SD card was read or written. The simulation had used another first sector and so missed it; it now uses the real one and shows the error with the old program. SD card test still pending; bitstream unchanged.
+
+### #2249 (28 Dec): pointer: xram1-1: test of deeper 32-bit block RAM on the Tang, built
+
+Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 1a64a85, repository Imago-FPGA-Explorations). Follows #1937 and #1938: 32 bits x 32 words is the only shape known right; deeper ones at that width were never tried. A small design tries 64, 128, 256 and 512 words, with controls and one unit broken on purpose. Built (1,479 LUT4, 6 block RAMs); card run pending. Of use to every Tang build with block RAM if it passes.
+
+Next entry: #2250.
