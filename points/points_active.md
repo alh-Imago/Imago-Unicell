@@ -618,4 +618,12 @@ Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 8116638, repository
 
 Full entry: explorable-memory/builds/xmem4/LEDGER.md (commit 3f367c7, repository Imago-FPGA-Explorations). First use of #2251: 5 of 46 block RAMs instead of 35, with twice the buffer (49 blocks), 4,509 LUT4, 104 MHz against 27. Also times every SD write and can log at about 7,000 changes a second, to size the buffer from real figures. Whole chip and a simulated SD card 0 wrong. Card test pending.
 
-Next entry: #2253.
+### #2253 (28 Dec): pointer: xmem4-2: explorable memory with full-depth block RAM, card test PASS, SD write times
+
+Full entry: explorable-memory/builds/xmem4/LEDGER.md (commit 4c74209, repository Imago-FPGA-Explorations). Alan's run: 0 wrong in every part; block RAMs of 512 words (#2251) work in a real design. 10 minutes at 6,590 readings a second to the SD card, nothing lost; 20,607 writes, 95.7 % under 2 ms, slowest 30.6 ms, the slow ones mostly together after 140 s; at most 3 of 49 blocks waiting.
+
+### #2254 (28 Dec): pointer: xmem5-1: explorable memory behind the wirefab's sinks, simulated
+
+Full entry: explorable-memory/builds/xmem5/LEDGER.md (commit 869a9dd, repository Imago-FPGA-Explorations). 16 port-form sinks (`wf_sinkp_v5`, unchanged) into a double buffer each and a memory with 24-bit values; the row is the low four bits of the sink's ID (`cfg_kid`). sensorpack words and a busy random run, 0 wrong; the ready line holds the path when both buffers are full. About 2,200 LUTs on the Kintex-7 by yosys. No grid around the sinks, not on a card.
+
+Next entry: #2255.
