@@ -650,4 +650,8 @@ Full entry: bridges/builds/brg1/LEDGER.md (commit 3763f64, repository Imago-FPGA
 
 Full entries: bridges/builds/brg1/LEDGER.md and bridges/builds/brg2/LEDGER.md (commit 09b91ac, repository Imago-FPGA-Explorations). brg1, Modbus to word to Modbus, passed on the Kintex card (WNS +12.410, WHS +0.056). brg2 sends each reading to up to four places as Modbus or NMEA text; simulated, card pending. Of use here: Alan wants the split to different outputs done by the wirefab's fork (#2038, #2042); the Kintex grid of the wfsens builds has no fork cells, so they are needed when the bridges join it. Plan for CAN with his buffer for several outs: bridges/docs/SCOPE_v2_CAN.md there.
 
-Next entry: #2261.
+### #2261 (28 Dec): pointer: brg2-2 (card PASS) and brg3-1 (CAN out with a buffer for several outs, simulated)
+
+Full entries: bridges/builds/brg2/LEDGER.md and bridges/builds/brg3/LEDGER.md (commit cc05611, repository Imago-FPGA-Explorations). brg2, Modbus to NMEA text and to several places, passed on the Kintex card. brg3, Modbus to CAN frames on two buses: Alan's buffer keeps a reading once with a mark for each out. Every reading was sent or reported, also with a stopped bus. Of use for the fork (#2038): one slot is enough while the slower path keeps up; otherwise a slot for each out covers about three words in a row. Card pending.
+
+Next entry: #2262.
