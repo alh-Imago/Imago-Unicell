@@ -630,4 +630,8 @@ Full entry: explorable-memory/builds/xmem5/LEDGER.md (commit 869a9dd, repository
 
 Full entry: explorable-memory/builds/xmem6/LEDGER.md (commit 1e00cee, repository Imago-FPGA-Explorations). The wfsens4 chip with the memory listening at the selected sink (output ports added to the generated grid, nothing fed back) and its blocks read over JTAG user register 4. The real grid and S-Core with the card script, 0 wrong. Of use here: the front end's slot numbers and the S-Core's answers both arrive at sink 127 and only the source cell tells them apart; and Verilator runs this whole chip at about 45,000 clocks a second (Icarus: about 78), see `tests/chip_sim_v1.py` there. Vivado build and card test pending.
 
-Next entry: #2256.
+### #2256 (28 Dec): pointer: bridges-1: scope of translation bridges around the wirefab
+
+Full entry: bridges/LEDGER.md and bridges/docs/SCOPE_v1.md (commit 7827403, repository Imago-FPGA-Explorations). Alan's idea: an IN half strips an outside protocol to the 32-bit word, an OUT half rebuilds one from it after the wirefab. A plan only. Noted there: the grid has no live way in yet (the host uploads a list of words); PCIe stays as in #1721.
+
+Next entry: #2257.
