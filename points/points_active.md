@@ -610,4 +610,8 @@ Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 1a64a85, repository
 
 Full entry: explorable-memory/builds/xmem3/LEDGER.md (commit 44553e7, repository Imago-FPGA-Explorations). Alan's run with a 63.9 GB SD card: 15.8 s logged with nobody reading the blocks, 5,504 readings in 29 sectors, no row lost, 0 wrong; 40 random moments looked up on the SD card, all right, 9 sector reads at most; three runs found again. Slowest of the 29 writes 4.4 ms. `sd_spi_v1.v` (#1036) therefore also works with a 64 GB card.
 
-Next entry: #2251.
+### #2251 (28 Dec): pointer: xram1-2: 32-bit block RAM reads right to its full 512 words on the Tang Nano 20K
+
+Full entry: explorable-memory/builds/xram1/LEDGER.md (commit 8116638, repository Imago-FPGA-Explorations). Widens what #1937 and #1992 allowed (32 bits x 32 words only): Alan's card run gives 64, 128, 256 and 512 words of 32 bits right, 0 wrong in 8 to 10 million reads each, controls right, a cut address bit caught. One address for read and write, address, data and write enable fed at the falling clock edge (`rtl/xram_shapes_v1.v`, `xram_block_v1`). The narrower shapes stay wrong and two-address shapes are untried. The banks of 32 words in the Tang builds here (`wf_ram_v1`, `wf_bram_v1`, the S-Core register files) could therefore be much denser; not changed.
+
+Next entry: #2252.
