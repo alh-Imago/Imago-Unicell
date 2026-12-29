@@ -662,4 +662,8 @@ Full entry: bridges/builds/brg3/LEDGER.md (commit 54bc013, repository Imago-FPGA
 
 Full entry: bridges/builds/brg4/LEDGER.md and bridges/docs/SCOPE_PICKER_v1.md (commit 9447bbe, repository Imago-FPGA-Explorations). Modbus, CAN and NMEA in at the same time, merged, one serial line of NMEA text out; every reading sent or reported. `board_uart_rx.v` and `board_uart_tx.v` of `s-core/wirefab/tang/wfram` are used there unchanged. Alan's idea: a picker that joins proven blocks into a custom interface design, with the links to the wirefab and S-Core; a plan only. Card pending.
 
-Next entry: #2264.
+### #2264 (29 Dec): pointer: brg4-2 (card PASS) and picker-1 (a generator for interface bridges, simulated)
+
+Full entries: bridges/builds/brg4/LEDGER.md and bridges/picker/LEDGER.md (commit add0083, repository Imago-FPGA-Explorations). brg4, three different lines in and one buffered serial line out, passed on the Kintex card (WNS +8.946, WHS +0.054). The generator makes a bridge from a file with the choices, protocol and physical link kept apart (Alan), out of the proven blocks; three designs and 40 random ones pass in simulation. Its link to the wirefab waits for the live way in to the grid. Card test of a generated design pending.
+
+Next entry: #2265.
