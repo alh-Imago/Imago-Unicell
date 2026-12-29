@@ -666,4 +666,8 @@ Full entry: bridges/builds/brg4/LEDGER.md and bridges/docs/SCOPE_PICKER_v1.md (c
 
 Full entries: bridges/builds/brg4/LEDGER.md and bridges/picker/LEDGER.md (commit add0083, repository Imago-FPGA-Explorations). brg4, three different lines in and one buffered serial line out, passed on the Kintex card (WNS +8.946, WHS +0.054). The generator makes a bridge from a file with the choices, protocol and physical link kept apart (Alan), out of the proven blocks; three designs and 40 random ones pass in simulation. Its link to the wirefab waits for the live way in to the grid. Card test of a generated design pending.
 
-Next entry: #2265.
+### #2265 (29 Dec): correction to #2264: the 40 random designs
+
+#2264 says that 40 random designs passed. Two of them had failed when it was written. The fault was in the test (it did not wait for slow lines), not in the designs; corrected and run again, 40 of 40 pass. Full entry: bridges/picker/LEDGER.md, picker-2 (commit 1cff8e9, repository Imago-FPGA-Explorations).
+
+Next entry: #2266.
