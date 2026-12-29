@@ -690,4 +690,8 @@ Decided by Alan (29 Dec), on the questions of #2268: names of 8 bits; one entran
 
 Full entry: wirefab-stack/builds/wfstk1/LEDGER.md (commit 2a2676a, repository Imago-FPGA-Explorations). One 16 x 8 with four 8 x 8 behind it, whole chip in simulation: 256 names at their own outs (76), 1,866 to 1,885 clocks a word, nothing lost with one stopped, five planted faults noticed. The grid of gen_grid_v54 has a live way in now (step 1 of PLAN_JOIN); the cells are unchanged. Card pending. Also picker-8: a "newest only" channel keeps its last reading; simulated.
 
-Next entry: #2270.
+### #2270 (29 Dec): pointer: joined wirefabs on the card, PASS (wfstk1-2); protocols through them, simulated (wfstk2-1)
+
+Full entries: wirefab-stack/builds/wfstk1 and wfstk2, LEDGER.md (commit 9ed8084, repository Imago-FPGA-Explorations). Two joined wirefabs with a live way in and names {channel, group} ran on the Kintex card, nine parts right, clocks as simulated but for one part (a pause of the PC is suspected, not proven). wfstk2: Modbus, PSNS text and CAN frames in, two wirefabs, other protocols out, a buffer for each line out; whole chip simulated, 13 parts right, five planted faults noticed. Card pending.
+
+Next entry: #2271.
