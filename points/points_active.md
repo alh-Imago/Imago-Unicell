@@ -674,4 +674,8 @@ Full entries: bridges/builds/brg4/LEDGER.md and bridges/picker/LEDGER.md (commit
 
 Full entries: bridges/picker/LEDGER.md (commit 01a710e, repository Imago-FPGA-Explorations). `workshop_gateway`, made by the generator from a file with choices, passed on the Kintex card (WNS +9.669, WHS +0.026). Protocols can now be described by standard questions instead of written in Verilog, and are kept in the user's library with notes of what they passed and failed (Alan). The described Modbus and PSNS take the same readings as the hand-made blocks that ran on the card, one message at a time. Card test of a described protocol pending.
 
-Next entry: #2267.
+### #2267 (29 Dec): pointer: picker-5 (described protocols on the card, PASS) and picker-6 (the live view, simulated)
+
+Full entries: bridges/picker/LEDGER.md (commit d24ddee, repository Imago-FPGA-Explorations). `tank_yard`, whose four protocols follow descriptions, passed on the Kintex card (WNS +10.505, WHS +0.056). A page now sends messages into a running generated design and shows what comes out, with details (Alan); tested against whole simulated chips, card pending.
+
+Next entry: #2268.
