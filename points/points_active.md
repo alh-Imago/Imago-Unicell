@@ -684,4 +684,10 @@ Alan (29 Dec): enlarge the array, say to 32 x 16, or stack wirefabs: 4 outs of t
 
 Pointer: picker-7 (Imago-FPGA-Explorations, commit 118f354, bridges/picker/LEDGER.md): scale, unit and meaning for each channel, and a searchable history, in the live view; simulated, card pending.
 
-Next entry: #2269.
+### #2269 (29 Dec): pointer: wfstk1-1 (joined wirefabs with a live way in, simulated) and picker-8
+
+Decided by Alan (29 Dec), on the questions of #2268: names of 8 bits; one entrance to begin with (my reading of his yes). His idea: the low bits still guide the word, as grouped values. So a word is {channel(4), group(4), value(24)}: the first wirefab looks at the group, the next at the channel. The group takes the place of the protocol code and the spare bit.
+
+Full entry: wirefab-stack/builds/wfstk1/LEDGER.md (commit 2a2676a, repository Imago-FPGA-Explorations). One 16 x 8 with four 8 x 8 behind it, whole chip in simulation: 256 names at their own outs (76), 1,866 to 1,885 clocks a word, nothing lost with one stopped, five planted faults noticed. The grid of gen_grid_v54 has a live way in now (step 1 of PLAN_JOIN); the cells are unchanged. Card pending. Also picker-8: a "newest only" channel keeps its last reading; simulated.
+
+Next entry: #2270.
