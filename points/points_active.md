@@ -670,4 +670,8 @@ Full entries: bridges/builds/brg4/LEDGER.md and bridges/picker/LEDGER.md (commit
 
 #2264 says that 40 random designs passed. Two of them had failed when it was written. The fault was in the test (it did not wait for slow lines), not in the designs; corrected and run again, 40 of 40 pass. Full entry: bridges/picker/LEDGER.md, picker-2 (commit 1cff8e9, repository Imago-FPGA-Explorations).
 
-Next entry: #2266.
+### #2266 (29 Dec): pointer: picker-3 (a generated bridge on the card, PASS) and picker-4 (a library of protocols, simulated)
+
+Full entries: bridges/picker/LEDGER.md (commit 01a710e, repository Imago-FPGA-Explorations). `workshop_gateway`, made by the generator from a file with choices, passed on the Kintex card (WNS +9.669, WHS +0.026). Protocols can now be described by standard questions instead of written in Verilog, and are kept in the user's library with notes of what they passed and failed (Alan). The described Modbus and PSNS take the same readings as the hand-made blocks that ran on the card, one message at a time. Card test of a described protocol pending.
+
+Next entry: #2267.
