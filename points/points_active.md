@@ -658,4 +658,8 @@ Full entries: bridges/builds/brg2/LEDGER.md and bridges/builds/brg3/LEDGER.md (c
 
 Full entry: bridges/builds/brg3/LEDGER.md (commit 54bc013, repository Imago-FPGA-Explorations). WNS +10.345, WHS +0.029; the slots needed on the card equal the simulation. The three bridges without the wirefab are done. Next is joining them to the wirefab, S-Core and explorable memory of xmem6: bridges/docs/PLAN_JOIN_v1.md there, step 1 = a live way in to the grid.
 
-Next entry: #2263.
+### #2263 (29 Dec): pointer: brg4-1: several different ins to one buffered out, simulated; scope of an interface picker
+
+Full entry: bridges/builds/brg4/LEDGER.md and bridges/docs/SCOPE_PICKER_v1.md (commit 9447bbe, repository Imago-FPGA-Explorations). Modbus, CAN and NMEA in at the same time, merged, one serial line of NMEA text out; every reading sent or reported. `board_uart_rx.v` and `board_uart_tx.v` of `s-core/wirefab/tang/wfram` are used there unchanged. Alan's idea: a picker that joins proven blocks into a custom interface design, with the links to the wirefab and S-Core; a plan only. Card pending.
+
+Next entry: #2264.
