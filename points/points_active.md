@@ -678,4 +678,10 @@ Full entries: bridges/picker/LEDGER.md (commit 01a710e, repository Imago-FPGA-Ex
 
 Full entries: bridges/picker/LEDGER.md (commit d24ddee, repository Imago-FPGA-Explorations). `tank_yard`, whose four protocols follow descriptions, passed on the Kintex card (WNS +10.505, WHS +0.056). A page now sends messages into a running generated design and shows what comes out, with details (Alan); tested against whole simulated chips, card pending.
 
-Next entry: #2268.
+### #2268 (29 Dec): scope: more outs for the wirefab, one larger grid or several joined; pointer to picker-7
+
+Alan (29 Dec): enlarge the array, say to 32 x 16, or stack wirefabs: 4 outs of the first to S-Cores, 8 direct, 4 to further wirefabs of any fitting size. Read and written down in `s-core/wirefab/WIREFAB_STACK_SCOPE_v1.md`; nothing built. Findings: 32 x 8 exists and passed on the card (#2138); above 256 cells the one-byte cell numbers must change throughout; a larger grid still takes one word at a time, joined ones work side by side; the joint is the live way in already planned; the 4-bit channel is the real limit, and 8 bits are possible without touching the 24-bit value. Recommended: joined wirefabs, channel width decided first. Open, for Alan: the 8-bit channel, and where words may enter.
+
+Pointer: picker-7 (Imago-FPGA-Explorations, commit 118f354, bridges/picker/LEDGER.md): scale, unit and meaning for each channel, and a searchable history, in the live view; simulated, card pending.
+
+Next entry: #2269.
