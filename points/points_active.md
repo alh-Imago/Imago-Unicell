@@ -702,4 +702,8 @@ Full entries: wirefab-stack/builds/wfstk2/LEDGER.md and bridges/picker/LEDGER.md
 
 Full entries: wirefab-stack/builds/wfstk3/LEDGER.md (commit 1c891ff, repository Imago-FPGA-Explorations). On the Kintex card: 16 parts right, WNS +2.908, WHS +0.051. A standstill (entrance, wirefab and S-Core waiting for each other) was found by a rush of 120 words in simulation, while 15 parts of the earlier version had passed on the card too; cured by two places at the entrance that only answers may use, checked with a model of all orders of events. Decision by Alan for the next step: the destination of a splitter's second leg is fixed by a table. State for a new chat: HANDOVER.md there.
 
-Next entry: #2273.
+### #2273 (30 Dec): pointer: wfstk4, a splitter at the entrance of joined wirefabs, card PASS
+
+Full entries: wirefab-stack/builds/wfstk4/LEDGER.md (commit ac0d6bd, repository Imago-FPGA-Explorations). One word goes to several places by a table of 16 lines that can be changed while the chip runs; answers of the S-Core have a queue of their own, because with copies the cure of wfstk3 could come to a standstill again in the model. On the Kintex card: 17 parts right, 73,374 LUTs (24.57 %). This is not the split cell inside the fabric (#2038 to #2065): the present grid generator does not combine held routes with split cells; that belongs to the next step.
+
+Next entry: #2274.
