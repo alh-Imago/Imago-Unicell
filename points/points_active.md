@@ -698,4 +698,8 @@ Full entries: wirefab-stack/builds/wfstk1 and wfstk2, LEDGER.md (commit 9ed8084,
 
 Full entries: wirefab-stack/builds/wfstk2/LEDGER.md and bridges/picker/LEDGER.md (commit 8135ee9, repository Imago-FPGA-Explorations). wfstk2 on the Kintex card: 13 parts right, WNS +4.591, WHS +0.024. A live page for such chips and one command from description to card, simulated, card pending. Order of work by Alan (30 Dec), in bridges/docs/PLAN_BUILDER_v1.md: this page; S-Core and explorable memory back in; the fork; the fork with internal functions; then the scope of the full builder.
 
-Next entry: #2272.
+### #2272 (30 Dec): pointer: wfstk3, S-Core and explorable memory in joined wirefabs, card PASS
+
+Full entries: wirefab-stack/builds/wfstk3/LEDGER.md (commit 1c891ff, repository Imago-FPGA-Explorations). On the Kintex card: 16 parts right, WNS +2.908, WHS +0.051. A standstill (entrance, wirefab and S-Core waiting for each other) was found by a rush of 120 words in simulation, while 15 parts of the earlier version had passed on the card too; cured by two places at the entrance that only answers may use, checked with a model of all orders of events. Decision by Alan for the next step: the destination of a splitter's second leg is fixed by a table. State for a new chat: HANDOVER.md there.
+
+Next entry: #2273.
