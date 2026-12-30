@@ -694,4 +694,8 @@ Full entry: wirefab-stack/builds/wfstk1/LEDGER.md (commit 2a2676a, repository Im
 
 Full entries: wirefab-stack/builds/wfstk1 and wfstk2, LEDGER.md (commit 9ed8084, repository Imago-FPGA-Explorations). Two joined wirefabs with a live way in and names {channel, group} ran on the Kintex card, nine parts right, clocks as simulated but for one part (a pause of the PC is suspected, not proven). wfstk2: Modbus, PSNS text and CAN frames in, two wirefabs, other protocols out, a buffer for each line out; whole chip simulated, 13 parts right, five planted faults noticed. Card pending.
 
-Next entry: #2271.
+### #2271 (30 Dec): pointer: wfstk2-2 (protocols through joined wirefabs, card PASS) and picker-9 (live page, builder)
+
+Full entries: wirefab-stack/builds/wfstk2/LEDGER.md and bridges/picker/LEDGER.md (commit 8135ee9, repository Imago-FPGA-Explorations). wfstk2 on the Kintex card: 13 parts right, WNS +4.591, WHS +0.024. A live page for such chips and one command from description to card, simulated, card pending. Order of work by Alan (30 Dec), in bridges/docs/PLAN_BUILDER_v1.md: this page; S-Core and explorable memory back in; the fork; the fork with internal functions; then the scope of the full builder.
+
+Next entry: #2272.
