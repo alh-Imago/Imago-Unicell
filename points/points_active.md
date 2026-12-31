@@ -714,4 +714,8 @@ Full entry: bridges/builds/rw1/LEDGER.md (commit c2228d3, repository Imago-FPGA-
 
 Follows #2274. Full entry: bridges/builds/rw1/LEDGER.md, rw1-2 (commit a9c3549, repository Imago-FPGA-Explorations). ESP32 to Tang Nano 20K and back on real wires: 222 frames, 200 good, the 22 damaged ones refused, 200 sentences right, 1.11 to 1.22 microseconds to translate (measured). The wire was pulled for about 6 s: no false reading, and it went on by itself. The undisturbed test of 30 s is pending.
 
-Next entry: #2276.
+### #2276 (31 Dec): pointer: rw1, first real wires, board PASS
+
+Follows #2275. Full entry: bridges/builds/rw1/LEDGER.md, rw1-3 (commit 3d6b26a, repository Imago-FPGA-Explorations). 30 s undisturbed: 301 frames, 271 good, the 30 damaged ones refused, 0 wrong, 0 missing; 1.11 to 1.19 microseconds to translate.
+
+Next entry: #2277.
