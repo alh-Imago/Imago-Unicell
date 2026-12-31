@@ -746,4 +746,8 @@ Follows #2281. Full entry: bridges/builds/rw4/LEDGER.md, rw4-2 (commit 66964f3, 
 
 Follows #2273. Full entry: wirefab-stack/builds/wfstk4/LEDGER.md, wfstk4-4 (commit 71592fd, repository Imago-FPGA-Explorations). A new test runs the entrance in a closed circle with the S-Core. The fault that had gone unnoticed only makes answers late with up to 13 copies of an answer; from 14 on everything stands still. The chip as built is right with 0 to 16 copies and is unchanged. For later: the S-Core's queue of 16 is just enough for a wirefab that carries one word at a time; one that carries two needs a queue that shuts earlier.
 
-Next entry: #2284.
+### #2284 (31 Dec): pointer: MAN files for boards, modules and wirings in Imago-FPGA-Explorations
+
+Alan's proposal. Full entry: man/LEDGER.md, man-1 (commit f6ae421, repository Imago-FPGA-Explorations). Follows the MAN files here (#19/#23 on), takes its chip facts from them and adds what they lack for bench work: every edge pin with its place to count to, controllers, modules, wirings with a check. One design gives a Gowin, AMD or Intel pin file by naming the target; those of rw1 to rw4 and of the Kintex card's wirefab builds come out line for line. The MAN files in this repository are unchanged and still what the assembler reads.
+
+Next entry: #2285.
