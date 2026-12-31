@@ -718,4 +718,8 @@ Follows #2274. Full entry: bridges/builds/rw1/LEDGER.md, rw1-2 (commit a9c3549, 
 
 Follows #2275. Full entry: bridges/builds/rw1/LEDGER.md, rw1-3 (commit 3d6b26a, repository Imago-FPGA-Explorations). 30 s undisturbed: 301 frames, 271 good, the 30 damaged ones refused, 0 wrong, 0 missing; 1.11 to 1.19 microseconds to translate.
 
-Next entry: #2277.
+### #2277 (31 Dec): pointer: rw2, the Tang as Modbus master on RS-485, simulated
+
+Full entry: bridges/builds/rw2/LEDGER.md (commit 7632466, repository Imago-FPGA-Explorations). The Tang asks four units in turn on a two-wire line, an ESP32 plays them. 10 % of the Tang; simulated with a model of the two SP3485 modules, also with noise on the idle line. Boards pending: modules expected 6 January; it can be tried before that on the three wires of rw1.
+
+Next entry: #2278.
