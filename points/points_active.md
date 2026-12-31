@@ -710,4 +710,8 @@ Full entries: wirefab-stack/builds/wfstk4/LEDGER.md (commit ac0d6bd, repository 
 
 Full entry: bridges/builds/rw1/LEDGER.md (commit c2228d3, repository Imago-FPGA-Explorations). An ESP32 sends Modbus RTU on a wire, the Tang sends the readings back as NMEA text on another, the PC watches over USB. Built with the open tools (11 % of the Tang) and simulated with the sketch, the design and the PC program together; not yet run on the boards. Wiring as in the C1 tests of October (Tang 72 and 86, ESP32 IO17 and IO16).
 
-Next entry: #2275.
+### #2275 (31 Dec): pointer: rw1 works on the boards
+
+Follows #2274. Full entry: bridges/builds/rw1/LEDGER.md, rw1-2 (commit a9c3549, repository Imago-FPGA-Explorations). ESP32 to Tang Nano 20K and back on real wires: 222 frames, 200 good, the 22 damaged ones refused, 200 sentences right, 1.11 to 1.22 microseconds to translate (measured). The wire was pulled for about 6 s: no false reading, and it went on by itself. The undisturbed test of 30 s is pending.
+
+Next entry: #2276.
