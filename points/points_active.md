@@ -770,4 +770,8 @@ Full entries: front/LEDGER.md, front-2, and man/LEDGER.md, man-5 (commit c3bf429
 
 Full entries: man/LEDGER.md, man-6 and man-7 (commit 6e1efc4, repository Imago-FPGA-Explorations). The blank project run with the real Vivado 2026.2 gave all 1,156 pins of the Kintex 480T; none of the 562 taken from openXC7/prjxray-db differed. iCE40, ECP5 and Gowin chips from the open tools' tables; the iCEBreaker is described there. kit_v1.py writes a card's whole description on one page and a first project that builds for it; none loaded into a card yet.
 
-Next entry: #2290.
+### #2290 (31 Dec): pointer: the first MAN kit runs on the Kintex card; 275 cards gathered
+
+Full entry: man/LEDGER.md, man-8 (commit 60467a1, repository Imago-FPGA-Explorations). A first project generated from the card's description was built with Vivado (WNS 17.211 ns at 50 MHz), loaded into SRAM and counts on the three lights. The database there now also holds 275 published cards from LiteX-Boards and Amaranth-Boards, held against their chips where an open table exists, none tried by us; 58 of their first projects build with the open tools.
+
+Next entry: #2291.
