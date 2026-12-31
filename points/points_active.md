@@ -774,4 +774,8 @@ Full entries: man/LEDGER.md, man-6 and man-7 (commit 6e1efc4, repository Imago-F
 
 Full entry: man/LEDGER.md, man-8 (commit 60467a1, repository Imago-FPGA-Explorations). A first project generated from the card's description was built with Vivado (WNS 17.211 ns at 50 MHz), loaded into SRAM and counts on the three lights. The database there now also holds 275 published cards from LiteX-Boards and Amaranth-Boards, held against their chips where an open table exists, none tried by us; 58 of their first projects build with the open tools.
 
-Next entry: #2291.
+### #2291 (31 Dec): pointer: page 1 of the front end
+
+Full entry: front/LEDGER.md, front-3 (commit 21d3742, repository Imago-FPGA-Explorations). A page on the user's own PC: choose the card, say what is on its one or two lines, see size and wiring, make, build, load, test. The generator under it now takes 80 cards: 29 placed with the open tools, 44 written for Vivado or Quartus and not built. Tested in simulation and with a stand-in for the loader; not yet used with a board.
+
+Next entry: #2292.
