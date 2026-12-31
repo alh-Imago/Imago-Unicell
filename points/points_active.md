@@ -734,4 +734,8 @@ Full entry: bridges/builds/rw3/LEDGER.md (commit d08641d, repository Imago-FPGA-
 
 Follows #2279. Full entry: bridges/builds/rw3/LEDGER.md, rw3-2 (commit 1f0eafa, repository Imago-FPGA-Explorations). 30 s: 237 good sentences, the 3 damaged ones refused, 222 words right. The real module is pending (expected 6 January).
 
-Next entry: #2281.
+### #2281 (31 Dec): pointer: rw4, Modbus and GPS at once on the Tang, simulated
+
+Full entry: bridges/builds/rw4/LEDGER.md (commit 502d573, repository Imago-FPGA-Explorations). Two lines at once, one stream of 32-bit words, no wirefab. 20 % of the Tang. Trouble on one line does not touch the other (simulated). Boards pending. Order agreed with Alan (31 Dec): rw4, then the gap in the splitter's tests (wfstk4), then the designer front end.
+
+Next entry: #2282.
