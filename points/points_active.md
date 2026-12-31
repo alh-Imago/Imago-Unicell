@@ -738,4 +738,12 @@ Follows #2279. Full entry: bridges/builds/rw3/LEDGER.md, rw3-2 (commit 1f0eafa, 
 
 Full entry: bridges/builds/rw4/LEDGER.md (commit 502d573, repository Imago-FPGA-Explorations). Two lines at once, one stream of 32-bit words, no wirefab. 20 % of the Tang. Trouble on one line does not touch the other (simulated). Boards pending. Order agreed with Alan (31 Dec): rw4, then the gap in the splitter's tests (wfstk4), then the designer front end.
 
-Next entry: #2282.
+### #2282 (31 Dec): pointer: rw4, Modbus and GPS at once on the Tang, board PASS
+
+Follows #2281. Full entry: bridges/builds/rw4/LEDGER.md, rw4-2 (commit 66964f3, repository Imago-FPGA-Explorations). An ESP32 played both lines: 463 readings in one stream in 30 s, 0 wrong. In a first run without the GPS wire Modbus ran on undisturbed. The real modules are pending (expected 6 January).
+
+### #2283 (31 Dec): pointer: wfstk4, the gap in the splitter's tests closed
+
+Follows #2273. Full entry: wirefab-stack/builds/wfstk4/LEDGER.md, wfstk4-4 (commit 71592fd, repository Imago-FPGA-Explorations). A new test runs the entrance in a closed circle with the S-Core. The fault that had gone unnoticed only makes answers late with up to 13 copies of an answer; from 14 on everything stands still. The chip as built is right with 0 to 16 copies and is unchanged. For later: the S-Core's queue of 16 is just enough for a wirefab that carries one word at a time; one that carries two needs a queue that shuts earlier.
+
+Next entry: #2284.
