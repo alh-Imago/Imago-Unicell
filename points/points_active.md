@@ -766,4 +766,8 @@ Full entry: front/LEDGER.md, front-1 (commit c18907b, repository Imago-FPGA-Expl
 
 Full entries: front/LEDGER.md, front-2, and man/LEDGER.md, man-5 (commit c3bf429, repository Imago-FPGA-Explorations). The design generated from a description of rw4 ran on the Tang Nano 20K: 300 asked, 240 good, 236 GPS sentences, nothing wrong. MAN: all signal pins of the Kintex 480T from openXC7/prjxray-db, held against docs/man/kintex7-ypcb00338-ddr3 here: no contradiction. A user's own card: chip from open tables, a blank project of the maker's tool or its pin file, then the card's constraint file. The blank projects have not been run with the real Vivado and Quartus.
 
-Next entry: #2289.
+### #2289 (31 Dec): pointer: MAN files: Vivado blank project proven; Lattice, the iCEBreaker, and kits
+
+Full entries: man/LEDGER.md, man-6 and man-7 (commit 6e1efc4, repository Imago-FPGA-Explorations). The blank project run with the real Vivado 2026.2 gave all 1,156 pins of the Kintex 480T; none of the 562 taken from openXC7/prjxray-db differed. iCE40, ECP5 and Gowin chips from the open tools' tables; the iCEBreaker is described there. kit_v1.py writes a card's whole description on one page and a first project that builds for it; none loaded into a card yet.
+
+Next entry: #2290.
