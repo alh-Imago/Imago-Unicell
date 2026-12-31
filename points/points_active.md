@@ -750,4 +750,8 @@ Follows #2273. Full entry: wirefab-stack/builds/wfstk4/LEDGER.md, wfstk4-4 (comm
 
 Alan's proposal. Full entry: man/LEDGER.md, man-1 (commit f6ae421, repository Imago-FPGA-Explorations). Follows the MAN files here (#19/#23 on), takes its chip facts from them and adds what they lack for bench work: every edge pin with its place to count to, controllers, modules, wirings with a check. One design gives a Gowin, AMD or Intel pin file by naming the target; those of rw1 to rw4 and of the Kintex card's wirefab builds come out line for line. The MAN files in this repository are unchanged and still what the assembler reads.
 
-Next entry: #2285.
+### #2285 (31 Dec): pointer: the MAN files in Imago-FPGA-Explorations are written by a generator
+
+Follows #2284. Full entry: man/LEDGER.md, man-2 (commit 32aad5c, repository Imago-FPGA-Explorations). After the pattern of tools/man_gen here: chip facts of the Tang read from the chip table, `--check` for stale files. ESP32: what a pin can do (chip family) kept apart from where it sits (board variant).
+
+Next entry: #2286.
