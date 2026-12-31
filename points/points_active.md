@@ -706,4 +706,8 @@ Full entries: wirefab-stack/builds/wfstk3/LEDGER.md (commit 1c891ff, repository 
 
 Full entries: wirefab-stack/builds/wfstk4/LEDGER.md (commit ac0d6bd, repository Imago-FPGA-Explorations). One word goes to several places by a table of 16 lines that can be changed while the chip runs; answers of the S-Core have a queue of their own, because with copies the cure of wfstk3 could come to a standstill again in the model. On the Kintex card: 17 parts right, 73,374 LUTs (24.57 %). This is not the split cell inside the fabric (#2038 to #2065): the present grid generator does not combine held routes with split cells; that belongs to the next step.
 
-Next entry: #2274.
+### #2274 (31 Dec): pointer: rw1, the first real wires (ESP32 and Tang Nano 20K), simulated
+
+Full entry: bridges/builds/rw1/LEDGER.md (commit c2228d3, repository Imago-FPGA-Explorations). An ESP32 sends Modbus RTU on a wire, the Tang sends the readings back as NMEA text on another, the PC watches over USB. Built with the open tools (11 % of the Tang) and simulated with the sketch, the design and the PC program together; not yet run on the boards. Wiring as in the C1 tests of October (Tang 72 and 86, ESP32 IO17 and IO16).
+
+Next entry: #2275.
