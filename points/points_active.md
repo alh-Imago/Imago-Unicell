@@ -722,4 +722,8 @@ Follows #2275. Full entry: bridges/builds/rw1/LEDGER.md, rw1-3 (commit 3d6b26a, 
 
 Full entry: bridges/builds/rw2/LEDGER.md (commit 7632466, repository Imago-FPGA-Explorations). The Tang asks four units in turn on a two-wire line, an ESP32 plays them. 10 % of the Tang; simulated with a model of the two SP3485 modules, also with noise on the idle line. Boards pending: modules expected 6 January; it can be tried before that on the three wires of rw1.
 
-Next entry: #2278.
+### #2278 (31 Dec): pointer: rw2 on the boards without the RS-485 modules, PASS
+
+Follows #2277. Full entry: bridges/builds/rw2/LEDGER.md, rw2-2 (commit 97f3095, repository Imago-FPGA-Explorations). 30 s on three plain wires: 300 requests, 240 good, 30 damaged refused, 30 silent, 0 wrong. The RS-485 pair itself is not proved by this; modules expected 6 January.
+
+Next entry: #2279.
