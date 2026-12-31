@@ -728,6 +728,6 @@ Follows #2277. Full entry: bridges/builds/rw2/LEDGER.md, rw2-2 (commit 97f3095, 
 
 ### #2279 (31 Dec): pointer: rw3, the Tang reads a GPS receiver, simulated
 
-Full entry: bridges/builds/rw3/LEDGER.md (commit d08641d, repository Imago-FPGA-Explorations). Standard NMEA text of a NEO-6M in, 32-bit words out, positions in the unit of the GPS chain (#2207 on). 16 % of the Tang; the reader agrees with a check of its own on 56,000 recorded sentences. The monitor hides the position unless asked. Boards pending: module expected 6 January, an ESP32 can play it before that.
+Full entry: bridges/builds/rw3/LEDGER.md (commit d08641d, repository Imago-FPGA-Explorations). Standard NMEA text of a NEO-6M in, 32-bit words out, positions in the unit of the GPS chain (#2207 on). 16 % of the Tang; the reader agrees with a check of its own on 57,793 recorded sentences. The monitor hides the position unless asked. Boards pending: module expected 6 January, an ESP32 can play it before that.
 
 Next entry: #2280.
