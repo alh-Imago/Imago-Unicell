@@ -754,4 +754,8 @@ Alan's proposal. Full entry: man/LEDGER.md, man-1 (commit f6ae421, repository Im
 
 Follows #2284. Full entry: man/LEDGER.md, man-2 (commit 32aad5c, repository Imago-FPGA-Explorations). After the pattern of tools/man_gen here: chip facts of the Tang read from the chip table, `--check` for stale files. ESP32: what a pin can do (chip family) kept apart from where it sits (board variant).
 
-Next entry: #2286.
+### #2286 (31 Dec): pointer: the MAN files of this repository copied into Imago-FPGA-Explorations; sizes of the building blocks
+
+Full entries: man/LEDGER.md, man-3 and man-4 (commits 4275d27 and b3a8a86, repository Imago-FPGA-Explorations). `docs/man` and `tools/man_gen` stand there unchanged under man/original, to be expanded there; the copy here stays and is what the assembler reads. Sizes: bridge units, joins, splitter, wirefabs 4 x 4 to 16 x 16 by yosys for the Tang and the 7 series; the S-Core's by a rule fitted to 20 builds of builds_measured_v1.json (lines hr, hs, ht), worst 2.4 % off: 81 + blocks x (5,242 + 878 x slices), a second unit a block + 1,385 + 87 x slices. One wirefab has at most 256 cells.
+
+Next entry: #2287.
