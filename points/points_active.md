@@ -762,4 +762,8 @@ Full entries: man/LEDGER.md, man-3 and man-4 (commits 4275d27 and b3a8a86, repos
 
 Full entry: front/LEDGER.md, front-1 (commit c18907b, repository Imago-FPGA-Explorations). One or two lines, Modbus RTU or GPS; Verilog, pin file, build script, wiring, ESP32 sketch, watching program. Six designs simulated and placed for the Tang Nano 20K; not run on the board yet. Block changed on the way: the Modbus reader counted the end-of-frame silence in 16 bits, too short below 14,400 baud at 27 MHz (v3 there: 24 bits).
 
-Next entry: #2288.
+### #2288 (31 Dec): pointer: front-1's design passes on the board; MAN files: chips pin by pin, and cards added by users
+
+Full entries: front/LEDGER.md, front-2, and man/LEDGER.md, man-5 (commit c3bf429, repository Imago-FPGA-Explorations). The design generated from a description of rw4 ran on the Tang Nano 20K: 300 asked, 240 good, 236 GPS sentences, nothing wrong. MAN: all signal pins of the Kintex 480T from openXC7/prjxray-db, held against docs/man/kintex7-ypcb00338-ddr3 here: no contradiction. A user's own card: chip from open tables, a blank project of the maker's tool or its pin file, then the card's constraint file. The blank projects have not been run with the real Vivado and Quartus.
+
+Next entry: #2289.
