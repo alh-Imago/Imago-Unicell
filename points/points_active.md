@@ -758,4 +758,8 @@ Follows #2284. Full entry: man/LEDGER.md, man-2 (commit 32aad5c, repository Imag
 
 Full entries: man/LEDGER.md, man-3 and man-4 (commits 4275d27 and b3a8a86, repository Imago-FPGA-Explorations). `docs/man` and `tools/man_gen` stand there unchanged under man/original, to be expanded there; the copy here stays and is what the assembler reads. Sizes: bridge units, joins, splitter, wirefabs 4 x 4 to 16 x 16 by yosys for the Tang and the 7 series; the S-Core's by a rule fitted to 20 builds of builds_measured_v1.json (lines hr, hs, ht), worst 2.4 % off: 81 + blocks x (5,242 + 878 x slices), a second unit a block + 1,385 + 87 x slices. One wirefab has at most 256 cells.
 
-Next entry: #2287.
+### #2287 (31 Dec): pointer: a generator from a description of real lines to a Tang build
+
+Full entry: front/LEDGER.md, front-1 (commit c18907b, repository Imago-FPGA-Explorations). One or two lines, Modbus RTU or GPS; Verilog, pin file, build script, wiring, ESP32 sketch, watching program. Six designs simulated and placed for the Tang Nano 20K; not run on the board yet. Block changed on the way: the Modbus reader counted the end-of-frame silence in 16 bits, too short below 14,400 baud at 27 MHz (v3 there: 24 bits).
+
+Next entry: #2288.
