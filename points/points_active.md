@@ -786,4 +786,8 @@ Full entry: front/LEDGER.md, front-4 (commit 21ff8ad, repository Imago-FPGA-Expl
 
 Full entry: front/LEDGER.md, front-5 (commit 5113dfc, repository Imago-FPGA-Explorations). The list of the user's pages: each is held against its design (names, files) and against the number the card keeps saying, and gets values only while the card holds its design; the right one can be loaded from there. On the PC for now; meant to move to the ESP32, which needs the card's report on a pin and a decision on how the card gets its design after a power cut. Tested with a played card, not yet with a board.
 
-Next entry: #2294.
+### #2294 (1 Jan 2027): pointer: the front end on the real card, PASS; a second way in, by blocks
+
+Full entries: front/LEDGER.md, front-6 to front-11 (commit 03b8471, repository Imago-FPGA-Explorations). `two_lines`, built, loaded and tested from page 1 on the Tang Nano 20K with an ESP32 playing the devices: 240 of 300 good, 30 refused and 30 silent as meant, GPS 237 of 240; live values by name on a page. Corrects the "not yet with a board" of #2291 to #2293 for these parts. Plan, nothing built: choosing finished blocks (S-Core and wirefab by size among them), joining them, and naming what is watched: bridges/docs/PLAN_BLOCK_ROUTE_v1.md there.
+
+Next entry: #2295.
