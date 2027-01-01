@@ -782,4 +782,8 @@ Full entry: front/LEDGER.md, front-3 (commit 21d3742, repository Imago-FPGA-Expl
 
 Full entry: front/LEDGER.md, front-4 (commit 21ff8ad, repository Imago-FPGA-Explorations). The user says once what each raw number means (range, unit, unit shown); every value is then given by its name to pages of the user's own. The card and the log keep raw numbers; every meaning comes down to one multiplication and one addition, which is what a scaling block in the card will need. Tested with a played card, not yet with a board.
 
-Next entry: #2293.
+### #2293 (1 Jan 2027): pointer: page 3 of the front end
+
+Full entry: front/LEDGER.md, front-5 (commit 5113dfc, repository Imago-FPGA-Explorations). The list of the user's pages: each is held against its design (names, files) and against the number the card keeps saying, and gets values only while the card holds its design; the right one can be loaded from there. On the PC for now; meant to move to the ESP32, which needs the card's report on a pin and a decision on how the card gets its design after a power cut. Tested with a played card, not yet with a board.
+
+Next entry: #2294.
