@@ -798,4 +798,8 @@ Full entries: front/LEDGER.md, front-12 to front-15 (commit dc970d5, repository 
 
 Full entries: front/LEDGER.md, front-16 and front-17 (commit 9e1e435, repository Imago-FPGA-Explorations). `two_lines_blocks` and `units_in_card` passed on the real Tang Nano 20K with the counts of `two_lines`; pressure, temperature and speed worked out in the card came out right to the last place (one reading of each, by eye). Corrects "not yet on a board" of #2295. Page 1 has a step "Inside the card": scale, join, copy, and what is watched under which name.
 
-Next entry: #2297.
+### #2297 (1 Jan 2027): pointer: a design passes that was put together on the page; a line out; scope for more interfaces
+
+Full entries: front/LEDGER.md, front-18 and front-19 (commit 1459d75, repository Imago-FPGA-Explorations). `my_blocks`, made wholly on page 1, passed on the real Tang Nano 20K. New block: chosen values leave the card as NMEA text on a wire of their own; the ESP32 listens and the PC compares each sentence. Simulated with the sketch, placed for the Tang (31 %), not yet on a board. Corrected on the way: a Modbus register without sign above 32,767 was scaled wrongly in the card (a fault of front-15, pointer #2295; no design on the board had one). Scope, nothing built: async serial for old PIC systems, I2C, pulses, 1-Wire and others: bridges/docs/SCOPE_INTERFACES_v1.md there.
+
+Next entry: #2298.
