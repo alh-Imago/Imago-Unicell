@@ -806,4 +806,8 @@ Full entries: front/LEDGER.md, front-18 and front-19 (commit 1459d75, repository
 
 Full entry: front/LEDGER.md, front-20 (commit f5155b1, repository Imago-FPGA-Explorations). 270 of 270 sentences right, on a wire from the Tang to the ESP32. Corrects "not yet on a board" of #2297. Proposed next, nothing built: a robot control loop (servo, joystick, potentiometer) as the use for the interfaces.
 
-Next entry: #2299.
+### #2299 (1 Jan 2027): pointer: a servo moved by a joystick
+
+Full entry: front/LEDGER.md, front-21 (commit 28e7ee8, repository Imago-FPGA-Explorations). New block: a value turns a servo, with end stops and a safe place when no value comes. The ESP32 sends a real joystick and measures the pulse. Simulated with the sketch, placed for the Tang (18 %), not yet on a board.
+
+Next entry: #2300.
