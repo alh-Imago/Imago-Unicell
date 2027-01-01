@@ -802,4 +802,8 @@ Full entries: front/LEDGER.md, front-16 and front-17 (commit 9e1e435, repository
 
 Full entries: front/LEDGER.md, front-18 and front-19 (commit 1459d75, repository Imago-FPGA-Explorations). `my_blocks`, made wholly on page 1, passed on the real Tang Nano 20K. New block: chosen values leave the card as NMEA text on a wire of their own; the ESP32 listens and the PC compares each sentence. Simulated with the sketch, placed for the Tang (31 %), not yet on a board. Corrected on the way: a Modbus register without sign above 32,767 was scaled wrongly in the card (a fault of front-15, pointer #2295; no design on the board had one). Scope, nothing built: async serial for old PIC systems, I2C, pulses, 1-Wire and others: bridges/docs/SCOPE_INTERFACES_v1.md there.
 
-Next entry: #2298.
+### #2298 (1 Jan 2027): pointer: the line out PASS on the Tang
+
+Full entry: front/LEDGER.md, front-20 (commit f5155b1, repository Imago-FPGA-Explorations). 270 of 270 sentences right, on a wire from the Tang to the ESP32. Corrects "not yet on a board" of #2297. Proposed next, nothing built: a robot control loop (servo, joystick, potentiometer) as the use for the interfaces.
+
+Next entry: #2299.
