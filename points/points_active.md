@@ -778,4 +778,8 @@ Full entry: man/LEDGER.md, man-8 (commit 60467a1, repository Imago-FPGA-Explorat
 
 Full entry: front/LEDGER.md, front-3 (commit 21d3742, repository Imago-FPGA-Explorations). A page on the user's own PC: choose the card, say what is on its one or two lines, see size and wiring, make, build, load, test. The generator under it now takes 80 cards: 29 placed with the open tools, 44 written for Vivado or Quartus and not built. Tested in simulation and with a stand-in for the loader; not yet used with a board.
 
-Next entry: #2292.
+### #2292 (1 Jan 2027): pointer: page 2 of the front end
+
+Full entry: front/LEDGER.md, front-4 (commit 21ff8ad, repository Imago-FPGA-Explorations). The user says once what each raw number means (range, unit, unit shown); every value is then given by its name to pages of the user's own. The card and the log keep raw numbers; every meaning comes down to one multiplication and one addition, which is what a scaling block in the card will need. Tested with a played card, not yet with a board.
+
+Next entry: #2293.
