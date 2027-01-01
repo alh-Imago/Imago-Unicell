@@ -794,4 +794,8 @@ Full entries: front/LEDGER.md, front-6 to front-11 (commit 03b8471, repository I
 
 Full entries: front/LEDGER.md, front-12 to front-15 (commit dc970d5, repository Imago-FPGA-Explorations). A design can be described by finished blocks, their joins and named watches. New parts: fork, join of 2 to 8, scale (raw to the unit wanted, bit by bit, about 700 logic cells on the Tang), taps. `two_lines` in blocks passes the test of the real one in simulation and is placed for the Tang (22 %); with sums in the card 29 %. Not yet on a board. Decided by Alan: the Tang first; what does not fit goes to the Kintex, with tool paths stored and tests over JTAG; ready-made S-Cores to choose from.
 
-Next entry: #2296.
+### #2296 (1 Jan 2027): pointer: designs made of blocks PASS on the Tang; the blocks on the page
+
+Full entries: front/LEDGER.md, front-16 and front-17 (commit 9e1e435, repository Imago-FPGA-Explorations). `two_lines_blocks` and `units_in_card` passed on the real Tang Nano 20K with the counts of `two_lines`; pressure, temperature and speed worked out in the card came out right to the last place (one reading of each, by eye). Corrects "not yet on a board" of #2295. Page 1 has a step "Inside the card": scale, join, copy, and what is watched under which name.
+
+Next entry: #2297.
