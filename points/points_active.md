@@ -790,4 +790,8 @@ Full entry: front/LEDGER.md, front-5 (commit 5113dfc, repository Imago-FPGA-Expl
 
 Full entries: front/LEDGER.md, front-6 to front-11 (commit 03b8471, repository Imago-FPGA-Explorations). `two_lines`, built, loaded and tested from page 1 on the Tang Nano 20K with an ESP32 playing the devices: 240 of 300 good, 30 refused and 30 silent as meant, GPS 237 of 240; live values by name on a page. Corrects the "not yet with a board" of #2291 to #2293 for these parts. Plan, nothing built: choosing finished blocks (S-Core and wirefab by size among them), joining them, and naming what is watched: bridges/docs/PLAN_BLOCK_ROUTE_v1.md there.
 
-Next entry: #2295.
+### #2295 (1 Jan 2027): pointer: designs described by blocks; units worked out in the card
+
+Full entries: front/LEDGER.md, front-12 to front-15 (commit dc970d5, repository Imago-FPGA-Explorations). A design can be described by finished blocks, their joins and named watches. New parts: fork, join of 2 to 8, scale (raw to the unit wanted, bit by bit, about 700 logic cells on the Tang), taps. `two_lines` in blocks passes the test of the real one in simulation and is placed for the Tang (22 %); with sums in the card 29 %. Not yet on a board. Decided by Alan: the Tang first; what does not fit goes to the Kintex, with tool paths stored and tests over JTAG; ready-made S-Cores to choose from.
+
+Next entry: #2296.
