@@ -826,4 +826,8 @@ Full entries: front/LEDGER.md, front-28 and front-29 (commit 0f86bf4, repository
 
 Full entries: front/LEDGER.md, front-30 and front-31 (commit 7e7fc71, repository Imago-FPGA-Explorations). In the run of #2302 the servo had no supply (a board not pushed home) and did not move, so "with a real servo running" there is wrong. Put right, it follows the joystick from end to end, every shown pulse within 9 us, and the ESP32 stays up. The safe place is not yet tried on the board.
 
-Next entry: #2304.
+### #2304 (2 Jan 2027): pointer: the servo's safe place works on the board
+
+Full entry: front/LEDGER.md, front-32 (commit 2d35600, repository Imago-FPGA-Explorations). The stick's line pulled: the servo goes to its middle by itself. A break between the card and the servo is not noticed: that needs the position coming back.
+
+Next entry: #2305.
