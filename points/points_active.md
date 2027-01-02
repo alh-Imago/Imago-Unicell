@@ -846,4 +846,8 @@ Full entry: front/LEDGER.md, front-35 (commit 5e0c1f7, repository Imago-FPGA-Exp
 
 Full entry: front/LEDGER.md, front-36 (commit 0829f91, repository Imago-FPGA-Explorations). The servo moves by itself in steps, the PC works out what the potentiometer's numbers mean, and the design that watches the arm is made with that. Simulated and placed, not yet on a board.
 
-Next entry: #2309.
+### #2309 (2 Jan 2027): pointer: the Tang watches the servo's own arm
+
+Full entries: front/LEDGER.md, front-37 and front-38 (commit 57bdcc9, repository Imago-FPGA-Explorations). The potentiometer on the servo's shaft was measured by itself (15.0 counts a degree). Then, on the real Tang: the arm not where it should be, the servo lets go; order and arm near each other, it takes hold again. The reading is rough while the motor runs; cause not known; nothing is corrected by it yet.
+
+Next entry: #2310.
