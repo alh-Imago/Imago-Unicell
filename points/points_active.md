@@ -830,4 +830,8 @@ Full entries: front/LEDGER.md, front-30 and front-31 (commit 7e7fc71, repository
 
 Full entry: front/LEDGER.md, front-32 (commit 2d35600, repository Imago-FPGA-Explorations). The stick's line pulled: the servo goes to its middle by itself. A break between the card and the servo is not noticed: that needs the position coming back.
 
-Next entry: #2305.
+### #2305 (2 Jan 2027): pointer: a servo whose real place comes back
+
+Full entry: front/LEDGER.md, front-33 (commit 2eea0f6, repository Imago-FPGA-Explorations). New block: the servo starts from where the arm is, glides, and lets go with an alarm if the arm is not where it should be. A page shows wanted and actual. Simulated with the sketch, placed for the Tang (22 %), not yet on a board.
+
+Next entry: #2306.
