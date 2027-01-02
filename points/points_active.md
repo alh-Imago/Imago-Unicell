@@ -810,4 +810,8 @@ Full entry: front/LEDGER.md, front-20 (commit f5155b1, repository Imago-FPGA-Exp
 
 Full entry: front/LEDGER.md, front-21 (commit 28e7ee8, repository Imago-FPGA-Explorations). New block: a value turns a servo, with end stops and a safe place when no value comes. The ESP32 sends a real joystick and measures the pulse. Simulated with the sketch, placed for the Tang (18 %), not yet on a board.
 
-Next entry: #2300.
+### #2300 (2 Jan 2027): pointer: joystick to servo pulse through the Tang, PASS
+
+Full entries: front/LEDGER.md, front-22 to front-25 (commit a0fbfa0, repository Imago-FPGA-Explorations). 300 of 300 pulses right, 609 to 2,390 us. Three earlier runs looked wrong because the ESP32's sketch took noise on the wire for the end of the pulse; the card's design was not changed. Corrects "not yet on a board" of #2299. The safe place is only simulated so far.
+
+Next entry: #2301.
