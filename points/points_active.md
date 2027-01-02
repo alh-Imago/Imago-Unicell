@@ -818,4 +818,8 @@ Full entries: front/LEDGER.md, front-22 to front-25 (commit a0fbfa0, repository 
 
 Full entries: front/LEDGER.md, front-26 and front-27 (commit e993aec, repository Imago-FPGA-Explorations). Seen by Alan: the servo follows the stick and returns when it is let go. The noise on the wire noted in #2300 was there without a servo; its source is not known. The safe place is not yet tried on the board.
 
-Next entry: #2302.
+### #2302 (2 Jan 2027): pointer: servo with its own supply, PASS
+
+Full entries: front/LEDGER.md, front-28 and front-29 (commit 0f86bf4, repository Imago-FPGA-Explorations). With the servo on the ESP32's 5 V the ESP32 kept starting anew; with a supply of its own: 480 good answers as meant, 300 of 300 pulses right with a real servo running. Design unchanged. The safe place is not yet tried on the board.
+
+Next entry: #2303.
