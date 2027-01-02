@@ -842,4 +842,8 @@ Full entry: front/LEDGER.md, front-34 (commit 820de88, repository Imago-FPGA-Exp
 
 Full entry: front/LEDGER.md, front-35 (commit 5e0c1f7, repository Imago-FPGA-Explorations). 119 of 119 servo pulses right; the alarm came twice, the signal went off each time and came back when place and order met. The potentiometer was turned by hand; on the servo's own shaft is next.
 
-Next entry: #2308.
+### #2308 (2 Jan 2027): pointer: a potentiometer on the servo's own shaft
+
+Full entry: front/LEDGER.md, front-36 (commit 0829f91, repository Imago-FPGA-Explorations). The servo moves by itself in steps, the PC works out what the potentiometer's numbers mean, and the design that watches the arm is made with that. Simulated and placed, not yet on a board.
+
+Next entry: #2309.
