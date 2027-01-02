@@ -838,4 +838,8 @@ Full entry: front/LEDGER.md, front-33 (commit 2eea0f6, repository Imago-FPGA-Exp
 
 Full entry: front/LEDGER.md, front-34 (commit 820de88, repository Imago-FPGA-Explorations). With a potentiometer turned by hand the card raises its alarm when the arm is not where it should be, and ends it when the two meet. The servo's pulses in this design are not compared on the board yet.
 
-Next entry: #2307.
+### #2307 (2 Jan 2027): pointer: servo_feedback PASS on the real Tang
+
+Full entry: front/LEDGER.md, front-35 (commit 5e0c1f7, repository Imago-FPGA-Explorations). 119 of 119 servo pulses right; the alarm came twice, the signal went off each time and came back when place and order met. The potentiometer was turned by hand; on the servo's own shaft is next.
+
+Next entry: #2308.
