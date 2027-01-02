@@ -834,4 +834,8 @@ Full entry: front/LEDGER.md, front-32 (commit 2d35600, repository Imago-FPGA-Exp
 
 Full entry: front/LEDGER.md, front-33 (commit 2eea0f6, repository Imago-FPGA-Explorations). New block: the servo starts from where the arm is, glides, and lets go with an alarm if the arm is not where it should be. A page shows wanted and actual. Simulated with the sketch, placed for the Tang (22 %), not yet on a board.
 
-Next entry: #2306.
+### #2306 (2 Jan 2027): pointer: wanted against actual on the real Tang
+
+Full entry: front/LEDGER.md, front-34 (commit 820de88, repository Imago-FPGA-Explorations). With a potentiometer turned by hand the card raises its alarm when the arm is not where it should be, and ends it when the two meet. The servo's pulses in this design are not compared on the board yet.
+
+Next entry: #2307.
