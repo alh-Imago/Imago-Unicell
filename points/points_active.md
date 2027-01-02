@@ -850,4 +850,8 @@ Full entry: front/LEDGER.md, front-36 (commit 0829f91, repository Imago-FPGA-Exp
 
 Full entries: front/LEDGER.md, front-37 and front-38 (commit 57bdcc9, repository Imago-FPGA-Explorations). The potentiometer on the servo's shaft was measured by itself (15.0 counts a degree). Then, on the real Tang: the arm not where it should be, the servo lets go; order and arm near each other, it takes hold again. The reading is rough while the motor runs; cause not known; nothing is corrected by it yet.
 
-Next entry: #2310.
+### #2310 (2 Jan 2027): pointer: a smoother for shaky sensors
+
+Full entry: front/LEDGER.md, front-39 (commit 2971892, repository Imago-FPGA-Explorations). New block: the middle one of the last readings. In simulation with one reading in four wrong it leaves about 3 % wrong and brings no false alarm; a rule against jumps looked better and brought one. Placed for the Tang (24 %), not yet on a board.
+
+Next entry: #2311.
