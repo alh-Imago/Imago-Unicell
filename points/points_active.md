@@ -822,4 +822,8 @@ Full entries: front/LEDGER.md, front-26 and front-27 (commit e993aec, repository
 
 Full entries: front/LEDGER.md, front-28 and front-29 (commit 0f86bf4, repository Imago-FPGA-Explorations). With the servo on the ESP32's 5 V the ESP32 kept starting anew; with a supply of its own: 480 good answers as meant, 300 of 300 pulses right with a real servo running. Design unchanged. The safe place is not yet tried on the board.
 
-Next entry: #2303.
+### #2303 (2 Jan 2027): pointer: correction to #2302, and the servo runs on its own supply
+
+Full entries: front/LEDGER.md, front-30 and front-31 (commit 7e7fc71, repository Imago-FPGA-Explorations). In the run of #2302 the servo had no supply (a board not pushed home) and did not move, so "with a real servo running" there is wrong. Put right, it follows the joystick from end to end, every shown pulse within 9 us, and the ESP32 stays up. The safe place is not yet tried on the board.
+
+Next entry: #2304.
