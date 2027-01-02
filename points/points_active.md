@@ -814,4 +814,8 @@ Full entry: front/LEDGER.md, front-21 (commit 28e7ee8, repository Imago-FPGA-Exp
 
 Full entries: front/LEDGER.md, front-22 to front-25 (commit a0fbfa0, repository Imago-FPGA-Explorations). 300 of 300 pulses right, 609 to 2,390 us. Three earlier runs looked wrong because the ESP32's sketch took noise on the wire for the end of the pulse; the card's design was not changed. Corrects "not yet on a board" of #2299. The safe place is only simulated so far.
 
-Next entry: #2301.
+### #2301 (2 Jan 2027): pointer: a real servo follows a joystick through the Tang
+
+Full entries: front/LEDGER.md, front-26 and front-27 (commit e993aec, repository Imago-FPGA-Explorations). Seen by Alan: the servo follows the stick and returns when it is let go. The noise on the wire noted in #2300 was there without a servo; its source is not known. The safe place is not yet tried on the board.
+
+Next entry: #2302.
